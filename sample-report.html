@@ -1635,7 +1635,7 @@ section.docs>*{grid-column:1/-1!important}
 }</pre></div></article>
 <p class="fine">The run record lists the inputs, gates and verdict of that run; in these samples its hash is a hash of the sample, not a signature. It shows what happened in that run; it doesn't promise how a system behaves outside its test set.</p>
 <script>(function(){var t=document.querySelector('.smp-tabs');if(!t)return;var b=[].slice.call(t.querySelectorAll('button')),p=[].slice.call(document.querySelectorAll('.smp-panel'));
-function pick(s,f){var ok=false;b.forEach(function(x){var on=x.dataset.s===s;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;if(on){ok=true;if(f)x.focus();try{x.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}});p.forEach(function(x){x.hidden=x.id!=='sample-'+s});return ok}
+function pick(s,f){var ok=false;b.forEach(function(x){var on=x.dataset.s===s;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;if(on){ok=true;if(f){x.focus();try{x.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}}});p.forEach(function(x){x.hidden=x.id!=='sample-'+s});return ok}
 function land(){var e=document.getElementById('h-sample')||t;var hd=document.querySelector('header');var off=(hd?hd.getBoundingClientRect().height:60)+8;window.scrollTo(0,e.getBoundingClientRect().top+window.pageYOffset-off)}
 function fromHash(){var h=(location.hash||'').replace('#','');if(h.indexOf('sample-')===0&&pick(h.slice(7))){requestAnimationFrame(land);setTimeout(land,250)}else pick(t.dataset.d)}
 if(document.readyState!=='complete')addEventListener('load',function(){if((location.hash||'').indexOf('#sample-')===0)land()});
