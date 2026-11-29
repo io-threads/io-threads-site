@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#d8c6a5">
-<meta name="description" content="iolin by io threads. Instruct opportunities and put impactful networks to work, with step-by-step receipts you keep and check yourself.">
+<meta name="description" content="iolin by io threads. Brilliant work, on the record: your workload runs step by step, and every run leaves a signed receipt you keep.">
 <title>iolin · io threads</title>
 <meta property="og:title" content="iolin · a private AI that runs in your browser">
-<meta property="og:description" content="Instruct opportunities and put impactful networks to work, with step-by-step receipts. By io threads.">
+<meta property="og:description" content="Brilliant work, on the record: every run leaves a signed receipt you keep. By io threads.">
 <meta property="og:url" content="https://io-threads.com/iolin/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
@@ -439,23 +439,13 @@ body.full::before{display:none}
 .phead .plede{margin:0;max-width:680px;font:300 21.25px/34px "Source Serif 4",Georgia,"Times New Roman",serif;color:#2B2118}.app-sec>h2{letter-spacing:-.025em}
 .site>h1 b,.site>h1 strong,.app-sec>h2 b,.app-sec>h2 strong{font-weight:500}
 </style>
-</head>
+<style id="ide-first">.phead{margin-top:var(--sp6,32px)}</style><style id="term-split">/* Terminal | chat split (2026-11-28): the demo agent's chat beside the terminal; one thread with Instruct. */.term.split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.term .ttabs{grid-column:1/-1}.term>.tbody{grid-column:1}.term .tchat{display:none}.term.split .tchat{display:grid;grid-column:2;grid-row:2;grid-template-rows:auto 1fr auto;min-height:0;border-left:1px solid #23262f;background:#0d0e12}.tchat .tc-h{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #23262f;font:12px/1.2 var(--mono);color:#8a90a0}.tchat .tc-h b{color:#dfe2e8;font-weight:600}.tchat .tc-h .dot{width:7px;height:7px;border-radius:50%;background:#34d399}.tchat .tc-log{overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font:13px/1.5 var(--sans,system-ui);color:#cfd3dc}.tchat .tc-log>*{max-width:100%;margin:0}.tchat .tc-log .tc-empty{color:#6f7686;font:12px/1.5 var(--mono)}.tchat .tc-in{display:flex;gap:6px;padding:8px;border-top:1px solid #23262f}.tchat .tc-in input{flex:1;min-width:0;background:#15171d;border:1px solid #2a2e38;border-radius:6px;color:#e8eaf0;padding:7px 9px;font:13px var(--mono)}.term .ttab.tsplit{margin-left:6px;border:1px solid #2a2e38}.term .ttab.tsplit:not(.on){opacity:.7}.tchat .bub{max-width:92%;padding:8px 10px;border-radius:10px;font:13px/1.5 var(--sans,system-ui);color:#e8eaf0!important}.tchat .bub.u{align-self:flex-end;background:#2b2f3a!important;border:0}.tchat .bub.a{align-self:flex-start;background:#181b22!important;border:1px solid #2a2e38!important}.tchat .bub *{color:inherit}.tchat .bub small{color:#8a90a0!important}@media (max-width:900px){.term.split{grid-template-columns:minmax(0,1fr)}.term.split .tchat{display:none}.term .ttab.tsplit{display:none}}</style></head>
 <body>
 <div class="site">
   <div class="nav">
     <a class="brand" href="/" aria-label="io threads home"><svg class="ormark" viewBox="110 82 292 332" aria-hidden="true"><circle class="or-o" cx="256" cy="268" r="140" fill="none" stroke-width="7" pathLength="100"/><line class="or-i" x1="256" y1="88" x2="256" y2="122" stroke-width="7" stroke-linecap="round"/></svg>io</a>
     <nav><a class="on" href="/iolin/">iolin</a><a href="/sample-report.html">iostem API</a><a href="/industries.html">Enterprise</a><a class="acct" href="/app.html">Account</a></nav>
   </div>
-  <div class="phead">
-    <p class="plabel">iolin</p>
-    <h1>Instruct opportunities.<br>Put impactful networks to work.</h1>
-    <p class="plede">Your workload, with step-by-step receipts: every run leaves one that you keep and can check yourself, without us.</p>
-  </div>
-  <div class="ctas">
-    <button class="btn" id="startBtn">Start your session</button>
-    <button class="btn ghost" id="fullBtn">Open full screen</button>
-  </div>
-
   <div class="stage" id="stage">
     <button class="btn closefs" id="closeFs">Close</button>
     <div class="win" id="win">
@@ -535,7 +525,7 @@ body.full::before{display:none}
               <div class="compose"><textarea id="ask" placeholder="Ask your model. It runs on this device."></textarea><button class="wbtn pri" id="sendBtn">Send</button><button class="wbtn" id="stopGen" disabled>Stop</button></div>
             </div>
             <!-- projects -->
-            <div class="pane" id="p-projects"><div class="zboard" id="zboard" aria-label="Projects board"><div class="bi note y" style="left:4%;top:8%;--r:-3deg" tabindex="0"><b>Today</b><p>Recheck the laptop after the update. Ask the team if the drift holds.</p><i>— you</i></div><div class="bi note p" style="left:26%;top:56%;--r:2.5deg" tabindex="0"><b>Idea</b><p>Gate v4 at 0.85, demo Friday?</p><i>— team</i></div><div class="bi ico" style="left:30%;top:8%" tabindex="0"><svg viewBox="0 0 40 32"><path d="M2 6a3 3 0 0 1 3-3h10l4 4h16a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#6B8FD6"/><path d="M2 11h36v16a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#8EAEF0"/></svg><span>drift-board/</span><em>mirrored · laptop</em></div><div class="bi ico" style="left:47%;top:12%" tabindex="0"><svg viewBox="0 0 30 36"><path d="M3 2h17l7 7v24a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" fill="#E8ECF3"/><path d="M20 2v7h7" fill="#C9D2E0"/><rect x="6" y="14" width="16" height="2" rx="1" fill="#9DBBFF"/><rect x="6" y="19" width="12" height="2" rx="1" fill="#B8C2D6"/><rect x="6" y="24" width="14" height="2" rx="1" fill="#B8C2D6"/></svg><span>Gate plan v4</span><em>doc</em></div><div class="bi ico" style="left:63%;top:8%" tabindex="0"><svg viewBox="0 0 30 36"><path d="M3 2h17l7 7v24a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" fill="#E8ECF3"/><path d="M20 2v7h7" fill="#C9D2E0"/><rect x="6" y="14" width="16" height="2" rx="1" fill="#7FC8A0"/><rect x="6" y="19" width="12" height="2" rx="1" fill="#B8C2D6"/><rect x="6" y="24" width="14" height="2" rx="1" fill="#B8C2D6"/></svg><span>GPU cost by job</span><em>sheet · live</em></div><div class="bi ico" style="left:80%;top:12%" tabindex="0"><svg viewBox="0 0 40 32"><path d="M2 6a3 3 0 0 1 3-3h10l4 4h16a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#B98BE0"/><path d="M2 11h36v16a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#D3B2FF"/></svg><span>Board read, Nov</span><em>deck · 12</em></div><div class="bi ico" style="left:52%;top:56%" tabindex="0"><svg viewBox="0 0 30 36"><path d="M3 2h17l7 7v24a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" fill="#E8ECF3"/><path d="M20 2v7h7" fill="#C9D2E0"/><rect x="6" y="14" width="16" height="2" rx="1" fill="#C9A8FF"/><rect x="6" y="19" width="12" height="2" rx="1" fill="#B8C2D6"/><rect x="6" y="24" width="14" height="2" rx="1" fill="#B8C2D6"/></svg><span>drift-report.v3</span><em>PASS</em></div><div class="bi note g" style="left:70%;top:52%;--r:-2deg" tabindex="0"><b>Launch</b><p>☑ evals ☑ red team ☐ rollback drill</p><i>9 / 12</i></div><div class="bi ico" style="left:8%;top:62%" tabindex="0"><svg viewBox="0 0 40 32"><path d="M2 6a3 3 0 0 1 3-3h10l4 4h16a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#3E9E86"/><path d="M2 11h36v16a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#72E3CB"/></svg><span>datasets/</span><em>mirrored · 4 GB</em></div><span class="zb-hint">template board · drag anything</span></div><div class="setup" style="margin-top:16px"><div class="row"><b style="font-size:15px">Threads on this device</b><span style="flex:1"></span><button class="wbtn" id="newSess">New session</button></div><div class="plist" id="plist"></div></div></div>
+            <div class="pane" id="p-projects"><div class="zboard" id="zboard" aria-label="Projects board"><div class="bi note y" style="left:4%;top:8%;--r:-3deg" tabindex="0"><b>Today</b><p>Recheck the laptop after the update. Ask the team if the drift holds.</p><i>— you</i></div><div class="bi note p" style="left:26%;top:56%;--r:2.5deg" tabindex="0"><b>Idea</b><p>Gate v4 at 0.85, demo Friday?</p><i>— team</i></div><div class="bi ico" style="left:30%;top:8%" tabindex="0"><svg viewBox="0 0 40 32"><path d="M2 6a3 3 0 0 1 3-3h10l4 4h16a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#6B8FD6"/><path d="M2 11h36v16a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#8EAEF0"/></svg><span>drift-board/</span><em>mirrored · laptop</em></div><div class="bi ico" style="left:47%;top:12%" tabindex="0"><svg viewBox="0 0 30 36"><path d="M3 2h17l7 7v24a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" fill="#E8ECF3"/><path d="M20 2v7h7" fill="#C9D2E0"/><rect x="6" y="14" width="16" height="2" rx="1" fill="#9DBBFF"/><rect x="6" y="19" width="12" height="2" rx="1" fill="#B8C2D6"/><rect x="6" y="24" width="14" height="2" rx="1" fill="#B8C2D6"/></svg><span>Gate plan v4</span><em>doc</em></div><div class="bi ico" style="left:63%;top:8%" tabindex="0"><svg viewBox="0 0 30 36"><path d="M3 2h17l7 7v24a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" fill="#E8ECF3"/><path d="M20 2v7h7" fill="#C9D2E0"/><rect x="6" y="14" width="16" height="2" rx="1" fill="#7FC8A0"/><rect x="6" y="19" width="12" height="2" rx="1" fill="#B8C2D6"/><rect x="6" y="24" width="14" height="2" rx="1" fill="#B8C2D6"/></svg><span>Cost by job</span><em>sheet · live</em></div><div class="bi ico" style="left:80%;top:12%" tabindex="0"><svg viewBox="0 0 40 32"><path d="M2 6a3 3 0 0 1 3-3h10l4 4h16a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#B98BE0"/><path d="M2 11h36v16a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#D3B2FF"/></svg><span>Board read, Nov</span><em>deck · 12</em></div><div class="bi ico" style="left:52%;top:56%" tabindex="0"><svg viewBox="0 0 30 36"><path d="M3 2h17l7 7v24a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" fill="#E8ECF3"/><path d="M20 2v7h7" fill="#C9D2E0"/><rect x="6" y="14" width="16" height="2" rx="1" fill="#C9A8FF"/><rect x="6" y="19" width="12" height="2" rx="1" fill="#B8C2D6"/><rect x="6" y="24" width="14" height="2" rx="1" fill="#B8C2D6"/></svg><span>drift-report.v3</span><em>PASS</em></div><div class="bi note g" style="left:70%;top:52%;--r:-2deg" tabindex="0"><b>Launch</b><p>☑ evals ☑ red team ☐ rollback drill</p><i>9 / 12</i></div><div class="bi ico" style="left:8%;top:62%" tabindex="0"><svg viewBox="0 0 40 32"><path d="M2 6a3 3 0 0 1 3-3h10l4 4h16a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#3E9E86"/><path d="M2 11h36v16a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#72E3CB"/></svg><span>datasets/</span><em>mirrored · 4 GB</em></div><span class="zb-hint">template board · drag anything</span></div><div class="setup" style="margin-top:16px"><div class="row"><b style="font-size:15px">Threads on this device</b><span style="flex:1"></span><button class="wbtn" id="newSess">New session</button></div><div class="plist" id="plist"></div></div></div>
             <!-- setup -->
             <!-- Setup is a developer hub: a docs-style section nav on the left, every section in one scroll on the right (the nav follows along). -->
             <div class="pane" id="p-setup"><div class="setup dh">
@@ -569,16 +559,7 @@ body.full::before{display:none}
               <h3 class="sth">Benchmarks <span id="bMeta"></span></h3>
               <div class="mlbar"><input id="bQ" type="search" placeholder="Search leaderboards or owners" aria-label="Search leaderboards"><select id="bSrc" aria-label="Source"></select><select id="bTier" aria-label="Tier"></select><select id="bTask" aria-label="Task"></select></div>
               <div class="bwrap"><table class="btab"><thead><tr><th scope="col">#</th><th scope="col">Leaderboard</th><th scope="col">Tier</th><th scope="col">Tasks</th><th scope="col" class="n">Popularity</th></tr></thead><tbody id="bBody"></tbody></table></div>
-              <details class="bmore" id="bAbout"><summary>Coming next: more sources, weights and presets</summary>
-                <div class="bplan"><b>Planned, not built yet</b>
-                  <ul>
-                    <li><b>More sources:</b> other public leaderboards, read politely (public pages only, robots.txt honoured, no sign-ins).</li>
-                    <li><b>Weights:</b> choose how much each leaderboard and task counts.</li>
-                    <li><b>Presets:</b> save a set of filters and weights for a task and reuse it.</li>
-                    <li><b>Learning fitness:</b> rankings that learn from your own runs, with how sure they are shown.</li>
-                    <li><b>Agent presets:</b> the same weights applied to agent setups, not only models.</li>
-                  </ul></div>
-              </details>
+              
               </section>
               <section class="dsec" id="sx-presets" aria-label="Presets">
               <h3 class="sth">Presets <span>how the model answers</span></h3>
@@ -621,7 +602,7 @@ body.full::before{display:none}
               <div class="row"><button type="button" class="wbtn" id="tplExp">Export</button><button type="button" class="wbtn" id="tplImp">Import</button><button type="button" class="wbtn" id="tplFileBtn">Choose a file</button><input type="file" id="tplFile" accept="application/json,.json" hidden><span class="mnote" id="tplMsg" aria-live="polite"></span></div>
               </section>
               <section class="dsec" id="sx-market" aria-label="Marketplace">
-              <h3 class="sth">Marketplace <span class="pill">Curated by io threads · community submissions coming</span></h3>
+              <h3 class="sth">Marketplace <span class="pill">Curated by io threads</span></h3>
               <p class="dlead">Packs of templates and presets for common jobs. Add installs a pack in this browser: its templates join Templates and Threads › Samples, its presets join Presets. Remove takes them out again.</p>
               <div class="mkt" id="mkt"></div>
               <div class="row"><a class="wbtn" href="/contact.html">Submit a pack</a><span class="mnote">Send the job it does, its prompts and who it's for.</span></div>
@@ -632,7 +613,7 @@ body.full::before{display:none}
               <dl class="dfacts"><dt>Base URL</dt><dd><code class="sbase">https://api.io-threads.com/functions/v1/iot/v1</code></dd>
                 <dt>Auth</dt><dd><code class="sbase">Authorization: Bearer iot_…</code> Make a key on your <a href="/app.html">Account page</a>; it's shown once, so copy it then.</dd>
                 <dt>Limits</dt><dd>Starter 1,000 calls a day, Pro 10,000, Scale 100,000; a key without an API plan gets <code>402 no_plan</code>. <code>/v1/benchmarks</code> and <code>/v1/checks</code> are public and not counted; <code>/v1/me</code> isn't counted. Plan limits: <code>GET /v1/plans</code>.</dd>
-                <dt>Errors</dt><dd><code>401</code> no_key or bad_key · <code>429</code> limit (wait for Retry-After) · <code>400</code> bad_request (the message says which field)</dd></dl>
+                <dt>Errors</dt><dd><code>401</code> no_key or bad_key · <code>429</code> limit (wait for Retry-After) · <code>400</code> bad_request (the message says which field). A rate sent without counts can't pass; an out-of-range value is a <code>400</code>.</dd><dt>Receipts</dt><dd>Every verdict carries an Ed25519 receipt from our production key <code>d1f8f0d08e9124a1</code>. Pin it from <code>GET /v1/keys</code> and check it offline; the receipt records what PASS meant (the rule, the bar and the counts), and bars are compared on exact bounds, so a near miss never rounds up to PASS.</dd><dt>Live</dt><dd>The charts on our <a href="/">home</a> and <a href="/industries.html">Enterprise</a> pages are live calls to this API, and every receipt on them verifies.</dd></dl>
               <h4 class="dsub">Endpoints <span>paths as in the full docs: /v1/me is https://api.io-threads.com/functions/v1/iot/v1/me</span></h4>
               <div class="bwrap"><table class="btab"><thead><tr><th scope="col">Method</th><th scope="col">Path</th><th scope="col">Key</th><th scope="col">What it does</th></tr></thead><tbody id="apiEp"></tbody></table></div>
               <h4 class="dsub">Examples</h4>
@@ -655,8 +636,8 @@ body.full::before{display:none}
               <div class="bwrap"><table class="btab"><thead><tr><th scope="col">Tool</th><th scope="col">Endpoint</th><th scope="col">Key</th><th scope="col">What it does</th></tr></thead><tbody id="mcpTools"></tbody></table></div>
               </section>
               <section class="dsec" id="sx-serve" aria-label="Serve to apps">
-              <h3 class="sth">Serve to apps <span class="pill am">in the iolin app</span></h3>
-              <p class="mnote" style="margin:0 0 6px">Available in the iolin app; in this browser demo the endpoint is shown, not running. The app serves an OpenAI-compatible API, so scripts, IDEs and other apps on this machine or your network can call your local model.</p>
+              <h3 class="sth">Serve to apps <span class="pill am">team host · talk to us</span></h3>
+              <p class="mnote" style="margin:0 0 6px">In this browser demo the endpoint is shown, not running. Serving your model to scripts, IDEs and other apps on your network is part of a team host set up with us.</p>
               <div class="row"><label style="color:var(--w-quiet)" for="srvHost">Host or IP</label><input id="srvHost" style="width:150px" spellcheck="false"><label style="color:var(--w-quiet)" for="srvPort">Port</label><input id="srvPort" type="number" min="1" max="65535" style="width:90px"><label class="ck"><input type="checkbox" id="srvKeyOn"> Require an API key</label></div>
               <div class="row"><code class="sbase" id="srvBase"></code><button class="wbtn" id="srvTest">Test connection</button><span class="mnote" id="srvRes" aria-live="polite"></span></div>
               <div class="sntabs" role="tablist" aria-label="Connect from" id="snTabs"></div>
@@ -672,9 +653,10 @@ body.full::before{display:none}
           </div>
 
           <div class="term">
-            <div class="ttabs"><button class="ttab on" data-t="term">Terminal</button><button class="ttab" data-t="out">Output</button><span style="flex:1"></span><span style="color:var(--w-dim);font-size:12px">type <span class="u-hl">help</span></span></div>
+            <div class="ttabs"><button class="ttab on" data-t="term">Terminal</button><button class="ttab" data-t="out">Output</button><button class="ttab tsplit on" id="tSplit" type="button" aria-pressed="true" title="Terminal and chat side by side">Split chat</button><span style="flex:1"></span><span style="color:var(--w-dim);font-size:12px">type <span class="u-hl">help</span></span></div>
             <div class="tbody" id="termPane"><div id="tlog"></div><div class="prompt"><span class="u-pj" id="pUser">you</span><span style="color:var(--w-dim)">$</span><input id="cmd" autocomplete="off" spellcheck="false" aria-label="terminal"></div></div>
             <div class="tbody" id="outPane"></div>
+            <aside class="tchat" id="tchat" aria-label="Chat with the demo agent"><div class="tc-h"><span class="dot"></span><b id="tcName">iolin</b><span id="tcMode">demo agent</span></div><div class="tc-log" id="tcLog" aria-live="polite"></div><form class="tc-in" id="tcForm"><input id="tcAsk" autocomplete="off" placeholder="Ask the agent… (same thread as Instruct)" aria-label="Ask the agent"><button class="wbtn pri" type="submit">Send</button></form></aside>
           </div>
         </section>
       </div>
@@ -686,13 +668,24 @@ body.full::before{display:none}
     </div>
   </div>
 
+  <div class="phead">
+    <p class="plabel">iolin</p>
+    <h1>Brilliant work.<br>On the record.</h1>
+    <p class="plede">Hand iolin your workload and watch it run, step by step. Every run leaves a signed receipt you keep and can check yourself, without us.</p>
+  </div>
+  <div class="ctas">
+    <button class="btn" id="startBtn">Start your session</button>
+    <button class="btn ghost" id="fullBtn">Open full screen</button>
+  </div>
+
+
   <div class="feats">
     <div class="feat"><small>01</small><h3>Shared terminal</h3><p>One session for you and your agents. Every command and reply stays in the history.</p></div>
-    <div class="feat"><small>02</small><h3>Sandbox</h3><p>Runs happen inside your browser on your own GPU. Nothing you type leaves the device.</p></div>
+    <div class="feat"><small>02</small><h3>Sandbox</h3><p>Runs happen inside your browser on your own GPU. Prompts and replies stay in this browser; model files download from Hugging Face.</p></div>
     <div class="feat"><small>03</small><h3>Sync and share</h3><p>Export your workspace and import it anywhere. Share a receipt; keep the conversation.</p></div>
     <div class="feat"><small>04</small><h3>Checked</h3><p>Every run gets a signed receipt. Edit one word and the check fails.</p></div>
   </div>
-  <p class="privacy"><b>Privacy, plainly.</b> This page is a demo: replies are pre-recorded and no model is downloaded. Sessions, settings and receipts stay in this browser. If you choose to run a real model here, its files download from Hugging Face the first time, which shows them your IP address. Small models make mistakes. A receipt proves this browser's key signed the record, not that the record is true. Want agents that work with your files, phone approvals or a team host? <a href="/contact.html">Talk to io threads</a>.</p>
+  <p class="privacy"><b>Privacy, plainly.</b> This page is a demo: replies are pre-recorded and no model is downloaded. Sessions, settings and receipts stay in this browser. If you choose to run a real model here, its files download from Hugging Face the first time, which shows them your IP address. Small models make mistakes. A receipt shows this browser's key signed the record, not that the record is true. Want agents that work with your files, phone approvals or a team host? <a href="/contact.html">Talk to io threads</a>.</p>
 
   <section class="app-sec loop" aria-labelledby="h-loop">
     <p class="kick"><span>How a run is checked</span><span>Try each step in the terminal</span></p>
@@ -705,7 +698,7 @@ body.full::before{display:none}
     </ol>
     <div class="keep">
       <h3>Yours to keep</h3>
-      <p><code>export</code> saves your sessions, receipts and the public key as one JSON file. To check a receipt without io threads, drop its signature field, write the rest as JSON with sorted keys, and verify it against the public key with any Ed25519 library (P-256 on browsers without Ed25519). No account, server or tool of ours is needed. A receipt proves the key signed the record, not that the answer is right.</p>
+      <p><code>export</code> saves your sessions, receipts and the public key as one JSON file. To check a receipt without io threads, drop its signature field, write the rest as JSON with sorted keys, and verify it against the public key with any Ed25519 library (P-256 on browsers without Ed25519). No account, server or tool of ours is needed. A receipt shows the key signed the record, not that the answer is right.</p>
     </div>
   </section>
   <section class="app-sec" aria-labelledby="h-app">
@@ -717,8 +710,8 @@ body.full::before{display:none}
     <div class="feats">
       <div class="feat"><small>01</small><h3>The issue, monthly.</h3><p>One real check, written up plainly, with a board read at the end.</p></div>
       <div class="feat"><small>02</small><h3>Your loop, live.</h3><p>Hosts, targets and rechecks from intraday to monthly, in one place.</p></div>
-      <div class="feat"><small>03</small><h3>The council, for you.</h3><p>Agents that report in your interest and check each other before anything reaches you.</p></div>
-      <div class="feat"><small>04</small><h3>Your credits, clear.</h3><p>What your membership includes this month, and extras when you need them.</p></div>
+      <div class="feat"><small>03</small><h3>Receipts you can check.</h3><p>Every run leaves a signed record you keep, and anyone can verify it offline, without us.</p></div>
+      <div class="feat"><small>04</small><h3>Your credits, clear.</h3><p>What your membership includes this month, in plain numbers.</p></div>
     </div>
   </section>
   <section class="app-sec issue" aria-labelledby="h-issue">
@@ -1002,10 +995,26 @@ async function cmdAgents(rest, raw) {
   const t0 = performance.now(); let r, d;
   try { r = await fetch(API_BASE + "/agents/scores", {method: "POST", headers: {"Content-Type": "application/json", Authorization: "Bearer " + iotKey}, body: JSON.stringify(body)}); d = await r.json().catch(() => ({})); }
   catch { return out('<span class="u-bad">unreachable</span> couldn\'t reach the iostem API'); }
-  if (r.status === 404) return out('<span class="u-am">not live yet</span> agent scores isn\'t in production yet · type <span class="u-hl">agents</span> for the sample');
+  if (r.status === 404) return out('<span class="u-bad">404</span> agent scores didn\'t answer at this address · type <span class="u-hl">agents</span> for the sample');
   if (!r.ok) return out(`<span class="u-bad">${r.status}</span> ${esc(d.error?.code || "")}: ${esc(d.error?.message || "")}`);
   checked.harness = d.verdict || null;   // Auth access shows ok only after a real PASS here
   renderArms(d, `POST /v1/agents/scores · ${Math.round(performance.now() - t0)} ms · ${esc(r.headers.get("X-RateLimit-Remaining") ?? "?")} calls left`);
+  checkApiReceipt(d);
+}
+/* Production receipts: pin the io threads key, never learn it from the server. */
+const PROD_KEY_ID = "d1f8f0d08e9124a1";
+async function checkApiReceipt(d) {
+  if (!d || !d.receipt) return out('<span class="u-am">no receipt</span> this answer carried no receipt');
+  try {
+    const k = await (await fetch(API_BASE + "/keys", {signal: AbortSignal.timeout(6000)})).json();
+    const key = (k.keys || []).find(x => x.key_id === PROD_KEY_ID);
+    if (k.signing !== "on" || !key) return out('<span class="u-bad">key</span> the pinned production key ' + PROD_KEY_ID + ' isn\'t served');
+    if (d.receipt.key_id !== PROD_KEY_ID) return out('<span class="u-bad">INVALID</span> signed by ' + esc(d.receipt.key_id) + ', not the io threads production key');
+    const ok = await verify(d.receipt, key.public_key);
+    const t = {...d.receipt, signed_at: "2000-01-01T00:00:00Z"}, bad = !(await verify(t, key.public_key));
+    out(ok ? `<span class="u-ok">VALID</span> receipt from the production key ${PROD_KEY_ID} · signed ${esc(d.receipt.signed_at || "")} · an edited copy ${bad ? "fails" : '<span class="u-bad">still passes</span>'}`
+           : '<span class="u-bad">INVALID</span> the receipt does not match the production key');
+  } catch { out('<span class="u-am">offline</span> couldn\'t fetch /v1/keys to check the receipt'); }
 }
 function renderArms(d, where) {
   const VC = {PASS: "u-ok", FAIL: "u-bad", ABSTAIN: "u-am"}, G = {PASS: "✓", FAIL: "✗", ABSTAIN: "?"};
@@ -1090,8 +1099,8 @@ async function fillModels() { const l = await modelList(); $("model").innerHTML 
 // Pre-recorded replies for the demo: picked by topic, streamed at reading pace. Nothing the visitor types is echoed back.
 const DEMO_REPLIES = [
   [/^recap/i, "• You tried iolin in the demo.\n• Replies were pre-recorded, so no model ran and nothing was downloaded.\n• Each answer still got a signed receipt you can verify, and editing one word makes the check fail.\n• Next: run iolin on your own hardware, or try a real model here with ?live=1."],
-  [/leave|privacy|private|device|data|send|upload|cloud/i, "Short answer: nothing you type leaves your device.\n\nIn iolin the model runs on hardware you control: this browser, your Mac, or a host your team owns. Prompts, replies and settings stay there. What you can share is the receipt: a signed record of which model ran, when, and what came out, so someone else can check it without seeing your data."],
-  [/receipt|proof|prove|verify|sign|record|tamper|check/i, "Every run gets a receipt: the model, the settings, a hash of the prompt and the reply, and the time, signed with a key that never leaves this device.\n\nTo check it, press Verify: the signature has to match the exact words. Change a single word and the check fails. A receipt proves this key signed the record; it doesn't prove the answer is right, which is why iolin keeps the history next to it."],
+  [/leave|privacy|private|device|data|send|upload|cloud/i, "Short answer: your prompts and replies stay in this browser; the model files download from Hugging Face the first time.\n\nIn iolin the model runs on hardware you control: this browser, your Mac, or a host your team owns. Prompts, replies and settings stay there. What you can share is the receipt: a signed record of which model ran, when, and what came out, so someone else can check it without seeing your data."],
+  [/receipt|proof|prove|verify|sign|record|tamper|check/i, "Every run gets a receipt: the model, the settings, a hash of the prompt and the reply, and the time, signed with a key that never leaves this device.\n\nTo check it, press Verify: the signature has to match the exact words. Change a single word and the check fails. A receipt shows this key signed the record; it doesn't show the answer is right, which is why iolin keeps the history next to it."],
   [/help|what can you|what do you|capab|use you|for me/i, "I can draft and edit text, summarise notes, explain code, compare options and keep a running history you can replay.\n\nWhat makes iolin different is where it runs and what it keeps: the model runs on hardware you control, and every answer comes with a signed record. Try asking about privacy, or press Verify on the receipt under Production."],
   [/model|gpu|download|size|fast|speed|run/i, "In the full app the model runs on your own hardware: a small model (about 0.6B parameters, roughly 335 MB) on a phone or laptop, larger ones on a Mac or a team host.\n\nThis page is the demo, so replies are pre-recorded and nothing is downloaded. To run a real model in this browser, open Setup and choose Run a real model."],
   [/price|cost|plan|pay|team|buy/i, "iolin is free in your browser, with Team and Private plans for organisations; the API plans start at Starter. The Join page has the current options. Teams can run it on a host they own, with shared sessions and the same signed records for every run."],
@@ -1136,7 +1145,7 @@ async function signRun(sess, messages, text, status, started, ms, model = loaded
     input_digest: await sha(canonical(messages)), output_digest: await sha(text), tool_events:[], action_receipts:[], status,
     timestamps:{started, finished, duration_ms: String(ms), chars_out: String(text.length)},
     evidence_status:{model_identity:"declared", output:"observed", tool_events:"none"},
-    limits:"Signed by a key held in this browser. Proves this browser's key signed this record, not that the events occurred.", key_id:signer.key_id, signed_at: iso() };
+    limits:"Signed by a key held in this browser. Shows this browser's key signed this record, not that the events occurred.", key_id:signer.key_id, signed_at: iso() };
   const r = {...body, signature: b64(await crypto.subtle.sign(signAlgo(signer.alg), signer.priv, enc.encode(canonical(body))))};
   await DB.set(run_id, r, "receipts"); receipts.push(r); verified[run_id] = await verify(r);
   return r;
@@ -1672,10 +1681,7 @@ function renderTemplates() { const box = $("tpls"); if (!box || !cur) return; bo
 // Leaderboards come from io threads' public benchmarks feed (Kaggle + Hugging Face, polled every 6 h); a small snapshot is the offline fallback.
 // Names are third-party text: always set with textContent, never as HTML.
 const BENCH_URL = "https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=100&sort=popular";
-const BENCH_SNAPSHOT = {live:false, polled:{huggingface:"2026-11-17"}, items:[
-  {source:"huggingface", name:"open-llm-leaderboard/open llm leaderboard", url:"https://huggingface.co/spaces/open-llm-leaderboard/open_llm_leaderboard", owner:"open-llm-leaderboard", tier:"lab", tags:["modality:text","eval:code","eval:math"], popularity:14164},
-  {source:"huggingface", name:"lmarena-ai/arena-leaderboard", url:"https://huggingface.co/spaces/lmarena-ai/arena-leaderboard", owner:"lmarena-ai", tier:"lab", tags:[], popularity:5039},
-  {source:"huggingface", name:"mteb/leaderboard", url:"https://huggingface.co/spaces/mteb/leaderboard", owner:"mteb", tier:"lab", tags:[], popularity:7779}]};
+const BENCH_SNAPSHOT = {"live":false,"polled":{"snapshot":"2026-11-28"},"total":1888,"items":[{"source":"huggingface","name":"open-llm-leaderboard/open llm leaderboard","url":"https://huggingface.co/spaces/open-llm-leaderboard/open_llm_leaderboard","owner":"open-llm-leaderboard","tier":"lab","tags":["huggingface","modality:text","submission:automatic","test:public","language:english","eval:code","eval:math"],"popularity":14173},{"source":"huggingface","name":"mteb/leaderboard","url":"https://huggingface.co/spaces/mteb/leaderboard","owner":"mteb","tier":"lab","tags":["huggingface"],"popularity":7794},{"source":"huggingface","name":"lmarena-ai/arena-leaderboard","url":"https://huggingface.co/spaces/lmarena-ai/arena-leaderboard","owner":"lmarena-ai","tier":"lab","tags":["huggingface"],"popularity":5046},{"source":"huggingface","name":"DontPlanToEnd/UGI-Leaderboard","url":"https://huggingface.co/spaces/DontPlanToEnd/UGI-Leaderboard","owner":"DontPlanToEnd","tier":"community","tags":["huggingface","submission:manual","test:private","modality:text","eval:generation","eval:safety","eval:math","language:English"],"popularity":2242},{"source":"huggingface","name":"hf-audio/open asr leaderboard","url":"https://huggingface.co/spaces/hf-audio/open_asr_leaderboard","owner":"hf-audio","tier":"lab","tags":["huggingface"],"popularity":1566},{"source":"kaggle","name":"Enterprise Ops","url":"https://www.kaggle.com/benchmarks/ibm-research/enterprise-ops","owner":"ibm-research","tier":"lab","tags":["kaggle","org:ibm-research"],"popularity":429},{"source":"kaggle","name":"Chess Suite","url":"https://www.kaggle.com/benchmarks/kaggle/chess-suite","owner":"kaggle","tier":"lab","tags":["kaggle","org:kaggle"],"popularity":330}]};
 let bench = null, benchP = null, mSel = null; const hfStats = {};
 function loadBench() { if (bench) return Promise.resolve(bench); if (benchP) return benchP;
   return benchP = (async () => {
@@ -1854,12 +1860,26 @@ const BSRC = {huggingface:"Hugging Face", kaggle:"Kaggle"};
 const famRe = f => new RegExp("(^|[^a-z])" + f.replace(/[^a-z0-9]/g, ""), "i");
 function benchModels(i) { const hay = i.name + " " + i.owner; return CURATED.filter(m => { const f = (META[m[0]] || {}).family; return f && famRe(f).test(hay); }); }
 function fillSel(sel, opts, label) { const v = sel.value; sel.textContent = ""; sel.appendChild(new Option(label, "")); opts.forEach(([k, n]) => sel.appendChild(new Option(n, k))); sel.value = opts.some(o => o[0] === v) ? v : ""; }
+/* Search the whole feed on the server when a search or filter is set (the cache only holds the top 100). */
+let benchQ = null, benchQT = 0;
+function benchSearch(key, q, src, tr, tk) { clearTimeout(benchQT); benchQT = setTimeout(async () => {
+  const u = new URL(BENCH_URL); if (q) u.searchParams.set("q", q.replace(/[^a-z0-9 ._-]/gi, " ").slice(0, 80));
+  if (src) u.searchParams.set("source", src); if (tr) u.searchParams.set("tier", tr); if (tk) u.searchParams.set("tag", tk);
+  try { const r = await fetch(u, {signal: AbortSignal.timeout(6000)}); if (!r.ok) throw new Error(r.status); const j = await r.json();
+    const items = (j.items || []).filter(i => /^https:\/\//.test(String(i.url || ""))).map(i => ({source:String(i.source || ""), name:String(i.name || "").slice(0, 120),
+      url:String(i.url), owner:String(i.owner || ""), tier:String(i.tier || ""), tags:(i.tags || []).map(String).slice(0, 12), popularity:Number(i.popularity) || 0}));
+    benchQ = {key, items, total: Number(j.total) || items.length};
+  } catch { benchQ = {key, items: null, total: 0}; }   // failed: remember it so we don't retry in a loop; the cached list stays
+  renderBench(); }, 300); }
 function renderBench() { const body = $("bBody"); if (!body) return; const fk = keepFocus(body), b = bench || BENCH_SNAPSHOT, items = b.items || [];
-  fillSel($("bSrc"), [...new Set(items.map(i => i.source))].filter(Boolean).map(k => [k, BSRC[k] || k]), "All sources");
-  fillSel($("bTier"), [...new Set(items.map(i => i.tier))].filter(Boolean).map(k => [k, k]), "All tiers");
+  fillSel($("bSrc"), [...new Set(["huggingface", "kaggle", ...items.map(i => i.source)])].filter(Boolean).map(k => [k, BSRC[k] || k]), "All sources");
+  fillSel($("bTier"), [...new Set(["lab", "community", "new", ...items.map(i => i.tier)])].filter(Boolean).map(k => [k, k]), "All tiers");
   fillSel($("bTask"), [...new Set(items.flatMap(i => i.tags.filter(t => t.startsWith("eval:"))))].sort().map(k => [k, k.slice(5)]), "All tasks");
   const q = ($("bQ").value || "").trim().toLowerCase(), src = $("bSrc").value, tr = $("bTier").value, tk = $("bTask").value;
-  const l = items.filter(i => (!q || (i.name + " " + i.owner).toLowerCase().includes(q)) && (!src || i.source === src) && (!tr || i.tier === tr) && (!tk || i.tags.includes(tk)))
+  const key = JSON.stringify([q, src, tr, tk]), any = q || src || tr || tk;
+  if (any && (!benchQ || benchQ.key !== key)) benchSearch(key, q, src, tr, tk);
+  const hit = any && benchQ && benchQ.key === key && benchQ.items, pool = hit ? benchQ.items : items;
+  const l = pool.filter(i => (!q || (i.name + " " + i.owner).toLowerCase().includes(q)) && (!src || i.source === src) && (!tr || i.tier === tr) && (!tk || i.tags.includes(tk)))
     .sort((a, c) => (c.popularity || 0) - (a.popularity || 0));
   body.textContent = "";
   l.forEach((i, n) => { const r = el("tr"); r.append(el("td", "rk", String(n + 1)));
@@ -1874,7 +1894,9 @@ function renderBench() { const body = $("bBody"); if (!body) return; const fk = 
       const lw = el("div", "lib"); lw.append(el("span", "mnote", "in the library "), c); nm.append(lw); }
     body.append(r); });
   if (!l.length) { const r = el("tr"), d = el("td", "mnote", "No leaderboard matches. Clear the search or a filter."); d.colSpan = 5; r.append(d); body.append(r); }
-  $("bMeta").textContent = `${l.length} of ${items.length} shown`;
+  const failed = any && benchQ && benchQ.key === key && !benchQ.items;
+  $("bMeta").textContent = hit ? `${l.length} of ${benchQ.total.toLocaleString()} matching · ${(b.total || items.length).toLocaleString()} listed`
+    : `${l.length} of ${(b.total || items.length).toLocaleString()} listed${failed ? " · couldn't reach the full feed, showing the saved list" : any ? " · searching the full feed…" : " · top " + items.length + " by popularity"}`;
   fk(); }
 
 /* model configs: per model, saved with the settings */
@@ -2020,9 +2042,9 @@ function renderMarket() { const box = $("mkt"); if (!box) return; const fk = kee
 /* iostem API + MCP docs (endpoints and tools as documented on /api.html) */
 const API_BASE = "https://api.io-threads.com/functions/v1/iot/v1", MCP_URL = API_BASE + "/mcp";
 const API_EP = [["GET", "/v1", "no", "Lists the endpoints"], ["GET", "/v1/health", "no", "Is the API up"], ["GET", "/v1/plans", "no", "Plans and their call limits"], ["GET", "/v1/checks", "no", "The checks you can run"],
-  ["GET", "/v1/me", "yes", "Your key, plan and usage"], ["GET", "/v1/benchmarks", "no", "Open leaderboards from Kaggle and Hugging Face; q, source, tier, tag, sort (popular or recent), limit (up to 100), offset"],
+  ["GET", "/v1/me", "yes", "Your key, plan and usage"], ["GET", "/v1/keys", "no", "The production signing key: pin its key_id to check receipts offline"], ["GET", "/v1/benchmarks", "no", "Open leaderboards from Kaggle and Hugging Face; q, source, tier, tag, sort (popular or recent), limit (up to 100), offset"],
   ["POST", "/v1/mcp", "per tool", "The MCP feed (Streamable HTTP)"], ["POST", "/v1/pretrain/checks", "yes", "Before training: leakage, duplicates, labels, coverage, personal data"],
-  ["POST", "/v1/intratrain/checkpoints", "yes", "During training: a checkpoint against its history"], ["POST", "/v1/forwardtrain/gates", "yes", "Before release: go/no-go against written thresholds"]];
+  ["POST", "/v1/intratrain/checkpoints", "yes", "During training: a checkpoint against its history"], ["POST", "/v1/forwardtrain/gates", "yes", "Before release: go/no-go against written thresholds"], ["POST", "/v1/agents/scores", "yes", "Agent setups: a success floor, chance of being best, a rule-breach gate"]];
 const MCP_TOOLS = [["iot_plans", "/v1/plans", "no", "Plans and limits"], ["iot_me", "/v1/me", "yes", "Your key, plan and usage"], ["iot_benchmarks", "/v1/benchmarks", "no", "Find benchmarks and leaderboards"],
   ["iot_pretrain_checks", "/v1/pretrain/checks", "yes", "Data checks before training"], ["iot_intratrain_checkpoint", "/v1/intratrain/checkpoints", "yes", "Is training still improving"],
   ["iot_forwardtrain_gates", "/v1/forwardtrain/gates", "yes", "Release go/no-go"]];
@@ -2107,7 +2129,7 @@ async function tour(n) {
   if (innerWidth < 900 && !document.body.classList.contains("full")) { document.body.classList.add("full"); fit(); }
   const skip = `<button class="skip" id="tSkip">Skip tour</button>`;
   const bind = () => { const k = $("tSkip"); if (k) k.onclick = () => { endTour(true); out("tour skipped · type <span class=\"u-hl\">tour</span> to replay"); }; };
-  if (n === 0) { hl(null); coach(1, `<h4>Welcome to iolin${S.name ? ", " + esc(S.name) : ""}.</h4><p>${DEMO && !LIVE ? "A private AI that runs on hardware you control. This demo walks the whole flow in two minutes, with proof of every answer." : "A private AI that runs on this device. Two minutes and you'll have your own model running, with proof of every answer."}</p>
+  if (n === 0) { hl(null); coach(1, `<h4>Welcome to iolin${S.name ? ", " + esc(S.name) : ""}.</h4><p>${DEMO && !LIVE ? "A private AI that runs on hardware you control. This demo walks the whole flow in two minutes, with a signed receipt for every answer." : "A private AI that runs on this device. Two minutes and you'll have your own model running, with a signed receipt for every answer."}</p>
       <div class="row"><input id="tName" placeholder="What should we call you?" value="${esc(S.name)}"><button class="wbtn pri" id="tGo">Start</button>${skip}</div>`);
     bind(); $("tName").onkeydown = e => { if (e.key === "Enter") $("tGo").click(); };
     $("tGo").onclick = async () => { const v = $("tName").value.trim(); if (v) { S.name = v; await save(); renderAll(); } tour(1); }; return; }
@@ -2137,7 +2159,7 @@ async function tour(n) {
       <div class="row"><input id="tQ" value="${esc(qq)}"><button class="wbtn pri" id="tAsk">Ask</button>${skip}</div>`); bind();
     $("tQ").onkeydown = e => { if (e.key === "Enter") $("tAsk").click(); };
     $("tAsk").onclick = async () => { const v = $("tQ").value.trim() || qq; $("tAsk").disabled = true; echo("ask " + v); await ask(v, "term"); if (tourStep === 3) tour(4); }; return; }
-  if (n === 4) { hl("vers"); coach(4, `<h4>Check the proof.</h4><p>That answer got a signed receipt (left, under Production). Verify it, then edit one word and watch the check fail.</p>
+  if (n === 4) { hl("vers"); coach(4, `<h4>Check the receipt.</h4><p>That answer got a signed receipt (left, under Production). Verify it, then edit one word and watch the check fail.</p>
       <div class="row"><button class="wbtn pri" id="tVer">Verify</button><button class="wbtn" id="tTam" disabled>Edit one word</button>${skip}</div>`); bind();
     $("tVer").onclick = async () => { await run("verify"); $("tTam").disabled = false; $("tVer").textContent = "Verified ✓"; };
     $("tTam").onclick = async () => { await run("tamper"); setTimeout(() => tourStep === 4 && tour(5), 1600); }; return; }
@@ -2217,5 +2239,21 @@ async function tour(n) {
   window.__iolin = {ready:true, tourStep:() => tourStep, run, signer:() => ({alg:signer.alg, pub_b64:signer.pub_b64}), last:() => receipts.at(-1)};
 })();
 </script>
-</body>
+<script id="term-split-js">document.addEventListener("DOMContentLoaded",function(){
+/* Mirror the Instruct conversation into the terminal-side chat and send from it through the same composer. */
+var term=document.querySelector(".term"),log=document.getElementById("tcLog"),chat=document.getElementById("chat"),form=document.getElementById("tcForm"),
+    inp=document.getElementById("tcAsk"),ask=document.getElementById("ask"),send=document.getElementById("sendBtn"),btn=document.getElementById("tSplit"),
+    mode=document.getElementById("tcMode"),demo=document.getElementById("demoTag"),name=document.getElementById("tModel");
+if(!term||!log||!chat||!form)return;
+var on=true;try{on=localStorage.getItem("iolin-split")!=="0"}catch(e){}
+function setOn(v){on=v;term.classList.toggle("split",on);btn.classList.toggle("on",on);btn.setAttribute("aria-pressed",String(on));try{localStorage.setItem("iolin-split",on?"1":"0")}catch(e){}}
+btn.addEventListener("click",function(){setOn(!on)});setOn(on);
+function sync(){log.textContent="";var kids=chat.children;if(!kids.length){var e=document.createElement("p");e.className="tc-empty";e.textContent="No messages yet. Ask something here or in Instruct.";log.appendChild(e)}
+  for(var i=0;i<kids.length;i++){var c=kids[i].cloneNode(true);c.removeAttribute("id");[].forEach.call(c.querySelectorAll("[id]"),function(x){x.removeAttribute("id")});log.appendChild(c)}
+  log.scrollTop=log.scrollHeight;
+  var mt=(name&&name.textContent)||"";if(mode)mode.textContent=/demo/i.test(mt)||(demo&&demo.style.display!=="none")?"demo agent · pre-recorded replies":"agent";
+  var nm=document.getElementById("tcName");if(nm&&name)nm.textContent=name.textContent&&name.textContent!=="no model"?name.textContent:"iolin"}
+new MutationObserver(sync).observe(chat,{childList:true,subtree:true,characterData:true});sync();
+form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||"").trim();if(!v||!ask||!send)return;ask.value=v;ask.dispatchEvent(new Event("input",{bubbles:true}));send.click();inp.value=""});
+});</script></body>
 </html>
