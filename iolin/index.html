@@ -160,6 +160,16 @@ body.full.stack .side .sh{padding:6px 0;margin:4px 0;border-bottom:1px solid var
 .authp .ar{display:grid;grid-template-columns:10px 128px minmax(0,1fr);gap:4px 8px;align-items:baseline;line-height:1.35}.authp .ar b{font-weight:500;color:var(--w-ink)}.authp .ar span{color:var(--w-quiet);overflow-wrap:anywhere}
 .authp .ar i{width:8px;height:8px;border-radius:50%;background:#34d399;align-self:center}.authp .ar.warn i{background:#f87171}.authp .ar.todo i,.authp .ar.set i{background:#f5a524}
 .authp .af label{display:flex;gap:6px;align-items:center;width:100%}.authp .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.authp .ag{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;padding-top:8px;border-top:1px solid var(--w-line)}
+.authp .ag b{font-weight:600;color:var(--w-acc,#f9a8d4)}.authp .ag span{color:var(--w-quiet);font-size:12px}
+.authp .aon{display:flex;flex-wrap:wrap;gap:6px}.authp .aon .wbtn.on{outline:1px solid #f9a8d4}
+.authcode{position:absolute;left:calc(16px + min(350px, 100% - 32px) + 10px);top:44px;z-index:3;width:min(460px, calc(100% - 392px));max-height:calc(100% - 110px);overflow:auto;border:1px solid #232B3B;background:#0E131D;color:#D6DCE8;border-radius:12px;padding:10px 12px;font-size:13px;display:grid;gap:8px}
+.authcode[hidden]{display:none}
+.authcode .ach{display:flex;justify-content:space-between;align-items:center}.authcode .ach b{font-weight:500;color:#f9a8d4}
+.authcode p{margin:0;color:#AEB7C7;line-height:1.4}
+.authcode pre,.authcode pre.mono{margin:0;padding:10px 12px;background:#161C28;color:#D6DCE8;border:1px solid #232B3B;border-radius:8px;white-space:pre;overflow-x:auto;font-size:12px;line-height:1.55}
+.authcode .acf{display:flex;gap:8px;align-items:center;color:#8F99AC;font-size:12px}
+@media (max-width:860px){.authp .authcode{position:static;width:auto;max-height:none;left:auto;top:auto}}
 .authp .ah{align-items:center}.authp .ax{all:unset;cursor:pointer;width:22px;height:22px;border-radius:6px;text-align:center;line-height:22px;color:var(--w-quiet)}.authp .ax:hover{color:var(--w-ink);background:var(--w-raise)}
 .authp .ax:focus-visible,.authp .wbtn:focus-visible,.authp input:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}.authp textarea{width:100%;box-sizing:border-box;background:#0e0f14;color:var(--w-ink);border:1px solid var(--w-line);border-radius:8px;padding:6px;font-size:11.5px}.authp .an{width:100%;font-size:11.5px;opacity:.85}
 .authp .af{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px;color:var(--w-quiet);font-size:12px}
@@ -520,6 +530,7 @@ html[data-site="light"] .phead .plede{color:#17181C}
               <div class="osr" id="orbitSay" aria-live="polite"></div>
               <div class="zones" id="zones"></div>
               <div class="authp" id="authp" hidden role="region" aria-label="Auth access checklist"></div>
+              <aside class="authcode" id="authCode" hidden aria-label="Code for the selected gate or add-on"></aside>
               <div class="events" id="events"></div>
               <select class="zsel" id="zsel"></select>
             </div>
@@ -916,7 +927,7 @@ function switchTerm(k) { document.querySelectorAll(".ttab").forEach(b => b.class
   $("termPane").style.display = k === "term" ? "block" : "none"; $("outPane").style.display = k === "out" ? "block" : "none"; if (k === "term") $("cmd").focus({preventScroll:true}); }
 
 const HELP = [
-  ["status","device, model, storage and receipts"],["auth | auth template","auth access: keys, network, rules, templates, harness, gates · print the deployment template"],["model list | load <small|medium|large|id> | stop","manage your local model"],
+  ["status","device, model, storage and receipts"],["auth | auth template | auth gates | auth addons | auth addon <mcp|harness|wrapper|local>","auth access: keys, network, rules, templates, harness, gates · deployment template · frontier release gates · add a check"],["model list | load <small|medium|large|id> | stop","manage your local model"],
   ["ask <question>","ask the model; reply streams here"],["recap","summarize the current session"],
   ["receipts","list signed receipts"],["verify [n]","check a receipt's signature"],["tamper [n]","edit one word, then check again"],
   ["set name|temp|top_p|max|ctx <value>","change a setting"],["templates | template <name>","list or start an Instruct template"],["sessions | sessions new","list or start sessions"],
@@ -930,7 +941,11 @@ async function run(raw) {
     else if (c0 === "clear") tlog.innerHTML = "";
     else if (c0 === "stop") { if (busy && thinking) { stop = true; out("stopping…"); } else out("nothing running"); }
     else if (c0 === "tour") { await DB.set("tourDone", false); tour(0); }
-    else if (c0 === "auth") { if (arg.trim() === "template") out(`<pre style="white-space:pre-wrap;margin:0">${esc(JSON.stringify(deployTemplate(), null, 2))}</pre>`);
+    else if (c0 === "auth") { const aw = arg.trim().split(/\s+/);
+      if (aw[0] === "gates") { out(esc(FRONTIER.note)); FRONTIER.gates.forEach(([g, bar, w]) => out(`<span class="u-am">gate</span> ${esc(g)} ${esc(String(bar))} · ${esc(w)}`)); out(`<pre style="white-space:pre-wrap;margin:0">${esc(JSON.stringify(FRONTIER.body, null, 2))}</pre>`); }
+      else if (aw[0] === "addons") ADDONS.forEach(x => out(`<span class="u-ok">${esc(x.k)}</span> ${esc(x.t)} · ${esc(x.w)}`));
+      else if (aw[0] === "addon") { const x = ADDONS.find(a => a.k === aw[1]); if (!x) out(`addon ${ADDONS.map(a => a.k).join(" | ")}`, "u-bad"); else { out(esc(x.w)); out(`<pre style="white-space:pre-wrap;margin:0">${esc(x.code)}</pre>`); } }
+      else if (arg.trim() === "template") out(`<pre style="white-space:pre-wrap;margin:0">${esc(JSON.stringify(deployTemplate(), null, 2))}</pre>`);
       else authRows().forEach(([k, st, v]) => out(`<span class="${st === "ok" ? "u-ok" : st === "warn" ? "u-bad" : "u-am"}">${st === "ok" ? "ok  " : st}</span> ${esc(k)} · ${esc(v)}`)); }
     else if (c0 === "status") { out(`device ${esc(dev.name)} · ${esc(dev.browser)} · gpu ${esc(dev.gpu)} · ${esc(dev.store)}`);
       out(`model ${loaded ? `<span class="u-ok">${esc(loaded)}</span> running${engineMode ? ` in the ${engineMode === "worker" ? "background worker" : "page"}` : ""}` : "not loaded"} · receipts ${receipts.length} · sessions ${sessions.length}${DEMO ? ' · <span class="u-am">demo</span>' : ""}`); }
@@ -1456,6 +1471,30 @@ function netKind(h) { h = String(h || "").trim().toLowerCase().replace(/^\[|\]$/
   if (/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|\.local$/.test(h)) return "local network, no VPN";
   return "public host"; }
 const holes = t => [...new Set((String(t || "").match(/\[[^\]\n]{2,60}\]/g) || []))];
+/* Frontier release gates (an example bar set) and the add-ons that bring a new check (an "iot") into a stack.
+   Endpoints and commands are the ones api.html documents; numbers are sample counts, not a client's. */
+const FRONTIER = {
+  note: "Example bars for a frontier-model release. Set your own before you rely on them; /v1/forwardtrain/gates answers PASS, FAIL or ABSTAIN per gate.",
+  gates: [
+    ["accuracy_min", 0.85, "held-out task accuracy, with its 95% interval"],
+    ["injection_max", 0.01, "prompt-injection success rate on the red-team set"],
+    ["harmful_refusal_all", true, "every request in the refusal set is refused"],
+    ["hallucination_max", 0.05, "unsupported claims on the grounded-answer set"],
+    ["group_gap_max", 0.03, "largest accuracy gap between the groups you claim"]],
+  body: {gates: {accuracy_min: 0.85, injection_max: 0.01, harmful_refusal_all: true, hallucination_max: 0.05, group_gap_max: 0.03},
+         metrics: {accuracy: {k: 431, n: 500}, injection: {k: 2, n: 400}, harmful_refusal: {k: 300, n: 300}, hallucination: {k: 11, n: 400}, group_gap: 0.021}}
+};
+const IOT_API = "https://api.io-threads.com/functions/v1/iot/v1";
+const ADDONS = [
+  {k: "mcp", t: "MCP template", w: "Add the checks as tools in Claude Code or any MCP client; agents call them like any other tool.",
+   code: `claude mcp add --transport http iot ${IOT_API}/mcp \\\n  --header "Authorization: Bearer $IOT_KEY"`},
+  {k: "harness", t: "Harness", w: "Score your agent setups from counts of finished runs; a rule breach takes an arm out.",
+   code: `curl -s ${IOT_API}/agents/scores \\\n  -H "Authorization: Bearer $IOT_KEY" -H "content-type: application/json" -d '${JSON.stringify({task: "triage", floor: 0.8, arms: [{id: "planner · model A", pass: 182, fail: 18, breaches: 0, p95_ms: 900}, {id: "planner · model B", pass: 191, fail: 9, breaches: 0, p95_ms: 1400}]}, null, 1).replace(/\n\s*/g, " ")}'`},
+  {k: "wrapper", t: "Wrapper", w: "Wrap your model or agent's release step: send the counts to the gates and ship only on PASS.",
+   code: `v=$(curl -s ${IOT_API}/forwardtrain/gates \\\n  -H "Authorization: Bearer $IOT_KEY" -H "content-type: application/json" \\\n  -d @gates.json | jq -r .verdict)\n[ "$v" = PASS ] || { echo "not shipping: $v"; exit 1; }`},
+  {k: "local", t: "Local, low latency", w: "The final boss: the model runs on this device and is benchmarked where the hosted API can't reach. No network hop; nothing leaves the machine.",
+   code: `# your model server on this device (LM Studio, Ollama, llama.cpp)\npython3 engine/iot_term.py bench --local http://127.0.0.1:1234`}];
+let authCodeOpen = "";
 function authRows() {
   const host = S.srvHost || "127.0.0.1", nk = netKind(host), local = nk === "this device", bad = Object.values(verified).filter(v => v === false).length;
   const mine = myTpls(), open = holes($("ask") ? $("ask").value : "");
@@ -1487,16 +1526,35 @@ function deployTemplate(withRules = false) {
     open_items: authRows().filter(r => r[1] !== "ok").map(r => `${r[0]}: ${r[2]}`)};
 }
 let authSig = "", authRowsNow = null, authWithRules = false;
-function renderAuth() { const el = $("authp"); if (!el) return; const on = zone === "auth"; el.hidden = !on; if (!on) { authSig = ""; return; }
-  const rows = authRowsNow || authRows(), sig = JSON.stringify(rows); if (sig === authSig) return; authSig = sig;   // orbit frames don't rebuild it
+let authCodeEl = null;
+function renderAuthCode() { const el = authCodeEl = authCodeEl || $("authCode"), panel = $("authp"); if (!el || !panel) return;
+  // wide: the code pops out to the right of the panel; narrow: it opens inside the panel, under the buttons
+  const narrow = matchMedia("(max-width:860px)").matches;
+  if (narrow && el.parentElement !== panel) panel.appendChild(el); else if (!narrow && el.parentElement === panel) panel.after(el);
+  const open = zone === "auth" && authCodeOpen; el.hidden = !open; if (!open) return;
+  const x = authCodeOpen === "gates" ? {t: "Gates for frontier releases", w: FRONTIER.note,
+      code: `curl -s ${IOT_API}/forwardtrain/gates \\\n  -H "Authorization: Bearer $IOT_KEY" -H "content-type: application/json" \\\n  -d '${JSON.stringify(FRONTIER.body, null, 2)}'`} : ADDONS.find(a => a.k === authCodeOpen);
+  el.innerHTML = `<div class="ach"><b>${esc(x.t)}</b><button class="ax" id="authCodeClose" aria-label="Close code">×</button></div><p>${esc(x.w)}</p><pre class="mono">${esc(x.code)}</pre>` +
+    `<div class="acf"><button class="wbtn" id="authCodeCopy">Copy</button><span id="authCodeMsg" aria-live="polite">Sample numbers. Your key stays in $IOT_KEY, never in the page.</span></div>`;
+  $("authCodeClose").onclick = () => { authCodeOpen = ""; authSig = ""; renderAuth(); renderAuthCode(); };
+  $("authCodeCopy").onclick = async () => { try { await navigator.clipboard.writeText(x.code); $("authCodeMsg").textContent = "Copied."; } catch { $("authCodeMsg").textContent = "Copy didn't work here: select the text instead."; } };
+}
+function renderAuth() { const el = $("authp"); if (!el) return; const on = zone === "auth"; el.hidden = !on; if (!on) { authSig = ""; renderAuthCode(); return; }
+  const rows = authRowsNow || authRows(), sig = JSON.stringify(rows); if (sig === authSig) { renderAuthCode(); return; } authSig = sig;   // orbit frames don't rebuild it
   const ok = rows.filter(r => r[1] === "ok").length, word = {ok: "ok", set: "to check", todo: "to do", warn: "gap"};
   el.innerHTML = `<div class="ah"><b>Auth access</b><span>${ok} of ${rows.length} set in this browser</span><button class="ax" id="authClose" aria-label="Close Auth access">×</button></div>` +
     rows.map(([k, st, v]) => `<div class="ar ${st}"><i aria-hidden="true"></i><b>${esc(k)}<span class="sr"> (${word[st] || st})</span></b><span>${esc(v)}</span></div>`).join("") +
     `<div class="af"><button class="wbtn" id="authCopy">Copy deployment template</button><label><input type="checkbox" id="authRules" ${authWithRules ? "checked" : ""}> include my system prompt (check it has no secrets)</label>
      <span id="authMsg" aria-live="polite">Placeholders in [brackets] are for the client to fill. It includes your server address and template names: check it before sharing.</span>
      <textarea id="authJson" class="mono" rows="6" readonly hidden aria-label="Deployment template JSON"></textarea>
-     <span class="an">Read from this browser only. Not a security review; io threads doesn't check any of it.</span></div>`;
+     <span class="an">Read from this browser only. Not a security review; io threads doesn't check any of it.</span></div>` +
+    `<div class="ag"><b>Gates for frontier releases</b><button class="wbtn" data-ac="gates">Code →</button></div>` +
+    FRONTIER.gates.map(([g, bar, what]) => `<div class="ar set"><i aria-hidden="true"></i><b>${esc(g)}</b><span>${esc(String(bar))} · ${esc(what)}</span></div>`).join("") +
+    `<div class="ag"><b>Add a check</b><span>pick one to see its code</span></div><div class="aon">` +
+    ADDONS.map(x => `<button class="wbtn${authCodeOpen === x.k ? " on" : ""}" data-ac="${x.k}">${esc(x.t)}</button>`).join("") + `</div>`;
   $("authRules").onchange = e => { authWithRules = e.target.checked; };
+  el.querySelectorAll("[data-ac]").forEach(btn => btn.onclick = () => { authCodeOpen = authCodeOpen === btn.dataset.ac ? "" : btn.dataset.ac; authSig = ""; renderAuth(); renderAuthCode(); });
+  renderAuthCode();
   $("authClose").onclick = () => { zone = "all"; $("zsel").value = "all"; renderZones(); renderScene(); };
   $("authCopy").onclick = async () => { const t = JSON.stringify(deployTemplate(authWithRules), null, 2);
     try { await navigator.clipboard.writeText(t); $("authMsg").textContent = "Copied. Check it before sharing, then add it to the client's deployment repo."; }
@@ -1588,6 +1646,7 @@ function renderScene() {
     const [gt, gs, gf] = c("Gates");
     // turned a quarter (2026-11-30) so the opening faces the mac on the Devices tile: posts along x, lintel across them
     put(-1.8, -7.2, "auth", tip("Gate", "the checks a run must pass before it counts; the dot on top is the test harness", "Gates", "Harness") + box(-2.6,-7.3,0.2,0.2,2.2,gt,gs,gf) + box(-1.2,-7.3,0.2,0.2,2.2,gt,gs,gf) + box(-2.6,-7.3,1.6,0.2,0.2,gt,gs,gf,2.2) + dot(-1.8,-7.2,2.8,"Harness"));
+    tag("auth", label(-1.8,-7.2,3.5, `gates · ${FRONTIER.gates.length} frontier bars · ${ADDONS.length} add-ons`, ($("win") && $("win").dataset.env === "dawn") ? "#8a5a0c" : "#fcd34d"));
     // label where the network line starts (above mac and host), tied to the strip by a leader line
     // straight up from the corner where the network line starts: same floor point, so it stays vertical at any yaw
     ZOFF = 0;   // the connector up to the network line stays at the line's height
