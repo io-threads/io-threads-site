@@ -439,7 +439,8 @@ body.full::before{display:none}
 .phead .plede{margin:0;max-width:680px;font:300 21.25px/34px "Source Serif 4",Georgia,"Times New Roman",serif;color:#2B2118}.app-sec>h2{letter-spacing:-.025em}
 .site>h1 b,.site>h1 strong,.app-sec>h2 b,.app-sec>h2 strong{font-weight:500}
 </style>
-<style id="ide-first">.phead{margin-top:var(--sp6,32px)}</style><style id="term-split">/* Terminal | chat split (2026-11-28): the demo agent's chat beside the terminal; one thread with Instruct. */.term.split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.term .ttabs{grid-column:1/-1}.term>.tbody{grid-column:1}.term .tchat{display:none}.term.split .tchat{display:grid;grid-column:2;grid-row:2;grid-template-rows:auto 1fr auto;min-height:0;border-left:1px solid #23262f;background:#0d0e12}.tchat .tc-h{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #23262f;font:12px/1.2 var(--mono);color:#8a90a0}.tchat .tc-h b{color:#dfe2e8;font-weight:600}.tchat .tc-h .dot{width:7px;height:7px;border-radius:50%;background:#34d399}.tchat .tc-log{overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font:13px/1.5 var(--sans,system-ui);color:#cfd3dc}.tchat .tc-log>*{max-width:100%;margin:0}.tchat .tc-log .tc-empty{color:#6f7686;font:12px/1.5 var(--mono)}.tchat .tc-in{display:flex;gap:6px;padding:8px;border-top:1px solid #23262f}.tchat .tc-in input{flex:1;min-width:0;background:#15171d;border:1px solid #2a2e38;border-radius:6px;color:#e8eaf0;padding:7px 9px;font:13px var(--mono)}.term .ttab.tsplit{margin-left:6px;border:1px solid #2a2e38}.term .ttab.tsplit:not(.on){opacity:.7}.tchat .bub{max-width:92%;padding:8px 10px;border-radius:10px;font:13px/1.5 var(--sans,system-ui);color:#e8eaf0!important}.tchat .bub.u{align-self:flex-end;background:#2b2f3a!important;border:0}.tchat .bub.a{align-self:flex-start;background:#181b22!important;border:1px solid #2a2e38!important}.tchat .bub *{color:inherit}.tchat .bub small{color:#8a90a0!important}@media (max-width:900px){.term.split{grid-template-columns:minmax(0,1fr)}.term.split .tchat{display:none}.term .ttab.tsplit{display:none}}</style></head>
+<style id="ide-first">.phead{margin-top:var(--sp6,32px)}</style><style id="term-split">/* Terminal | chat split (2026-11-28): the demo agent's chat beside the terminal; one thread with Instruct. */.term.split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.term .ttabs{grid-column:1/-1}.term>.tbody{grid-column:1}.term .tchat{display:none}.term.split .tchat{display:grid;grid-column:2;grid-row:2;grid-template-rows:auto 1fr auto;min-height:0;border-left:1px solid #23262f;background:#0d0e12}.tchat .tc-h{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #23262f;font:12px/1.2 var(--mono);color:#8a90a0}.tchat .tc-h b{color:#dfe2e8;font-weight:600}.tchat .tc-h .dot{width:7px;height:7px;border-radius:50%;background:#34d399}.tchat .tc-log{overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font:13px/1.5 var(--sans,system-ui);color:#cfd3dc}.tchat .tc-log>*{max-width:100%;margin:0}.tchat .tc-log .tc-empty{color:#6f7686;font:12px/1.5 var(--mono)}.tchat .tc-in{display:flex;gap:6px;padding:8px;border-top:1px solid #23262f}.tchat .tc-in input{flex:1;min-width:0;background:#15171d;border:1px solid #2a2e38;border-radius:6px;color:#e8eaf0;padding:7px 9px;font:13px var(--mono)}.term .ttab.tsplit{margin-left:6px;border:1px solid #2a2e38}.term .ttab.tsplit:not(.on){opacity:.7}.tchat .bub{max-width:92%;padding:8px 10px;border-radius:10px;font:13px/1.5 var(--sans,system-ui);color:#e8eaf0!important}.tchat .bub.u{align-self:flex-end;background:#2b2f3a!important;border:0}.tchat .bub.a{align-self:flex-start;background:#181b22!important;border:1px solid #2a2e38!important}.tchat .bub *{color:inherit}.tchat .bub small{color:#8a90a0!important}@media (max-width:900px){.term.split{grid-template-columns:minmax(0,1fr)}.term.split .tchat{display:none}.term .ttab.tsplit{display:none}}</style><style id="devbtn-css">#scene g[data-act]{outline:none}#scene g[data-act]:focus-visible .dbtn{stroke:#fff;stroke-width:3}#scene g[data-act]:focus-visible{filter:drop-shadow(0 0 3px #3b63c4)}</style>
+</head>
 <body>
 <div class="site">
   <div class="nav">
@@ -1114,7 +1115,7 @@ const demoEngine = { chat:{completions:{create: async ({messages}) => { const tx
 async function loadModel() {
   if (busy) return; busy = true; const id = $("model").value; $("loadBtn").disabled = true;
   try {
-    if (DEMO) { engine = demoEngine; loaded = "demo-engine"; $("bar").style.width = "100%"; $("prog").textContent = "Host ready."; out(`model <span class="u-am">demo-engine</span> ready`); }
+    if (DEMO) { engine = demoEngine; loaded = "demo-engine"; $("bar").style.width = "100%"; $("prog").textContent = "Host ready (pre-recorded replies)."; out(`model <span class="u-am">demo-engine</span> ready`); }
     else {
       if (!gpuOk) throw new Error("this browser has no WebGPU · try Chrome/Edge on a laptop or Safari 26, or run: demo on");
       out(`fetching <span class="u-hl">${esc(id)}</span> · first time downloads, then cached`); ev(me(), `load ${id.split("-").slice(0,3).join(" ")}`);
@@ -1508,21 +1509,24 @@ const DEV_KINDS = {
   pi:     {name: "pi",      size: [0.7, 0.5, 0.15], c: ["#3f8f5a", "#245a37", "#2f7448"], led: "#f5a524"},
   sensor: {name: "sensor",  size: [0.4, 0.4, 0.6],  c: ["#e8e2d4", "#9d9584", "#bdb5a3"], led: "#f472b6"}};
 const DEV_ORDER = ["phone", "laptop", "gpu", "pi", "sensor"];
+// stored value may come from an old build or an imported file: keep only known kinds, at most one per slot
+const devList = () => (Array.isArray(S.demoDevs) ? S.demoDevs : []).filter(k => typeof k === "string" && Object.prototype.hasOwnProperty.call(DEV_KINDS, k)).slice(0, DEV_SLOTS.length);
 // open floor only (left column, then the front row): nothing tall stands in front of these from the default view
 const DEV_SLOTS = [[-5.8,-5.0],[-5.8,-3.5],[-5.8,-2.0],[-4.5,-1.9],[-3.4,-1.9]];
 function devButtons(hi) {
-  const n = (S.demoDevs || []).length, [a, b] = iso2(-2.6, -1.0, 0), col = "#7aa2ff", full = n >= DEV_SLOTS.length;
-  const btn = (x, act, glyph, title, off) => `<g data-act="${act}" data-sz="devices" role="button" tabindex="0" aria-label="${title}" style="cursor:${off ? "default" : "pointer"}" opacity="${off ? .35 : hi("devices")}">`
-    + `<title>${title}</title><circle cx="${x}" cy="${b}" r="11" fill="${col}" stroke="${SP.edge}" stroke-width="1.5"/>`
+  const n = devList().length, [a, b] = iso2(-2.6, -1.0, 0), col = "#3b63c4", full = n >= DEV_SLOTS.length;
+  const btn = (x, act, glyph, title, off) => `<g data-act="${act}" data-sz="devices" role="button" tabindex="0" aria-label="${title}"${off ? ' aria-disabled="true"' : ""} style="cursor:${off ? "default" : "pointer"}" opacity="${off ? .35 : hi("devices")}">`
+    + `<title>${title}</title><circle class="dbtn" cx="${x}" cy="${b}" r="13" fill="${col}" stroke="${SP.edge}" stroke-width="1.5"/>`
     + `<path d="${glyph(x, b)}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>`;
-  return btn(a, "adddev", (x, y) => `M${x - 5} ${y}H${x + 5}` + `M${x} ${y - 5}V${y + 5}`, full ? `Devices full (${DEV_SLOTS.length})` : `Add a demo device (${n} of ${DEV_SLOTS.length})`, full)
-    + (n ? btn(a + 26, "rmdev", (x, y) => `M${x - 5} ${y}H${x + 5}`, "Remove the last demo device", false) : "");
+  return btn(a, "adddev", (x, y) => `M${x - 6} ${y}H${x + 6}` + `M${x} ${y - 6}V${y + 6}`, full ? `Devices full (${DEV_SLOTS.length})` : `Add a demo device (${n} of ${DEV_SLOTS.length})`, full)
+    + (n ? btn(a + 30, "rmdev", (x, y) => `M${x - 6} ${y}H${x + 6}`, "Remove the last demo device", false) : "");
 }
-function devAct(act) {
-  const L = S.demoDevs = (S.demoDevs || []).slice();
+function devAct(act, kb) {
+  const L = S.demoDevs = devList();
   if (act === "adddev" && L.length < DEV_SLOTS.length) L.push(DEV_ORDER[L.length % DEV_ORDER.length]);
   else if (act === "rmdev" && L.length) L.pop(); else return;
   save(); renderScene();
+  if (kb) { const g = $("scene").querySelector(`[data-act="${act}"]`) || $("scene").querySelector('[data-act="adddev"]'); if (g) g.focus(); }
   if (typeof ev === "function") ev("you", act === "adddev" ? `added a demo ${DEV_KINDS[L[L.length - 1]].name} · ${L.length} demo device${L.length === 1 ? "" : "s"}` : `removed a demo device · ${L.length} left`);
 }
 function renderScene() {
@@ -1577,7 +1581,7 @@ function renderScene() {
      + (lit && angDist(yaw, 0) < 0.25 ? [0.6,1.2,1.8,2.4].map(z => { const [a,b] = iso2(-1.1,-1.8,z); return `<rect x="${a-1}" y="${b-6}" width="3" height="10" fill="#34d399" opacity=".8" transform="translate(${a} ${b}) skewY(-30) translate(${-a} ${-b})"/>`; }).join("") : ""));   // the lit windows are drawn on the original front wall only
   tag("devices", label(-1.6,-1.8,3.5, loaded ? (loaded === "demo-engine" ? "host" : loaded.split("-").slice(0,3).join(" ").toLowerCase()) : "no model", lit ? "#34d399" : "#8a90a0"));
   // demo devices added with the + on the Devices tile (kept in settings; demo only, nothing connects)
-  (S.demoDevs || []).forEach((k, i) => { const [x, y] = DEV_SLOTS[i], K = DEV_KINDS[k] || DEV_KINDS.laptop, [w, d, h] = K.size;
+  devList().forEach((k, i) => { const [x, y] = DEV_SLOTS[i], K = DEV_KINDS[k] || DEV_KINDS.laptop, [w, d, h] = K.size;
     put(x + w / 2, y + d / 2, "devices", `<title>demo ${K.name} ${i + 1}: a drawing for the demo; nothing connects. Remove it with −.</title>` + box(x, y, w, d, h, ...K.c) + (K.led ? (() => { const [a, b] = iso2(x + w / 2, y + d / 2, h + 0.05); return `<circle cx="${a}" cy="${b}" r="2.4" fill="${K.led}"/>`; })() : ""));
     tag("devices", label(x + w / 2, y + d / 2, h + 0.5, `${K.name} ${i + 1}`)); });
   // files: settings sheet + readme
@@ -1602,8 +1606,9 @@ function renderScene() {
 // Hold eases in to ~0.9 rad/s (time-based), eases out on release, then snaps to the nearest 90° corner if within 15°.
 (() => { const sc = $("scene"); if (!sc) return;
   const actOf = e => e.target.closest && e.target.closest("[data-act]");
-  sc.addEventListener("pointerdown", e => { const g = actOf(e); if (!g) return; e.stopPropagation(); e.preventDefault(); devAct(g.getAttribute("data-act")); }, true);
-  sc.addEventListener("keydown", e => { const g = actOf(e); if (!g || (e.key !== "Enter" && e.key !== " ")) return; e.stopPropagation(); e.preventDefault(); devAct(g.getAttribute("data-act")); }, true);
+  sc.addEventListener("pointerdown", e => { if (actOf(e)) e.stopPropagation(); }, true);   // no orbit drag from the buttons
+  sc.addEventListener("click", e => { const g = actOf(e); if (!g || e.button > 0) return; e.stopPropagation(); devAct(g.getAttribute("data-act")); }, true);
+  sc.addEventListener("keydown", e => { const g = actOf(e); if (!g || (e.key !== "Enter" && e.key !== " ")) return; e.stopPropagation(); e.preventDefault(); devAct(g.getAttribute("data-act"), true); }, true);
   const RM = () => matchMedia("(prefers-reduced-motion: reduce)").matches, VMAX = 0.9, T_IN = 300, T_OUT = 230, T_SNAP = 90, HOLD_DELAY = 180, SNAP = 15 * Math.PI / 180;
   let d = null, raf = 0, frame = 0, settledAt = 0, mode = "", t0 = 0, last = 0, dir = 1, vel = 0, v0 = 0, holdT = 0, snapFrom = 0, snapTo = 0, sayT = 0, said = "";
   const draw = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; renderScene(); }); };
@@ -2265,7 +2270,7 @@ async function tour(n) {
   // greeting
   line(`<span style="color:var(--w-dim)">iolin web · ${esc(dev.name)} · ${esc(dev.browser)} · ${gpuOk ? '<span class="u-ok">WebGPU ready</span>' : '<span class="u-am">no WebGPU</span>'} · ${receipts.length} receipts on this device</span>`);
   if (!engine) out(gpuOk ? `type <span class="u-hl">model load</span> to start (suggested: ${esc(suggested(await modelList())[1])}), or <span class="u-hl">help</span>` : `this browser can't run local models · type <span class="u-hl">demo on</span> to try the flow, or open this page in Chrome/Edge or Safari 26`);
-  else out(`host ready · type <span class="u-hl">ask hello</span>`);
+  else out(`host ready (pre-recorded replies) · type <span class="u-hl">ask hello</span>`);
   if (!DEMO && gpuOk && S.model) out(`last time you used <span class="u-hl">${esc(S.model)}</span> · it stays cached · type <span class="u-hl">model load ${esc(S.model)}</span> to resume`);
   ev(me(), "session opened"); if (loaded) ev("iolin", "ready", "m");
   renderAll(); fit();
