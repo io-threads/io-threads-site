@@ -439,7 +439,7 @@ body.full::before{display:none}
 .phead .plede{margin:0;max-width:680px;font:300 21.25px/34px "Source Serif 4",Georgia,"Times New Roman",serif;color:#2B2118}.app-sec>h2{letter-spacing:-.025em}
 .site>h1 b,.site>h1 strong,.app-sec>h2 b,.app-sec>h2 strong{font-weight:500}
 </style>
-<style id="ide-first">.phead{margin-top:var(--sp6,32px)}</style><style id="term-split">/* Terminal | chat split (2026-11-28): the demo agent's chat beside the terminal; one thread with Instruct. */.term.split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.term .ttabs{grid-column:1/-1}.term>.tbody{grid-column:1}.term .tchat{display:none}.term.split .tchat{display:grid;grid-column:2;grid-row:2;grid-template-rows:auto 1fr auto;min-height:0;border-left:1px solid #23262f;background:#0d0e12}.tchat .tc-h{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #23262f;font:12px/1.2 var(--mono);color:#8a90a0}.tchat .tc-h b{color:#dfe2e8;font-weight:600}.tchat .tc-h .dot{width:7px;height:7px;border-radius:50%;background:#34d399}.tchat .tc-log{overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font:13px/1.5 var(--sans,system-ui);color:#cfd3dc}.tchat .tc-log>*{max-width:100%;margin:0}.tchat .tc-log .tc-empty{color:#6f7686;font:12px/1.5 var(--mono)}.tchat .tc-in{display:flex;gap:6px;padding:8px;border-top:1px solid #23262f}.tchat .tc-in input{flex:1;min-width:0;background:#15171d;border:1px solid #2a2e38;border-radius:6px;color:#e8eaf0;padding:7px 9px;font:13px var(--mono)}.term .ttab.tsplit{margin-left:6px;border:1px solid #2a2e38}.term .ttab.tsplit:not(.on){opacity:.7}.tchat .bub{max-width:92%;padding:8px 10px;border-radius:10px;font:13px/1.5 var(--sans,system-ui);color:#e8eaf0!important}.tchat .bub.u{align-self:flex-end;background:#2b2f3a!important;border:0}.tchat .bub.a{align-self:flex-start;background:#181b22!important;border:1px solid #2a2e38!important}.tchat .bub *{color:inherit}.tchat .bub small{color:#8a90a0!important}@media (max-width:900px){.term.split{grid-template-columns:minmax(0,1fr)}.term.split .tchat{display:none}.term .ttab.tsplit{display:none}}</style><style id="devbtn-css">#scene g[data-act]{outline:none}#scene g[data-act]:focus-visible .dbtn{stroke:#fff;stroke-width:3}#scene g[data-act]:focus-visible{filter:drop-shadow(0 0 3px #3b63c4)}</style>
+<style id="ide-first">.phead{margin-top:var(--sp6,32px)}</style><style id="term-split">/* Terminal | chat split (2026-11-28): the demo agent's chat beside the terminal; one thread with Instruct. */.term.split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.term .ttabs{grid-column:1/-1}.term>.tbody{grid-column:1}.term .tchat{display:none}.term.split .tchat{display:grid;grid-column:2;grid-row:2;grid-template-rows:auto 1fr auto;min-height:0;border-left:1px solid #23262f;background:#0d0e12}.tchat .tc-h{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #23262f;font:12px/1.2 var(--mono);color:#8a90a0}.tchat .tc-h b{color:#dfe2e8;font-weight:600}.tchat .tc-h .dot{width:7px;height:7px;border-radius:50%;background:#34d399}.tchat .tc-log{overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font:13px/1.5 var(--sans,system-ui);color:#cfd3dc}.tchat .tc-log>*{max-width:100%;margin:0}.tchat .tc-log .tc-empty{color:#6f7686;font:12px/1.5 var(--mono)}.tchat .tc-in{display:flex;gap:6px;padding:8px;border-top:1px solid #23262f}.tchat .tc-in input{flex:1;min-width:0;background:#15171d;border:1px solid #2a2e38;border-radius:6px;color:#e8eaf0;padding:7px 9px;font:13px var(--mono)}.term .ttab.tsplit{margin-left:6px;border:1px solid #2a2e38}.term .ttab.tsplit:not(.on){opacity:.7}.tchat .bub{max-width:92%;padding:8px 10px;border-radius:10px;font:13px/1.5 var(--sans,system-ui);color:#e8eaf0!important}.tchat .bub.u{align-self:flex-end;background:#2b2f3a!important;border:0}.tchat .bub.a{align-self:flex-start;background:#181b22!important;border:1px solid #2a2e38!important}.tchat .bub *{color:inherit}.tchat .bub small{color:#8a90a0!important}@media (max-width:900px){.term.split{grid-template-columns:minmax(0,1fr)}.term.split .tchat{display:none}.term .ttab.tsplit{display:none}}</style><style id="devbtn-css">.devbtn{position:absolute;z-index:3;margin:0;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer}.devbtn[aria-disabled="true"]{cursor:default}.devbtn:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}</style>
 </head>
 <body>
 <div class="site">
@@ -505,6 +505,7 @@ body.full::before{display:none}
             <div class="pane on" id="p-live" style="padding:0">
               <svg id="scene" viewBox="0 0 780 520" preserveAspectRatio="xMidYMid meet" tabindex="0" role="slider" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-valuetext="viewing from the front" aria-label="Live space view angle. Press and hold or drag to turn; left and right arrows turn 15°, Page Up and Page Down 90°, Home resets."></svg>
               <button type="button" class="oreset" id="orbitReset">Reset view</button>
+              <button type="button" class="devbtn" id="devAdd" data-act="adddev" aria-label="Add a demo device" hidden></button><button type="button" class="devbtn" id="devRm" data-act="rmdev" aria-label="Remove the last demo device" hidden></button>
               <span class="ohint" id="orbitHint" hidden aria-hidden="true">hold or drag to turn · ← →</span>
               <div class="osr" id="orbitSay" aria-live="polite"></div>
               <div class="zones" id="zones"></div>
@@ -884,6 +885,7 @@ function fit() {
   win.style.transform = `scale(${sc})`; win.style.left = full ? Math.max(12, (innerWidth - W * sc) / 2) + "px" : "0";
   win.style.top = full ? "12px" : "0"; st.style.height = full ? "100%" : H * sc + "px";
   if (full) $("stage").scrollTop = 0;
+  if (typeof placeDevBtns === "function") requestAnimationFrame(placeDevBtns);
 }
 addEventListener("resize", fit);
 
@@ -1515,18 +1517,31 @@ const devList = () => (Array.isArray(S.demoDevs) ? S.demoDevs : []).filter(k => 
 const DEV_SLOTS = [[-5.8,-5.0],[-5.8,-3.5],[-5.8,-2.0],[-4.5,-1.9],[-3.4,-1.9]];
 function devButtons(hi) {
   const n = devList().length, [a, b] = iso2(-2.6, -1.0, 0), col = "#3b63c4", full = n >= DEV_SLOTS.length;
-  const btn = (x, act, glyph, title, off) => `<g data-act="${act}" data-sz="devices" role="button" tabindex="0" aria-label="${title}"${off ? ' aria-disabled="true"' : ""} style="cursor:${off ? "default" : "pointer"}" opacity="${off ? .35 : hi("devices")}">`
-    + `<title>${title}</title><circle class="dbtn" cx="${x}" cy="${b}" r="13" fill="${col}" stroke="${SP.edge}" stroke-width="1.5"/>`
+  const btn = (x, act, glyph, title, off) => `<g data-act="${act}" data-sz="devices" aria-hidden="true" opacity="${off ? .35 : hi("devices")}">`
+    + `<circle class="dbtn" cx="${x}" cy="${b}" r="13" fill="${col}" stroke="${SP.edge}" stroke-width="1.5"/>`
     + `<path d="${glyph(x, b)}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>`;
   return btn(a, "adddev", (x, y) => `M${x - 6} ${y}H${x + 6}` + `M${x} ${y - 6}V${y + 6}`, full ? `Devices full (${DEV_SLOTS.length})` : `Add a demo device (${n} of ${DEV_SLOTS.length})`, full)
     + (n ? btn(a + 30, "rmdev", (x, y) => `M${x - 6} ${y}H${x + 6}`, "Remove the last demo device", false) : "");
 }
-function devAct(act, kb) {
+function placeDevBtns() {
+  const sc = $("scene"), ad = $("devAdd"); if (!sc || !ad) return; if (ad.hidden && sc.querySelector('g[data-act="adddev"]')) ad.hidden = false;
+  const pane = ad.offsetParent; if (!pane) return;   // measure against the buttons' own positioning box
+  const pr = pane.getBoundingClientRect(), k = pane.offsetWidth ? pr.width / pane.offsetWidth : 1, n = devList().length, full = n >= DEV_SLOTS.length;
+  [["devAdd", "adddev"], ["devRm", "rmdev"]].forEach(([id, act]) => { const b = $(id), g = sc.querySelector(`g[data-act="${act}"]`); if (!b) return;
+    if (!g) { b.hidden = true; return; }
+    const r = g.getBoundingClientRect(); b.hidden = false;
+    const w = Math.max(24 / k, r.width / k), cx = (r.left - pr.left + r.width / 2) / k, cy = (r.top - pr.top + r.height / 2) / k;   // at least 24 px on screen
+    b.style.left = cx - w / 2 + "px"; b.style.top = cy - w / 2 + "px"; b.style.width = b.style.height = w + "px";
+    const name = act === "adddev" ? (full ? `Devices full (${DEV_SLOTS.length} of ${DEV_SLOTS.length})` : `Add a demo device (${n} of ${DEV_SLOTS.length})`) : "Remove the last demo device";
+    if (b.getAttribute("aria-label") !== name) { b.setAttribute("aria-label", name); b.title = name; }
+    if (act === "adddev") b.setAttribute("aria-disabled", String(full)); });
+}
+function devAct(act) {
   const L = S.demoDevs = devList();
   if (act === "adddev" && L.length < DEV_SLOTS.length) L.push(DEV_ORDER[L.length % DEV_ORDER.length]);
   else if (act === "rmdev" && L.length) L.pop(); else return;
   save(); renderScene();
-  if (kb) { const g = $("scene").querySelector(`[data-act="${act}"]`) || $("scene").querySelector('[data-act="adddev"]'); if (g) g.focus(); }
+  if (act === "rmdev" && !devList().length && document.activeElement === $("devRm")) $("devAdd").focus();   // − disappears at zero
   if (typeof ev === "function") ev("you", act === "adddev" ? `added a demo ${DEV_KINDS[L[L.length - 1]].name} · ${L.length} demo device${L.length === 1 ? "" : "s"}` : `removed a demo device · ${L.length} left`);
 }
 function renderScene() {
@@ -1600,15 +1615,15 @@ function renderScene() {
   s += objs.sort((u, v) => u[0] - v[0]).map(o => o[1]).join("") + placeLabels(labs) + devButtons(hi);
   $("scene").innerHTML = s;
   const vb = sceneFrame(labs); if ($("scene").getAttribute("viewBox") !== vb) $("scene").setAttribute("viewBox", vb);
+  placeDevBtns();
   renderAuth();
 }
 // orbit: hold (turns toward the side pressed), drag sideways, or keys; Reset view / double-click resets.
 // Hold eases in to ~0.9 rad/s (time-based), eases out on release, then snaps to the nearest 90° corner if within 15°.
 (() => { const sc = $("scene"); if (!sc) return;
-  const actOf = e => e.target.closest && e.target.closest("[data-act]");
-  sc.addEventListener("pointerdown", e => { if (actOf(e)) e.stopPropagation(); }, true);   // no orbit drag from the buttons
-  sc.addEventListener("click", e => { const g = actOf(e); if (!g || e.button > 0) return; e.stopPropagation(); devAct(g.getAttribute("data-act")); }, true);
-  sc.addEventListener("keydown", e => { const g = actOf(e); if (!g || (e.key !== "Enter" && e.key !== " ")) return; e.stopPropagation(); e.preventDefault(); devAct(g.getAttribute("data-act"), true); }, true);
+  ["devAdd", "devRm"].forEach(id => { const b = $(id); if (b) b.addEventListener("click", () => { if (b.getAttribute("aria-disabled") !== "true") devAct(b.getAttribute("data-act")); }); });
+  addEventListener("resize", () => requestAnimationFrame(placeDevBtns)); addEventListener("load", () => requestAnimationFrame(placeDevBtns));
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => placeDevBtns()); ro.observe(sc); if ($("p-live")) ro.observe($("p-live")); }   // layout switches (stack/full) move the scene without a re-render
   const RM = () => matchMedia("(prefers-reduced-motion: reduce)").matches, VMAX = 0.9, T_IN = 300, T_OUT = 230, T_SNAP = 90, HOLD_DELAY = 180, SNAP = 15 * Math.PI / 180;
   let d = null, raf = 0, frame = 0, settledAt = 0, mode = "", t0 = 0, last = 0, dir = 1, vel = 0, v0 = 0, holdT = 0, snapFrom = 0, snapTo = 0, sayT = 0, said = "";
   const draw = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; renderScene(); }); };
