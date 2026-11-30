@@ -1503,18 +1503,19 @@ function renderAuth() { const el = $("authp"); if (!el) return; const on = zone 
 // demo devices: the + on the Devices tile adds one (cycling phone, laptop, GPU box, Pi, sensor), − removes the last
 const DEV_KINDS = {
   phone:  {name: "phone",   size: [0.45, 0.25, 1.1], c: ["#c9d2e3", "#8792a8", "#a4aec2"]},
-  laptop: {name: "laptop",  size: [1.0, 0.7, 0.25], c: ["#dfe3ea", "#9aa1ae", "#b8bec9"]},
-  gpu:    {name: "gpu box", size: [0.8, 0.8, 1.7],  c: ["#2e3546", "#121620", "#1b2130"], led: "#34d399"},
-  pi:     {name: "pi",      size: [0.75, 0.5, 0.15], c: ["#3f8f5a", "#245a37", "#2f7448"], led: "#f5a524"},
+  laptop: {name: "laptop",  size: [0.8, 0.6, 0.25], c: ["#dfe3ea", "#9aa1ae", "#b8bec9"]},
+  gpu:    {name: "gpu box", size: [0.7, 0.7, 1.5],  c: ["#2e3546", "#121620", "#1b2130"], led: "#34d399"},
+  pi:     {name: "pi",      size: [0.7, 0.5, 0.15], c: ["#3f8f5a", "#245a37", "#2f7448"], led: "#f5a524"},
   sensor: {name: "sensor",  size: [0.4, 0.4, 0.6],  c: ["#e8e2d4", "#9d9584", "#bdb5a3"], led: "#f472b6"}};
 const DEV_ORDER = ["phone", "laptop", "gpu", "pi", "sensor"];
-const DEV_SLOTS = [[-5.7,-5.7],[-4.4,-5.7],[-3.1,-5.7],[-1.9,-5.7],[-5.7,-4.3],[-5.7,-2.9],[-5.7,-1.7],[-4.3,-1.8]];
-function devButtons() {
-  const n = (S.demoDevs || []).length, [a, b] = iso2(-3.0, -1.3, 0), col = "#7aa2ff", full = n >= DEV_SLOTS.length;
+// open floor only (left column, then the front row): nothing tall stands in front of these from the default view
+const DEV_SLOTS = [[-5.8,-5.0],[-5.8,-3.5],[-5.8,-2.0],[-4.5,-1.9],[-3.4,-1.9]];
+function devButtons(hi) {
+  const n = (S.demoDevs || []).length, [a, b] = iso2(-2.6, -1.0, 0), col = "#7aa2ff", full = n >= DEV_SLOTS.length;
   const btn = (x, act, glyph, title, off) => `<g data-act="${act}" data-sz="devices" role="button" tabindex="0" aria-label="${title}" style="cursor:${off ? "default" : "pointer"}" opacity="${off ? .35 : hi("devices")}">`
     + `<title>${title}</title><circle cx="${x}" cy="${b}" r="11" fill="${col}" stroke="${SP.edge}" stroke-width="1.5"/>`
     + `<path d="${glyph(x, b)}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>`;
-  return btn(a, "adddev", (x, y) => `M${x - 5} ${y}H${x + 5}` + `M${x} ${y - 5}V${y + 5}`, full ? "Devices full (8)" : `Add a demo device (${n} of ${DEV_SLOTS.length})`, full)
+  return btn(a, "adddev", (x, y) => `M${x - 5} ${y}H${x + 5}` + `M${x} ${y - 5}V${y + 5}`, full ? `Devices full (${DEV_SLOTS.length})` : `Add a demo device (${n} of ${DEV_SLOTS.length})`, full)
     + (n ? btn(a + 26, "rmdev", (x, y) => `M${x - 5} ${y}H${x + 5}`, "Remove the last demo device", false) : "");
 }
 function devAct(act) {
@@ -1589,7 +1590,7 @@ function renderScene() {
   if (thinking) { const [tx, ty] = iso2(-1.6,-1.8,3.2), [rx, ry] = iso2(-3.4,2.9,1); so += `<polygon points="${ox},${oy} ${tx-14},${ty} ${tx+14},${ty+6}" fill="#a78bfa22" stroke="#a78bfa55"/><polygon points="${ox},${oy} ${rx-14},${ry} ${rx+16},${ry+8}" fill="#34d39918" stroke="#34d39955"/>`; }
   so += `<ellipse cx="${ox}" cy="${oy + 26}" rx="34" ry="12" fill="none" stroke="#a78bfa88"/><circle class="orb${thinking ? " hot" : ""}" style="animation-delay:-${Math.round(performance.now() % (thinking ? 1200 : 3000))}ms" cx="${ox}" cy="${oy}" r="${thinking ? 26 : 16}" fill="url(#glow)"/><circle cx="${ox}" cy="${oy}" r="5" fill="#d9ccff"/>`;
   put(3, 3, "agents", so); tag("agents", label(3,3,3.4, thinking ? "iolin · working" : loaded ? "iolin · ready" : "iolin · idle", "#a78bfa"));
-  s += objs.sort((u, v) => u[0] - v[0]).map(o => o[1]).join("") + placeLabels(labs) + devButtons();
+  s += objs.sort((u, v) => u[0] - v[0]).map(o => o[1]).join("") + placeLabels(labs) + devButtons(hi);
   $("scene").innerHTML = s;
   const vb = sceneFrame(labs); if ($("scene").getAttribute("viewBox") !== vb) $("scene").setAttribute("viewBox", vb);
   renderAuth();
