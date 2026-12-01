@@ -2155,4 +2155,47 @@ if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)ret
 #oceans .ph-code .pc-tail{max-width:none}
 @media (max-width:760px){#oceans .ph{flex-basis:calc(100vw - 32px)!important;padding:20px 18px 22px;row-gap:20px}#oceans .ph-code pre{padding:14px 14px 16px}#oceans .ph-code .pc-bar{padding:10px 12px}}
 </style>
+<style id="ph-rcpt-css">
+/* Each card's chart as an iolin receipt (2026-12-01): a header strip (receipt · version · endpoint · signed), the chart,
+   then a perforated stub with the run, request and signing key from that card's own live call. */
+#oceans .ph-g.rcpt{position:relative;padding:0;overflow:visible;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.035));border:1px solid rgba(201,217,255,.18)}
+#oceans .ph-g.rcpt>figcaption,#oceans .ph-g.rcpt>.iso-box,#oceans .ph-g.rcpt>svg{margin-left:14px;margin-right:14px}
+#oceans .ph-g.rcpt>figcaption{margin-top:10px}
+#oceans .rc-h{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid rgba(201,217,255,.12);font:500 .6rem/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:#C9D9FF}
+#oceans .rc-h .v{color:#fff}
+#oceans .rc-h .ep{letter-spacing:.04em;text-transform:none;color:#8E99AE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#oceans .rc-h .sg{margin-left:auto;color:#7FD6A4;letter-spacing:.08em;white-space:nowrap}
+#oceans .rc-s{position:relative;margin-top:10px;padding:10px 14px 11px;border-top:1px dashed rgba(201,217,255,.3);display:flex;flex-wrap:wrap;gap:4px 12px;font:400 .62rem/1.35 var(--f-mono);color:#8E99AE}
+#oceans .rc-s::before,#oceans .rc-s::after{content:"";position:absolute;top:-8px;width:14px;height:14px;border-radius:50%;background:var(--sea,#2A1416);border:1px solid rgba(201,217,255,.18)}
+#oceans .rc-s::before{left:-8px;clip-path:inset(0 0 0 50%)}
+#oceans .rc-s::after{right:-8px;clip-path:inset(0 50% 0 0)}
+#oceans .rc-s b{font-weight:500;color:#C9D9FF}
+#oceans .rc-s .ok{color:#7FD6A4}
+#oceans .rc-s .rc-more{margin-left:auto;color:#C9D9FF;letter-spacing:.1em}
+</style>
+<script id="ph-rcpt">
+/* Receipt frame for each stage-card chart: reads only that card's own text (stage number, endpoint, run line) and
+   writes with textContent. The chart and the 3D view inside are untouched. */
+(function () {
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function frame(art) {
+    const fig = art.querySelector(".ph-g"); if (!fig || fig.classList.contains("rcpt")) return;
+    const num = ((art.querySelector(".ph-k span") || {}).textContent || "").trim();
+    const bar = art.querySelector(".ph-code .pc-bar"), tail = ((art.querySelector(".ph-code .pc-tail") || {}).textContent || "").trim();
+    const ep = bar ? bar.textContent.replace(/^\s*POST\s*/, "").replace(/\s*(PASS|FAIL|ABSTAIN)\s*$/, "").replace(/^\/v1\//, "").trim() : "";
+    const run = (tail.match(/run (\d{4}-\d{2}-\d{2})/) || [])[1], req = (tail.match(/request ([0-9a-f]{6,})/) || [])[1], key = (tail.match(/key ([0-9a-f]{6,})/) || [])[1];
+    const ok = /receipt ok/.test(tail);
+    const h = el("div", "rc-h"); h.append(el("span", null, "receipt"), el("span", "v", num ? "v" + num : ""), el("span", "ep", ep));
+    if (ok) h.append(el("span", "sg", "signed ✓"));
+    const st = el("div", "rc-s");
+    if (run) { const x = el("span"); x.append("run ", el("b", null, run)); st.append(x); }
+    if (req) { const x = el("span"); x.append("request ", el("b", null, req)); st.append(x); }
+    if (key) { const x = el("span"); x.append("key ", el("b", null, key)); st.append(x); }
+    st.append(el("span", ok ? "ok" : null, ok ? "receipt ok" : "no receipt"), el("span", "rc-more", "⋯"));
+    fig.classList.add("rcpt"); fig.prepend(h); fig.append(st);
+  }
+  function run() { document.querySelectorAll("#oceans article.ph").forEach(frame); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+})();
+</script>
 </body></html>
