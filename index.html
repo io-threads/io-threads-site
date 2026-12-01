@@ -2026,4 +2026,25 @@ var st=document.getElementById("ostrip"),sec=document.getElementById("oceans");i
 if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
 [].forEach.call(sec.querySelectorAll(".ph-track"),function(T){T.addEventListener("scroll",function(){var x=T.scrollLeft;requestAnimationFrame(function(){sv.style.transform="translateX("+(-x*0.3).toFixed(1)+"px)"})},{passive:true})});
 [].forEach.call(sec.querySelectorAll(".sp-tabs .ic"),function(b){b.addEventListener("click",function(){sv.style.transform="translateX(0)"})});
-});</script></body></html>
+});</script><style id="ph-space">
+/* Stage-card spacing (2026-12-01): room around and inside each card; the text column and the code panel each get air.
+   Kept at the end of the page and scoped to #oceans so the generated card CSS (home_calls.py) never overrides it. */
+#oceans .ph{padding:28px 32px 30px;column-gap:36px;gap:0}
+#oceans .ph-doc{gap:18px}
+#oceans .ph-k{margin-bottom:2px}
+#oceans .ph-g{padding:12px 14px 10px;border-radius:10px}
+#oceans .ph-g figcaption{margin-bottom:8px}
+#oceans .ph h3{margin:6px 0 0}
+#oceans .ph ul{gap:9px}
+#oceans .ph li{line-height:1.45}
+#oceans .ph-get{margin-top:4px;padding-top:16px}
+#oceans .ph-get b{margin-right:8px}
+#oceans .ph-l{margin-top:2px}
+#oceans .ph-code .pc-bar{padding:11px 16px;gap:10px}
+#oceans .ph-code pre{padding:18px 20px 20px;line-height:1.6}
+#oceans .ph-code .pc-tail{padding:12px 20px}
+#oceans .ph-code .pc-bar{flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
+#oceans .ph-code .pc-tail{max-width:none}
+@media (max-width:760px){#oceans .ph{flex-basis:calc(100vw - 32px)!important;padding:20px 18px 22px;row-gap:20px}#oceans .ph-code pre{padding:14px 14px 16px}#oceans .ph-code .pc-bar{padding:10px 12px}}
+</style>
+</body></html>
