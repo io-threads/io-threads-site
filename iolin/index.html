@@ -2316,17 +2316,31 @@ form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||
 });</script><style id="io-globe-css">
 /* The home page's globe under the live space floor (2026-12-02): the same drawing (globe, council ring, iostem call lines
    rippling at the rim), behind the scene so the floor sits over it and the calls show below. */
-#p-live .io-globe{position:absolute;left:50%;bottom:4%;width:min(26%,190px);aspect-ratio:1;height:auto;transform:translateX(-50%);margin:0;z-index:0;pointer-events:none;transition:opacity .35s;
+#p-live .io-globe{position:absolute;left:50%;top:50%;width:120px;height:120px;transform:translate(-50%,-50%);margin:0;z-index:0;pointer-events:none;transition:opacity .35s;
   border-radius:16px;overflow:hidden;-webkit-mask-image:radial-gradient(120% 100% at 50% 50%,#000 60%,transparent);mask-image:radial-gradient(120% 100% at 50% 50%,#000 60%,transparent)}
 #p-live .io-globe canvas{display:block;width:100%;height:100%}
 #p-live #scene{z-index:1}
-@media (max-width:700px){#p-live .io-globe{width:34%}}
+/* iolin's own orb glow steps back so the globe reads as iolin; its centre dot stays */
+#p-live .io-globe:not(.off) ~ #scene .orb{opacity:.3}
 /* the globe belongs to the iolin agents zone: shown in the full view and on Agent sessions, faded out on any other zone */
 #p-live .io-globe.off{opacity:0}
 </style>
 <script>(function(){var z=document.getElementById("zones"),g=document.querySelector("#p-live .io-globe");if(!z||!g)return;
   function sync(){var on=z.querySelector("div.on");g.classList.toggle("off",!!on&&on.getAttribute("data-z")!=="agents")}
-  new MutationObserver(sync).observe(z,{subtree:true,attributes:true,attributeFilter:["class"],childList:true});sync()})();</script>
+  new MutationObserver(sync).observe(z,{subtree:true,attributes:true,attributeFilter:["class"],childList:true});sync();
+  // sit on iolin: centre the globe on the agents-zone orb and size it from the orb's ring, after every redraw of the scene
+  // (orbit, zoom, resize), so it turns and scales with the live space and stays inside the iolin zone
+  var sc=document.getElementById("scene"),pane=document.getElementById("p-live"),raf=0;if(!sc||!pane)return;
+  function place(){raf=0;var orb=sc.querySelector("circle.orb");if(!orb){g.style.visibility="hidden";return}
+    var ring=orb.previousElementSibling&&orb.previousElementSibling.tagName.toLowerCase()==="ellipse"?orb.previousElementSibling:orb;
+    var pr=pane.getBoundingClientRect(),o=orb.getBoundingClientRect(),r=ring.getBoundingClientRect();
+    var size=Math.max(40,Math.min(r.width*1.7,pr.width*.34));
+    g.style.visibility="";var cur=parseFloat(g.style.width)||0;if(Math.abs(cur-size)>=4)g.style.width=g.style.height=size.toFixed(0)+"px";
+    g.style.left=(o.left+o.width/2-pr.left+pane.scrollLeft).toFixed(1)+"px";g.style.top=(o.top+o.height/2-pr.top+pane.scrollTop).toFixed(1)+"px";
+  }
+  function soon(){if(!raf)raf=requestAnimationFrame(place)}
+  new MutationObserver(soon).observe(sc,{childList:true,attributes:true,attributeFilter:["viewBox"]});
+  window.addEventListener("resize",soon);soon()})();</script>
 <script>document.addEventListener("DOMContentLoaded",function(){
   var fig=document.querySelector(".tri-sea");if(!fig)return;var cv=fig.querySelector("canvas"),cx=cv.getContext("2d"),W=0,H=0,DPR=Math.min(devicePixelRatio||1,2),vis=true;
   var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,t0=performance.now();
@@ -2364,6 +2378,7 @@ form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||
     cx.textAlign="left";ZN.forEach(function(n,i){var x=W*.06,y=H*.2+i*16;cx.fillStyle="rgba("+Z[i].join(",")+",.95)";cx.beginPath();cx.moveTo(x,y-5);cx.lineTo(x+5,y+3);cx.lineTo(x-5,y+3);cx.closePath();cx.fill();cx.fillStyle="rgba(232,238,248,.7)";cx.fillText(n,x+10,y+3)});
     if(!still&&vis)requestAnimationFrame(frame)}
   size();addEventListener("resize",function(){size();if(still)frame(performance.now())});
+  if(window.ResizeObserver)new ResizeObserver(function(){size();if(still)frame(performance.now())}).observe(fig);
   if("IntersectionObserver" in window)new IntersectionObserver(function(e){var v=e[0].isIntersecting;if(v&&!vis&&!still){vis=true;requestAnimationFrame(frame)}vis=v}).observe(fig);
   requestAnimationFrame(frame);
 });</script>
