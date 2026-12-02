@@ -563,7 +563,6 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   <div class="ph-copy">
     <p class="kicker">Service where it counts.</p>
     <h1 class="ph-big">People where it amounts.</h1>
-    <p class="ph-lede">Opportunity tuned to your industry. Find yours below to see what usually starts the work, what we check, and which service fits.</p>
     <p class="try-iolin"><a class="btn solid" href="contact.html">Book a demo</a></p>
   </div>
 <figure class="tri-sea" aria-label="Coverage from data to people, with the agent council checking every stage"><canvas></canvas></figure>
@@ -573,7 +572,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   
   
   <div class="stack">
-    <h2 id="h-ind">Mios</h2>
+    <h2 id="h-ind" class="st-h">stemthreads <span class="st-run">· run a check on <span class="st-cyc" id="stcyc">frontier</span><span class="st-caret" aria-hidden="true"></span></span></h2>
     <div class="sp-tabs" role="tablist" aria-label="What you build"><button type="button" class="ic" role="tab" data-i="ai" aria-selected="true" style="--c:#0E2547">AI products</button><button type="button" class="ic" role="tab" data-i="bio" aria-selected="false" style="--c:#0B3A3F">Biomedical</button><button type="button" class="ic" role="tab" data-i="fin" aria-selected="false" style="--c:#0C3A30">Finance</button><button type="button" class="ic" role="tab" data-i="hw" aria-selected="false" style="--c:#1A2350">Hardware and IoT</button><button type="button" class="ic" role="tab" data-i="media" aria-selected="false" style="--c:#38193F">Media and growth</button><button type="button" class="ic" role="tab" data-i="people" aria-selected="false" style="--c:#2B1E33">People</button><button type="button" class="ic" role="tab" data-i="compliance" aria-selected="false" style="--c:#1E2B33">Compliance</button></div>
 
     <div class="sp-card"><div class="sp-panel" role="tabpanel" data-i="ai"><div class="ph-track" tabindex="0" aria-label="Checks by stage, 4 cards"><article class="ph"><div class="ph-doc"><p class="ph-k"><span>01</span><b>Pre-train</b><em>before</em></p><figure class="ph-g" aria-label="Sample chart: eval items vs the 400 needed, PASS" title="Drawn to scale from the numbers sent and the answer the iostem API returned"><figcaption><span>eval items vs 400</span><b class="v-pass">PASS</b></figcaption><svg viewBox="0 0 260 74" role="img" aria-hidden="true"><rect x="12" y="30" width="236" height="12" rx="3" fill="rgba(255,255,255,.10)"/><rect x="12" y="30" width="162.1" height="12" rx="3" fill="#7FC8A0" opacity=".85"/><line x1="169.3" y1="22" x2="169.3" y2="50" stroke="#fff" stroke-dasharray="2 2"/><text x="169.3" y="17" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="8" fill="#C9D9FF">bar 400</text><text x="178.1" y="60" font-family="ui-monospace,Menlo,monospace" font-size="8" fill="#C9D9FF" fill="#fff">412</text><text x="12" y="72" font-family="ui-monospace,Menlo,monospace" font-size="8" fill="#C9D9FF" opacity=".6">0</text><text x="248" y="72" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="8" fill="#C9D9FF" opacity=".6">600</text></svg></figure><h3>Data and the bar</h3><ul><li>A test set that counts</li><li>No leakage</li><li>A written baseline</li></ul><p class="ph-get"><b>You get</b>A signed eval plan</p><a class="ph-l" href="services.html#ea">Eval audit <i aria-hidden="true">→</i></a></div><!--/ph-doc--><div class="ph-code"><div class="pc-bar"><span class="m">POST</span>/v1/forwardtrain/gates<span class="pc-v" style="color:#7FC8A0">PASS</span></div><pre><span class="c">// request (sample numbers)</span>
@@ -2277,4 +2276,35 @@ html:root[data-site="light"] section.osec::before{-webkit-mask-image:linear-grad
 html:root[data-site="light"] .osec .seagl,html:root[data-site="light"] .osec .seafx{-webkit-mask-image:linear-gradient(180deg,transparent,#000 280px,#000 calc(100% - 280px),transparent);mask-image:linear-gradient(180deg,transparent,#000 280px,#000 calc(100% - 280px),transparent)}
 html:root[data-site="light"] .tri-sea canvas{-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);mask-image:radial-gradient(closest-side,#000 62%,transparent 100%)}
 </style>
+<style id="ph-codesmall">
+/* Stage cards (2026-12-02): the request/answer window shrinks (narrower column, smaller type, capped height with its own scroll)
+   so the chart and its x / y / z key get the wide column and the text fits each card. */
+@media (min-width:761px){
+#oceans .ph{grid-template-columns:minmax(0,7fr) minmax(0,4fr)!important;column-gap:28px}
+#oceans .ph-code{font-size:.6rem;line-height:1.5;max-height:420px;display:flex;flex-direction:column}
+#oceans .ph-code pre{padding:12px 14px 14px;line-height:1.5;overflow:auto;flex:1 1 auto;min-height:0}
+#oceans .ph-code .pc-bar{padding:8px 12px;font-size:.62rem}
+#oceans .ph-code .pc-tail{padding:8px 12px;font-size:.58rem}
+#oceans .ph-g .iso-box svg{width:100%;height:auto}
+}
+</style>
+<style id="stemthreads-css">
+/* Section name "stemthreads" (2026-12-02; "mio" stays the name in code and data) with a typed line of where a check runs. */
+#oceans .st-h{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.4em;row-gap:4px}
+#oceans .st-run{font:400 .5em/1.2 var(--f-mono,ui-monospace,Menlo,monospace);letter-spacing:-.01em;color:rgba(232,238,248,.72)}
+#oceans .st-cyc{color:#F0A27E}
+#oceans .st-caret{display:inline-block;width:.09em;height:1em;margin-left:.08em;vertical-align:-.12em;background:#F0A27E}
+@media (prefers-reduced-motion:no-preference){#oceans .st-caret{animation:stblink 1s steps(1) infinite}@keyframes stblink{50%{opacity:0}}}
+</style>
+<script id="stemthreads">(function(){
+  // Hosts a check can run on: ours (hosted, onboarded over SSH) and yours. Typed in, held, deleted, next.
+  var WORDS=["frontier","mac-studio","gpu-box-01 over ssh","our hosted runner","lmstudio@laptop","agent:mcp","your box, onboarded over ssh"];
+  var el=document.getElementById("stcyc");if(!el)return;
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var i=0,t=null;
+  function type(w){var del=function(){if(el.textContent.length){el.textContent=el.textContent.slice(0,-1);t=setTimeout(del,32)}else add(0)};
+    var add=function(k){el.textContent=w.slice(0,k);if(k<w.length)t=setTimeout(function(){add(k+1)},58);else t=setTimeout(next,2200)};del()}
+  function next(){i=(i+1)%WORDS.length;type(WORDS[i])}
+  t=setTimeout(next,2400);
+})();</script>
 </body></html>
