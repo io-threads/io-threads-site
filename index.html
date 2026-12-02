@@ -2281,7 +2281,7 @@ html:root[data-site="light"] .tri-sea canvas{-webkit-mask-image:radial-gradient(
    chart's right edge opens it beside the graph (Esc or the node closes it). The chart gets the wide column, the text sits right of it. */
 #oceans .ph{grid-template-columns:minmax(0,1fr)!important;position:relative}
 #oceans .ph-code{display:none}
-#oceans .ph.code-open .ph-code{display:flex;flex-direction:column;position:absolute;z-index:6;top:70px;right:22px;width:min(400px,calc(100% - 44px));max-height:calc(100% - 92px);
+#oceans .ph.code-open .ph-code{grid-area:auto;display:flex;flex-direction:column;position:absolute;z-index:6;top:70px;right:22px;width:min(400px,calc(100% - 44px));max-height:calc(100% - 92px);
   font-size:.62rem;line-height:1.5;box-shadow:0 18px 48px rgba(0,0,0,.45)}
 #oceans .ph.code-open .ph-code pre{padding:12px 14px 14px;line-height:1.5;overflow:auto;flex:1 1 auto;min-height:0}
 #oceans .ph.code-open .ph-code .pc-bar{padding:8px 12px;font-size:.62rem}
@@ -2291,6 +2291,15 @@ html:root[data-site="light"] .tri-sea canvas{-webkit-mask-image:radial-gradient(
   display:grid;place-items:center;font:600 .6rem/1 var(--f-mono,ui-monospace,Menlo,monospace);color:#E7ECF5;background:#0E131D;border:1px solid rgba(201,217,255,.45);box-shadow:0 0 0 4px rgba(14,19,29,.35)}
 #oceans .code-node:hover,#oceans .ph.code-open .code-node{border-color:#7FD6A4;color:#7FD6A4}
 #oceans .code-node:focus-visible{outline:2px solid #F0A27E;outline-offset:2px}
+#oceans .code-x{display:none}
+#oceans .ph.code-open .code-x{all:unset;box-sizing:border-box;display:grid;place-items:center;position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:6px;cursor:pointer;
+  font:400 16px/1 system-ui,sans-serif;color:#C9D9FF;background:rgba(255,255,255,.06)}
+#oceans .ph.code-open .code-x:hover{background:rgba(255,255,255,.14);color:#fff}
+#oceans .ph.code-open .code-x:focus-visible{outline:2px solid #F0A27E;outline-offset:1px}
+#oceans .ph.code-open .ph-code .pc-bar{padding-right:38px}
+/* stemthreads sits right above "The loop, step by step": no dead space between them */
+section.osec#oceans{margin-bottom:0}
+.hero .steps-hd{margin-top:var(--sp4,24px)}
 @media (min-width:761px){
 #oceans .ph-doc{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:30px;align-items:start}
 #oceans .ph-doc>*{grid-column:2}
@@ -2308,10 +2317,14 @@ html:root[data-site="light"] .tri-sea canvas{-webkit-mask-image:radial-gradient(
     b.setAttribute("aria-label","Show the request and live answer"+(ep?" ("+ep+")":""));b.setAttribute("aria-expanded","false");b.title="Request and live answer";
     b.addEventListener("click",function(e){e.stopPropagation();var o=card.classList.toggle("code-open");b.setAttribute("aria-expanded",String(o))});
     fig.appendChild(b);
+    var x=document.createElement("button");x.type="button";x.className="code-x";x.textContent="×";x.setAttribute("aria-label","Close the request and answer");
+    x.addEventListener("click",function(e){e.stopPropagation();card.classList.remove("code-open");b.setAttribute("aria-expanded","false");b.focus()});
+    code.appendChild(x);
   }
   function closeAll(except){document.querySelectorAll("#oceans .ph.code-open").forEach(function(c){if(c!==except){c.classList.remove("code-open");var n=c.querySelector(".code-node");if(n)n.setAttribute("aria-expanded","false")}})}
   document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAll(null)});
-  document.addEventListener("click",function(e){var c=e.target.closest&&e.target.closest("#oceans .ph");closeAll(c&&c.classList.contains("code-open")&&!e.target.closest(".code-node")?c:(e.target.closest&&e.target.closest(".ph-code")?c:null))});
+  // click away = close: anything outside the open panel closes it (the node toggles on its own and stops the click)
+  document.addEventListener("click",function(e){var inPanel=e.target.closest&&e.target.closest("#oceans .ph-code");closeAll(inPanel?inPanel.closest(".ph"):null)});
   function run(){document.querySelectorAll("#oceans article.ph").forEach(mount)}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
 })();</script>
