@@ -2082,4 +2082,64 @@ section.osec#oceans{margin-bottom:0}
   function next(){i=(i+1)%WORDS.length;type(WORDS[i])}
   t=setTimeout(next,2400);
 })();</script>
+<style id="rc-actions-css">
+/* ⋯ on each receipt (2026-12-02): the iolin terminal's receipt actions, in context. Hover or focus shows a small note at the
+   bottom right of the receipt: copy, export, recap, verify, open the terminal. Esc or leaving closes it. */
+#oceans .rc-s{position:relative}
+#oceans .rc-more{all:unset;cursor:pointer;margin-left:auto;color:#C9D9FF;letter-spacing:.1em;padding:0 4px;border-radius:5px}
+#oceans .rc-more:hover,#oceans .rc-more:focus-visible,#oceans .rc-s.act-open .rc-more{background:rgba(201,217,255,.14);color:#fff}
+#oceans .rc-more:focus-visible{outline:2px solid #F0A27E;outline-offset:1px}
+#oceans .rc-act{display:none;position:absolute;right:6px;bottom:calc(100% + 6px);z-index:9;width:min(270px,calc(100vw - 48px));padding:8px;border-radius:10px;
+  background:#0E131D;border:1px solid #2A3550;box-shadow:0 14px 36px rgba(0,0,0,.5);font:400 .66rem/1.45 var(--f-mono,ui-monospace,Menlo,monospace);color:#B7C2D6;text-transform:none;letter-spacing:0}
+#oceans .rc-s.act-open .rc-act{display:grid;gap:2px}
+#oceans .rc-act button,#oceans .rc-act a{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:62px 1fr;gap:8px;padding:6px 8px;border-radius:6px;color:#E7ECF5}
+#oceans .rc-act button:hover,#oceans .rc-act a:hover,#oceans .rc-act button:focus-visible,#oceans .rc-act a:focus-visible{background:rgba(201,217,255,.1);outline:none}
+#oceans .rc-act b{color:#7FD6A4;font-weight:600}
+#oceans .rc-act span{color:#B7C2D6}
+#oceans .rc-act .rc-out{padding:6px 8px;color:#E7ECF5;border-top:1px dashed #2A3550;margin-top:2px;overflow-wrap:anywhere}
+#oceans .rc-act .rc-out:empty{display:none}
+#oceans .rc-act .rc-fine{padding:4px 8px 2px;color:#8E99AE}
+</style>
+<script id="rc-actions">(function(){
+  function parse(pre){var t=pre?pre.textContent:"",a=t.indexOf("// live answer"),r=t.indexOf("// request"),strip=function(x){return x.replace(/\/\/[^\n]*/g,"").trim()};
+    try{return{req:JSON.parse(strip(t.slice(r<0?0:r,a))),ans:JSON.parse(strip(t.slice(a)))}}catch(e){return null}}
+  function mount(art){
+    var st=art.querySelector(".rc-s"),more=st&&st.querySelector(".rc-more");if(!st||!more||more.tagName==="BUTTON")return;
+    var d=parse(art.querySelector(".ph-code pre"))||{},bar=art.querySelector(".ph-code .pc-bar"),tail=((art.querySelector(".ph-code .pc-tail")||{}).textContent||"").trim();
+    var ep=bar?bar.textContent.replace(/\s*(PASS|FAIL|ABSTAIN)\s*$/,"").replace(/\s+/g," ").trim():"",rid=(tail.match(/request ([0-9a-f]{6,})/)||[])[1]||"";
+    var b=document.createElement("button");b.type="button";b.className="rc-more";b.textContent="⋯";b.setAttribute("aria-haspopup","true");b.setAttribute("aria-expanded","false");
+    b.setAttribute("aria-label","Receipt actions: copy, export, recap, verify, open the iolin terminal");more.replaceWith(b);
+    var box=document.createElement("div");box.className="rc-act";box.setAttribute("role","group");box.setAttribute("aria-label","Receipt actions");
+    var out=document.createElement("div");out.className="rc-out";out.setAttribute("aria-live","polite");
+    function row(k,txt,fn,href){var e=document.createElement(href?"a":"button");if(href){e.href=href}else{e.type="button";e.addEventListener("click",function(ev){ev.stopPropagation();fn()})}
+      var x=document.createElement("b");x.textContent=k;var y=document.createElement("span");y.textContent=txt;e.append(x,y);box.appendChild(e)}
+    function say(t){out.textContent=t}
+    function copy(text,what){var done=function(){say(what+" copied")};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,function(){say(text)});else say(text)}
+    var json=JSON.stringify({endpoint:ep,request:d.req||null,answer:d.ans||null,run:tail},null,2);
+    row("copy","the request, to send it yourself",function(){copy(JSON.stringify(d.req||{},null,2),"request")});
+    row("copy id","request "+(rid||"(none)"),function(){copy(rid,"request id")});
+    row("export","request, answer and run line as one JSON file",function(){
+      try{var u=URL.createObjectURL(new Blob([json],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="receipt-"+(rid||"card")+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);say("saved receipt-"+(rid||"card")+".json")}catch(e){say(json)}});
+    row("recap","what this receipt says, in one line",function(){var a=d.ans||{},v=a.verdict||"?";
+      var why=a.ci95?("95% interval "+a.ci95.map(function(x){return(Math.round(x*1000)/10)+"%"}).join("–")+(a.threshold!=null?" vs bar "+a.threshold:"")):a.value!=null?("value "+a.value+(a.threshold!=null?" vs bar "+a.threshold:"")):a.k!=null?(a.k+" of "+a.n):"";
+      say(v+" · "+ep+(why?" · "+why:"")+(rid?" · request "+rid:""))});
+    row("verify","check a full answer offline, without us",null,"verify/");
+    row("terminal","receipts · verify · tamper in the iolin terminal",null,"iolin/");
+    box.appendChild(out);
+    var fine=document.createElement("div");fine.className="rc-fine";fine.textContent="A receipt shows our key signed the record, not that the answer is right.";box.appendChild(fine);
+    st.appendChild(box);
+    var hideT=0;function open(){clearTimeout(hideT);st.classList.add("act-open");b.setAttribute("aria-expanded","true")}
+    function close(){st.classList.remove("act-open");b.setAttribute("aria-expanded","false");say("")}
+    function later(){hideT=setTimeout(close,220)}
+    b.addEventListener("mouseenter",open);box.addEventListener("mouseenter",open);b.addEventListener("mouseleave",later);box.addEventListener("mouseleave",later);
+    b.addEventListener("click",function(e){e.stopPropagation();st.classList.contains("act-open")?close():open()});
+    b.addEventListener("focus",open);st.addEventListener("focusout",function(e){if(!st.contains(e.relatedTarget))later()});
+    st.addEventListener("keydown",function(e){if(e.key==="Escape"){close();b.focus()}});
+    document.addEventListener("click",function(e){if(!st.contains(e.target))close()});
+  }
+  function run(){document.querySelectorAll("#oceans article.ph").forEach(mount)}
+  // after the receipt frames exist (they're added on DOMContentLoaded too)
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(run,0)});else setTimeout(run,0);
+})();</script>
 </body></html>
