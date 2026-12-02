@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head>
-<script>/* site theme before first paint (footer toggle); Dawn (kraft) is the default */try{var t=null;try{t=localStorage.getItem("iot-site-theme")}catch(x){}if(t!=="twilight"&&t!=="dusk")t="dawn";var e=document.documentElement;if(t==="dusk")e.setAttribute("data-theme","dark");else{e.setAttribute("data-site",t);e.setAttribute("data-theme",t==="twilight"?"dark":"light")}}catch(x){}</script><meta charset="utf-8">
+<script>/* site theme before first paint (switch at the bottom right); Light is the default */try{var t=null;try{t=localStorage.getItem("iot-site-theme")}catch(x){}if(t!=="dawn"&&t!=="twilight"&&t!=="dusk")t="light";var e=document.documentElement;if(t==="dusk")e.setAttribute("data-theme","dark");else{e.setAttribute("data-site",t);e.setAttribute("data-theme",t==="twilight"?"dark":"light")}}catch(x){}</script><meta charset="utf-8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%232a1416'/%3E%3Ccircle cx='256' cy='282' r='150' fill='none' stroke='%23E07A52' stroke-width='44'/%3E%3Cline x1='256' y1='58' x2='256' y2='108' stroke='%23E07A52' stroke-width='44' stroke-linecap='round'/%3E%3C/svg%3E"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="io threads builds iolin: private AI on hardware you control that keeps a signed record of every run, so you can trace what your agents did.">
 <link rel="canonical" href="https://io-threads.com/">
@@ -447,6 +447,11 @@ html:root[data-site="twilight"] .band .btn.line{color:#E8EEF8!important;border-c
 html:root[data-site="twilight"] .band h2,html:root[data-site="twilight"] .band p{color:#E8EEF8!important}
 html:root[data-site="twilight"] .fly:not(.fly2){background:transparent!important}
 html:root[data-site="twilight"] .ipnet:not(.th-day):not(.th-night) .ipn-main{background:radial-gradient(60% 70% at 20% 10%,rgba(120,170,255,.16),transparent 60%),radial-gradient(circle at 1px 1px,rgba(230,238,255,.06) 1px,transparent 1.5px) 0 0/18px 18px,linear-gradient(160deg,#13294A,#0E2547)!important}
+html:root[data-site="light"]{color-scheme:light;--paper:#F6F5F2;--sheet:#FFFFFF;--ink:#17181C;--muted:#5B606B;--rule:#D8DAE0;--accent:#17181C;--accent-ink:#FFFFFF;--accent-soft:#E9EAEE;--ring:#B5502E}
+html:root[data-site="light"] body{background-color:#F6F5F2}
+html:root[data-site="light"] .band,html:root[data-site="light"] main .band{background:#17181C!important;border-color:#17181C!important}
+html:root[data-site="light"] .band .btn.solid{background:#FFFFFF!important;border-color:#FFFFFF!important;color:#17181C!important}
+html:root[data-site="light"] .band h2,html:root[data-site="light"] .band p{color:#F6F5F2!important}
 html:root[data-site="dawn"]{color-scheme:light;--paper:#D9C7A7;--sheet:#E6D8BF;--ink:#2B2118;--muted:#5A4835;--rule:#BFA983;--accent:#2B2118;--accent-ink:#F3EADB;--accent-soft:#CDB894;--ring:#8A4A26}
 html:root[data-site="dawn"] body{background-color:#D9C7A7}
 html:root[data-site="dawn"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='224' height='224'%3E%3Cpath d='M14.0 0A14.0 14.0 0 0 1 0 14.0M28 14.0A14.0 14.0 0 0 0 14.0 28M42.0 0A14.0 14.0 0 0 0 56 14.0M28 14.0A14.0 14.0 0 0 1 42.0 28M70.0 0A14.0 14.0 0 0 0 84 14.0M56 14.0A14.0 14.0 0 0 1 70.0 28M98.0 0A14.0 14.0 0 0 0 112 14.0M84 14.0A14.0 14.0 0 0 1 98.0 28M126.0 0A14.0 14.0 0 0 0 140 14.0M112 14.0A14.0 14.0 0 0 1 126.0 28M154.0 0A14.0 14.0 0 0 0 168 14.0M140 14.0A14.0 14.0 0 0 1 154.0 28M182.0 0A14.0 14.0 0 0 1 168 14.0M196 14.0A14.0 14.0 0 0 0 182.0 28M210.0 0A14.0 14.0 0 0 1 196 14.0M224 14.0A14.0 14.0 0 0 0 210.0 28M14.0 28A14.0 14.0 0 0 1 0 42.0M28 42.0A14.0 14.0 0 0 0 14.0 56M42.0 28A14.0 14.0 0 0 1 28 42.0M56 42.0A14.0 14.0 0 0 0 42.0 56M70.0 28A14.0 14.0 0 0 0 84 42.0M56 42.0A14.0 14.0 0 0 1 70.0 56M98.0 28A14.0 14.0 0 0 0 112 42.0M84 42.0A14.0 14.0 0 0 1 98.0 56M126.0 28A14.0 14.0 0 0 1 112 42.0M140 42.0A14.0 14.0 0 0 0 126.0 56M154.0 28A14.0 14.0 0 0 1 140 42.0M168 42.0A14.0 14.0 0 0 0 154.0 56M182.0 28A14.0 14.0 0 0 1 168 42.0M196 42.0A14.0 14.0 0 0 0 182.0 56M210.0 28A14.0 14.0 0 0 0 224 42.0M196 42.0A14.0 14.0 0 0 1 210.0 56M14.0 56A14.0 14.0 0 0 0 28 70.0M0 70.0A14.0 14.0 0 0 1 14.0 84M42.0 56A14.0 14.0 0 0 1 28 70.0M56 70.0A14.0 14.0 0 0 0 42.0 84M70.0 56A14.0 14.0 0 0 1 56 70.0M84 70.0A14.0 14.0 0 0 0 70.0 84M98.0 56A14.0 14.0 0 0 1 84 70.0M112 70.0A14.0 14.0 0 0 0 98.0 84M126.0 56A14.0 14.0 0 0 0 140 70.0M112 70.0A14.0 14.0 0 0 1 126.0 84M154.0 56A14.0 14.0 0 0 1 140 70.0M168 70.0A14.0 14.0 0 0 0 154.0 84M182.0 56A14.0 14.0 0 0 1 168 70.0M196 70.0A14.0 14.0 0 0 0 182.0 84M210.0 56A14.0 14.0 0 0 0 224 70.0M196 70.0A14.0 14.0 0 0 1 210.0 84M14.0 84A14.0 14.0 0 0 1 0 98.0M28 98.0A14.0 14.0 0 0 0 14.0 112M42.0 84A14.0 14.0 0 0 0 56 98.0M28 98.0A14.0 14.0 0 0 1 42.0 112M70.0 84A14.0 14.0 0 0 0 84 98.0M56 98.0A14.0 14.0 0 0 1 70.0 112M98.0 84A14.0 14.0 0 0 0 112 98.0M84 98.0A14.0 14.0 0 0 1 98.0 112M126.0 84A14.0 14.0 0 0 0 140 98.0M112 98.0A14.0 14.0 0 0 1 126.0 112M154.0 84A14.0 14.0 0 0 0 168 98.0M140 98.0A14.0 14.0 0 0 1 154.0 112M182.0 84A14.0 14.0 0 0 1 168 98.0M196 98.0A14.0 14.0 0 0 0 182.0 112M210.0 84A14.0 14.0 0 0 1 196 98.0M224 98.0A14.0 14.0 0 0 0 210.0 112M14.0 112A14.0 14.0 0 0 0 28 126.0M0 126.0A14.0 14.0 0 0 1 14.0 140M42.0 112A14.0 14.0 0 0 1 28 126.0M56 126.0A14.0 14.0 0 0 0 42.0 140M70.0 112A14.0 14.0 0 0 1 56 126.0M84 126.0A14.0 14.0 0 0 0 70.0 140M98.0 112A14.0 14.0 0 0 0 112 126.0M84 126.0A14.0 14.0 0 0 1 98.0 140M126.0 112A14.0 14.0 0 0 0 140 126.0M112 126.0A14.0 14.0 0 0 1 126.0 140M154.0 112A14.0 14.0 0 0 1 140 126.0M168 126.0A14.0 14.0 0 0 0 154.0 140M182.0 112A14.0 14.0 0 0 0 196 126.0M168 126.0A14.0 14.0 0 0 1 182.0 140M210.0 112A14.0 14.0 0 0 1 196 126.0M224 126.0A14.0 14.0 0 0 0 210.0 140M14.0 140A14.0 14.0 0 0 0 28 154.0M0 154.0A14.0 14.0 0 0 1 14.0 168M42.0 140A14.0 14.0 0 0 1 28 154.0M56 154.0A14.0 14.0 0 0 0 42.0 168M70.0 140A14.0 14.0 0 0 0 84 154.0M56 154.0A14.0 14.0 0 0 1 70.0 168M98.0 140A14.0 14.0 0 0 0 112 154.0M84 154.0A14.0 14.0 0 0 1 98.0 168M126.0 140A14.0 14.0 0 0 1 112 154.0M140 154.0A14.0 14.0 0 0 0 126.0 168M154.0 140A14.0 14.0 0 0 1 140 154.0M168 154.0A14.0 14.0 0 0 0 154.0 168M182.0 140A14.0 14.0 0 0 0 196 154.0M168 154.0A14.0 14.0 0 0 1 182.0 168M210.0 140A14.0 14.0 0 0 0 224 154.0M196 154.0A14.0 14.0 0 0 1 210.0 168M14.0 168A14.0 14.0 0 0 1 0 182.0M28 182.0A14.0 14.0 0 0 0 14.0 196M42.0 168A14.0 14.0 0 0 1 28 182.0M56 182.0A14.0 14.0 0 0 0 42.0 196M70.0 168A14.0 14.0 0 0 0 84 182.0M56 182.0A14.0 14.0 0 0 1 70.0 196M98.0 168A14.0 14.0 0 0 1 84 182.0M112 182.0A14.0 14.0 0 0 0 98.0 196M126.0 168A14.0 14.0 0 0 1 112 182.0M140 182.0A14.0 14.0 0 0 0 126.0 196M154.0 168A14.0 14.0 0 0 0 168 182.0M140 182.0A14.0 14.0 0 0 1 154.0 196M182.0 168A14.0 14.0 0 0 0 196 182.0M168 182.0A14.0 14.0 0 0 1 182.0 196M210.0 168A14.0 14.0 0 0 0 224 182.0M196 182.0A14.0 14.0 0 0 1 210.0 196M14.0 196A14.0 14.0 0 0 0 28 210.0M0 210.0A14.0 14.0 0 0 1 14.0 224M42.0 196A14.0 14.0 0 0 1 28 210.0M56 210.0A14.0 14.0 0 0 0 42.0 224M70.0 196A14.0 14.0 0 0 1 56 210.0M84 210.0A14.0 14.0 0 0 0 70.0 224M98.0 196A14.0 14.0 0 0 1 84 210.0M112 210.0A14.0 14.0 0 0 0 98.0 224M126.0 196A14.0 14.0 0 0 0 140 210.0M112 210.0A14.0 14.0 0 0 1 126.0 224M154.0 196A14.0 14.0 0 0 1 140 210.0M168 210.0A14.0 14.0 0 0 0 154.0 224M182.0 196A14.0 14.0 0 0 1 168 210.0M196 210.0A14.0 14.0 0 0 0 182.0 224M210.0 196A14.0 14.0 0 0 0 224 210.0M196 210.0A14.0 14.0 0 0 1 210.0 224' fill='none' stroke='%236B4E2E' stroke-width='1.6' stroke-linecap='round' opacity='.55'/%3E%3C/svg%3E") 0 0/224px 224px;opacity:.5;-webkit-mask-image:linear-gradient(90deg,#000,transparent 20%,transparent 80%,#000);mask-image:linear-gradient(90deg,#000,transparent 20%,transparent 80%,#000)}
@@ -2051,7 +2056,7 @@ if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)ret
   const COL = {PASS: ["#34d399", "#1f7a58", "#2a9a6f"], FAIL: ["#f87171", "#9b3b3b", "#c24c4c"], ABSTAIN: ["#f5a524", "#9a6512", "#c47f19"]};
   const GHOST = ["rgba(201,217,255,.30)", "rgba(120,140,190,.30)", "rgba(160,178,220,.30)"];
   const EDGE = "rgba(14,19,29,.55)", INK = "#E7ECF5", DIM = "#8E99AE";
-  const W = 260, H = 132, S = 15;                       // canvas, grid unit in px
+  const W = 260, H = 152, S = 15;                       // canvas, grid unit in px (taller: room for the x / y / z labels)
   const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 
   function parse(pre) {
@@ -2074,12 +2079,20 @@ if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)ret
       m.boxes.push([1.05, -0.35, 0.7, 0.7, z(ci[0]), z(ci[1]) - z(ci[0]), c.map(x => x + "")]); m.boxes[2].band = true;
       m.labels.push([-1.7, 0, z(ps) + 0.35, "prev " + pct(ps), DIM], [1.4, 0, z(now) + 0.35, "this " + pct(now), INK]);
       m.note = `axis ${pct(lo)}–${pct(hi)} · Δ ${(ans.delta_vs_prev >= 0 ? "+" : "") + Math.round(ans.delta_vs_prev * 1000) / 10} pts · p ${ans.p_value}`;
+      m.ax = {z: {name: "score", lo, hi, f: pct, ticks: [lo, ps, now, hi], zf: z},
+              x: {name: "checkpoint", ticks: [[-1.7, "prev"], [1.4, "this"]]},
+              y: {name: "95% band", ticks: [[0, pct(ci[0]) + "–" + pct(ci[1])]]},
+              meta: [["x", "checkpoint", `prev → this (${req.history.length} in history)`], ["y", "uncertainty", `95% ${pct(ci[0])}–${pct(ci[1])}, n ${req.n}`],
+                     ["z", "score", `${pct(ps)} → ${pct(now)}, Δ ${(ans.delta_vs_prev >= 0 ? "+" : "") + Math.round(ans.delta_vs_prev * 1000) / 10} pts, p ${ans.p_value}`]]};
     } else if (ans.k != null && ans.n != null && !ans.ci95) {             // k of n: a block of cubes
       const n = ans.n, k = ans.k, cols = Math.ceil(Math.sqrt(n)), per = 3.6 / cols, miss = n - k;
       for (let i = 0; i < n; i++) { const gx = i % cols, gy = Math.floor(i / cols);
         m.boxes.push([-1.8 + gx * per, -1.8 + gy * per, per * 0.82, per * 0.82, 0, 0.45, i < k ? c : COL.FAIL]); }
       m.labels.push([0, 0, 1.4, `${k} of ${n}` + (ans.min_n ? ` · min ${ans.min_n}` : ""), INK]);
       m.note = `${miss ? miss + " missed" : "none missed"} · rule ${ans.rule || ""}`;
+      m.ax = {x: {name: "items", ticks: [[-1.8, "1"], [1.8, String(cols)]]}, y: {name: "rows", ticks: [[1.8, String(Math.ceil(n / cols))]]},
+              meta: [["x · y", "every item", `${n} items in a ${cols}-wide grid, one cube each`], ["colour", "outcome", `${k} pass · ${miss} miss`],
+                     ["z", "rule", `${ans.rule || "all must pass"}${ans.min_n ? " · min " + ans.min_n : ""}`]]};
     } else if (ans.ci95 && ans.threshold != null) {                    // proportion with an interval vs a bar
       const val = ans.value != null ? ans.value : ans.rate != null ? ans.rate : (ans.k / ans.n), ci = ans.ci95, thr = ans.threshold;
       const lo = nice(Math.min(ci[0], thr) - 0.02, false), hi = nice(Math.max(ci[1], thr) + 0.02, true), z = x => (x - lo) / (hi - lo) * maxH;
@@ -2089,19 +2102,28 @@ if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)ret
       const f = (lo >= 0 && hi <= 1) ? pct : num;                         // proportions read as percentages throughout
       m.labels.push([0, 0, z(val) + 0.4, f(val), INK], [1.9, -1.9, z(thr) + 0.1, `bar ${f(thr)}`, "#fcd34d"]);
       m.note = `95% ${f(ci[0])}–${f(ci[1])} · axis ${f(lo)}–${f(hi)}`;
+      const kn = ans.k != null && ans.n != null ? `${ans.k} of ${ans.n}` : "";
+      m.ax = {z: {name: "value", lo, hi, f, ticks: [lo, thr, hi], zf: z},
+              x: {name: "measured", ticks: [[0, kn || f(val)]]}, y: {name: "95% interval", ticks: [[0, f(ci[0]) + "–" + f(ci[1])]]},
+              meta: [["x", "measured", kn ? `${kn} items → ${f(val)}` : f(val)], ["y", "uncertainty", `95% ${f(ci[0])}–${f(ci[1])} (width ${f(ci[1] - ci[0])})`],
+                     ["z", "against the bar", `${ans.rule || "bar"} ${f(thr)} · ${ci[0] > thr || ci[1] < thr ? "interval clears it" : "interval straddles it"}`]]};
     } else if (ans.value != null && ans.threshold != null) {            // bare value vs a bar, zero-based
       const val = ans.value, thr = ans.threshold, top = nice(Math.max(val, thr) * 1.15, true), z = x => x / top * maxH;
       m.boxes.push([-0.5, -0.5, 1, 1, 0, z(val), c]);
       m.planes.push([-1.8, -1.8, 3.6, 3.6, z(thr), "rgba(252,211,77,.22)"]);
       m.labels.push([0, 0, z(val) + 0.4, num(val), INK], [1.9, -1.9, z(thr) + 0.1, `bar ${num(thr)}`, "#fcd34d"]);
       m.note = `axis 0–${num(top)} · ${ans.rule || ""} ${num(thr)}`;
+      m.ax = {z: {name: "value", lo: 0, hi: top, f: num, ticks: [0, thr, top], zf: z},
+              x: {name: "measured", ticks: [[0, num(val)]]}, y: {name: "one number", ticks: [[0, "no interval"]]},
+              meta: [["x", "measured", num(val)], ["y", "uncertainty", "a single number: no interval, so no spread to show"],
+                     ["z", "against the bar", `${ans.rule || "bar"} ${num(thr)}`]]};
     } else return null;
     return m;
   }
 
   function draw(m, yaw) {
     const cs = Math.cos(yaw), sn = Math.sin(yaw), P = (x, y, z) => { const rx = x * cs - y * sn, ry = x * sn + y * cs;
-      return [W / 2 + (rx - ry) * 0.866 * S, H * 0.80 + (rx + ry) * 0.5 * S - z * S]; };
+      return [W / 2 + (rx - ry) * 0.866 * S, H * 0.74 + (rx + ry) * 0.5 * S - z * S]; };
     const depth = (x, y) => { const rx = x * cs - y * sn, ry = x * sn + y * cs; return rx + ry; };
     const poly = (pts, fill, op = 1) => `<polygon points="${pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")}" fill="${fill}" stroke="${EDGE}" stroke-width=".6" opacity="${op}"/>`;
     const items = [];
@@ -2116,7 +2138,23 @@ if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)ret
       items.push([depth(x + w / 2, y + d / 2) + z0 * 0.01, faces + poly([P(x, y, z1), P(x + w, y, z1), P(x + w, y + d, z1), P(x, y + d, z1)], top, op)]); });
     items.sort((a, b) => a[0] - b[0]);
     const labs = m.labels.map(([x, y, z, t, col]) => { const [a, b] = P(x, y, z); return `<text x="${a.toFixed(1)}" y="${b.toFixed(1)}" fill="${col}" text-anchor="middle" class="iso-l">${esc(t)}</text>`; }).join("");
-    return `<g class="iso-grid">${g}</g>${items.map(i => i[1]).join("")}${labs}<text x="4" y="${H - 4}" class="iso-n">${esc(m.note)}</text>`;
+    let axes = "";
+    if (m.ax) {                                                          // x / y along two floor edges, z as a ruler at the back corner
+      const seg = (a, b) => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`;
+      const txt = (pt, t, anchor, cls) => `<text x="${pt[0].toFixed(1)}" y="${pt[1].toFixed(1)}" text-anchor="${anchor}" class="${cls}">${esc(t)}</text>`;
+      axes += `<g class="iso-ax">${seg(P(-2, 2, 0), P(2, 2, 0))}${seg(P(2, -2, 0), P(2, 2, 0))}`;
+      if (m.ax.x) { axes += txt(P(0, 3.4, 0), "x · " + m.ax.x.name, "middle", "iso-at");
+        m.ax.x.ticks.forEach(([x, t]) => { axes += seg(P(x, 2, 0), P(x, 2.2, 0)) + txt(P(x, 2.6, 0), t, "middle", "iso-tk"); }); }
+      if (m.ax.y) axes += txt(P(2.7, 0.2, 0), "y · " + m.ax.y.name, "start", "iso-at");   // its values are in the key below
+      if (m.ax.z && m.ax.z.zf) { const zx = -2, zy = -2, top = m.ax.z.zf(m.ax.z.hi);
+        axes += seg(P(zx, zy, 0), P(zx, zy, top)) + txt(P(zx, zy, top + 0.55), "z · " + m.ax.z.name, "middle", "iso-at");
+        const placed = [];                                                // skip a tick that would print on top of another
+        [...new Set(m.ax.z.ticks.map(v => Math.round(v * 1e6) / 1e6))].sort((a, b) => a - b).forEach(v => { const zz = m.ax.z.zf(v);
+          if (placed.some(q => Math.abs(q - zz) < 0.55)) return; placed.push(zz);
+          axes += seg(P(zx, zy, zz), P(zx - 0.25, zy, zz)) + txt(P(zx - 0.35, zy, zz), m.ax.z.f(v), "end", "iso-tk"); }); }
+      axes += "</g>";
+    }
+    return `<g class="iso-grid">${g}</g>${axes}${items.map(i => i[1]).join("")}${labs}` + (m.ax ? "" : `<text x="4" y="${H - 4}" class="iso-n">${esc(m.note)}</text>`);
   }
 
   function mount(card) {
@@ -2138,6 +2176,17 @@ if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)ret
     const on3d = v => { box.hidden = !v; svg2.style.display = v ? "none" : ""; chip.textContent = v ? "2D" : "3D"; chip.setAttribute("aria-label", v ? "Show the flat chart" : "Show the 3D view"); };
     chip.onclick = () => on3d(box.hidden);
     svg2.after(box); (fig.querySelector("figcaption") || fig).appendChild(chip);
+    if (m.ax && m.ax.meta) {                                             // what each axis means, read from this card's own call
+      const dl = document.createElement("dl"); dl.className = "ax-meta";
+      m.ax.meta.forEach(([k, name, val]) => { const dt = document.createElement("dt"), dd = document.createElement("dd");
+        dt.textContent = k; const b = document.createElement("b"); b.textContent = name; dd.append(b, " " + val); dl.append(dt, dd); });
+      const v = d.ans.verdict, rid = d.ans.request_id;
+      if (m.note) { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = "scale"; dd.textContent = m.note; dl.append(dt, dd); }
+      if (v) { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = "=";
+        const b = document.createElement("b"); b.textContent = v; b.className = "ax-v ax-" + v.toLowerCase();
+        dd.append(b, rid ? " · request " + String(rid).slice(0, 8) : ""); dl.append(dt, dd); }
+      box.after(dl);
+    }
     on3d(true);
   }
   if (window.__PH_ISO_TEST__) window.__PH_ISO_TEST__({parse, model, draw});   // offline test hook; no effect on the page
@@ -2209,4 +2258,16 @@ if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)ret
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
 })();
 </script>
+<style id="ph-axes-css">
+/* x / y / z on each 3D card chart (2026-12-02): axis lines, ticks in the answer's own units, and a key under the chart
+   that says what each axis is, from that card's request and live answer. */
+#oceans .iso-ax line{stroke:rgba(201,217,255,.45);stroke-width:.7}
+#oceans .iso-ax .iso-at{font:600 6.4px/1 var(--f-mono,ui-monospace,Menlo,monospace);fill:#C9D9FF;letter-spacing:.06em;text-transform:uppercase}
+#oceans .iso-ax .iso-tk{font:400 6px/1 var(--f-mono,ui-monospace,Menlo,monospace);fill:#8E99AE}
+#oceans .ax-meta{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:8px 14px 0;font:400 .64rem/1.4 var(--f-mono,ui-monospace,Menlo,monospace);color:#8E99AE}
+#oceans .ax-meta dt{color:#C9D9FF;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+#oceans .ax-meta dd{margin:0;min-width:0;overflow-wrap:anywhere}
+#oceans .ax-meta dd b{color:#E7ECF5;font-weight:500}
+#oceans .ax-meta .ax-pass{color:#7FD6A4}#oceans .ax-meta .ax-fail{color:#F08A80}#oceans .ax-meta .ax-abstain{color:#F5B14C}
+</style>
 </body></html>
