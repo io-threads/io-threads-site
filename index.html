@@ -515,7 +515,14 @@ header.top .nav a,header.top .nav .btn,header.top a.mark.mark b{font-family:-app
 header.top .nav a{font-size:15px;font-weight:400;letter-spacing:normal}
 header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 </style>
-<style id="ostrip-below-css">#oceans .ostrip.ostrip-below{margin-top:var(--sp4);margin-bottom:0}#oceans .ostrip.ostrip-below svg{transition:transform .12s linear}</style><style id="ph-code-css">.ph-doc{display:grid;gap:12px;align-content:start;min-width:0}.sp-card .ph-g svg{display:block;width:100%!important;height:auto!important;max-height:none!important}.ph-code{min-width:0;border-radius:10px;background:#0E131D;border:1px solid #232B3B;color:#D6DCE8;font:400 .72rem/1.55 var(--f-mono);overflow:hidden;align-self:start}.ph-code .pc-bar{display:flex;align-items:center;gap:8px;padding:7px 10px;background:#161C28;border-bottom:1px solid #232B3B;color:#C9D1E0}.ph-code .pc-bar .m{font-weight:600;color:#0E131D;background:#7FC8A0;border-radius:4px;padding:2px 6px;font-size:.66rem}.ph-code .pc-v{margin-left:auto;font-weight:700;font-size:.68rem;letter-spacing:.06em}.ph-code pre{margin:0;padding:10px 12px;overflow-x:auto;white-space:pre-wrap;word-break:break-word}.ph-code .s{color:#B7E089}.ph-code .c{color:#6F7A90;font-style:italic}.ph-code b{font-weight:700}.ph-code .pc-tail{margin:0;padding:7px 12px;border-top:1px solid #232B3B;color:#8E99AE;font-size:.66rem}@media (min-width:960px){.sp-card .ph{flex-basis:min(860px,88vw)!important;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:var(--sp5);align-items:start}.sp-card .ph>.ph-doc{grid-column:1}.sp-card .ph>.ph-code{grid-column:2;grid-row:1;position:sticky;top:0}}</style></head><body>
+<style id="ostrip-below-css">#oceans .ostrip.ostrip-below{margin-top:var(--sp4);margin-bottom:0}#oceans .ostrip.ostrip-below svg{transition:transform .12s linear}</style><style id="ph-code-css">.ph-doc{display:grid;gap:12px;align-content:start;min-width:0}.sp-card .ph-g svg{display:block;width:100%!important;height:auto!important;max-height:none!important}.ph-code{min-width:0;border-radius:10px;background:#0E131D;border:1px solid #232B3B;color:#D6DCE8;font:400 .72rem/1.55 var(--f-mono);overflow:hidden;align-self:start}.ph-code .pc-bar{display:flex;align-items:center;gap:8px;padding:7px 10px;background:#161C28;border-bottom:1px solid #232B3B;color:#C9D1E0}.ph-code .pc-bar .m{font-weight:600;color:#0E131D;background:#7FC8A0;border-radius:4px;padding:2px 6px;font-size:.66rem}.ph-code .pc-v{margin-left:auto;font-weight:700;font-size:.68rem;letter-spacing:.06em}.ph-code pre{margin:0;padding:10px 12px;overflow-x:auto;white-space:pre-wrap;word-break:break-word}.ph-code .s{color:#B7E089}.ph-code .c{color:#6F7A90;font-style:italic}.ph-code b{font-weight:700}.ph-code .pc-tail{margin:0;padding:7px 12px;border-top:1px solid #232B3B;color:#8E99AE;font-size:.66rem}@media (min-width:960px){.sp-card .ph{flex-basis:min(860px,88vw)!important;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:var(--sp5);align-items:start}.sp-card .ph>.ph-doc{grid-column:1}.sp-card .ph>.ph-code{grid-column:2;grid-row:1;position:sticky;top:0}}</style><style id="ph-iso-css">.ph-g .iso-box{position:relative;cursor:grab;touch-action:pan-y;outline-offset:2px}.ph-g .iso-box:active{cursor:grabbing}
+.ph-g .iso-box svg{display:block;width:100%;height:auto}
+.ph-g .iso-grid line{stroke:rgba(201,217,255,.16);stroke-width:.6}
+.ph-g .iso-l{font:600 8px var(--f-mono);paint-order:stroke;stroke:rgba(14,19,29,.85);stroke-width:2.4px}
+.ph-g .iso-n{font:500 7px var(--f-mono);fill:#8E99AE}
+.ph-g .iso-chip{margin-left:6px;font:600 .6rem/1 var(--f-mono);letter-spacing:.06em;color:#C9D9FF;background:transparent;border:1px solid rgba(201,217,255,.35);border-radius:999px;padding:3px 7px;cursor:pointer}
+.ph-g .iso-chip:hover{border-color:#C9D9FF}</style>
+</head><body>
 <title>io threads: Private AI with a Signed Record</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2026,4 +2033,169 @@ var st=document.getElementById("ostrip"),sec=document.getElementById("oceans");i
 if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
 [].forEach.call(sec.querySelectorAll(".ph-track"),function(T){T.addEventListener("scroll",function(){var x=T.scrollLeft;requestAnimationFrame(function(){sv.style.transform="translateX("+(-x*0.3).toFixed(1)+"px)"})},{passive:true})});
 [].forEach.call(sec.querySelectorAll(".sp-tabs .ic"),function(b){b.addEventListener("click",function(){sv.style.transform="translateX(0)"})});
-});</script></body></html>
+});</script><script id="ph-iso">/* Home cards: each 01–04 chart as a rotatable isometric object, the iolin scene look.
+   Reads the card's own request + live answer (the JSON in .ph-code) and draws from those numbers only.
+   The 2D chart stays in the page: it's the fallback, and a "2D" chip switches back. Drag or arrow keys turn it. */
+(function () {
+  const COL = {PASS: ["#34d399", "#1f7a58", "#2a9a6f"], FAIL: ["#f87171", "#9b3b3b", "#c24c4c"], ABSTAIN: ["#f5a524", "#9a6512", "#c47f19"]};
+  const GHOST = ["rgba(201,217,255,.30)", "rgba(120,140,190,.30)", "rgba(160,178,220,.30)"];
+  const EDGE = "rgba(14,19,29,.55)", INK = "#E7ECF5", DIM = "#8E99AE";
+  const W = 260, H = 132, S = 15;                       // canvas, grid unit in px
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+
+  function parse(pre) {
+    const txt = pre.textContent, a = txt.indexOf("// live answer"), r = txt.indexOf("// request");
+    const strip = s => s.replace(/\/\/[^\n]*/g, "").trim();
+    try { return {req: JSON.parse(strip(txt.slice(r < 0 ? 0 : r, a))), ans: JSON.parse(strip(txt.slice(a)))}; } catch (e) { return null; }
+  }
+  const nice = (x, up) => { const p = Math.pow(10, Math.floor(Math.log10(Math.abs(x) || 1))); return Math.round((up ? Math.ceil(x / p * 2) : Math.floor(x / p * 2)) * p / 2 * 1e6) / 1e6; };
+  const pct = x => (Math.round(x * 1000) / 10) + "%";
+  const num = x => Math.abs(x) >= 1 ? String(Math.round(x * 100) / 100) : (x <= 1 && x >= 0 && String(x).length > 4 ? pct(x) : String(x));
+
+  // A model: boxes [x,y,w,d,z0,h,cols], planes [x,y,w,d,z,fill], labels [x,y,z,text,color], note
+  function model(card, d) {
+    const {req, ans} = d, v = ans.verdict, c = COL[v] || COL.ABSTAIN, m = {boxes: [], planes: [], labels: [], note: ""};
+    const maxH = 4.2;
+    if (ans.score != null && req.history) {                              // checkpoint pair, window scale
+      const prev = req.history[0], ps = prev.correct / prev.n, now = ans.score, ci = ans.ci95 || [now, now];
+      const lo = nice(Math.min(ps, ci[0]) - 0.01, false), hi = nice(Math.max(ps, ci[1]) + 0.01, true), z = x => (x - lo) / (hi - lo) * maxH;
+      m.boxes.push([-2.2, -0.5, 1, 1, 0, z(ps), GHOST], [0.9, -0.5, 1, 1, 0, z(now), c]);
+      m.boxes.push([1.05, -0.35, 0.7, 0.7, z(ci[0]), z(ci[1]) - z(ci[0]), c.map(x => x + "")]); m.boxes[2].band = true;
+      m.labels.push([-1.7, 0, z(ps) + 0.35, "prev " + pct(ps), DIM], [1.4, 0, z(now) + 0.35, "this " + pct(now), INK]);
+      m.note = `axis ${pct(lo)}–${pct(hi)} · Δ ${(ans.delta_vs_prev >= 0 ? "+" : "") + Math.round(ans.delta_vs_prev * 1000) / 10} pts · p ${ans.p_value}`;
+    } else if (ans.k != null && ans.n != null && !ans.ci95) {             // k of n: a block of cubes
+      const n = ans.n, k = ans.k, cols = Math.ceil(Math.sqrt(n)), per = 3.6 / cols, miss = n - k;
+      for (let i = 0; i < n; i++) { const gx = i % cols, gy = Math.floor(i / cols);
+        m.boxes.push([-1.8 + gx * per, -1.8 + gy * per, per * 0.82, per * 0.82, 0, 0.45, i < k ? c : COL.FAIL]); }
+      m.labels.push([0, 0, 1.4, `${k} of ${n}` + (ans.min_n ? ` · min ${ans.min_n}` : ""), INK]);
+      m.note = `${miss ? miss + " missed" : "none missed"} · rule ${ans.rule || ""}`;
+    } else if (ans.ci95 && ans.threshold != null) {                    // proportion with an interval vs a bar
+      const val = ans.value != null ? ans.value : ans.rate != null ? ans.rate : (ans.k / ans.n), ci = ans.ci95, thr = ans.threshold;
+      const lo = nice(Math.min(ci[0], thr) - 0.02, false), hi = nice(Math.max(ci[1], thr) + 0.02, true), z = x => (x - lo) / (hi - lo) * maxH;
+      m.boxes.push([-0.5, -0.5, 1, 1, 0, z(val), c]);
+      m.boxes.push([-0.35, -0.35, 0.7, 0.7, z(ci[0]), z(ci[1]) - z(ci[0]), c]); m.boxes[1].band = true;
+      m.planes.push([-1.8, -1.8, 3.6, 3.6, z(thr), "rgba(252,211,77,.22)"]);
+      const f = (lo >= 0 && hi <= 1) ? pct : num;                         // proportions read as percentages throughout
+      m.labels.push([0, 0, z(val) + 0.4, f(val), INK], [1.9, -1.9, z(thr) + 0.1, `bar ${f(thr)}`, "#fcd34d"]);
+      m.note = `95% ${f(ci[0])}–${f(ci[1])} · axis ${f(lo)}–${f(hi)}`;
+    } else if (ans.value != null && ans.threshold != null) {            // bare value vs a bar, zero-based
+      const val = ans.value, thr = ans.threshold, top = nice(Math.max(val, thr) * 1.15, true), z = x => x / top * maxH;
+      m.boxes.push([-0.5, -0.5, 1, 1, 0, z(val), c]);
+      m.planes.push([-1.8, -1.8, 3.6, 3.6, z(thr), "rgba(252,211,77,.22)"]);
+      m.labels.push([0, 0, z(val) + 0.4, num(val), INK], [1.9, -1.9, z(thr) + 0.1, `bar ${num(thr)}`, "#fcd34d"]);
+      m.note = `axis 0–${num(top)} · ${ans.rule || ""} ${num(thr)}`;
+    } else return null;
+    return m;
+  }
+
+  function draw(m, yaw) {
+    const cs = Math.cos(yaw), sn = Math.sin(yaw), P = (x, y, z) => { const rx = x * cs - y * sn, ry = x * sn + y * cs;
+      return [W / 2 + (rx - ry) * 0.866 * S, H * 0.80 + (rx + ry) * 0.5 * S - z * S]; };
+    const depth = (x, y) => { const rx = x * cs - y * sn, ry = x * sn + y * cs; return rx + ry; };
+    const poly = (pts, fill, op = 1) => `<polygon points="${pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")}" fill="${fill}" stroke="${EDGE}" stroke-width=".6" opacity="${op}"/>`;
+    const items = [];
+    // floor grid
+    let g = ""; for (let i = -2; i <= 2; i++) { const a = P(i, -2, 0), b = P(i, 2, 0), c2 = P(-2, i, 0), d2 = P(2, i, 0);
+      g += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/><line x1="${c2[0]}" y1="${c2[1]}" x2="${d2[0]}" y2="${d2[1]}"/>`; }
+    m.planes.forEach(([x, y, w, d, z, fill]) => items.push([depth(x + w / 2, y + d / 2) - 50, poly([P(x, y, z), P(x + w, y, z), P(x + w, y + d, z), P(x, y + d, z)], fill)]));
+    m.boxes.forEach(b => { const [x, y, w, d, z0, h, [top, side, front]] = b, z1 = z0 + h, op = b.band ? 0.38 : 1;
+      const faces = [[[x, y], [x + w, y]], [[x + w, y], [x + w, y + d]], [[x + w, y + d], [x, y + d]], [[x, y + d], [x, y]]]
+        .map(([p, q]) => [depth((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), poly([P(p[0], p[1], z0), P(q[0], q[1], z0), P(q[0], q[1], z1), P(p[0], p[1], z1)], Math.abs(p[0] - q[0]) > 0.001 ? front : side, op)])
+        .sort((a, c) => a[0] - c[0]).slice(2).map(f => f[1]).join("");
+      items.push([depth(x + w / 2, y + d / 2) + z0 * 0.01, faces + poly([P(x, y, z1), P(x + w, y, z1), P(x + w, y + d, z1), P(x, y + d, z1)], top, op)]); });
+    items.sort((a, b) => a[0] - b[0]);
+    const labs = m.labels.map(([x, y, z, t, col]) => { const [a, b] = P(x, y, z); return `<text x="${a.toFixed(1)}" y="${b.toFixed(1)}" fill="${col}" text-anchor="middle" class="iso-l">${esc(t)}</text>`; }).join("");
+    return `<g class="iso-grid">${g}</g>${items.map(i => i[1]).join("")}${labs}<text x="4" y="${H - 4}" class="iso-n">${esc(m.note)}</text>`;
+  }
+
+  function mount(card) {
+    const fig = card.querySelector(".ph-g"), pre = card.querySelector(".ph-code pre"), svg2 = fig && fig.querySelector("svg");
+    if (!fig || !pre || !svg2 || fig.dataset.iso) return;
+    const d = parse(pre); if (!d) return; const m = model(card, d); if (!m) return;
+    fig.dataset.iso = "1";
+    const box = document.createElement("div"); box.className = "iso-box"; box.tabIndex = 0;
+    box.setAttribute("role", "img"); box.setAttribute("aria-label", (fig.getAttribute("aria-label") || "chart") + " · 3D view, drag or use arrow keys to turn");
+    const s3 = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s3.setAttribute("viewBox", `0 0 ${W} ${H}`); box.appendChild(s3);
+    let yaw = -0.35; const paint = () => { s3.innerHTML = draw(m, yaw); }; paint();
+    let drag = null;
+    box.addEventListener("pointerdown", e => { drag = [e.clientX, yaw]; box.setPointerCapture(e.pointerId); });
+    box.addEventListener("pointermove", e => { if (drag) { yaw = drag[1] + (e.clientX - drag[0]) * 0.012; paint(); } });
+    box.addEventListener("pointerup", () => { drag = null; });
+    box.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); yaw += e.key === "ArrowLeft" ? -0.2 : 0.2; paint(); } });
+    const chip = document.createElement("button"); chip.type = "button"; chip.className = "iso-chip"; chip.textContent = "2D";
+    chip.setAttribute("aria-label", "Show the flat chart");
+    const on3d = v => { box.hidden = !v; svg2.style.display = v ? "none" : ""; chip.textContent = v ? "2D" : "3D"; chip.setAttribute("aria-label", v ? "Show the flat chart" : "Show the 3D view"); };
+    chip.onclick = () => on3d(box.hidden);
+    svg2.after(box); (fig.querySelector("figcaption") || fig).appendChild(chip);
+    on3d(true);
+  }
+  if (window.__PH_ISO_TEST__) window.__PH_ISO_TEST__({parse, model, draw});   // offline test hook; no effect on the page
+  function run() { document.querySelectorAll("article.ph").forEach(mount); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+})();
+</script>
+});</script><style id="ph-space">
+/* Stage-card spacing (2026-12-01): room around and inside each card; the text column and the code panel each get air.
+   Kept at the end of the page and scoped to #oceans so the generated card CSS (home_calls.py) never overrides it. */
+#oceans .ph{padding:28px 32px 30px;column-gap:36px;gap:0}
+#oceans .ph-doc{gap:18px}
+#oceans .ph-k{margin-bottom:2px}
+#oceans .ph-g{padding:12px 14px 10px;border-radius:10px}
+#oceans .ph-g figcaption{margin-bottom:8px}
+#oceans .ph h3{margin:6px 0 0}
+#oceans .ph ul{gap:9px}
+#oceans .ph li{line-height:1.45}
+#oceans .ph-get{margin-top:4px;padding-top:16px}
+#oceans .ph-get b{margin-right:8px}
+#oceans .ph-l{margin-top:2px}
+#oceans .ph-code .pc-bar{padding:11px 16px;gap:10px}
+#oceans .ph-code pre{padding:18px 20px 20px;line-height:1.6}
+#oceans .ph-code .pc-tail{padding:12px 20px}
+#oceans .ph-code .pc-bar{flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
+#oceans .ph-code .pc-tail{max-width:none}
+@media (max-width:760px){#oceans .ph{flex-basis:calc(100vw - 32px)!important;padding:20px 18px 22px;row-gap:20px}#oceans .ph-code pre{padding:14px 14px 16px}#oceans .ph-code .pc-bar{padding:10px 12px}}
+</style>
+<style id="ph-rcpt-css">
+/* Each card's chart as an iolin receipt (2026-12-01): a header strip (receipt · version · endpoint · signed), the chart,
+   then a perforated stub with the run, request and signing key from that card's own live call. */
+#oceans .ph-g.rcpt{position:relative;padding:0;overflow:visible;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.035));border:1px solid rgba(201,217,255,.18)}
+#oceans .ph-g.rcpt>figcaption,#oceans .ph-g.rcpt>.iso-box,#oceans .ph-g.rcpt>svg{margin-left:14px;margin-right:14px}
+#oceans .ph-g.rcpt>figcaption{margin-top:10px}
+#oceans .rc-h{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid rgba(201,217,255,.12);font:500 .6rem/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:#C9D9FF}
+#oceans .rc-h .v{color:#fff}
+#oceans .rc-h .ep{letter-spacing:.04em;text-transform:none;color:#8E99AE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#oceans .rc-h .sg{margin-left:auto;color:#7FD6A4;letter-spacing:.08em;white-space:nowrap}
+#oceans .rc-s{position:relative;margin-top:10px;padding:10px 14px 11px;border-top:1px dashed rgba(201,217,255,.3);display:flex;flex-wrap:wrap;gap:4px 12px;font:400 .62rem/1.35 var(--f-mono);color:#8E99AE}
+#oceans .rc-s::before,#oceans .rc-s::after{content:"";position:absolute;top:-8px;width:14px;height:14px;border-radius:50%;background:var(--sea,#2A1416);border:1px solid rgba(201,217,255,.18)}
+#oceans .rc-s::before{left:-8px;clip-path:inset(0 0 0 50%)}
+#oceans .rc-s::after{right:-8px;clip-path:inset(0 50% 0 0)}
+#oceans .rc-s b{font-weight:500;color:#C9D9FF}
+#oceans .rc-s .ok{color:#7FD6A4}
+#oceans .rc-s .rc-more{margin-left:auto;color:#C9D9FF;letter-spacing:.1em}
+</style>
+<script id="ph-rcpt">
+/* Receipt frame for each stage-card chart: reads only that card's own text (stage number, endpoint, run line) and
+   writes with textContent. The chart and the 3D view inside are untouched. */
+(function () {
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function frame(art) {
+    const fig = art.querySelector(".ph-g"); if (!fig || fig.classList.contains("rcpt")) return;
+    const num = ((art.querySelector(".ph-k span") || {}).textContent || "").trim();
+    const bar = art.querySelector(".ph-code .pc-bar"), tail = ((art.querySelector(".ph-code .pc-tail") || {}).textContent || "").trim();
+    const ep = bar ? bar.textContent.replace(/^\s*POST\s*/, "").replace(/\s*(PASS|FAIL|ABSTAIN)\s*$/, "").replace(/^\/v1\//, "").trim() : "";
+    const run = (tail.match(/run (\d{4}-\d{2}-\d{2})/) || [])[1], req = (tail.match(/request ([0-9a-f]{6,})/) || [])[1], key = (tail.match(/key ([0-9a-f]{6,})/) || [])[1];
+    const ok = /receipt ok/.test(tail);
+    const h = el("div", "rc-h"); h.append(el("span", null, "receipt"), el("span", "v", num ? "v" + num : ""), el("span", "ep", ep));
+    if (ok) h.append(el("span", "sg", "signed ✓"));
+    const st = el("div", "rc-s");
+    if (run) { const x = el("span"); x.append("run ", el("b", null, run)); st.append(x); }
+    if (req) { const x = el("span"); x.append("request ", el("b", null, req)); st.append(x); }
+    if (key) { const x = el("span"); x.append("key ", el("b", null, key)); st.append(x); }
+    st.append(el("span", ok ? "ok" : null, ok ? "receipt ok" : "no receipt"), el("span", "rc-more", "⋯"));
+    fig.classList.add("rcpt"); fig.prepend(h); fig.append(st);
+  }
+  function run() { document.querySelectorAll("#oceans article.ph").forEach(frame); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+})();
+</script>
+</body></html>
