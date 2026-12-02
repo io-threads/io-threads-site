@@ -2277,17 +2277,44 @@ html:root[data-site="light"] .osec .seagl,html:root[data-site="light"] .osec .se
 html:root[data-site="light"] .tri-sea canvas{-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);mask-image:radial-gradient(closest-side,#000 62%,transparent 100%)}
 </style>
 <style id="ph-codesmall">
-/* Stage cards (2026-12-02): the request/answer window shrinks (narrower column, smaller type, capped height with its own scroll)
-   so the chart and its x / y / z key get the wide column and the text fits each card. */
+/* Stage cards (2026-12-02): the request/answer is metadata on the chart, not a column. It stays hidden; a "{ }" node on the
+   chart's right edge opens it beside the graph (Esc or the node closes it). The chart gets the wide column, the text sits right of it. */
+#oceans .ph{grid-template-columns:minmax(0,1fr)!important;position:relative}
+#oceans .ph-code{display:none}
+#oceans .ph.code-open .ph-code{display:flex;flex-direction:column;position:absolute;z-index:6;top:70px;right:22px;width:min(400px,calc(100% - 44px));max-height:calc(100% - 92px);
+  font-size:.62rem;line-height:1.5;box-shadow:0 18px 48px rgba(0,0,0,.45)}
+#oceans .ph.code-open .ph-code pre{padding:12px 14px 14px;line-height:1.5;overflow:auto;flex:1 1 auto;min-height:0}
+#oceans .ph.code-open .ph-code .pc-bar{padding:8px 12px;font-size:.62rem}
+#oceans .ph.code-open .ph-code .pc-tail{padding:8px 12px;font-size:.58rem}
+#oceans .ph-g{position:relative}
+#oceans .code-node{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;right:-13px;top:50%;transform:translateY(-50%);z-index:4;width:26px;height:26px;border-radius:50%;
+  display:grid;place-items:center;font:600 .6rem/1 var(--f-mono,ui-monospace,Menlo,monospace);color:#E7ECF5;background:#0E131D;border:1px solid rgba(201,217,255,.45);box-shadow:0 0 0 4px rgba(14,19,29,.35)}
+#oceans .code-node:hover,#oceans .ph.code-open .code-node{border-color:#7FD6A4;color:#7FD6A4}
+#oceans .code-node:focus-visible{outline:2px solid #F0A27E;outline-offset:2px}
 @media (min-width:761px){
-#oceans .ph{grid-template-columns:minmax(0,7fr) minmax(0,4fr)!important;column-gap:28px}
-#oceans .ph-code{font-size:.6rem;line-height:1.5;max-height:420px;display:flex;flex-direction:column}
-#oceans .ph-code pre{padding:12px 14px 14px;line-height:1.5;overflow:auto;flex:1 1 auto;min-height:0}
-#oceans .ph-code .pc-bar{padding:8px 12px;font-size:.62rem}
-#oceans .ph-code .pc-tail{padding:8px 12px;font-size:.58rem}
+#oceans .ph-doc{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:30px;align-items:start}
+#oceans .ph-doc>*{grid-column:2}
+#oceans .ph-doc>.ph-k{grid-column:1/-1}
+#oceans .ph-doc>.ph-g{grid-column:1;grid-row:2/span 8}
 #oceans .ph-g .iso-box svg{width:100%;height:auto}
 }
+@media (max-width:760px){#oceans .ph.code-open .ph-code{left:12px;right:12px;width:auto;top:56px}#oceans .code-node{right:-8px}}
 </style>
+<script id="ph-codenode">(function(){
+  function mount(card){
+    var fig=card.querySelector(".ph-g"),code=card.querySelector(".ph-code");if(!fig||!code||fig.querySelector(".code-node"))return;
+    var b=document.createElement("button");b.type="button";b.className="code-node";b.textContent="{ }";
+    var ep=((code.querySelector(".pc-bar")||{}).textContent||"").replace(/\s+/g," ").trim();
+    b.setAttribute("aria-label","Show the request and live answer"+(ep?" ("+ep+")":""));b.setAttribute("aria-expanded","false");b.title="Request and live answer";
+    b.addEventListener("click",function(e){e.stopPropagation();var o=card.classList.toggle("code-open");b.setAttribute("aria-expanded",String(o))});
+    fig.appendChild(b);
+  }
+  function closeAll(except){document.querySelectorAll("#oceans .ph.code-open").forEach(function(c){if(c!==except){c.classList.remove("code-open");var n=c.querySelector(".code-node");if(n)n.setAttribute("aria-expanded","false")}})}
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAll(null)});
+  document.addEventListener("click",function(e){var c=e.target.closest&&e.target.closest("#oceans .ph");closeAll(c&&c.classList.contains("code-open")&&!e.target.closest(".code-node")?c:(e.target.closest&&e.target.closest(".ph-code")?c:null))});
+  function run(){document.querySelectorAll("#oceans article.ph").forEach(mount)}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
+})();</script>
 <style id="stemthreads-css">
 /* Section name "stemthreads" (2026-12-02; "mio" stays the name in code and data) with a typed line of where a check runs. */
 #oceans .st-h{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.4em;row-gap:4px}
