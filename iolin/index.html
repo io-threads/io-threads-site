@@ -1391,7 +1391,10 @@ let sceneTurning = false;   // true while a gesture or its settle animation runs
 let CX = 0, CY = -1.5;   // turning centre: the middle of everything for "all" (grid -6..6 plus the auth strip to y -9), a focused zone's own centre otherwise
 const rotV = (x, y) => { const c = Math.cos(yaw), n = Math.sin(yaw); return [x * c - y * n, x * n + y * c]; };   // directions (wall normals)
 const rot = (x, y) => { const [u, v] = rotV(x - CX, y - CY); return [u + CX, v + CY]; };                          // points, about C
-const iso2 = (x, y, z = 0) => { const [X, Y] = rot(x, y); return [390 + (X - Y) * 0.866 * 30, 250 + (X + Y) * 0.5 * 30 - z * 30]; };
+// AUTH_DROP: the auth access strip and its objects sit one level down (the height of iolin's orb), so their base lines up
+// with the bottom of the globe that sits on iolin (2026-12-02). Applied only while the auth block draws.
+const AUTH_DROP = -2.6; let ZOFF = 0;
+const iso2 = (x, y, z = 0) => { const [X, Y] = rot(x, y); return [390 + (X - Y) * 0.866 * 30, 250 + (X + Y) * 0.5 * 30 - (z + ZOFF) * 30]; };
 const depth = (x, y) => { const [X, Y] = rot(x, y); return X + Y; };   // larger = nearer the viewer
 const poly = (pts, f, s, o = 1) => `<polygon points="${pts.map(p => p.join(",")).join(" ")}" fill="${f}" stroke="${s}" stroke-width="1" opacity="${o}"/>`;
 function box(x, y, w, d, h, top, side, front, z = 0) {
@@ -1424,7 +1427,7 @@ const ZR = {auth:[-6,-9,5,3], devices:[-6,-6,5,5], files:[0,-6,5,5], runs:[-6,0,
 function zoneCentre(k) { const r = ZR[k]; if (!r) return [0, -1.5]; if (!Array.isArray(r[0])) return [r[0] + r[2] / 2, r[1] + r[3] / 2];
   const xs = r.map(p => p[0]), ys = r.map(p => p[1]); return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]; }
 const zonePts = k => { const r = ZR[k]; if (Array.isArray(r[0])) return r; const [x, y, w, d] = r, p = [];
-  for (const [a, b] of [[x,y],[x+w,y],[x+w,y+d],[x,y+d]]) p.push([a, b, 0], [a, b, 4]); return p; };
+  for (const [a, b] of [[x,y],[x+w,y],[x+w,y+d],[x,y+d]]) p.push([a, b, k === "auth" ? AUTH_DROP : 0], [a, b, 4]); return p; };
 const FRAMES = {}, labBucket = t => Math.ceil(t.length / 8) * 8;   // label widths rounded up, so a status word changing rarely moves the frame
 function sceneFrame(L) {
   const wide = innerWidth > 560, key = `${zone}|${wide ? "w" : "n"}|${L.map(l => l.zk + labBucket(l.text)).join(",")}`;
@@ -1547,6 +1550,7 @@ function devAct(act) {
   if (typeof ev === "function") ev("you", act === "adddev" ? `added a demo ${DEV_KINDS[L[L.length - 1]].name} · ${L.length} demo device${L.length === 1 ? "" : "s"}` : `removed a demo device · ${L.length} left`);
 }
 function renderScene() {
+  ZOFF = 0;   // never carried over from a redraw that stopped early
   [CX, CY] = zoneCentre(zone);   // a focused zone turns in place; "all" turns about the middle of the space
   SP = SCENE_PAL[($("win") && $("win").dataset.env) || "twilight"] || SCENE_PAL.twilight;
   const hi = z => zone === "all" || zone === z ? 1 : .28; let s = `<defs><radialGradient id="glow"><stop offset="0" stop-color="#a78bfa" stop-opacity=".9"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></radialGradient></defs>`;
@@ -1562,7 +1566,7 @@ function renderScene() {
   // objects are drawn back to front for the current yaw; labels go on top of everything
   const objs = [], labs = [], put = (x, y, z, svg) => objs.push([depth(x, y), `<g opacity="${hi(z)}" data-sz="${z}">${svg}</g>`]), tag = (z, ...ls) => ls.forEach(l => labs.push({...l, zk: z}));
   // auth access: a strip behind Devices, under the start of the network line; key, VPN shield, template sheets, gate
-  s += tile(-6,-9,5,3,"#f472b6","auth");
+  ZOFF = AUTH_DROP; s += tile(-6,-9,5,3,"#f472b6","auth");
   { const R = sceneTurning && authRowsNow ? authRowsNow : (authRowsNow = authRows()), st = k => (R.find(r => r[0] === k) || [])[1];
     const SC = {ok: ["#34d399", "#1f7a58", "#2a9a6f"], set: ["#f5a524", "#9a6512", "#c47f19"], todo: ["#f5a524", "#9a6512", "#c47f19"], warn: ["#f87171", "#9b3b3b", "#c24c4c"]};
     // hover titles: what each object is for, then the live state of the rows it stands for
@@ -1586,6 +1590,7 @@ function renderScene() {
     put(-1.8, -7.2, "auth", tip("Gate", "the checks a run must pass before it counts; the dot on top is the test harness", "Gates", "Harness") + box(-2.6,-7.3,0.2,0.2,2.2,gt,gs,gf) + box(-1.2,-7.3,0.2,0.2,2.2,gt,gs,gf) + box(-2.6,-7.3,1.6,0.2,0.2,gt,gs,gf,2.2) + dot(-1.8,-7.2,2.8,"Harness"));
     // label where the network line starts (above mac and host), tied to the strip by a leader line
     // straight up from the corner where the network line starts: same floor point, so it stays vertical at any yaw
+    ZOFF = 0;   // the connector up to the network line stays at the line's height
     const [la, lb] = iso2(-6,-6,4.4), [ta, tb] = iso2(-6,-6,2.6);
     s += `<g opacity="${hi("auth")}" data-sz="auth"><line x1="${la}" y1="${lb}" x2="${ta}" y2="${tb}" stroke="#f472b6" stroke-width="1.2" stroke-dasharray="2 3" opacity=".8"/><circle cx="${ta}" cy="${tb}" r="2.5" fill="#f472b6"/></g>`;
     tag("auth", label(-6,-6,4.4, `auth access · ${R.filter(r => r[1] === "ok").length} of ${R.length} set`, ($("win") && ["dawn", "light"].includes($("win").dataset.env)) ? "#9d2f6b" : "#f9a8d4")); }
