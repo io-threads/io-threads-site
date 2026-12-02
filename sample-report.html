@@ -1549,7 +1549,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   </div>
 </section></div>
 
-<style id="runchk">/* How a run is checked (moved from iolin/): four steps + "Yours to keep"; colours follow the site theme */
+<style id="runchk">/* How a run is checked (moved from iolin/): four steps; colours follow the site theme */
 .runchk{display:block!important;grid-column:1/-1;width:100%;margin:56px 0 8px;border-top:1px solid var(--rule);padding-top:26px}
 .runchk>*{max-width:none}
 .runchk .rc-kick{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
@@ -1571,10 +1571,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
     <li><small>03 · <code>verify</code> · <code>tamper</code></small><h3>Verify</h3><p>The signature has to match the exact record. Change one field with <code>tamper</code> and the check fails.</p></li>
     <li><small>04 · verdict</small><h3>Verdict</h3><p>PASS when the record checks out, FAIL when it doesn't, ABSTAIN when there is nothing real to judge, as with demo replies.</p></li>
   </ol>
-  <div class="rc-keep">
-    <h3>Yours to keep</h3>
-    <p><code>export</code> saves your sessions, receipts and the public key as one JSON file. To check a receipt without io threads, drop its signature field, write the rest as JSON with sorted keys, and verify it against the public key with any Ed25519 library (P-256 on browsers without Ed25519). No account, server or tool of ours is needed. A receipt shows the key signed the record, not that the answer is right. Receipts from the iostem API check the same way: the <a href="verify/">verifier and a sample</a> are on one page.</p>
-  </div>
+  
 </section>
 
 <section class="docs" aria-labelledby="h-docs">
