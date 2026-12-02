@@ -70,6 +70,20 @@
       },
       "backed_by": "iolin #12 and #18 (spend control) merged and released",
       "status": "gated"
+    },
+    {
+      "id": "free-credits",
+      "pages": [
+        "join.html"
+      ],
+      "pattern": "\\$5 in (iostem API )?credits",
+      "requires": {
+        "get": "/",
+        "contains": "credits"
+      },
+      "backed_by": "free-account credits in production: a credit balance per account, spent per API call, shown on /v1/me (server PR to come)",
+      "status": "gated",
+      "note": "The $5 free credits line can't publish until the production API index lists credits."
     }
   ]
 }
