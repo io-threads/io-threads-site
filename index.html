@@ -2082,4 +2082,11 @@ section.osec#oceans{margin-bottom:0}
   function next(){i=(i+1)%WORDS.length;type(WORDS[i])}
   t=setTimeout(next,2400);
 })();</script>
+<style id="light-dusk">
+/* Light theme (2026-12-02): the ocean band is a lighter dusk (each industry tab's own --sea hue mixed toward a rose-violet
+   dusk) instead of near-black, and the moving water sits softer on it. Text on it stays light; contrast ≈ 6:1. */
+html:root[data-site="light"] section.osec::before{background-color:color-mix(in srgb,var(--sea) 38%,#A08A9C)!important;
+  background-image:linear-gradient(180deg,rgba(255,236,230,.16),rgba(255,255,255,0) 45%,rgba(60,40,70,.18))}
+html:root[data-site="light"] .osec>canvas{opacity:.55}
+</style>
 </body></html>
