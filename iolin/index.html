@@ -1,13 +1,14 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>/* site theme before first paint (iolin's top-right switch = the site switch); Light is the default */try{var t=null;try{t=localStorage.getItem("iot-site-theme")}catch(x){}if(t!=="dawn"&&t!=="twilight"&&t!=="dusk")t="light";document.documentElement.setAttribute("data-site",t);if(t==="light"){var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#F6F5F2")}}catch(x){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#d8c6a5">
-<meta name="description" content="iolin by io threads. Brilliant work, on the record: your workload runs step by step, and every run leaves a signed receipt you keep.">
+<meta name="description" content="iolin by io threads: hand it your workload and watch it run step by step. Every run leaves a signed receipt you keep and can check yourself.">
 <title>iolin · io threads</title>
 <meta property="og:title" content="iolin · a private AI that runs in your browser">
-<meta property="og:description" content="Brilliant work, on the record: every run leaves a signed receipt you keep. By io threads.">
+<meta property="og:description" content="Every iolin run leaves a signed receipt you keep and can check yourself, without us. By io threads.">
 <meta property="og:url" content="https://io-threads.com/iolin/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
@@ -65,8 +66,6 @@ h1 b{font-weight:400}
 .reads h3{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--site-quiet);font-weight:600;border-top:2px solid var(--site-ink);padding-top:8px;margin:0 0 10px}
 .reads ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}.reads a{color:var(--site-ink);font-weight:500}.reads li span{display:block;color:var(--site-quiet);font-size:13.5px}
 @media (max-width:760px){.issue,.reads{grid-template-columns:minmax(0,1fr)}}
-.steps{list-style:none;padding:0}.steps code,.keep code{font:12.5px var(--mono,ui-monospace,Menlo,monospace)}
-.keep{margin-top:22px;max-width:72ch}.keep h3{font-weight:400;font-size:20px;margin:0 0 4px}.keep p{margin:0;color:#4b4438}
 .privacy{font-size:12.5px;color:var(--site-quiet);margin-top:22px;line-height:1.6}
 
 /* ---------- window: designed at 1140 x 1510, scaled to fit ---------- */
@@ -83,20 +82,22 @@ h1 b{font-weight:400}
   --w-sunk:#0D1017;--w-field:#141926;--w-ink2:#C9D0DC;--w-hover:rgba(255,255,255,.05);--w-acc:#9dbbff;--w-glass:rgba(17,20,28,.92);--w-raise2:#171D2B;--w-on-acc:#14101f}
 .win[data-env="dusk"]{color-scheme:dark;--w-bg:#2A1416;--w-panel:#341A1C;--w-raise:#3F2224;--w-line:#4C2C2D;--w-ink:#F4E9E3;--w-quiet:#CDB0A6;--w-dim:#9A7F77;
   --w-sunk:#221012;--w-field:#2F1719;--w-ink2:#E6D3CB;--w-hover:rgba(255,236,226,.06);--w-acc:#E07A52;--w-glass:rgba(42,20,22,.93);--w-raise2:#3A1D20;--w-on-acc:#14101f}
-/* Dawn is a light paper: the pastel accents made for the dark themes are deepened so they read on kraft */
-.win[data-env="dawn"]{--green:#1f7a52;--amber:#9a5b0a;--purple:#5b3fb0;--blue:#2f5bb7;--red:#b3261e}
-.win[data-env="dawn"] .tree .f,.win[data-env="dawn"] .tree .d1,.win[data-env="dawn"] .tree .d2{color:#4a3c2c}
-.win[data-env="dawn"] .abst,.win[data-env="dawn"] .pill.am{color:#9a5b0a}
-.win[data-env="dawn"] .tasks .k,.win[data-env="dawn"] .u-hl{color:#8A4A26}
-.win[data-env="dawn"] .pass,.win[data-env="dawn"] .pill.ok,.win[data-env="dawn"] .u-ok{color:#1f7a52}
-.win[data-env="dawn"] .step{color:#5b3fb0}
-.win[data-env="dawn"] .snip pre,.win[data-env="dawn"] pre{color:#2B2118}
+.win[data-env="light"]{color-scheme:light;--w-bg:#FFFFFF;--w-panel:#F6F5F2;--w-raise:#E9EAEE;--w-line:#D8DAE0;--w-ink:#17181C;--w-quiet:#5B606B;--w-dim:#8A8F99;
+  --w-sunk:#F0F0F2;--w-field:#FFFFFF;--w-ink2:#2B2D33;--w-hover:rgba(23,24,28,.05);--w-acc:#B5502E;--w-glass:rgba(255,255,255,.94);--w-raise2:#FFFFFF;--w-on-acc:#FFFFFF}
+/* Light (white paper, ink) and Dawn are light papers: the pastel accents made for the dark themes are deepened so they read on kraft */
+:is(.win[data-env="dawn"],.win[data-env="light"]){--green:#1f7a52;--amber:#9a5b0a;--purple:#5b3fb0;--blue:#2f5bb7;--red:#b3261e}
+:is(.win[data-env="dawn"],.win[data-env="light"]) .tree .f,:is(.win[data-env="dawn"],.win[data-env="light"]) .tree .d1,:is(.win[data-env="dawn"],.win[data-env="light"]) .tree .d2{color:#4a3c2c}
+:is(.win[data-env="dawn"],.win[data-env="light"]) .abst,:is(.win[data-env="dawn"],.win[data-env="light"]) .pill.am{color:#9a5b0a}
+:is(.win[data-env="dawn"],.win[data-env="light"]) .tasks .k,:is(.win[data-env="dawn"],.win[data-env="light"]) .u-hl{color:#8A4A26}
+:is(.win[data-env="dawn"],.win[data-env="light"]) .pass,:is(.win[data-env="dawn"],.win[data-env="light"]) .pill.ok,:is(.win[data-env="dawn"],.win[data-env="light"]) .u-ok{color:#1f7a52}
+:is(.win[data-env="dawn"],.win[data-env="light"]) .step{color:#5b3fb0}
+:is(.win[data-env="dawn"],.win[data-env="light"]) .snip pre,:is(.win[data-env="dawn"],.win[data-env="light"]) pre{color:#2B2118}
 /* the terminal stays dark in every theme, so it keeps the bright accents */
-.win[data-env="dawn"] .term{--green:#34d399;--amber:#f5a524;--purple:#a78bfa;--blue:#7aa2ff}
-.win[data-env="dawn"] .term .ttab{color:#8a90a0}.win[data-env="dawn"] .term .ttab.on{background:#1b1e26;color:#dfe2e8}
-.win[data-env="dawn"] .dt-st{color:color-mix(in srgb,var(--c) 55%,#000)}
-.win[data-env="dawn"] .mk .k{color:color-mix(in srgb,var(--c,var(--w-acc)) 50%,#000)}
-.win[data-env="dawn"] .term .u-hl{color:#f2a07b}.win[data-env="dawn"] .term .u-ok{color:#34d399}.win[data-env="dawn"] .term pre{color:#cfd3dc}
+:is(.win[data-env="dawn"],.win[data-env="light"]) .term{--green:#34d399;--amber:#f5a524;--purple:#a78bfa;--blue:#7aa2ff}
+:is(.win[data-env="dawn"],.win[data-env="light"]) .term .ttab{color:#8a90a0}:is(.win[data-env="dawn"],.win[data-env="light"]) .term .ttab.on{background:#1b1e26;color:#dfe2e8}
+:is(.win[data-env="dawn"],.win[data-env="light"]) .dt-st{color:color-mix(in srgb,var(--c) 55%,#000)}
+:is(.win[data-env="dawn"],.win[data-env="light"]) .mk .k{color:color-mix(in srgb,var(--c,var(--w-acc)) 50%,#000)}
+:is(.win[data-env="dawn"],.win[data-env="light"]) .term .u-hl{color:#f2a07b}:is(.win[data-env="dawn"],.win[data-env="light"]) .term .u-ok{color:#34d399}:is(.win[data-env="dawn"],.win[data-env="light"]) .term pre{color:#cfd3dc}
 .win.theming,.win.theming *{transition:background-color .45s ease,color .45s ease,border-color .45s ease,fill .45s ease,box-shadow .45s ease!important}
 .envtog{display:flex;align-items:center;gap:6px;position:relative}
 .envtog .eico{all:unset;cursor:pointer;display:grid;place-items:center;width:26px;height:26px;border-radius:7px;color:var(--w-quiet)}
@@ -432,6 +433,14 @@ body.full.stack .fdr:not(.m-cols){max-height:260px}body.full.stack .fbar{flex-wr
 /* dawn pattern down both sides, the same tile and edge fade as the docs pages (api.html site-themes, dawn) */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='224' height='224'%3E%3Cpath d='M14.0 0A14.0 14.0 0 0 1 0 14.0M28 14.0A14.0 14.0 0 0 0 14.0 28M42.0 0A14.0 14.0 0 0 0 56 14.0M28 14.0A14.0 14.0 0 0 1 42.0 28M70.0 0A14.0 14.0 0 0 0 84 14.0M56 14.0A14.0 14.0 0 0 1 70.0 28M98.0 0A14.0 14.0 0 0 0 112 14.0M84 14.0A14.0 14.0 0 0 1 98.0 28M126.0 0A14.0 14.0 0 0 0 140 14.0M112 14.0A14.0 14.0 0 0 1 126.0 28M154.0 0A14.0 14.0 0 0 0 168 14.0M140 14.0A14.0 14.0 0 0 1 154.0 28M182.0 0A14.0 14.0 0 0 1 168 14.0M196 14.0A14.0 14.0 0 0 0 182.0 28M210.0 0A14.0 14.0 0 0 1 196 14.0M224 14.0A14.0 14.0 0 0 0 210.0 28M14.0 28A14.0 14.0 0 0 1 0 42.0M28 42.0A14.0 14.0 0 0 0 14.0 56M42.0 28A14.0 14.0 0 0 1 28 42.0M56 42.0A14.0 14.0 0 0 0 42.0 56M70.0 28A14.0 14.0 0 0 0 84 42.0M56 42.0A14.0 14.0 0 0 1 70.0 56M98.0 28A14.0 14.0 0 0 0 112 42.0M84 42.0A14.0 14.0 0 0 1 98.0 56M126.0 28A14.0 14.0 0 0 1 112 42.0M140 42.0A14.0 14.0 0 0 0 126.0 56M154.0 28A14.0 14.0 0 0 1 140 42.0M168 42.0A14.0 14.0 0 0 0 154.0 56M182.0 28A14.0 14.0 0 0 1 168 42.0M196 42.0A14.0 14.0 0 0 0 182.0 56M210.0 28A14.0 14.0 0 0 0 224 42.0M196 42.0A14.0 14.0 0 0 1 210.0 56M14.0 56A14.0 14.0 0 0 0 28 70.0M0 70.0A14.0 14.0 0 0 1 14.0 84M42.0 56A14.0 14.0 0 0 1 28 70.0M56 70.0A14.0 14.0 0 0 0 42.0 84M70.0 56A14.0 14.0 0 0 1 56 70.0M84 70.0A14.0 14.0 0 0 0 70.0 84M98.0 56A14.0 14.0 0 0 1 84 70.0M112 70.0A14.0 14.0 0 0 0 98.0 84M126.0 56A14.0 14.0 0 0 0 140 70.0M112 70.0A14.0 14.0 0 0 1 126.0 84M154.0 56A14.0 14.0 0 0 1 140 70.0M168 70.0A14.0 14.0 0 0 0 154.0 84M182.0 56A14.0 14.0 0 0 1 168 70.0M196 70.0A14.0 14.0 0 0 0 182.0 84M210.0 56A14.0 14.0 0 0 0 224 70.0M196 70.0A14.0 14.0 0 0 1 210.0 84M14.0 84A14.0 14.0 0 0 1 0 98.0M28 98.0A14.0 14.0 0 0 0 14.0 112M42.0 84A14.0 14.0 0 0 0 56 98.0M28 98.0A14.0 14.0 0 0 1 42.0 112M70.0 84A14.0 14.0 0 0 0 84 98.0M56 98.0A14.0 14.0 0 0 1 70.0 112M98.0 84A14.0 14.0 0 0 0 112 98.0M84 98.0A14.0 14.0 0 0 1 98.0 112M126.0 84A14.0 14.0 0 0 0 140 98.0M112 98.0A14.0 14.0 0 0 1 126.0 112M154.0 84A14.0 14.0 0 0 0 168 98.0M140 98.0A14.0 14.0 0 0 1 154.0 112M182.0 84A14.0 14.0 0 0 1 168 98.0M196 98.0A14.0 14.0 0 0 0 182.0 112M210.0 84A14.0 14.0 0 0 1 196 98.0M224 98.0A14.0 14.0 0 0 0 210.0 112M14.0 112A14.0 14.0 0 0 0 28 126.0M0 126.0A14.0 14.0 0 0 1 14.0 140M42.0 112A14.0 14.0 0 0 1 28 126.0M56 126.0A14.0 14.0 0 0 0 42.0 140M70.0 112A14.0 14.0 0 0 1 56 126.0M84 126.0A14.0 14.0 0 0 0 70.0 140M98.0 112A14.0 14.0 0 0 0 112 126.0M84 126.0A14.0 14.0 0 0 1 98.0 140M126.0 112A14.0 14.0 0 0 0 140 126.0M112 126.0A14.0 14.0 0 0 1 126.0 140M154.0 112A14.0 14.0 0 0 1 140 126.0M168 126.0A14.0 14.0 0 0 0 154.0 140M182.0 112A14.0 14.0 0 0 0 196 126.0M168 126.0A14.0 14.0 0 0 1 182.0 140M210.0 112A14.0 14.0 0 0 1 196 126.0M224 126.0A14.0 14.0 0 0 0 210.0 140M14.0 140A14.0 14.0 0 0 0 28 154.0M0 154.0A14.0 14.0 0 0 1 14.0 168M42.0 140A14.0 14.0 0 0 1 28 154.0M56 154.0A14.0 14.0 0 0 0 42.0 168M70.0 140A14.0 14.0 0 0 0 84 154.0M56 154.0A14.0 14.0 0 0 1 70.0 168M98.0 140A14.0 14.0 0 0 0 112 154.0M84 154.0A14.0 14.0 0 0 1 98.0 168M126.0 140A14.0 14.0 0 0 1 112 154.0M140 154.0A14.0 14.0 0 0 0 126.0 168M154.0 140A14.0 14.0 0 0 1 140 154.0M168 154.0A14.0 14.0 0 0 0 154.0 168M182.0 140A14.0 14.0 0 0 0 196 154.0M168 154.0A14.0 14.0 0 0 1 182.0 168M210.0 140A14.0 14.0 0 0 0 224 154.0M196 154.0A14.0 14.0 0 0 1 210.0 168M14.0 168A14.0 14.0 0 0 1 0 182.0M28 182.0A14.0 14.0 0 0 0 14.0 196M42.0 168A14.0 14.0 0 0 1 28 182.0M56 182.0A14.0 14.0 0 0 0 42.0 196M70.0 168A14.0 14.0 0 0 0 84 182.0M56 182.0A14.0 14.0 0 0 1 70.0 196M98.0 168A14.0 14.0 0 0 1 84 182.0M112 182.0A14.0 14.0 0 0 0 98.0 196M126.0 168A14.0 14.0 0 0 1 112 182.0M140 182.0A14.0 14.0 0 0 0 126.0 196M154.0 168A14.0 14.0 0 0 0 168 182.0M140 182.0A14.0 14.0 0 0 1 154.0 196M182.0 168A14.0 14.0 0 0 0 196 182.0M168 182.0A14.0 14.0 0 0 1 182.0 196M210.0 168A14.0 14.0 0 0 0 224 182.0M196 182.0A14.0 14.0 0 0 1 210.0 196M14.0 196A14.0 14.0 0 0 0 28 210.0M0 210.0A14.0 14.0 0 0 1 14.0 224M42.0 196A14.0 14.0 0 0 1 28 210.0M56 210.0A14.0 14.0 0 0 0 42.0 224M70.0 196A14.0 14.0 0 0 1 56 210.0M84 210.0A14.0 14.0 0 0 0 70.0 224M98.0 196A14.0 14.0 0 0 1 84 210.0M112 210.0A14.0 14.0 0 0 0 98.0 224M126.0 196A14.0 14.0 0 0 0 140 210.0M112 210.0A14.0 14.0 0 0 1 126.0 224M154.0 196A14.0 14.0 0 0 1 140 210.0M168 210.0A14.0 14.0 0 0 0 154.0 224M182.0 196A14.0 14.0 0 0 1 168 210.0M196 210.0A14.0 14.0 0 0 0 182.0 224M210.0 196A14.0 14.0 0 0 0 224 210.0M196 210.0A14.0 14.0 0 0 1 210.0 224' fill='none' stroke='%236B4E2E' stroke-width='1.6' stroke-linecap='round' opacity='.55'/%3E%3C/svg%3E") 0 0/224px 224px;opacity:.5;-webkit-mask-image:linear-gradient(90deg,#000,transparent 20%,transparent 80%,#000);mask-image:linear-gradient(90deg,#000,transparent 20%,transparent 80%,#000)}
 body.full::before{display:none}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* Light (the site default): white paper and ink around the window; no kraft tile */
+html[data-site="light"]{--site:#F6F5F2;--site-ink:#17181C;--site-quiet:#5B606B;--site-line:rgba(23,24,28,.14)}
+html[data-site="light"] body{background-image:none}
+html[data-site="light"] body::before{display:none}
+html[data-site="light"] .phead .plabel{color:#5B606B}
+html[data-site="light"] .phead h1{color:#17181C;text-shadow:none}
+html[data-site="light"] .phead .plede{color:#17181C}
 /* page heading: the same treatment as the docs pages (api.html .page-head): small label, light display h1, serif lede */
 .phead{display:grid;gap:16px;margin:40px 0 26px}
 .phead .plabel{margin:0;font:500 13.6px/1.3 "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#5A4835}
@@ -453,7 +462,7 @@ body.full::before{display:none}
       <div class="titlebar">
         <div class="lights"><i></i><i></i><i></i></div>
         <div class="tpath">iolin · <span id="tUser">you</span>/workspace/<b id="tModel">no model</b> · private session</div>
-        <div class="presence"><span id="avs"></span><span id="here">1 here</span><span class="envtog" id="envtog"><button class="eico" id="envBtn" aria-expanded="false" aria-label="Environment theme" title="Environment"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 13h16" stroke-linecap="round"/><circle cx="10" cy="13" r="4"/><path d="M10 4.5V6M4.6 7.6l1 1M15.4 7.6l-1 1" stroke-linecap="round"/></svg></button><span class="eopts" role="group" aria-label="Environment"><button type="button" data-env="dawn">Dawn</button><button type="button" data-env="twilight">Twilight</button><button type="button" data-env="dusk">Dusk</button></span></span></div>
+        <div class="presence"><span id="avs"></span><span id="here">1 here</span><span class="envtog" id="envtog"><button class="eico" id="envBtn" aria-expanded="false" aria-label="Environment theme" title="Environment"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 13h16" stroke-linecap="round"/><circle cx="10" cy="13" r="4"/><path d="M10 4.5V6M4.6 7.6l1 1M15.4 7.6l-1 1" stroke-linecap="round"/></svg></button><span class="eopts" role="group" aria-label="Environment"><button type="button" data-env="light">Light</button><button type="button" data-env="dawn">Dawn</button><button type="button" data-env="twilight">Twilight</button><button type="button" data-env="dusk">Dusk</button></span></span></div>
       </div>
 
       <div class="body">
@@ -670,11 +679,7 @@ body.full::before{display:none}
     </div>
   </div>
 
-  <div class="phead">
-    <p class="plabel">iolin</p>
-    <h1>Brilliant work.<br>On the record.</h1>
-    <p class="plede">Hand iolin your workload and watch it run, step by step. Every run leaves a signed receipt you keep and can check yourself, without us.</p>
-  </div>
+  <h1 class="vh">iolin</h1>
   <div class="ctas">
     <button class="btn" id="startBtn">Start your session</button>
     <button class="btn ghost" id="fullBtn">Open full screen</button>
@@ -689,20 +694,6 @@ body.full::before{display:none}
   </div>
   <p class="privacy"><b>Privacy, plainly.</b> This page is a demo: replies are pre-recorded and no model is downloaded. Sessions, settings and receipts stay in this browser. If you choose to run a real model here, its files download from Hugging Face the first time, which shows them your IP address. Small models make mistakes. A receipt shows this browser's key signed the record, not that the record is true. Want agents that work with your files, phone approvals or a team host? <a href="/contact.html">Talk to io threads</a>.</p>
 
-  <section class="app-sec loop" aria-labelledby="h-loop">
-    <p class="kick"><span>How a run is checked</span><span>Try each step in the terminal</span></p>
-    <h2 id="h-loop">Run. Receipt. Verify. Verdict.</h2>
-    <ol class="feats steps">
-      <li class="feat"><small>01 · <code>ask</code></small><h3>Run</h3><p>You ask and the model answers on your device. On this demo page the replies are pre-recorded.</p></li>
-      <li class="feat"><small>02 · <code>receipts</code></small><h3>Receipt</h3><p>The model, the settings, a hash of the prompt and of the reply, and the time, signed by a key that stays in this browser.</p></li>
-      <li class="feat"><small>03 · <code>verify</code> · <code>tamper</code></small><h3>Verify</h3><p>The signature has to match the exact record. Change one field with <code>tamper</code> and the check fails.</p></li>
-      <li class="feat"><small>04 · verdict</small><h3>Verdict</h3><p>PASS when the record checks out, FAIL when it doesn't, ABSTAIN when there is nothing real to judge, as with demo replies.</p></li>
-    </ol>
-    <div class="keep">
-      <h3>Yours to keep</h3>
-      <p><code>export</code> saves your sessions, receipts and the public key as one JSON file. To check a receipt without io threads, drop its signature field, write the rest as JSON with sorted keys, and verify it against the public key with any Ed25519 library (P-256 on browsers without Ed25519). No account, server or tool of ours is needed. A receipt shows the key signed the record, not that the answer is right. Receipts from the iostem API check the same way: the <a href="../verify/">verifier and a sample</a> are on one page.</p>
-    </div>
-  </section>
   <section class="app-sec" aria-labelledby="h-app">
     <p class="kick"><span>iolin · the app</span><span>No. 01 · Nov 2026</span></p>
     <h2 id="h-app">What held. What broke.</h2>
@@ -813,23 +804,25 @@ const slug = m => m[1].toLowerCase().replace(/\s+/g, "-");
 const SKILLS = ["help","status","auth","model","templates","ask","recap","receipts","verify","tamper","set","export","open","sessions","stop","tour"];
 const DEF = {name:"", system:"You are a concise, honest assistant. If unsure, say so.", temperature:0.6, top_p:0.95, max_tokens:768, ctx:4096, preset:"Balanced", model:null, srvHost:"127.0.0.1", srvPort:1234, srvKeyOn:false, srvKey:"", snip:"curl"};
 const $ = id => document.getElementById(id);
-// Environment theme for the demo window: Dawn (default, like the site) / Twilight / Dusk, the same three as the site footer. Collapsible, smooth, per-browser.
+// Environment theme for the demo window: Light (default, like the site) / Dawn / Twilight / Dusk, the same four as the site switch. Collapsible, smooth, per-browser.
 (() => {
-  const ENVS = ["dawn", "twilight", "dusk"], win = $("win"), tog = $("envtog"), btn = $("envBtn");
+  const ENVS = ["light", "dawn", "twilight", "dusk"], win = $("win"), tog = $("envtog"), btn = $("envBtn");
   if (!win || !tog || !btn) return;
   const opts = [...tog.querySelectorAll(".eopts button")];
   // One theme for the whole site: the same saved setting as the footer switch on every other page (theme.js, "iot-site-theme";
-  // Dawn is stored as no value). Toggling here changes the site; toggling the site, here or in another tab, changes this window.
-  const KEY = "iot-site-theme", read = () => { try { const t = localStorage.getItem(KEY); return ENVS.includes(t) ? t : "dawn"; } catch { return "dawn"; } };
+  // Light is stored as no value). Toggling here changes the site; toggling the site, here or in another tab, changes this window.
+  const KEY = "iot-site-theme", read = () => { try { const t = localStorage.getItem(KEY); return ENVS.includes(t) ? t : "light"; } catch { return "light"; } };
   let env = read();
   const apply = (e, animate) => {
     env = e;
     if (animate) { win.classList.add("theming"); setTimeout(() => win.classList.remove("theming"), 520); }
     win.dataset.env = e;
+    document.documentElement.setAttribute("data-site", e);
+    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", e === "light" ? "#F6F5F2" : "#d8c6a5");
     if (animate && typeof renderScene === "function") renderScene();   // repaint the isometric scene in the new theme
     opts.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.env === e)));
   };
-  const save = e => { try { if (e === "dawn") localStorage.removeItem(KEY); else localStorage.setItem(KEY, e); localStorage.removeItem("iolin-env"); } catch {} };
+  const save = e => { try { if (e === "light") localStorage.removeItem(KEY); else localStorage.setItem(KEY, e); localStorage.removeItem("iolin-env"); } catch {} };
   apply(env, false);
   addEventListener("storage", ev => { if (ev.key === KEY || ev.key === null) { const t = read(); if (t !== env) apply(t, true); } });
   const close = () => { tog.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); };
@@ -1385,6 +1378,7 @@ function renderSetup() { $("dev").innerHTML = [["Mode", LIVE ? '<span class="u-o
 // Scene structural colours follow the window environment theme (zone accents stay semantic).
 const SCENE_PAL = {
   twilight: {edge: "#070a12", grid: "#1f2840", labelBg: "#0d1220", ink: "#dfe6f2"},   // night blue, like the site's Twilight
+  light: {edge: "#2a2c33", grid: "#d8dae0", labelBg: "#ffffff", ink: "#17181C"},     // white paper and ink, like the site's Light
   dawn: {edge: "#3a2e22", grid: "#c2ae86", labelBg: "#efe4cf", ink: "#2B2118"},       // kraft paper and ink, like the site's Dawn
   dusk: {edge: "#160a0b", grid: "#4c2c2d", labelBg: "#221012", ink: "#f4e9e3"},       // maroon o-ring, like the site's Dusk
 };
@@ -1409,7 +1403,7 @@ function box(x, y, w, d, h, top, side, front, z = 0) {
 const DAWN_INK = {"#34d399": "#1f7a52", "#a78bfa": "#5b3fb0", "#8a90a0": "#5A4835", "#f9a8d4": "#9d2f6b"};   // pastels deepened on kraft
 // labels are collected first, then placed: a clashing label moves up 20 px (at most twice) with a tick back to its anchor
 const labW = t => t.length * 7.2 + 12, LAB_LIFT = 20, LAB_TRIES = 2;
-function label(x, y, z, text, color = SP.ink) { if (SP === SCENE_PAL.dawn) color = DAWN_INK[color] || color; const [a, b] = iso2(x, y, z); return {x, y, z, a, b, w: labW(text), text, color}; }
+function label(x, y, z, text, color = SP.ink) { if (SP === SCENE_PAL.dawn || SP === SCENE_PAL.light) color = DAWN_INK[color] || color; const [a, b] = iso2(x, y, z); return {x, y, z, a, b, w: labW(text), text, color}; }
 function labelSvg(l, off) { const {a, b, w, text, color} = l;
   return (off ? `<line x1="${a}" y1="${b - 1 + off}" x2="${a}" y2="${b}" stroke="${color}" stroke-width="1" opacity=".55"/>` : "")
     + `<rect x="${a - w / 2}" y="${b - 19 + off}" width="${w}" height="18" rx="4" fill="${SP.labelBg}" opacity=".85"/><text x="${a}" y="${b - 6 + off}" fill="${color}" font-size="11.5" font-family="ui-monospace,Menlo,monospace" text-anchor="middle">${esc(text)}</text>`; }
@@ -1593,7 +1587,7 @@ function renderScene() {
     // straight up from the corner where the network line starts: same floor point, so it stays vertical at any yaw
     const [la, lb] = iso2(-6,-6,4.4), [ta, tb] = iso2(-6,-6,2.6);
     s += `<g opacity="${hi("auth")}" data-sz="auth"><line x1="${la}" y1="${lb}" x2="${ta}" y2="${tb}" stroke="#f472b6" stroke-width="1.2" stroke-dasharray="2 3" opacity=".8"/><circle cx="${ta}" cy="${tb}" r="2.5" fill="#f472b6"/></g>`;
-    tag("auth", label(-6,-6,4.4, `auth access · ${R.filter(r => r[1] === "ok").length} of ${R.length} set`, ($("win") && $("win").dataset.env === "dawn") ? "#9d2f6b" : "#f9a8d4")); }
+    tag("auth", label(-6,-6,4.4, `auth access · ${R.filter(r => r[1] === "ok").length} of ${R.length} set`, ($("win") && ["dawn", "light"].includes($("win").dataset.env)) ? "#9d2f6b" : "#f9a8d4")); }
   // device (this device)
   const phone = /iPhone|Android/.test(dev.name);
   put(-3.4, -3.6, "devices", (phone ? box(-4,-4,1.2,0.4,2,"#c9d2e3","#8792a8","#a4aec2") : box(-4.6,-4.4,2.4,1.6,0.35,"#dfe3ea","#9aa1ae","#b8bec9") + box(-4.6,-4.4,2.4,0.15,1.6,"#2b3140","#1f2430","#3a4256",0.35)));
