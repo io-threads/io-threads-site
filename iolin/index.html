@@ -201,7 +201,8 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   var save=function(v){return tx("readwrite",function(s){return s.put(v,"v")}).catch(function(){})};
   var wipe=function(){return tx("readwrite",function(s){return s.delete("v")}).catch(function(){})};
   function show(s){[].forEach.call(document.querySelectorAll(".is-state"),function(e){e.hidden=e.getAttribute("data-s")!==s})}
-  function render(html){document.open();document.write(html);document.close()}
+  // the member id goes to the app (window globals survive document.open), which keeps one database per member
+  function render(html,uid){window.__IOLIN_USER=uid||null;document.open();document.write(html);document.close()}
   // saved copy usable offline: same user, within grace of the server's check, and the device clock hasn't gone backwards
   function fresh(v,uid){var now=Date.now(),age=now-Date.parse(v&&v.checked_at);
     return !!(v&&v.html&&uid&&v.user===uid&&age>=-864e5&&age<(v.grace_days||7)*864e5&&(!v.saved_at||now>=v.saved_at-6e4))}
@@ -209,7 +210,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   function storedUid(){var st=[localStorage,sessionStorage];for(var j=0;j<st.length;j++){try{for(var i=0;i<st[j].length;i++){var k=st[j].key(i);
     if(/^sb-.*-auth-token$/.test(k)){var o=JSON.parse(st[j].getItem(k)||"null");if(o&&o.user&&o.user.id)return o.user.id}}}catch(e){}}return null}
   function offline(){return navigator.onLine===false}
-  function fromSaved(uid,otherwise){return load().then(function(v){if(fresh(v,uid))render(v.html);else show(otherwise)})}
+  function fromSaved(uid,otherwise){return load().then(function(v){if(fresh(v,uid))render(v.html,uid);else show(otherwise)})}
   function start(){
     show("loading");
     if(!window.iotAuth){var u0=storedUid();if(u0)return fromSaved(u0,"offline");show(offline()?"offline":"error");return}
@@ -226,9 +227,9 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
             if(r.status===402){wipe();show("plan");return}
             if(!r.ok)return fromSaved(uid,"error");
             return r.json().then(function(j){if(!j.ok){show("error");return}
-              if(j.same&&saved&&saved.html){saved.checked_at=j.checked_at;saved.grace_days=j.grace_days;saved.saved_at=Date.now();return save(saved).then(function(){render(saved.html)})}
+              if(j.same&&saved&&saved.html){saved.checked_at=j.checked_at;saved.grace_days=j.grace_days;saved.saved_at=Date.now();return save(saved).then(function(){render(saved.html,uid)})}
               if(!j.html){show("error");return}
-              return save({html:j.html,user:j.user,checked_at:j.checked_at,grace_days:j.grace_days,version:j.version,saved_at:Date.now()}).then(function(){render(j.html)});
+              return save({html:j.html,user:j.user,checked_at:j.checked_at,grace_days:j.grace_days,version:j.version,saved_at:Date.now()}).then(function(){render(j.html,uid)});
             });
           },function(){return fromSaved(uid,offline()?"offline":"error")});
       });
