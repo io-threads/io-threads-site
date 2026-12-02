@@ -83,7 +83,7 @@
     try {
       var r = indexedDB.open("iolin-shell", 1);
       r.onupgradeneeded = function () { r.result.createObjectStore("app"); };
-      r.onsuccess = function () { var d = r.result; try { var t = d.transaction("app", "readwrite"); t.objectStore("app").delete("v");
+      r.onsuccess = function () { var d = r.result; try { var t = d.transaction("app", "readwrite"); t.objectStore("app").clear();
         t.oncomplete = t.onerror = function () { d.close(); try { indexedDB.deleteDatabase("iolin-shell"); } catch (e) {} }; } catch (e) { d.close(); } };
     } catch (e) {}
   }

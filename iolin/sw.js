@@ -3,7 +3,7 @@
 // are not touched here: WebLLM keeps them in its own cache.
 const SHELL = "iolin-shell-v2", LIB = "iolin-lib-v1";
 // What the shell needs to open its saved copy offline: the sign-in library and the site's auth and theme scripts.
-const DEPS = ["../vendor/supabase-2.45.4.js", "../auth.js", "../theme.js"];   // v2: the page is now the members shell; v1 (the old public app) is deleted on activate
+const DEPS = ["../vendor/supabase-2.45.4.js", "../auth.js", "../theme.js", "../member-app.js"];   // v2: the page is now the members shell; v1 (the old public app) is deleted on activate
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(["./", ...DEPS])).then(() => self.skipWaiting()));
