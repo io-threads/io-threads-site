@@ -311,6 +311,7 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
 </table></div>
 <h2 class="dh" id="mcp">MCP feed: <code>/v1/mcp</code></h2>
 <p>The mcp feed served by the api (streamable http, json answers): listing tools is open, tool calls send your key and count like the rest call they make.</p>
+<p>The feed is a check server your agent calls, not a proxy in its traffic: it sees only the evidence you send with each call, and request bodies aren't stored. To control what an agent can reach while it runs, use the iolin host.</p>
 <p>People also say: hosted mcp, remote mcp, mcp server, connector, mcp url.</p>
 <pre><code class="language-bash">claude mcp add --transport http iot https://api.io-threads.com/functions/v1/iot/v1/mcp --header &quot;Authorization: Bearer $IOT_KEY&quot;
 </code></pre>

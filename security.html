@@ -202,6 +202,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
       <li><b>Bodies you send to the iostem API</b> are used to compute the result and aren't stored.</li>
       <li><b>Account data</b> (email, plan, key fingerprint, usage counts) lives in a Supabase Postgres database in the US West (Oregon) region, encrypted at rest and reached over TLS.</li>
       <li><b>iolin web</b> runs the model in your browser. Chats, receipts and your signing key stay on your device.</li>
+      <li><b>The iolin host</b> runs on your own machine. An agent's network calls go through an allowlist that only you can change, and each run's receipt is signed on the host with its own key.</li>
       <li><b>Payments</b> are taken by Square. We never see a full card number.</li>
       <li><b>Backups:</b> the database is backed up daily, and each backup is kept for 7 days. Point-in-time recovery isn't enabled. The schema and server code are in version control, and every database change ships as a migration.</li>
     </ul>
