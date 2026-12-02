@@ -700,7 +700,7 @@ body.full::before{display:none}
     </ol>
     <div class="keep">
       <h3>Yours to keep</h3>
-      <p><code>export</code> saves your sessions, receipts and the public key as one JSON file. To check a receipt without io threads, drop its signature field, write the rest as JSON with sorted keys, and verify it against the public key with any Ed25519 library (P-256 on browsers without Ed25519). No account, server or tool of ours is needed. A receipt shows the key signed the record, not that the answer is right.</p>
+      <p><code>export</code> saves your sessions, receipts and the public key as one JSON file. To check a receipt without io threads, drop its signature field, write the rest as JSON with sorted keys, and verify it against the public key with any Ed25519 library (P-256 on browsers without Ed25519). No account, server or tool of ours is needed. A receipt shows the key signed the record, not that the answer is right. Receipts from the iostem API check the same way: the <a href="../verify/">verifier and a sample</a> are on one page.</p>
     </div>
   </section>
   <section class="app-sec" aria-labelledby="h-app">
