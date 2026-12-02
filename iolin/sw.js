@@ -1,7 +1,7 @@
-// iolin web app shell. The page loads from the network first (so updates show at once) and falls back to the
+// iolin members shell. The page (a sign-in shell; the app itself comes from the iolin-app function for paid plans) loads from the network first (so updates show at once) and falls back to the
 // cached copy offline. The pinned WebLLM library (esm.run / jsDelivr) is cached after the first load. Model files
 // are not touched here: WebLLM keeps them in its own cache.
-const SHELL = "iolin-shell-v1", LIB = "iolin-lib-v1";
+const SHELL = "iolin-shell-v2", LIB = "iolin-lib-v1";   // v2: the page is now the members shell; v1 (the old public app) is deleted on activate
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.add("./")).then(() => self.skipWaiting()));

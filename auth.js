@@ -57,7 +57,7 @@
     user: function () { return sb.auth.getUser().then(function (r) { return r.error ? null : r.data.user; }, function () { return null; }); },
     // Only the members pages are valid return targets.
     remember: function (on) { try { localStorage.setItem(KEEP, on ? "1" : "0"); } catch (e) {} },
-    safeNext: function (n) { return GATED.indexOf(n) >= 0 ? n : "app.html"; },
+    safeNext: function (n) { return GATED.indexOf(n) >= 0 || n === "iolin/" ? n : "app.html"; },
     // Hide the page until the server confirms who is viewing; anyone else goes to log in.
     gate: function (page) {
       var timer = setTimeout(function () { fail("Sign-in is taking too long to respond."); }, 8000);
@@ -79,6 +79,7 @@
 
   // Signed out in another tab: leave the members page.
   sb.auth.onAuthStateChange(function (event) {
+    if (event === "SIGNED_OUT") { try { indexedDB.deleteDatabase("iolin-shell"); } catch (e) {} }   // the saved iolin copy goes with the sign-in
     if (event === "SIGNED_OUT" && GATED.indexOf(location.pathname.split("/").pop()) >= 0) location.replace("login.html");
   });
 })();
