@@ -1681,6 +1681,71 @@ b.forEach(function(x,i){x.addEventListener('click',function(){pick(x.dataset.s);
 x.addEventListener('keydown',function(e){var k=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(k){e.preventDefault();var n=b[(i+k+b.length)%b.length];pick(n.dataset.s,true)}})});
 fromHash();addEventListener('hashchange',fromHash)})();</script>
 <!--SAMPLES:END-->
+<style id="mio-tree-css">
+/* Version tree beside each mio (2026-12-02): trunk = current version → candidate, one branch per gate with its verdict,
+   re-run twigs where the report says so, then the decision and the daily check against the live API.
+   Built in the browser from the panel's own text (outside the generated SAMPLES block, so a regeneration keeps it). */
+@media (min-width:1000px){.smp-panel.has-tree{display:grid;grid-template-columns:minmax(0,1fr) 270px;column-gap:28px;align-items:start}
+  .smp-panel.has-tree>*{grid-column:1}.smp-panel.has-tree>.mio-tree{grid-column:2;grid-row:1/span 40;position:sticky;top:88px}}
+.mio-tree{margin:18px 0 0;padding:14px 14px 12px;border:1px solid var(--rule);border-radius:12px;background:var(--sheet);font-size:.8rem;min-width:0}
+.mio-tree h4{margin:0 0 10px;font:600 .68rem/1 var(--f-mono,ui-monospace,Menlo,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.mio-tree ol{list-style:none;margin:0;padding:0}
+.mt-node{position:relative;padding:0 0 12px 22px}
+.mt-node::before{content:"";position:absolute;left:5px;top:12px;bottom:0;width:2px;background:var(--rule)}
+.mt-node:last-child::before{display:none}
+.mt-dot{position:absolute;left:0;top:3px;width:12px;height:12px;border-radius:50%;background:var(--sheet);border:2px solid var(--ink);box-sizing:border-box}
+.mt-node.cur .mt-dot{border-color:var(--muted)}
+.mt-node.cand .mt-dot{background:var(--ink)}
+.mt-t{display:block;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.mt-s{display:block;color:var(--muted);font:400 .7rem/1.4 var(--f-mono,ui-monospace,Menlo,monospace);overflow-wrap:anywhere}
+.mt-br{margin:8px 0 2px 2px}
+.mt-br li{position:relative;padding:3px 0 3px 18px}
+.mt-br li::before{content:"";position:absolute;left:-17px;top:-6px;width:28px;height:17px;border-left:2px solid var(--rule);border-bottom:2px solid var(--rule);border-bottom-left-radius:8px}
+.mt-br li:not(:last-child)::after{content:"";position:absolute;left:-17px;top:10px;bottom:-4px;border-left:2px solid var(--rule)}
+.mt-br .lf{display:flex;gap:6px;align-items:baseline;min-width:0}
+.mt-br .lf span{min-width:0;overflow-wrap:anywhere;color:var(--ink)}
+.mt-v{flex:none;font:600 .6rem/1 var(--f-mono,ui-monospace,Menlo,monospace);letter-spacing:.06em;padding:3px 6px;border-radius:99px}
+.mt-v.PASS{background:rgba(47,140,95,.14);color:#2F7A55}.mt-v.FAIL{background:rgba(190,60,50,.13);color:#B03A30}.mt-v.ABSTAIN{background:rgba(200,140,20,.16);color:#8F6208}
+.mt-twig{display:block;margin:2px 0 0 4px;padding-left:12px;border-left:2px dashed var(--rule);color:var(--muted);font-size:.72rem}
+.mt-node.dec .mt-dot{border-radius:3px}
+.mt-node.dec.FAIL .mt-dot{background:#B03A30;border-color:#B03A30}.mt-node.dec.PASS .mt-dot{background:#2F7A55;border-color:#2F7A55}.mt-node.dec.ABSTAIN .mt-dot{background:#C08A1A;border-color:#C08A1A}
+.mt-node.daily .mt-dot{border-style:dashed}
+</style>
+<script id="mio-tree">(function(){
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  function txt(n){return n?n.textContent.replace(/\s+/g," ").trim():""}
+  function node(cls,title,sub){var li=el("li","mt-node "+cls);li.appendChild(el("i","mt-dot"));li.appendChild(el("b","mt-t",title));if(sub)li.appendChild(el("span","mt-s",sub));return li}
+  function tree(panel){
+    if(panel.id==="sample-all"||panel.querySelector(".mio-tree"))return;
+    var pre=panel.querySelector("pre"),raw=pre?pre.textContent:"";
+    var cand=(raw.match(/"candidate"\s*:\s*"([^"]+)"/)||[])[1]||"", ts=(raw.match(/"test_set"\s*:\s*"([^"]+)"/)||[])[1]||"";
+    var verdict=txt(panel.querySelector(".smp-sum .smp-v"))||(raw.match(/"verdict"\s*:\s*"([A-Z]+)"/)||[])[1]||"";
+    var cv=(cand.split("@")[1]||"").trim();
+    var gates=[].slice.call(panel.querySelectorAll(".gt-n")).map(function(n){var row=n.parentNode;while(row&&!row.querySelector(".gt-c"))row=row.parentNode;
+      return {name:txt(n),v:txt(row&&row.querySelector(".gt-c")),all:txt(row)}});
+    // the current version, only when a gate names it next to the candidate ("v11 and v12")
+    var prev="";gates.forEach(function(g){var m=g.name.match(/\b(v?\d[\w.]*)\s+and\s+(v?\d[\w.]*)/i);if(m&&!prev)prev=m[1]});
+    var say=[].slice.call(panel.querySelectorAll("b")).map(txt);
+    var rerun=say.indexOf("Re-run")>=0;
+    var aside=el("aside","mio-tree");aside.setAttribute("aria-label","Version tree for this release decision");
+    aside.appendChild(el("h4",null,"Version tree"));
+    var ol=el("ol");
+    ol.appendChild(node("cur",(prev||"current")+" · in use","the version people use today"));
+    var c=node("cand",(cv||cand||"candidate")+" · candidate",ts?"test set "+ts:"");
+    var br=el("ol","mt-br");
+    gates.forEach(function(g){var li=el("li"),lf=el("div","lf");lf.appendChild(el("b","mt-v "+g.v,g.v||"?"));lf.appendChild(el("span",null,g.name));li.appendChild(lf);
+      if(g.v==="ABSTAIN")li.appendChild(el("span","mt-twig",rerun?"re-run with more items":"needs more evidence"));
+      else if(g.v==="FAIL")li.appendChild(el("span","mt-twig","fix, then re-run this gate"));
+      br.appendChild(li)});
+    c.appendChild(br);ol.appendChild(c);
+    var key=txt(panel.querySelector(".smp-sum .smp-key"));
+    ol.appendChild(node("dec "+verdict,"decision · "+(verdict||"?"),(say[0]||"")+(key?" ("+key+")":"")));
+    ol.appendChild(node("daily","daily run","same numbers through the live iostem API; fails if any verdict here differs"));
+    aside.appendChild(ol);panel.appendChild(aside);panel.classList.add("has-tree");
+  }
+  function run(){[].forEach.call(document.querySelectorAll(".smp-panel"),tree)}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
+})();</script>
 </section>
 <div class="band">
   <div><h2>Building agents, IDEs or search apps?</h2><p>Plug in the check layer. The iostem API, MCP feed and agent skill put a PASS, FAIL or ABSTAIN on every answer your product gives, with the evidence attached.</p></div>
