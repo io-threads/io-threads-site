@@ -573,7 +573,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   
   <div class="stack">
     <h2 id="h-ind" class="st-h">stemthreads <span class="st-run">· run a check on <span class="st-cyc" id="stcyc">frontier</span><span class="st-caret" aria-hidden="true"></span></span></h2>
-    <div class="sp-tabs" role="tablist" aria-label="What you build"><button type="button" class="ic" role="tab" data-i="ai" aria-selected="true" style="--c:#0E2547">AI products</button><button type="button" class="ic" role="tab" data-i="bio" aria-selected="false" style="--c:#0B3A3F">Biomedical</button><button type="button" class="ic" role="tab" data-i="fin" aria-selected="false" style="--c:#0C3A30">Finance</button><button type="button" class="ic" role="tab" data-i="hw" aria-selected="false" style="--c:#1A2350">Hardware and IoT</button><button type="button" class="ic" role="tab" data-i="media" aria-selected="false" style="--c:#38193F">Media and growth</button><button type="button" class="ic" role="tab" data-i="people" aria-selected="false" style="--c:#2B1E33">People</button><button type="button" class="ic" role="tab" data-i="compliance" aria-selected="false" style="--c:#1E2B33">Compliance</button></div>
+    <div class="sp-tabs" role="tablist" aria-label="What you build"><button type="button" class="ic" role="tab" data-i="ai" aria-selected="true" style="--c:#0E2547">End to End AI</button><button type="button" class="ic" role="tab" data-i="bio" aria-selected="false" style="--c:#0B3A3F">Biomedical</button><button type="button" class="ic" role="tab" data-i="fin" aria-selected="false" style="--c:#0C3A30">Finance</button><button type="button" class="ic" role="tab" data-i="hw" aria-selected="false" style="--c:#1A2350">Hardware and IoT</button><button type="button" class="ic" role="tab" data-i="media" aria-selected="false" style="--c:#38193F">Media and growth</button><button type="button" class="ic" role="tab" data-i="people" aria-selected="false" style="--c:#2B1E33">People</button><button type="button" class="ic" role="tab" data-i="compliance" aria-selected="false" style="--c:#1E2B33">Compliance</button></div>
 
     <div class="sp-card"><div class="sp-panel" role="tabpanel" data-i="ai"><div class="ph-track" tabindex="0" aria-label="Checks by stage, 4 cards"><article class="ph"><div class="ph-doc"><p class="ph-k"><span>01</span><b>Pre-train</b><em>before</em></p><figure class="ph-g" aria-label="Sample chart: eval items vs the 400 needed, PASS" title="Drawn to scale from the numbers sent and the answer the iostem API returned"><figcaption><span>eval items vs 400</span><b class="v-pass">PASS</b></figcaption><svg viewBox="0 0 260 74" role="img" aria-hidden="true"><rect x="12" y="30" width="236" height="12" rx="3" fill="rgba(255,255,255,.10)"/><rect x="12" y="30" width="162.1" height="12" rx="3" fill="#7FC8A0" opacity=".85"/><line x1="169.3" y1="22" x2="169.3" y2="50" stroke="#fff" stroke-dasharray="2 2"/><text x="169.3" y="17" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="8" fill="#C9D9FF">bar 400</text><text x="178.1" y="60" font-family="ui-monospace,Menlo,monospace" font-size="8" fill="#C9D9FF" fill="#fff">412</text><text x="12" y="72" font-family="ui-monospace,Menlo,monospace" font-size="8" fill="#C9D9FF" opacity=".6">0</text><text x="248" y="72" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="8" fill="#C9D9FF" opacity=".6">600</text></svg></figure><h3>Data and the bar</h3><ul><li>A test set that counts</li><li>No leakage</li><li>A written baseline</li></ul><p class="ph-get"><b>You get</b>A signed eval plan</p><a class="ph-l" href="services.html#ea">Eval audit <i aria-hidden="true">→</i></a></div><!--/ph-doc--><div class="ph-code"><div class="pc-bar"><span class="m">POST</span>/v1/forwardtrain/gates<span class="pc-v" style="color:#7FC8A0">PASS</span></div><pre><span class="c">// request (sample numbers)</span>
 {
@@ -2348,6 +2348,74 @@ section.osec#oceans{margin-bottom:0}
   document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAll(null)});
   document.addEventListener("click",function(e){var inPanel=e.target.closest&&e.target.closest("#oceans .ph-code,#oceans .ph-sum");closeAll(inPanel?inPanel.closest(".ph"):null)});
   function run(){document.querySelectorAll("#oceans article.ph").forEach(mount)}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
+})();</script>
+<style id="sp-tabs-under-css">#oceans .sp-panel>.sp-tabs{margin:22px 0 26px}</style>
+<script id="sp-tabs-under">(function(){
+  /* The industry tabs sit under the visible industry's graphs, above "You get". One tablist, moved into whichever panel is shown. */
+  function place(){var sec=document.getElementById("oceans");if(!sec)return;var tabs=sec.querySelector(".sp-tabs"),p=sec.querySelector(".sp-panel:not([hidden])"),t=p&&p.querySelector(".ph-track");
+    if(!tabs||!t||t.nextElementSibling===tabs)return;var f=document.activeElement,had=tabs.contains(f);t.after(tabs);if(had&&f.focus)f.focus({preventScroll:true})}
+  function run(){place();var sec=document.getElementById("oceans");if(!sec)return;
+    sec.addEventListener("click",function(e){if(e.target.closest&&e.target.closest(".sp-tabs .ic"))setTimeout(place,0)});
+    sec.addEventListener("keydown",function(e){if(e.target.closest&&e.target.closest(".sp-tabs"))setTimeout(place,0)});
+    new MutationObserver(function(){setTimeout(place,0)}).observe(sec.querySelector(".sp-card")||sec,{subtree:true,attributes:true,attributeFilter:["hidden"]})}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
+})();</script>
+<style id="ph-link-css">
+/* Stage cards linked like the version tree (sample-report .vtree): a trunk, a ringed node, a branch curl and an arrow tip run from
+   each card into the next. The line draws as the track scrolls; a card still coming in is blurred and clears as it slides into view. */
+#oceans .ph-track{column-gap:72px!important}
+#oceans .ph{transition:filter .35s ease,opacity .35s ease}
+#oceans .ph.ph-later{filter:blur(var(--phb,0px));opacity:var(--pho,1)}
+#oceans .ph-link{position:absolute;left:100%;top:56px;width:72px;height:40px;pointer-events:none;z-index:3;overflow:visible}
+#oceans .ph-link svg{display:block;width:100%;height:100%;overflow:visible}
+#oceans .ph-link .bg{stroke:var(--rule);stroke-width:3;fill:none;stroke-linecap:round;opacity:.6}
+#oceans .ph-link .tr{stroke:#7FA6EA;stroke-width:3;fill:none;stroke-linecap:round}
+#oceans .ph-link .br{stroke:#7FA6EA;stroke-width:2;fill:none;stroke-linecap:round;opacity:.7}
+#oceans .ph-link .nd{fill:#0E131D;stroke:#7FA6EA;stroke-width:2;transition:transform .35s ease;transform-box:fill-box;transform-origin:center}
+#oceans .ph-link .tip{fill:#7FA6EA;transition:opacity .3s}
+@media (max-width:760px){#oceans .ph-track{column-gap:44px!important}#oceans .ph-link{width:44px;top:40px}}
+@media (prefers-reduced-motion:reduce){#oceans .ph,#oceans .ph-link .nd{transition:none}}
+</style>
+<script id="ph-link-js">(function(){
+  var NS="http://www.w3.org/2000/svg",RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function el(n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);return e}
+  function mount(t){
+    var cards=[].slice.call(t.querySelectorAll(":scope > article.ph"));if(cards.length<2||t.dataset.linked)return;t.dataset.linked="1";
+    var links=[];
+    cards.forEach(function(c,i){
+      if(i===cards.length-1)return;
+      var w=document.createElement("span");w.className="ph-link";w.setAttribute("aria-hidden","true");
+      var svg=el("svg",{viewBox:"0 0 72 40",preserveAspectRatio:"none"});
+      svg.appendChild(el("path",{class:"bg",d:"M0 20 H64"}));
+      var tr=el("path",{class:"tr",d:"M0 20 H64",pathLength:"100","stroke-dasharray":"100","stroke-dashoffset":"100"});
+      var br=el("path",{class:"br",d:"M22 20 C22 8 30 6 38 6",pathLength:"100","stroke-dasharray":"100","stroke-dashoffset":"100"});
+      var nd=el("circle",{class:"nd",cx:"38",cy:"6",r:"4.5"});
+      var tip=el("path",{class:"tip",d:"M63 15 L71 20 L63 25 Z",opacity:"0"});
+      svg.appendChild(tr);svg.appendChild(br);svg.appendChild(nd);svg.appendChild(tip);w.appendChild(svg);c.appendChild(w);
+      links.push({tr:tr,br:br,nd:nd,tip:tip,next:cards[i+1]});
+    });
+    function upd(){
+      var tb=t.getBoundingClientRect();if(!tb.width)return;
+      cards.forEach(function(c,i){
+        var r=c.getBoundingClientRect(),vis=Math.max(0,Math.min(r.right,tb.right)-Math.max(r.left,tb.left))/Math.max(1,r.width);
+        var f=Math.max(0,Math.min(1,(vis-.35)/.5));          // clear once ~85% of the card is in the track's view
+        if(i===0||f>=1||r.left<tb.left){c.classList.remove("ph-later");c.style.removeProperty("--phb");c.style.removeProperty("--pho")}
+        else{c.classList.add("ph-later");c.style.setProperty("--phb",(RM?0:(1-f)*7).toFixed(2)+"px");c.style.setProperty("--pho",(.45+.55*f).toFixed(3))}
+        c._f=(i===0||r.left<tb.left)?1:f;
+      });
+      links.forEach(function(l){var f=l.next._f||0;
+        l.tr.setAttribute("stroke-dashoffset",(100-100*f).toFixed(1));
+        l.br.setAttribute("stroke-dashoffset",(100-100*Math.max(0,Math.min(1,f*1.6-.3))).toFixed(1));
+        l.nd.style.transform="scale("+(f>.45?1:.6)+")";l.tip.setAttribute("opacity",f>=.98?"1":"0")});
+    }
+    var q=0;function tick(){if(q)return;q=requestAnimationFrame(function(){q=0;upd()})}
+    t.addEventListener("scroll",tick,{passive:true});addEventListener("resize",tick);
+    new MutationObserver(tick).observe(t.closest(".sp-panel")||t,{attributes:true,attributeFilter:["hidden"]});
+    upd();
+  }
+  function run(){document.querySelectorAll("#oceans .ph-track").forEach(mount);
+    document.querySelectorAll("#oceans .sp-tabs .ic").forEach(function(b){b.addEventListener("click",function(){setTimeout(function(){document.querySelectorAll("#oceans .ph-track").forEach(function(t){t.dispatchEvent(new Event("scroll"))})},60)})})}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
 })();</script>
 <style id="stemthreads-css">

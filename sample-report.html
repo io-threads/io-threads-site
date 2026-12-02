@@ -1549,6 +1549,33 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   </div>
 </section></div>
 
+<style id="runchk">/* How a run is checked (moved from iolin/): four steps + "Yours to keep"; colours follow the site theme */
+.runchk{display:block!important;grid-column:1/-1;width:100%;margin:56px 0 8px;border-top:1px solid var(--rule);padding-top:26px}
+.runchk>*{max-width:none}
+.runchk .rc-kick{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+.runchk .rc-kick a{color:inherit}
+.runchk h2{margin:0 0 10px}
+.runchk .rc-steps{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.runchk .rc-steps li{border-top:2px solid var(--ink);padding-top:8px}.runchk .rc-steps small{color:var(--muted)}
+.runchk h3{font-weight:400;font-size:20px;margin:4px 0}.runchk .rc-steps p,.runchk .rc-keep p{margin:0;color:var(--muted)}
+.runchk code{font:12.5px var(--f-mono,ui-monospace,Menlo,monospace)}
+.runchk .rc-keep{margin-top:22px;max-width:72ch}
+@media (max-width:760px){.runchk .rc-steps{grid-template-columns:1fr 1fr}}@media (max-width:420px){.runchk .rc-steps{grid-template-columns:1fr}}
+</style>
+<section class="runchk" id="how-checked" aria-labelledby="h-loop">
+  <p class="rc-kick"><span>How a run is checked</span><a href="iolin/">Try each step in the iolin terminal</a></p>
+  <h2 id="h-loop">Run. Receipt. Verify. Verdict.</h2>
+  <ol class="rc-steps">
+    <li><small>01 · <code>ask</code></small><h3>Run</h3><p>You ask and the model answers on your device. On the iolin demo page the replies are pre-recorded.</p></li>
+    <li><small>02 · <code>receipts</code></small><h3>Receipt</h3><p>The model, the settings, a hash of the prompt and of the reply, and the time, signed by a key that stays in your browser.</p></li>
+    <li><small>03 · <code>verify</code> · <code>tamper</code></small><h3>Verify</h3><p>The signature has to match the exact record. Change one field with <code>tamper</code> and the check fails.</p></li>
+    <li><small>04 · verdict</small><h3>Verdict</h3><p>PASS when the record checks out, FAIL when it doesn't, ABSTAIN when there is nothing real to judge, as with demo replies.</p></li>
+  </ol>
+  <div class="rc-keep">
+    <h3>Yours to keep</h3>
+    <p><code>export</code> saves your sessions, receipts and the public key as one JSON file. To check a receipt without io threads, drop its signature field, write the rest as JSON with sorted keys, and verify it against the public key with any Ed25519 library (P-256 on browsers without Ed25519). No account, server or tool of ours is needed. A receipt shows the key signed the record, not that the answer is right. Receipts from the iostem API check the same way: the <a href="verify/">verifier and a sample</a> are on one page.</p>
+  </div>
+</section>
 
 <section class="docs" aria-labelledby="h-docs">
   <p class="label">Docs</p>
