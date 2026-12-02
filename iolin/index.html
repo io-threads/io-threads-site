@@ -1520,8 +1520,8 @@ function devButtons(hi) {
   const btn = (x, act, glyph, title, off) => `<g data-act="${act}" data-sz="devices" aria-hidden="true" opacity="${off ? .35 : hi("devices")}">`
     + `<circle class="dbtn" cx="${x}" cy="${b}" r="13" fill="${col}" stroke="${SP.edge}" stroke-width="1.5"/>`
     + `<path d="${glyph(x, b)}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>`;
-  return btn(a, "adddev", (x, y) => `M${x - 6} ${y}H${x + 6}` + `M${x} ${y - 6}V${y + 6}`, full ? `Devices full (${DEV_SLOTS.length})` : `Add a demo device (${n} of ${DEV_SLOTS.length})`, full)
-    + (n ? btn(a + gap, "rmdev", (x, y) => `M${x - 6} ${y}H${x + 6}`, "Remove the last demo device", false) : "");
+  // the + (add a demo device) was removed (2026-12-02); − stays while demo devices exist, in the spot the + used
+  return (n ? btn(a, "rmdev", (x, y) => `M${x - 6} ${y}H${x + 6}`, "Remove the last demo device", false) : "");
 }
 function placeDevBtns() {
   const sc = $("scene"), ad = $("devAdd"); if (!sc || !ad) return; if (ad.hidden && sc.querySelector('g[data-act="adddev"]')) ad.hidden = false;
