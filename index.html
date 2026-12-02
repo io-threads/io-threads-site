@@ -2300,6 +2300,19 @@ html:root[data-site="light"] .tri-sea canvas{-webkit-mask-image:radial-gradient(
 /* stemthreads sits right above "The loop, step by step": no dead space between them */
 section.osec#oceans{margin-bottom:0}
 .hero .steps-hd{margin-top:var(--sp4,24px)}
+/* receipt-only cards (2026-12-02): the chart is the card; summary and code open from the two edge nodes */
+#oceans .ph{flex-basis:min(680px,88vw)!important}
+@media (min-width:761px){#oceans .ph-doc{grid-template-columns:minmax(0,1fr)!important}#oceans .ph-doc>.ph-g{grid-column:1!important;grid-row:auto!important}}
+#oceans .ph-sum{display:none}
+#oceans .ph.sum-open .ph-sum{display:grid;gap:12px;align-content:start;position:absolute;z-index:6;top:70px;right:22px;width:min(380px,calc(100% - 44px));max-height:calc(100% - 92px);overflow:auto;
+  padding:18px 20px 18px;border-radius:10px;background:#0E131D;border:1px solid #232B3B;color:#D6DCE8;box-shadow:0 18px 48px rgba(0,0,0,.45)}
+#oceans .ph.sum-open .ph-sum h3{margin:0;padding-right:28px}
+#oceans .ph.sum-open .ph-sum .code-x{all:unset;box-sizing:border-box;display:grid;place-items:center;position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:6px;cursor:pointer;font:400 16px/1 system-ui,sans-serif;color:#C9D9FF;background:rgba(255,255,255,.06)}
+#oceans .sum-node{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;right:-13px;top:calc(50% - 34px);transform:translateY(-50%);z-index:4;width:26px;height:26px;border-radius:50%;
+  display:grid;place-items:center;font:600 .8rem/1 var(--f-mono,ui-monospace,Menlo,monospace);color:#E7ECF5;background:#0E131D;border:1px solid rgba(201,217,255,.45);box-shadow:0 0 0 4px rgba(14,19,29,.35)}
+#oceans .sum-node:hover,#oceans .ph.sum-open .sum-node{border-color:#7FD6A4;color:#7FD6A4}
+#oceans .sum-node:focus-visible{outline:2px solid #F0A27E;outline-offset:2px}
+@media (max-width:760px){#oceans .ph.sum-open .ph-sum{left:12px;right:12px;width:auto;top:56px}#oceans .sum-node{right:-8px}}
 @media (min-width:761px){
 #oceans .ph-doc{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:30px;align-items:start}
 #oceans .ph-doc>*{grid-column:2}
@@ -2310,21 +2323,30 @@ section.osec#oceans{margin-bottom:0}
 @media (max-width:760px){#oceans .ph.code-open .ph-code{left:12px;right:12px;width:auto;top:56px}#oceans .code-node{right:-8px}}
 </style>
 <script id="ph-codenode">(function(){
+  /* Each stage card shows only its receipt chart. Two nodes on the chart's right edge open the rest beside it:
+     ≡ the summary (title, checks, what you get, the service link) and { } the request and live answer.
+     One panel at a time; × , Esc or a click anywhere outside the open panel closes it. */
+  function close(card){card.classList.remove("code-open","sum-open");card.querySelectorAll(".code-node,.sum-node").forEach(function(n){n.setAttribute("aria-expanded","false")})}
+  function closeAll(except){document.querySelectorAll("#oceans .ph.code-open,#oceans .ph.sum-open").forEach(function(c){if(c!==except)close(c)})}
+  function node(cls,text,label,title){var b=document.createElement("button");b.type="button";b.className=cls;b.textContent=text;b.setAttribute("aria-label",label);b.setAttribute("aria-expanded","false");b.title=title;return b}
+  function xbtn(card,owner){var x=document.createElement("button");x.type="button";x.className="code-x";x.textContent="×";x.setAttribute("aria-label","Close");
+    x.addEventListener("click",function(e){e.stopPropagation();close(card);owner.focus()});return x}
   function mount(card){
-    var fig=card.querySelector(".ph-g"),code=card.querySelector(".ph-code");if(!fig||!code||fig.querySelector(".code-node"))return;
-    var b=document.createElement("button");b.type="button";b.className="code-node";b.textContent="{ }";
+    var fig=card.querySelector(".ph-g"),code=card.querySelector(".ph-code"),doc=card.querySelector(".ph-doc");if(!fig||!code||!doc||fig.querySelector(".code-node"))return;
+    // the summary panel: the card's own text, moved (not copied) out of the column
+    var sum=document.createElement("div");sum.className="ph-sum";sum.setAttribute("role","group");
+    [].slice.call(doc.children).forEach(function(el){if(!el.classList.contains("ph-k")&&!el.classList.contains("ph-g"))sum.appendChild(el)});
+    card.appendChild(sum);
     var ep=((code.querySelector(".pc-bar")||{}).textContent||"").replace(/\s+/g," ").trim();
-    b.setAttribute("aria-label","Show the request and live answer"+(ep?" ("+ep+")":""));b.setAttribute("aria-expanded","false");b.title="Request and live answer";
-    b.addEventListener("click",function(e){e.stopPropagation();var o=card.classList.toggle("code-open");b.setAttribute("aria-expanded",String(o))});
-    fig.appendChild(b);
-    var x=document.createElement("button");x.type="button";x.className="code-x";x.textContent="×";x.setAttribute("aria-label","Close the request and answer");
-    x.addEventListener("click",function(e){e.stopPropagation();card.classList.remove("code-open");b.setAttribute("aria-expanded","false");b.focus()});
-    code.appendChild(x);
+    var h=(sum.querySelector("h3")||{}).textContent||"summary";
+    var sb=node("sum-node","≡","Show the summary: "+h,"Summary"),cb=node("code-node","{ }","Show the request and live answer"+(ep?" ("+ep+")":""),"Request and live answer");
+    function toggle(cls,btn){return function(e){e.stopPropagation();var was=card.classList.contains(cls);closeAll(null);close(card);if(!was){card.classList.add(cls);btn.setAttribute("aria-expanded","true")}}}
+    sb.addEventListener("click",toggle("sum-open",sb));cb.addEventListener("click",toggle("code-open",cb));
+    fig.appendChild(sb);fig.appendChild(cb);
+    sum.appendChild(xbtn(card,sb));code.appendChild(xbtn(card,cb));
   }
-  function closeAll(except){document.querySelectorAll("#oceans .ph.code-open").forEach(function(c){if(c!==except){c.classList.remove("code-open");var n=c.querySelector(".code-node");if(n)n.setAttribute("aria-expanded","false")}})}
   document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAll(null)});
-  // click away = close: anything outside the open panel closes it (the node toggles on its own and stops the click)
-  document.addEventListener("click",function(e){var inPanel=e.target.closest&&e.target.closest("#oceans .ph-code");closeAll(inPanel?inPanel.closest(".ph"):null)});
+  document.addEventListener("click",function(e){var inPanel=e.target.closest&&e.target.closest("#oceans .ph-code,#oceans .ph-sum");closeAll(inPanel?inPanel.closest(".ph"):null)});
   function run(){document.querySelectorAll("#oceans article.ph").forEach(mount)}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
 })();</script>
