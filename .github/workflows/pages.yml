@@ -23,6 +23,7 @@ jobs:
           tar -xzf "$RUNNER_TEMP/gl.tgz" -C "$RUNNER_TEMP" gitleaks
           "$RUNNER_TEMP/gitleaks" detect --no-git --source . --redact --no-banner
       - run: python .ci/check.py
+      - run: python .ci/launch_gates.py   # a claim whose code isn't live in production blocks the publish
       - run: python .ci/links.py
       # The browser download is cached between runs (it counts against Actions minutes once the repo is private).
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
