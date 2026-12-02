@@ -519,6 +519,27 @@ html:root[data-site="light"] .fly:not(.fly2){background:radial-gradient(closest-
 .loop-nav button:hover{border-color:var(--ink)}.loop-nav button:focus-visible{outline:2px solid var(--ring,#B5502E);outline-offset:2px}
 .loop-nav button[disabled]{opacity:.35;cursor:default}
 @media (prefers-reduced-motion:reduce){.hero .stp{transition:none}.hero .stp:not(.on){filter:none}}
+/* Reads like the services page head (label, display line, one short lede); the flywheel is smaller and dissolves at its edge
+   like the home globe meeting the water, so the section stays about one screen and Industries shows below it. */
+.loop-head{display:grid;gap:10px;margin:var(--sp5,32px) 0 0}
+.loop-head .loop-h{font-size:var(--s4);font-weight:800;letter-spacing:-.025em;line-height:1.08;margin:0}
+.loop-head .fine{margin:0;max-width:60ch}
+@media (min-width:900px){.hero{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr)!important;gap:32px!important;align-items:center!important}}
+.hero .fly{max-width:380px;justify-self:center;width:100%;
+  -webkit-mask-image:radial-gradient(closest-side,#000 64%,rgba(0,0,0,.55) 82%,transparent 100%);mask-image:radial-gradient(closest-side,#000 64%,rgba(0,0,0,.55) 82%,transparent 100%)}
+@media (min-width:861px){.hero .fly{position:sticky;top:96px}}
+.hero .stp{padding:18px 22px!important}
+.hero .stp .ide{font-size:.76rem}
+.hero .steps{padding-bottom:36px}
+.hero{margin-bottom:var(--sp6,40px)!important}
+@media (max-width:860px){.hero .fly{max-width:240px}}
+/* Enterprise trim (2026-12-02): no hanging o-ring/rope drop above Industries, no group filter chips, no "01 · Technology and AI"
+   progress bar, no "Ocean 01 · 9 industries" kickers. Hidden, not deleted, so the scripts that read them stay quiet; the ← → arrows stay. */
+#anchor{display:none!important}
+.ojump .chip{display:none!important}
+.ojump{justify-content:flex-end}
+.omap{display:none!important}
+.okick{display:none!important}
 @media (max-width:860px){.hero .stp{flex-basis:90%}.stp{scroll-margin-top:0}}
 </style>
 <script id="loop-h">(function(){
@@ -611,7 +632,7 @@ html:root[data-site="light"] .fly:not(.fly2){background:radial-gradient(closest-
       @keyframes blink{0%{opacity:1}50%{opacity:0}}
     }
     </style>
-    <p class="label steps-hd">From photon to people: we check the claims, costs and systems at every layer, sensors to sign-off. Start with a 1–2 week Diagnostic.</p>
+    <div class="loop-head"><p class="label">Enterprise · what we do</p><h2 class="loop-h">From photon to people. Checked at every layer.</h2><p class="fine">We check the claims, costs and systems from sensors to sign-off. Start with a 1–2 week Diagnostic.</p></div>
     <ol class="steps">
       <li class="stp" data-v="pass" data-name="Diagnostic" data-verdict="PASS · checks held 8/8"><span class="sn">Step 1 of 7</span><h3>Diagnostic</h3><p>One claim, 1–2 weeks of deep testing. It tells you which other checks you need, if any.</p>
         <div class="ide" role="figure" aria-label="Report finding log: dx/claim.check" data-f="{&quot;name&quot;: &quot;ClaimCheck&quot;, &quot;v&quot;: &quot;PASS&quot;, &quot;items&quot;: [[&quot;CLAIM&quot;, null, &quot;\&quot;Answers product questions correctly\&quot; · src pricing-page@v3.1&quot;], [&quot;TEST&quot;, null, &quot;412 held-out questions · vendor never saw them&quot;], [&quot;TEST&quot;, null, &quot;adversarial: misspellings, two-part asks, discontinued SKUs&quot;], [&quot;RESULT&quot;, null, &quot;8/8 checks ran · 8 held&quot;]], &quot;board&quot;: &quot;Claim holds as written. Safe to quote with its version.&quot;, &quot;tab&quot;: &quot;dx/claim.check&quot;}"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">dx/claim.check</span><label class="lang"><span class="sr">Show findings as</span><select><option value="log">Log</option><option value="swift">SwiftUI</option><option value="py">Python</option><option value="sh">Bash</option><option value="ts">TypeScript</option><option value="go">Go</option><option value="rs">Rust</option><option value="json">JSON</option><option value="yaml">YAML</option><option value="sql">SQL</option></select></label><span class="vb pass">PASS</span></div><ol class="ide-code"><li><span class="kw">CLAIM</span> <span class="str">&quot;Answers product questions correctly&quot;</span> · src pricing-page@v3.1</li><li><span class="kw">TEST</span>  <span class="num">412</span> held-out questions · vendor never saw them</li><li><span class="kw">TEST</span>  adversarial: misspellings, two-part asks, discontinued SKUs</li><li><span class="kw">RESULT</span> <span class="num">8/8</span> checks ran · <span class="ok">8 held</span></li><li class="board"><span class="cm">// Board read:</span> Claim holds as written. Safe to quote with its version.<span class="caret" aria-hidden="true"></span></li></ol></div>
