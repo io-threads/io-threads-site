@@ -2081,4 +2081,45 @@ section.osec#oceans{margin-bottom:0}
   function next(){i=(i+1)%WORDS.length;type(WORDS[i])}
   t=setTimeout(next,2400);
 })();</script>
+<style id="ph-runs-css">
+/* Run slits (2026-12-02, operator): each value bar on a stage-card graph is cut into thin segments that fill one after another,
+   so the bar reads as several runs adding up. The last segment still ends exactly at the value sent; nothing is re-scaled. */
+#oceans .ph-g .run-seg{transform-box:fill-box;transform-origin:left center}
+@media (prefers-reduced-motion:no-preference){
+  #oceans .ph-g.runs-go .run-seg{animation:runIn .38s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*85ms)}
+  #oceans .ph-g.runs-go .run-seg.shim{animation:runIn .38s cubic-bezier(.2,.8,.2,1) both,runShim 5.5s ease-in-out infinite;animation-delay:calc(var(--i)*85ms),calc(1.4s + var(--i)*110ms)}
+  @keyframes runIn{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1)}}
+  @keyframes runShim{0%,82%,100%{filter:none}88%{filter:brightness(1.45)}}
+}
+</style>
+<script id="ph-runs">(function(){
+  var NS="http://www.w3.org/2000/svg",BG=/rgba\(255,\s*255,\s*255/;
+  function slit(fig){
+    if(fig.dataset.runs)return;fig.dataset.runs="1";
+    [].forEach.call(fig.querySelectorAll("svg rect"),function(r){
+      var f=r.getAttribute("fill")||"";if(BG.test(f))return;
+      var x=+r.getAttribute("x"),y=+r.getAttribute("y"),w=+r.getAttribute("width"),h=+r.getAttribute("height");
+      if(!(w>=8)||!(h>0))return;
+      var n=Math.max(4,Math.min(14,Math.round(w/13))),gap=1.4,sw=(w-gap*(n-1))/n;if(sw<2){n=Math.max(2,Math.floor((w+gap)/(2+gap)));sw=(w-gap*(n-1))/n}
+      var g=document.createElementNS(NS,"g");
+      for(var i=0;i<n;i++){
+        var e=document.createElementNS(NS,"rect");
+        // the last segment ends exactly where the bar did
+        var sx=x+i*(sw+gap),ew=i===n-1?(x+w-sx):sw;
+        e.setAttribute("x",sx.toFixed(2));e.setAttribute("y",y);e.setAttribute("width",ew.toFixed(2));e.setAttribute("height",h);
+        e.setAttribute("rx",Math.min(1.5,+r.getAttribute("rx")||0));e.setAttribute("fill",f);
+        if(r.hasAttribute("opacity"))e.setAttribute("opacity",r.getAttribute("opacity"));
+        e.setAttribute("class","run-seg"+(i%3===0?" shim":""));e.style.setProperty("--i",i);g.appendChild(e);
+      }
+      r.replaceWith(g);
+    });
+  }
+  function run(){
+    var figs=document.querySelectorAll("#oceans .ph-g");[].forEach.call(figs,slit);
+    if(!("IntersectionObserver" in window)){[].forEach.call(figs,function(f){f.classList.add("runs-go")});return}
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("runs-go");io.unobserve(e.target)}})},{threshold:.35});
+    [].forEach.call(figs,function(f){io.observe(f)});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
+})();</script>
 </body></html>
