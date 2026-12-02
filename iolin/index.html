@@ -2316,12 +2316,17 @@ form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||
 });</script><style id="io-globe-css">
 /* The home page's globe under the live space floor (2026-12-02): the same drawing (globe, council ring, iostem call lines
    rippling at the rim), behind the scene so the floor sits over it and the calls show below. */
-#p-live .io-globe{position:absolute;left:50%;bottom:1%;width:min(62%,460px);height:46%;transform:translateX(-50%);margin:0;z-index:0;pointer-events:none;
+#p-live .io-globe{position:absolute;left:50%;bottom:4%;width:min(26%,190px);aspect-ratio:1;height:auto;transform:translateX(-50%);margin:0;z-index:0;pointer-events:none;transition:opacity .35s;
   border-radius:16px;overflow:hidden;-webkit-mask-image:radial-gradient(120% 100% at 50% 50%,#000 60%,transparent);mask-image:radial-gradient(120% 100% at 50% 50%,#000 60%,transparent)}
 #p-live .io-globe canvas{display:block;width:100%;height:100%}
 #p-live #scene{z-index:1}
-@media (max-width:700px){#p-live .io-globe{width:84%;height:40%}}
+@media (max-width:700px){#p-live .io-globe{width:34%}}
+/* the globe belongs to the iolin agents zone: shown in the full view and on Agent sessions, faded out on any other zone */
+#p-live .io-globe.off{opacity:0}
 </style>
+<script>(function(){var z=document.getElementById("zones"),g=document.querySelector("#p-live .io-globe");if(!z||!g)return;
+  function sync(){var on=z.querySelector("div.on");g.classList.toggle("off",!!on&&on.getAttribute("data-z")!=="agents")}
+  new MutationObserver(sync).observe(z,{subtree:true,attributes:true,attributeFilter:["class"],childList:true});sync()})();</script>
 <script>document.addEventListener("DOMContentLoaded",function(){
   var fig=document.querySelector(".tri-sea");if(!fig)return;var cv=fig.querySelector("canvas"),cx=cv.getContext("2d"),W=0,H=0,DPR=Math.min(devicePixelRatio||1,2),vis=true;
   var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,t0=performance.now();
