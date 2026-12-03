@@ -753,9 +753,11 @@ html:root[data-site="light"] .fly:not(.fly2){background:radial-gradient(closest-
         var x2=core.left+2,y2=core.top+core.height/2,dx=Math.max(40,(x2-x1)*.45);
         if(!wide.matches){x1=r.left+22;y1=Math.max(fly.getBoundingClientRect().bottom+10,r.top+14);x2=core.left+core.width/2;y2=core.bottom-1;var dy=Math.max(30,(y1-y2)*.45);
           return {d:"M"+x1+" "+y1+" C"+x1+" "+(y1-dy)+" "+x2+" "+(y2+dy)+" "+x2+" "+y2,x1:x1,y1:y1,x2:x2,y2:y2}}
-        // leave from the card's left edge (its accent bar), curl up over the card's top, then out to the spire (2026-12-03, operator)
-        var xl=r.left,yt=Math.max(70,r.top-16),cx0=Math.max(8,xl-44),xr=r.right-16,dr=Math.max(40,(x2-xr)*.45);
-        return {d:"M"+xl+" "+y1+" C"+cx0+" "+y1+" "+cx0+" "+yt+" "+(xl+18)+" "+yt+" L"+xr+" "+yt+" C"+(xr+dr)+" "+yt+" "+(x2-dr)+" "+y2+" "+x2+" "+y2,x1:xl,y1:y1,x2:x2,y2:y2};
+        // short beam (2026-12-03, operator): from the card's right edge to the left side of its own band of spire slices
+        var band=[].slice.call(document.querySelectorAll('.spire .sl:not(.edge)[data-k="'+k+'"]'));
+        if(band.length){var L=1e9,T=1e9,B=-1e9;band.forEach(function(el){var q=el.getBoundingClientRect();if(q.width){L=Math.min(L,q.left);T=Math.min(T,q.top);B=Math.max(B,q.bottom)}});
+          if(L<1e9){x2=L+4;y2=(T+B)/2;dx=Math.max(30,(x2-x1)*.45)}}
+        return {d:"M"+x1+" "+y1+" C"+(x1+dx)+" "+y1+" "+(x2-dx)+" "+y2+" "+x2+" "+y2,x1:x1,y1:y1,x2:x2,y2:y2};
       }
       function detach(){if(!beam)return;var old=beam;beam=null;old.classList.remove("drawn");void old.getBoundingClientRect();old.classList.add("gone");setTimeout(function(){if(old.parentNode)old.parentNode.removeChild(old)},800);tip.classList.remove("on");src.classList.remove("on")}
       function frame(){tk=false;
@@ -771,7 +773,7 @@ html:root[data-site="light"] .fly:not(.fly2){background:radial-gradient(closest-
           tip.setAttribute("cx",g2.x2);tip.setAttribute("cy",g2.y2);src.setAttribute("cx",g2.x1);src.setAttribute("cy",g2.y1);}
       }
       function req(){if(!tk){tk=true;requestAnimationFrame(frame)}}
-      addEventListener("scroll",req,{passive:true});addEventListener("resize",req);setTimeout(req,50);
+      addEventListener("scroll",req,{passive:true});addEventListener("resize",req);setTimeout(req,50);addEventListener("spire-turn",req);
       new MutationObserver(req).observe(list,{subtree:true,attributes:true,attributeFilter:["class"]});
     });</script>
 
@@ -1851,7 +1853,7 @@ F.addEventListener("click",function(){if(!busy){if(runs>=SETS.length-1){runs=0;v
   for(var i=0;i<S;i++){var t=i/(S-1),u=1-t,r=20+72*Math.pow(t,1.15),y=TOP+i*SP,
       x=40*Math.sin(Math.PI*1.25*u)*u,z=24*Math.sin(Math.PI*u),tw=150*u,k2=Math.floor(i/PER);
     var base="translate3d("+x.toFixed(1)+"px,"+y+"px,"+z.toFixed(1)+"px) rotateX(90deg) rotateZ("+tw.toFixed(1)+"deg)";
-    var e=face("sl edge",r,"translate3d("+x.toFixed(1)+"px,"+(y+2.5)+"px,"+z.toFixed(1)+"px) rotateX(90deg) rotateZ("+tw.toFixed(1)+"deg)"),f=face("sl",r,base);f.appendChild(document.createElement("i"));
+    var e=face("sl edge",r,"translate3d("+x.toFixed(1)+"px,"+(y+2.5)+"px,"+z.toFixed(1)+"px) rotateX(90deg) rotateZ("+tw.toFixed(1)+"deg)"),f=face("sl",r,base);f.setAttribute("data-k",k2);f.appendChild(document.createElement("i"));
     var vc=VC[st[k2].getAttribute("data-v")]||VC.pass;e.style.setProperty("--vc",vc);f.style.setProperty("--vc",vc);
     rot.appendChild(e);rot.appendChild(f);groups[k2].push(e,f)}
   // white hex plinth under the base
@@ -1868,7 +1870,7 @@ F.addEventListener("click",function(){if(!busy){if(runs>=SETS.length-1){runs=0;v
   new MutationObserver(sync).observe(document.querySelector(".steps")||document.body,{subtree:true,attributes:true,attributeFilter:["class"]});sync();
   // turning: still by default; drag, press-and-hold (turns toward the side pressed) or keys; a released drag coasts to a stop
   var yaw=-24,vel=0,raf=0,drag=null,holdT=0,hold=0,last=0;
-  function apply(){rot.style.transform="rotateX("+TILT+"deg) rotateY("+yaw.toFixed(2)+"deg)";wrap.setAttribute("aria-valuenow",String(((Math.round(yaw)%360)+360)%360))}
+  function apply(){rot.style.transform="rotateX("+TILT+"deg) rotateY("+yaw.toFixed(2)+"deg)";wrap.setAttribute("aria-valuenow",String(((Math.round(yaw)%360)+360)%360));dispatchEvent(new Event("spire-turn"))}
   function tick(now){raf=0;var dt=Math.min(50,now-(last||now));last=now;
     if(hold){yaw+=hold*0.06*dt;vel=hold*0.06*16}else if(!drag&&Math.abs(vel)>.02){yaw+=vel;vel*=.92}else if(!drag){vel=0;last=0;apply();return}
     apply();raf=requestAnimationFrame(tick)}
