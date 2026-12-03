@@ -2324,10 +2324,10 @@ form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||
 });</script><style id="io-globe-css">
 /* The home page's globe under the live space floor (2026-12-02): the same drawing (globe, council ring, iostem call lines
    rippling at the rim), behind the scene so the floor sits over it and the calls show below. */
-#p-live .io-globe{position:absolute;left:50%;top:50%;width:120px;height:120px;transform:translate(-50%,-50%);margin:0;z-index:0;pointer-events:none;transition:opacity .35s;
-  border-radius:16px;overflow:hidden;-webkit-mask-image:radial-gradient(120% 100% at 50% 50%,#000 60%,transparent);mask-image:radial-gradient(120% 100% at 50% 50%,#000 60%,transparent)}
+#p-live .io-globe{position:absolute;left:50%;top:50%;width:120px;height:120px;transform:translate(-50%,-100%);margin:0;z-index:2;pointer-events:none;transition:opacity .35s;
+  border-radius:50%;overflow:hidden;-webkit-mask-image:radial-gradient(closest-side,#000 88%,transparent);mask-image:radial-gradient(closest-side,#000 88%,transparent)}
 #p-live .io-globe canvas{display:block;width:100%;height:100%}
-#p-live #scene{z-index:1}
+#p-live #scene{position:relative;z-index:1}
 /* iolin's own orb glow steps back so the globe reads as iolin; its centre dot stays */
 #p-live .io-globe:not(.off) ~ #scene .orb{opacity:.3}
 /* the globe belongs to the iolin agents zone: shown in the full view and on Agent sessions, faded out on any other zone */
@@ -2336,7 +2336,7 @@ form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||
 <script>(function(){var z=document.getElementById("zones"),g=document.querySelector("#p-live .io-globe");if(!z||!g)return;
   function sync(){var on=z.querySelector("div.on");g.classList.toggle("off",!!on&&on.getAttribute("data-z")!=="agents")}
   new MutationObserver(sync).observe(z,{subtree:true,attributes:true,attributeFilter:["class"],childList:true});sync();
-  // sit on iolin: centre the globe on the agents-zone orb and size it from the orb's ring, after every redraw of the scene
+  // sit on iolin: the globe rests on the floor with its bottom on the agents-zone orb (where the iolin wire attaches) and size it from the orb's ring, after every redraw of the scene
   // (orbit, zoom, resize), so it turns and scales with the live space and stays inside the iolin zone
   var sc=document.getElementById("scene"),pane=document.getElementById("p-live"),raf=0;if(!sc||!pane)return;
   function place(){raf=0;var orb=sc.querySelector("circle.orb");if(!orb){g.style.visibility="hidden";return}
@@ -2347,10 +2347,11 @@ form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||
     g.style.left=(o.left+o.width/2-pr.left+pane.scrollLeft).toFixed(1)+"px";g.style.top=(o.top+o.height/2-pr.top+pane.scrollTop).toFixed(1)+"px";
   }
   function soon(){if(!raf)raf=requestAnimationFrame(place)}
-  new MutationObserver(soon).observe(sc,{childList:true,attributes:true,attributeFilter:["viewBox"]});
-  window.addEventListener("resize",soon);soon()})();</script>
+  new MutationObserver(soon).observe(sc,{childList:true,subtree:true,attributes:true,attributeFilter:["viewBox","transform","cx","cy"]});
+  if(window.ResizeObserver)new ResizeObserver(soon).observe(pane);
+  window.addEventListener("resize",soon);window.addEventListener("load",soon);pane.addEventListener("scroll",soon,{passive:true});soon()})();</script>
 <script>document.addEventListener("DOMContentLoaded",function(){
-  var fig=document.querySelector(".tri-sea");if(!fig)return;var cv=fig.querySelector("canvas"),cx=cv.getContext("2d"),W=0,H=0,DPR=Math.min(devicePixelRatio||1,2),vis=true;
+  var fig=document.querySelector(".tri-sea");if(!fig)return;var MINI=fig.classList.contains("io-globe");var cv=fig.querySelector("canvas"),cx=cv.getContext("2d"),W=0,H=0,DPR=Math.min(devicePixelRatio||1,2),vis=true;
   var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,t0=performance.now();
   var Z=[[127,167,232],[114,227,203],[255,166,201],[240,178,58]],ZN=["DATA","RUN","SHIP","PEOPLE"],CO=[[194,155,255],[255,125,192],[255,212,92]];
   var MASK=["............................................................", "..........##########..........#.....########################", "....###############.######...#####..########################", "..#################..####.....###..#########################", "....##############....##.....#####.#########################", ".....##############..........#############################..", "......############..........###########################.....", ".......##########...........#########.##############..#.....", "........######..............###########.#####.#####.........", ".........####..............############...####..##..........", "...........###.............#############...##...#...........", "............#####...........###########.........##..........", "............#######...........#######...........###.#.......", ".............#######..........######.............##.##.##...", "..............######..........#####...................######", "...............####............###...................#######", "...............###.............##.....................######", "...............##.......................................##..", "................#...........................................", "................#...........................................", "............................................................", ".........................########################...........", "...................#########################################", "............................................................"],ISL=[[139,36,4],[138,43,3],[-2,54,3.5],[-8,53,2],[174,-41,4],[170,-45,3],[47,-19,4],[110,-7,3],[115,0,4],[122,12,4],[80,8,2],[-77,21,3],[-66,18,1.8],[-18,65,3],[145,-6,4],[125,-8,2.5],[100,0,3],[-155,20,1.8],[166,-21,1.8]];
@@ -2364,7 +2365,7 @@ form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||
   function proj(x,y,z,rot,R,ox,oy){var c=Math.cos(rot),s=Math.sin(rot),X=x*c-z*s,Z2=x*s+z*c,tl=-.22,ct=Math.cos(tl),st=Math.sin(tl),Y=y*ct-Z2*st,Zf=y*st+Z2*ct;return[ox+X*R,oy-Y*R,Zf]}
   function ll(lon,lat){return[Math.cos(lat)*Math.cos(lon),Math.sin(lat),Math.cos(lat)*Math.sin(lon)]}
   function frame(now){var t=(now-t0)/1000;cx.clearRect(0,0,W,H);
-    var R=Math.min(W,H)*.42,ox=W*.55,oy=H*.52,rot=t*.18,sweep=(t*.07)%1,K=Math.min(1,R/159);
+    var R=Math.min(W,H)*(MINI?.46:.42),ox=W*(MINI?.5:.55),oy=H*(MINI?.5:.52),rot=t*.18,sweep=(t*.07)%1,K=Math.min(1,R/159);
     var g=cx.createRadialGradient(ox-R*.3,oy-R*.3,R*.1,ox,oy,R*1.15);g.addColorStop(0,"rgba(90,130,200,.16)");g.addColorStop(1,"rgba(10,14,24,0)");cx.fillStyle=g;cx.beginPath();cx.arc(ox,oy,R*1.15,0,6.283);cx.fill();
     var L=[];PTS.forEach(function(p){var q=proj(p[0],p[1],p[2],rot,R,ox,oy);if(q[2]<-.15)return;var lon=Math.atan2(p[2],p[0]),u=(lon/6.283+.5),cov=Math.max(0,1-Math.abs(((u-sweep+1.5)%1)-.5)*8);L.push([q,u,cov,p[3]])});
     L.sort(function(a,b){return a[0][2]-b[0][2]});
@@ -2381,9 +2382,9 @@ form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||
     if(vis2){cx.strokeStyle="rgba(232,238,248,.5)";cx.setLineDash([2,3]);cx.beginPath();cx.moveTo(q[0],q[1]);cx.lineTo(Q[0],Q[1]);cx.stroke();cx.setLineDash([]);
       cx.strokeStyle="rgba(242,238,230,.7)";cx.beginPath();cx.arc(q[0],q[1],(5+3*Math.sin(t*4))*K,0,6.283);cx.stroke()}
     for(var k=0;k<3;k++){var a2=t*1.6+k*2.094,px=Q[0]+Math.cos(a2)*12*K,py=Q[1]+Math.sin(a2)*5*K;cx.fillStyle="rgba("+CO[k].join(",")+","+(vis2?1:.4)+")";cx.beginPath();cx.arc(px,py,3.6*K,0,6.283);cx.fill()}
-    cx.font="500 10px 'IBM Plex Mono',monospace";cx.textAlign="center";cx.fillStyle="rgba(232,238,248,.75)";cx.fillText("AGENT COUNCIL"+(f<.6?" · "+A[2]:""),Q[0],Q[1]-14);
+    cx.font="500 10px 'IBM Plex Mono',monospace";cx.textAlign="center";cx.fillStyle="rgba(232,238,248,.75)";if(!MINI)cx.fillText("AGENT COUNCIL"+(f<.6?" · "+A[2]:""),Q[0],Q[1]-14);
     // stage legend
-    cx.textAlign="left";ZN.forEach(function(n,i){var x=W*.06,y=H*.2+i*16;cx.fillStyle="rgba("+Z[i].join(",")+",.95)";cx.beginPath();cx.moveTo(x,y-5);cx.lineTo(x+5,y+3);cx.lineTo(x-5,y+3);cx.closePath();cx.fill();cx.fillStyle="rgba(232,238,248,.7)";cx.fillText(n,x+10,y+3)});
+    cx.textAlign="left";if(!MINI)ZN.forEach(function(n,i){var x=W*.06,y=H*.2+i*16;cx.fillStyle="rgba("+Z[i].join(",")+",.95)";cx.beginPath();cx.moveTo(x,y-5);cx.lineTo(x+5,y+3);cx.lineTo(x-5,y+3);cx.closePath();cx.fill();cx.fillStyle="rgba(232,238,248,.7)";cx.fillText(n,x+10,y+3)});
     if(!still&&vis)requestAnimationFrame(frame)}
   size();addEventListener("resize",function(){size();if(still)frame(performance.now())});
   if(window.ResizeObserver)new ResizeObserver(function(){size();if(still)frame(performance.now())}).observe(fig);
