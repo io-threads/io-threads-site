@@ -1816,7 +1816,7 @@ F.addEventListener("click",function(){if(!busy){if(runs>=SETS.length-1){runs=0;v
 .spire{position:relative;width:100%;max-width:520px;margin:0 auto}
 .spire svg{display:block;width:100%;height:auto;overflow:visible}
 .spire .lab{cursor:pointer}
-.spire .lab text{font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.06em}
+.spire .lab text{font:400 11.5px ui-monospace,Menlo,monospace;letter-spacing:.08em}
 .spire .lab:focus-visible{outline:none}
 .spire .lab:focus-visible .sdot{stroke:#F0A27E;stroke-width:3}
 </style>
@@ -1826,7 +1826,7 @@ F.addEventListener("click",function(){if(!busy){if(runs>=SETS.length-1){runs=0;v
   var VC={pass:"#7FC8A0",fail:"#E58474",abst:"#E6BC5C"};
   // geometry (viewBox units): one axis at AX; layer k sits at TOP+k*STEP; radius grows evenly; E flattens the hexagons
   // STEP > H + (r_k + r_k+1)·E for the widest pair (59.4), so no layer ever touches the next
-  var W=520,AX=170,TOP=40,H=22,GAP=42,STEP=H+GAP,R0=34,DR=8,E=.24,LX=360,VH=TOP+N*STEP+40;
+  var W=520,AX=170,TOP=40,H=22,GAP=42,STEP=H+GAP,R0=34,DR=8,E=.24,LX=398,VH=TOP+N*STEP+40;
   function el(n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);return e}
   var svg=el("svg",{viewBox:"0 0 "+W+" "+VH,role:"img","aria-label":"The seven steps as layers of one spire, from Diagnostic at the top to Recheck at the base"});
   svg.innerHTML='<defs><linearGradient id="spG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#B9CCFF" stop-opacity=".10"/></linearGradient>'
@@ -1843,7 +1843,7 @@ F.addEventListener("click",function(){if(!busy){if(runs>=SETS.length-1){runs=0;v
     var lg=el("g",{class:"lab","data-k":k,tabindex:"0",role:"button","aria-label":"Go to step "+(k+1)+": "+(card.getAttribute("data-name")||"")});
     var ly=y+H/2;
     lg.appendChild(el("line",{class:"lead",x1:AX+R0+k*DR+8,y1:ly,x2:LX-10,y2:ly,stroke:c,"stroke-opacity":".25","stroke-width":"1","stroke-dasharray":"2 4"}));
-    lg.appendChild(el("circle",{class:"sdot",cx:LX,cy:ly,r:"4.5",fill:c,"fill-opacity":".55"}));
+    lg.appendChild(el("circle",{class:"sdot",cx:LX,cy:ly,r:"3.5",fill:c,"fill-opacity":".55"}));
     var t=el("text",{x:LX+12,y:ly+4,fill:c,"fill-opacity":".75"});t.textContent=card.getAttribute("data-name")||("Step "+(k+1));lg.appendChild(t);
     function go(){st[k].scrollIntoView({behavior:still?"auto":"smooth",block:"nearest",inline:"start"})}
     lg.addEventListener("click",go);lg.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}});
