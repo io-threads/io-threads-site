@@ -1492,8 +1492,8 @@ const ADDONS = [
    code: `curl -s ${IOT_API}/agents/scores \\\n  -H "Authorization: Bearer $IOT_KEY" -H "content-type: application/json" -d '${JSON.stringify({task: "triage", floor: 0.8, arms: [{id: "planner · model A", pass: 182, fail: 18, breaches: 0, p95_ms: 900}, {id: "planner · model B", pass: 191, fail: 9, breaches: 0, p95_ms: 1400}]}, null, 1).replace(/\n\s*/g, " ")}'`},
   {k: "wrapper", t: "Wrapper", w: "Wrap your model or agent's release step: send the counts to the gates and ship only on PASS.",
    code: `v=$(curl -s ${IOT_API}/forwardtrain/gates \\\n  -H "Authorization: Bearer $IOT_KEY" -H "content-type: application/json" \\\n  -d @gates.json | jq -r .verdict)\n[ "$v" = PASS ] || { echo "not shipping: $v"; exit 1; }`},
-  {k: "local", t: "Local, low latency", w: "The final boss: the model runs on this device and is benchmarked where the hosted API can't reach. No network hop; nothing leaves the machine.",
-   code: `# your model server on this device (LM Studio, Ollama, llama.cpp)\npython3 engine/iot_term.py bench --local http://127.0.0.1:1234`}];
+  {k: "local", t: "Local, low latency", w: "The model runs on this device. List what it serves next to the public leaderboards; the model server is only asked on this machine.",
+   code: `# your model server on this device (LM Studio, Ollama, llama.cpp)\npython3 engine/iot_term.py bench --local=http://127.0.0.1:1234`}];
 let authCodeOpen = "";
 function authRows() {
   const host = S.srvHost || "127.0.0.1", nk = netKind(host), local = nk === "this device", bad = Object.values(verified).filter(v => v === false).length;
@@ -1646,7 +1646,7 @@ function renderScene() {
     const [gt, gs, gf] = c("Gates");
     // turned a quarter (2026-11-30) so the opening faces the mac on the Devices tile: posts along x, lintel across them
     put(-1.8, -7.2, "auth", tip("Gate", "the checks a run must pass before it counts; the dot on top is the test harness", "Gates", "Harness") + box(-2.6,-7.3,0.2,0.2,2.2,gt,gs,gf) + box(-1.2,-7.3,0.2,0.2,2.2,gt,gs,gf) + box(-2.6,-7.3,1.6,0.2,0.2,gt,gs,gf,2.2) + dot(-1.8,-7.2,2.8,"Harness"));
-    tag("auth", label(-1.8,-7.2,3.5, `gates · ${FRONTIER.gates.length} frontier bars · ${ADDONS.length} add-ons`, ($("win") && $("win").dataset.env === "dawn") ? "#8a5a0c" : "#fcd34d"));
+    tag("auth", label(-1.8,-7.2,3.5, `gates · ${FRONTIER.gates.length} frontier bars · ${ADDONS.length} add-ons`, ($("win") && ["dawn","light"].includes($("win").dataset.env)) ? "#8a5a0c" : "#fcd34d"));
     // label where the network line starts (above mac and host), tied to the strip by a leader line
     // straight up from the corner where the network line starts: same floor point, so it stays vertical at any yaw
     ZOFF = 0;   // the connector up to the network line stays at the line's height
