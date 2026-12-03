@@ -4,6 +4,7 @@
    io-threads.com, and nothing here signs anyone in: Admin only changes what this preview shows. */
 (function () {
   if (!/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)) return;
+  if (navigator.webdriver) return;   // automated runs (CI smoke tests) always see the public site
   var KEY = "iot-devview", mode = "admin";
   try { mode = localStorage.getItem(KEY) || "admin"; } catch (e) { /* storage off */ }
   var h = document.documentElement, base = (document.querySelector('header a.mark') || {}).getAttribute ? document.querySelector('header a.mark').getAttribute("href") : "./";
