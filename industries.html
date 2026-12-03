@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-page-theme="twilight">
 <head>
-<script>/* site theme before first paint (switch at the bottom right); Light is the default */try{var t=null;try{t=localStorage.getItem("iot-site-theme")}catch(x){}if(t!=="dawn"&&t!=="twilight"&&t!=="dusk")t="light";var e=document.documentElement;if(t==="dusk")e.setAttribute("data-theme","dark");else{e.setAttribute("data-site",t);e.setAttribute("data-theme",t==="twilight"?"dark":"light")}}catch(x){}</script>
+<script>/* site theme before first paint (switch at the bottom right); Light is the default */try{var t=null;try{t=localStorage.getItem("iot-site-theme")}catch(x){}if(t!=="dawn"&&t!=="twilight"&&t!=="dusk"&&t!=="light")t=document.documentElement.getAttribute("data-page-theme")||"light";var e=document.documentElement;if(t==="dusk")e.setAttribute("data-theme","dark");else{e.setAttribute("data-site",t);e.setAttribute("data-theme",t==="twilight"?"dark":"light")}}catch(x){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Enterprise: industries and partnerships | io threads</title>
@@ -125,21 +125,21 @@ footer.site a.mark.mark b{font-size:1.05rem}
 </style>
 <style id="anchor-css">
 /* The o-ring mark hangs from the thread by its tick (x 32px, 1px from the top at 64px wide); it drops, then the ring draws and the tick settles, like the header. */
-.osec .anchor{--rope:130px;position:relative;height:73px;width:64px;margin-bottom:var(--sp2);z-index:1;will-change:transform,opacity}
+.anchor{--rope:130px;position:relative;height:73px;width:64px;margin-bottom:var(--sp2);z-index:1;will-change:transform,opacity}
 .osec .anc-sway{position:absolute;inset:0;transform-origin:32px calc(-1 * var(--rope))}
 .osec .rope{position:absolute;left:31.3px;bottom:calc(100% - 2px);width:1.4px;height:var(--rope);transform-origin:50% 0;
   background:linear-gradient(180deg,rgba(185,204,255,.15),rgba(220,230,255,.75));box-shadow:0 0 6px rgba(157,187,255,.45)}
 .osec .anc{display:block;width:64px;height:auto;overflow:visible;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--ring) 45%,transparent)) drop-shadow(0 6px 12px rgba(0,0,0,.3))}
 .osec .anc .or-o,.osec .anc .or-i{stroke:var(--ring)}
 @media (prefers-reduced-motion:no-preference){
- .osec .anchor:not(.dropped) .rope{transform:scaleY(0)}
- .osec .anchor:not(.dropped) .anc-drop{transform:translateY(calc(-1 * var(--rope) + 6px));opacity:0}
- .osec .anchor .rope,.osec .anchor .anc-drop{transition:transform 1.5s cubic-bezier(.3,1.25,.45,1),opacity .4s ease}
- .osec .anchor.dropped .anc-sway{animation:asway 5.5s ease-in-out 1.5s infinite}
- .osec .anchor .anc .or-o{stroke-dasharray:100;stroke-dashoffset:100}
- .osec .anchor .anc .or-i{opacity:0;transform:translateY(-40px)}
- .osec .anchor.dropped .anc .or-o{animation:anc-draw 1.1s cubic-bezier(.65,0,.35,1) .5s forwards}
- .osec .anchor.dropped .anc .or-i{animation:anc-tick .5s cubic-bezier(.2,1.4,.4,1) 1.45s forwards}
+ .anchor:not(.dropped) .rope{transform:scaleY(0)}
+ .anchor:not(.dropped) .anc-drop{transform:translateY(calc(-1 * var(--rope) + 6px));opacity:0}
+ .anchor .rope,.anchor .anc-drop{transition:transform 1.5s cubic-bezier(.3,1.25,.45,1),opacity .4s ease}
+ .anchor.dropped .anc-sway{animation:asway 5.5s ease-in-out 1.5s infinite}
+ .anchor .anc .or-o{stroke-dasharray:100;stroke-dashoffset:100}
+ .anchor .anc .or-i{opacity:0;transform:translateY(-40px)}
+ .anchor.dropped .anc .or-o{animation:anc-draw 1.1s cubic-bezier(.65,0,.35,1) .5s forwards}
+ .anchor.dropped .anc .or-i{animation:anc-tick .5s cubic-bezier(.2,1.4,.4,1) 1.45s forwards}
  @keyframes anc-draw{to{stroke-dashoffset:0}}
  @keyframes anc-tick{to{opacity:1;transform:none}}
  @keyframes asway{0%,100%{transform:rotate(2.5deg)}50%{transform:rotate(-2.5deg)}}
@@ -630,7 +630,7 @@ html:root[data-site="light"] .fly:not(.fly2){background:radial-gradient(closest-
       @keyframes blink{0%{opacity:1}50%{opacity:0}}
     }
     </style>
-    <div class="loop-head"><p class="label">Enterprise · what we do</p><h2 class="loop-h">From photon to people. Checked at every layer.</h2><p class="fine">We check the claims, costs and systems from sensors to sign-off. Start with a 1–2 week Diagnostic.</p></div>
+    <div class="loop-head"><div class="anchor" id="anchor" aria-hidden="true"><div class="anc-sway"><span class="rope"></span><div class="anc-drop"><svg class="anc or" viewBox="110 82 292 332" aria-hidden="true"><circle class="or-o" cx="256" cy="268" r="140" fill="none" stroke-width="14" pathLength="100"/><line class="or-i" x1="256" y1="88" x2="256" y2="122" stroke-width="14" stroke-linecap="round"/></svg></div></div></div><p class="label">Enterprise · what we do</p><h2 class="loop-h">From photon to people. Checked at every layer.</h2><p class="fine">We check the claims, costs and systems from sensors to sign-off. Start with a 1–2 week Diagnostic.</p></div>
     <ol class="steps">
       <li class="stp" data-v="pass" data-name="Diagnostic" data-verdict="PASS · checks held 8/8"><span class="sn">Step 1 of 7</span><h3>Diagnostic</h3><p>One claim, 1–2 weeks of deep testing. It tells you which other checks you need, if any.</p>
         <div class="ide" role="figure" aria-label="Report finding log: dx/claim.check" data-f="{&quot;name&quot;: &quot;ClaimCheck&quot;, &quot;v&quot;: &quot;PASS&quot;, &quot;items&quot;: [[&quot;CLAIM&quot;, null, &quot;\&quot;Answers product questions correctly\&quot; · src pricing-page@v3.1&quot;], [&quot;TEST&quot;, null, &quot;412 held-out questions · vendor never saw them&quot;], [&quot;TEST&quot;, null, &quot;adversarial: misspellings, two-part asks, discontinued SKUs&quot;], [&quot;RESULT&quot;, null, &quot;8/8 checks ran · 8 held&quot;]], &quot;board&quot;: &quot;Claim holds as written. Safe to quote with its version.&quot;, &quot;tab&quot;: &quot;dx/claim.check&quot;}"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">dx/claim.check</span><label class="lang"><span class="sr">Show findings as</span><select><option value="log">Log</option><option value="swift">SwiftUI</option><option value="py">Python</option><option value="sh">Bash</option><option value="ts">TypeScript</option><option value="go">Go</option><option value="rs">Rust</option><option value="json">JSON</option><option value="yaml">YAML</option><option value="sql">SQL</option></select></label><span class="vb pass">PASS</span></div><ol class="ide-code"><li><span class="kw">CLAIM</span> <span class="str">&quot;Answers product questions correctly&quot;</span> · src pricing-page@v3.1</li><li><span class="kw">TEST</span>  <span class="num">412</span> held-out questions · vendor never saw them</li><li><span class="kw">TEST</span>  adversarial: misspellings, two-part asks, discontinued SKUs</li><li><span class="kw">RESULT</span> <span class="num">8/8</span> checks ran · <span class="ok">8 held</span></li><li class="board"><span class="cm">// Board read:</span> Claim holds as written. Safe to quote with its version.<span class="caret" aria-hidden="true"></span></li></ol></div>
@@ -1233,7 +1233,6 @@ section.free2{border-bottom:1px solid var(--rule)}
 <circle class="sbead b2" r="5"><animateMotion dur="26s" begin="-9s" repeatCount="indefinite"><mpath href="#sthread-v"></mpath></animateMotion></circle>
 <circle class="sbead b3" r="4"><animateMotion dur="26s" begin="-17s" repeatCount="indefinite"><mpath href="#sthread-v"></mpath></animateMotion></circle>
 </g><use href="#sx1" x="3200"/></svg></div></div>
-  <div class="anchor" id="anchor" aria-hidden="true"><div class="anc-sway"><span class="rope"></span><div class="anc-drop"><svg class="anc or" viewBox="110 82 292 332" aria-hidden="true"><circle class="or-o" cx="256" cy="268" r="140" fill="none" stroke-width="14" pathLength="100"/><line class="or-i" x1="256" y1="88" x2="256" y2="122" stroke-width="14" stroke-linecap="round"/></svg></div></div></div>
   <div class="stack">
     <h1 id="h-ind" class="as-h2 ind-h">Industries</h1>
     <div class="ojump" role="group" aria-label="Jump to a group">
@@ -1780,5 +1779,28 @@ F.addEventListener("click",function(){if(!busy){if(runs>=SETS.length-1){runs=0;v
   function run(){document.querySelectorAll("#oceans article.ocean").forEach(mount)}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
 })();</script>
+<style id="ent-hook-css">
+/* Enterprise (2026-12-02, operator): the anchor hook hangs at the left of the "what we do" write-up; the beam from the
+   current step to its flywheel node carries a pulse, and fades out instead of dangling when the node is off-screen. */
+.loop-head{position:relative}
+.loop-head .anchor{margin:0 0 var(--sp2)}
+@media (min-width:1100px){.loop-head .anchor{position:absolute;left:-88px;top:-6px;margin:0}}
+.beamsvg .pulse{opacity:0;transition:opacity .3s;filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px rgba(157,187,255,.9))}
+.beamsvg.live .pulse{opacity:1}
+.beamsvg.far .bm,.beamsvg.far .zap,.beamsvg.far .tip,.beamsvg.far .pulse{opacity:0!important;transition:opacity .35s}
+@media (prefers-reduced-motion:reduce){.beamsvg .pulse{display:none}}
+</style>
+<script id="ent-beam-pulse">document.addEventListener("DOMContentLoaded",function(){
+  var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,NS="http://www.w3.org/2000/svg",svg=null,dot=null,t0=0;
+  function tick(t){var s=svg||(svg=document.querySelector(".beamsvg"));if(!s){requestAnimationFrame(tick);return}
+    if(!dot){dot=document.createElementNS(NS,"circle");dot.setAttribute("class","pulse");dot.setAttribute("r","3.6");dot.setAttribute("fill","#fff");s.appendChild(dot)}
+    var bm=s.querySelector(".bm.drawn"),tip=s.querySelector(".tip");
+    // connected only while the flywheel node is on screen; otherwise the beam fades instead of hanging loose
+    var far=!bm;if(bm&&tip){var y=+tip.getAttribute("cy"),x=+tip.getAttribute("cx");far=!(y>20&&y<innerHeight-10&&x>0&&x<innerWidth)}
+    s.classList.toggle("far",far);
+    if(bm&&!far&&!still){if(!t0)t0=t;var L=bm.getTotalLength(),f=((t-t0)/1400)%1,q=bm.getPointAtLength(f*L);dot.setAttribute("cx",q.x.toFixed(1));dot.setAttribute("cy",q.y.toFixed(1));
+      dot.setAttribute("r",(2.6+2*Math.sin(Math.PI*f)).toFixed(2))}
+    requestAnimationFrame(tick)}
+  requestAnimationFrame(tick)});</script>
 </body>
 </html>
