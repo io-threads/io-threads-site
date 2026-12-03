@@ -993,7 +993,8 @@ async function cmdAgents(rest, raw) {
   try { r = await fetch(API_BASE + "/agents/scores", {method: "POST", headers: {"Content-Type": "application/json", Authorization: "Bearer " + iotKey}, body: JSON.stringify(body)}); d = await r.json().catch(() => ({})); }
   catch { return out('<span class="u-bad">unreachable</span> couldn\'t reach the iostem API'); }
   if (r.status === 404) return out('<span class="u-bad">404</span> agent scores didn\'t answer at this address · type <span class="u-hl">agents</span> for the sample');
-  if (!r.ok) return out(`<span class="u-bad">${r.status}</span> ${esc(d.error?.code || "")}: ${esc(d.error?.message || "")}`);
+  if (!r.ok) { if (d.error?.code === "no_plan") document.dispatchEvent(new CustomEvent("iol:credits-out"));   // the globe stops running
+    return out(`<span class="u-bad">${r.status}</span> ${esc(d.error?.code || "")}: ${esc(d.error?.message || "")}`); }
   checked.harness = d.verdict || null;   // Auth access shows ok only after a real PASS here
   renderArms(d, `POST /v1/agents/scores · ${Math.round(performance.now() - t0)} ms · ${esc(r.headers.get("X-RateLimit-Remaining") ?? "?")} calls left`);
   checkApiReceipt(d);
@@ -2363,6 +2364,8 @@ form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||
   background:radial-gradient(closest-side,rgba(60,40,120,.28),rgba(60,40,120,.1) 60%,transparent);transition:opacity .35s,width .9s,height .9s}
 #p-live .io-gshadow.off{opacity:0}
 #p-live #scene.warp{filter:url(#io-gwarp)}
+#p-live .io-run{right:auto;left:50%;transform:translateX(-50%)}
+#p-live .io-run[disabled]{opacity:.6;cursor:default}
 @media (prefers-reduced-motion:reduce){#p-live .io-globe{transition:opacity .35s}#p-live #scene.warp{filter:none}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="io-gwarp" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB" x="0" y="0" width="4000" height="4000"><feFlood flood-color="rgb(128,128,128)" result="n"/><feImage id="io-gwarp-map" preserveAspectRatio="none" x="0" y="0" width="1" height="1" result="m"/><feComposite in="m" in2="n" operator="over" result="mm"/><feDisplacementMap id="io-gwarp-d" in="SourceGraphic" in2="mm" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>
@@ -2376,7 +2379,14 @@ form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||
   c.putImageData(im,0,0);var map=document.getElementById("io-gwarp-map"),disp=document.getElementById("io-gwarp-d");
   if(map)map.setAttribute("href",cv.toDataURL());
   var sh=document.createElement("div");sh.className="io-gshadow";sh.setAttribute("aria-hidden","true");pane.insertBefore(sh,sc);
-  var on=false,amt=0,raf=0,lastT=0;
+  var on=false,amt=0,raf=0,lastT=0,out=false,pref=true;
+  // Running by default (2026-12-02, operator: an opened workspace has credits): the globe sits low, the grid bends and current
+  // runs through the wires. The visitor can switch it off (remembered); it switches off when an API call says the credits are used.
+  try{pref=localStorage.getItem("iol-globe-run")!=="off"}catch(e){}
+  var tb=document.createElement("button");tb.type="button";tb.className="oreset io-run";tb.setAttribute("aria-pressed","true");pane.appendChild(tb);
+  function label(){tb.textContent=out?"globe off · credits used":pref?"globe running · turn off":"globe off · turn on";tb.setAttribute("aria-pressed",String(pref&&!out));tb.disabled=out}
+  tb.addEventListener("click",function(){pref=!pref;try{localStorage.setItem("iol-globe-run",pref?"on":"off")}catch(e){}label();check()});
+  document.addEventListener("iol:credits-out",function(){out=true;label();check()});label();
   function working(){var t=sc.querySelectorAll("text");for(var i=0;i<t.length;i++)if(/iolin · working/.test(t[i].textContent))return true;return false}
   function lens(){var orb=sc.querySelector("circle.orb");if(!orb)return null;var s=sc.getBoundingClientRect(),o=orb.getBoundingClientRect(),gw=g.getBoundingClientRect();
     return {x:o.left+o.width/2-s.left,y:o.top+o.height/2-s.top,r:Math.max(40,gw.width*1.25),px:o.left+o.width/2-pane.getBoundingClientRect().left+pane.scrollLeft,py:o.top+o.height/2-pane.getBoundingClientRect().top+pane.scrollTop,w:gw.width}}
@@ -2388,7 +2398,7 @@ form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||
     var wob=on?Math.sin(t/420)*.12:0;if(disp)disp.setAttribute("scale",((amt+wob*amt)*26).toFixed(2));
     sc.classList.toggle("warp",amt>0.01);
     if(amt!==target||on)raf=requestAnimationFrame(tick);else lastT=0}
-  function check(){var w=working()&&!g.classList.contains("off");if(w!==on){on=w;g.classList.toggle("deploy",on)}if(!raf)raf=requestAnimationFrame(tick)}
+  function check(){var run=pref&&!out;if(pane.dataset.run!==(run?"1":""))pane.dataset.run=run?"1":"";var w=(working()||run)&&!g.classList.contains("off");if(w!==on){on=w;g.classList.toggle("deploy",on)}if(!raf)raf=requestAnimationFrame(tick)}
   new MutationObserver(check).observe(sc,{childList:true,subtree:true,characterData:true});
   new MutationObserver(check).observe(g,{attributes:true,attributeFilter:["class","style"]});
   window.addEventListener("resize",check);check();
@@ -2444,11 +2454,12 @@ form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||
     raf=requestAnimationFrame(frame)}
   function check(){if(busy)return;
     if(!G||!G.parentNode||G.parentNode!==sc)build();
-    var w=working();if(w!==on){on=w;t0=0;if(!on)nodes.forEach(function(n){n.classList.remove("hit")});paths.forEach(function(p){p.c.setAttribute("stroke-dashoffset","14")})}
+    var pl=document.getElementById("p-live"),w=working()||(!!pl&&pl.dataset.run==="1");if(w!==on){on=w;t0=0;if(!on)nodes.forEach(function(n){n.classList.remove("hit")});paths.forEach(function(p){p.c.setAttribute("stroke-dashoffset","14")})}
     sync();if(on&&!raf&&!still)raf=requestAnimationFrame(frame)}
   new MutationObserver(function(ms){if(busy)return;for(var i=0;i<ms.length;i++){if(ms[i].target===sc&&ms[i].type==="childList"){var keep=G&&G.parentNode===sc;if(!keep){build();break}}}check()})
     .observe(sc,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["viewBox"]});
   if(g)new MutationObserver(sync).observe(g,{attributes:true,attributeFilter:["class"]});
+  var plw=document.getElementById("p-live");if(plw)new MutationObserver(check).observe(plw,{attributes:true,attributeFilter:["data-run"]});
   check();
 })();</script>
 <script>document.addEventListener("DOMContentLoaded",function(){
