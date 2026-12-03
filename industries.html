@@ -1800,7 +1800,10 @@ F.addEventListener("click",function(){if(!busy){if(runs>=SETS.length-1){runs=0;v
     s.classList.toggle("far",far);
     if(bm&&!far&&!still){if(!t0)t0=t;var L=bm.getTotalLength(),f=((t-t0)/1400)%1,q=bm.getPointAtLength(f*L);dot.setAttribute("cx",q.x.toFixed(1));dot.setAttribute("cy",q.y.toFixed(1));
       dot.setAttribute("r",(2.6+2*Math.sin(Math.PI*f)).toFixed(2))}
-    requestAnimationFrame(tick)}
+    // light on the machine: 30 fps while a beam shows, a slow 2 fps check otherwise, nothing while the tab is hidden
+    if(document.hidden){paused=true;return}
+    setTimeout(function(){requestAnimationFrame(tick)},bm&&!far&&!still?33:500)}
+  var paused=false;document.addEventListener("visibilitychange",function(){if(paused&&!document.hidden){paused=false;requestAnimationFrame(tick)}});
   requestAnimationFrame(tick)});</script>
 </body>
 </html>
