@@ -436,7 +436,6 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   <div class="wrap">
     <a class="mark only" href="./" aria-label="io threads home"><svg class="mk or" viewBox="110 82 292 332" aria-hidden="true"><circle class="or-o" cx="256" cy="268" r="140" fill="none" stroke-width="7" pathLength="100"/><line class="or-i" x1="256" y1="88" x2="256" y2="122" stroke-width="7" stroke-linecap="round"/></svg><b>io</b></a>
     <nav class="nav" aria-label="Main">
-      <a href="iolin/" data-looop>iolin</a>
       <a href="sample-report.html">iostem API</a>
       <a href="industries.html" aria-current="page">Enterprise</a>
       <a class="login" href="login.html"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="5.5" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 14c.8-2.8 3-4 5.5-4s4.7 1.2 5.5 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Log in</a>
@@ -533,9 +532,8 @@ html:root[data-site="light"] .fly:not(.fly2){background:radial-gradient(closest-
 .hero .steps{padding-bottom:36px}
 .hero{margin-bottom:var(--sp6,40px)!important}
 @media (max-width:860px){.hero .fly{max-width:240px}}
-/* Enterprise trim (2026-12-02): no hanging o-ring/rope drop above Industries, no group filter chips, no "01 · Technology and AI"
+/* Enterprise trim (2026-12-02): no group filter chips (the hanging o-ring drop came back 2026-12-02, operator), no "01 · Technology and AI"
    progress bar, no "Ocean 01 · 9 industries" kickers. Hidden, not deleted, so the scripts that read them stay quiet; the ← → arrows stay. */
-#anchor{display:none!important}
 .ojump .chip{display:none!important}
 .ojump{justify-content:flex-end}
 .omap{display:none!important}
@@ -1714,5 +1712,73 @@ F.addEventListener("click",function(){if(!busy){if(runs>=SETS.length-1){runs=0;v
   if("IntersectionObserver" in window)new IntersectionObserver(function(e){var v=e[0].isIntersecting;vis=v;if(v){place();if(!running){running=true;requestAnimationFrame(frame)}}}).observe(fig);
   running=true;requestAnimationFrame(frame);
 });</script>
+<style id="ent-vtree-css">
+/* Enterprise sections as three cards + a version tree (2026-12-02, operator): the words move off the cards; hovering or
+   focusing a card redraws the tree beside them with that card's gates (verdict, what was checked, what to do next). */
+#oceans .ocean.vt-on .vt-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
+@media (min-width:980px){#oceans .ocean.vt-on .vt-grid{grid-template-columns:minmax(0,1.55fr) minmax(280px,.85fr)}}
+#oceans .ocean.vt-on .sols{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))!important}
+#oceans .ocean.vt-on .sols>.sc.vt-rest{display:none}
+#oceans .ocean.vt-on.vt-all .sols>.sc.vt-rest{display:grid}
+#oceans .ocean.vt-on .sc .sc-more,#oceans .ocean.vt-on .sc .ovl{display:none!important}
+#oceans .ocean.vt-on .sc{cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+#oceans .ocean.vt-on .sc.vt-cur{border-color:#9DBBFF!important;background:rgba(157,187,255,.08);transform:translateY(-2px)}
+#oceans .vt-more{all:unset;cursor:pointer;margin-top:10px;font:500 .72rem/1 var(--f-mono);letter-spacing:.08em;color:#C9D9FF;padding:6px 10px;border:1px solid rgba(201,217,255,.3);border-radius:999px}
+#oceans .vt-more:focus-visible{outline:2px solid #F0A27E;outline-offset:2px}
+#oceans .vt{position:sticky;top:96px;padding:16px 16px 12px;border-radius:12px;background:rgba(14,19,29,.55);border:1px solid rgba(255,255,255,.12);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:400 .78rem/1.4 var(--f-mono,ui-monospace,Menlo,monospace);color:#B7C2D6}
+#oceans .vt h4{margin:0 0 10px;font:600 .66rem/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:#C9D9FF}
+#oceans .vt ol{list-style:none;margin:0;padding:0 0 0 18px;position:relative}
+#oceans .vt ol::before{content:"";position:absolute;left:5px;top:6px;bottom:8px;width:2px;background:linear-gradient(#7FA6EA,#7FA6EA55)}
+#oceans .vt li{position:relative;padding:0 0 10px 6px}
+#oceans .vt li::before{content:"";position:absolute;left:-18px;top:4px;width:8px;height:8px;border-radius:50%;border:2px solid #7FA6EA;background:#0E131D}
+#oceans .vt li.g{margin-left:14px}
+#oceans .vt li.g::after{content:"";position:absolute;left:-26px;top:-10px;width:14px;height:16px;border-left:2px solid #7FA6EA88;border-bottom:2px solid #7FA6EA88;border-bottom-left-radius:8px}
+#oceans .vt li.g::before{left:-14px}
+#oceans .vt .vn{display:block;color:#E7ECF5;font-weight:600}
+#oceans .vt .vs{display:block;color:#8E99AE;font-size:.7rem}
+#oceans .vt b{display:inline-block;font:600 .6rem/1 var(--f-mono);letter-spacing:.1em;padding:3px 6px;border-radius:4px;margin-right:6px}
+#oceans .vt .v-pass{color:#0E2A1B;background:#7FD6A4}#oceans .vt .v-fail{color:#2A0E0A;background:#FF8A7A}#oceans .vt .v-abstain{color:#2A200A;background:#F2C46D}
+#oceans .vt li.g.pass::before{border-color:#7FD6A4}#oceans .vt li.g.fail::before{border-color:#FF8A7A}#oceans .vt li.g.abstain::before{border-color:#F2C46D}
+#oceans .vt .vt-who{margin:0 0 10px;color:#E7ECF5;font:600 .9rem/1.3 var(--f-display)}
+#oceans .vt .vt-rc{margin:6px 0 0;color:#8E99AE;font-size:.66rem}
+@media (prefers-reduced-motion:no-preference){#oceans .vt.swap li{animation:vtIn .35s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*60ms)}
+  @keyframes vtIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}}
+</style>
+<script id="ent-vtree">(function(){
+  var NEXT={fail:"fix, then re-run this gate",abstain:"re-run with more items",pass:""};
+  function t(el,sel){var e=el.querySelector(sel);return e?e.textContent.trim():""}
+  function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  function draw(vt,card){
+    vt.classList.remove("swap");void vt.offsetWidth;vt.classList.add("swap");
+    var who=vt.querySelector(".vt-who"),ol=vt.querySelector("ol"),rc=vt.querySelector(".vt-rc");
+    who.textContent=card.getAttribute("data-who")||t(card,"b");ol.textContent="";var i=0;
+    function node(cls,name,sub,v){var li=mk("li",cls);li.style.setProperty("--i",i++);
+      if(v){li.appendChild(mk("b","v-"+v,v.toUpperCase()))}li.appendChild(mk("span","vn",name));if(sub)li.appendChild(mk("span","vs",sub));ol.appendChild(li)}
+    node("","in use","the version people use today");
+    node("","candidate",card.getAttribute("data-svc")||"");
+    [].forEach.call(card.querySelectorAll(".sc-runs>li"),function(r){
+      var vb=r.querySelector("b"),v=vb?vb.textContent.trim().toLowerCase():"";
+      node("g "+v,t(r,".ep i")||"gate",t(r,"em")+(NEXT[v]?" · "+NEXT[v]:""),v)});
+    var vs=[].map.call(card.querySelectorAll(".sc-runs>li b"),function(b){return b.textContent.trim()});
+    node("",vs.indexOf("FAIL")>=0?"hold":vs.indexOf("ABSTAIN")>=0?"wait for more items":"ship","the decision these gates point to");
+    rc.textContent=t(card,".sc-rc");
+    [].forEach.call(card.parentNode.children,function(c){c.classList.toggle("vt-cur",c===card)});
+  }
+  function mount(oc){
+    var ul=oc.querySelector(".sols");if(!ul||oc.dataset.vt)return;oc.dataset.vt="1";
+    var cards=[].slice.call(ul.children).filter(function(c){return c.classList.contains("sc")});if(!cards.length)return;
+    cards.forEach(function(c,i){if(i>2)c.classList.add("vt-rest")});
+    var grid=mk("div","vt-grid"),left=mk("div","vt-left");ul.parentNode.insertBefore(grid,ul);left.appendChild(ul);grid.appendChild(left);
+    if(cards.length>3){var more=mk("button","vt-more","Show all "+cards.length);more.type="button";more.setAttribute("aria-expanded","false");
+      more.addEventListener("click",function(){var on=oc.classList.toggle("vt-all");more.textContent=on?"Show three":"Show all "+cards.length;more.setAttribute("aria-expanded",String(on))});left.appendChild(more)}
+    var vt=mk("aside","vt");vt.setAttribute("aria-live","polite");vt.appendChild(mk("h4","","Version tree"));vt.appendChild(mk("p","vt-who"));vt.appendChild(mk("ol"));vt.appendChild(mk("p","vt-rc"));
+    grid.appendChild(vt);oc.classList.add("vt-on");
+    cards.forEach(function(c){var f=function(){if(!c.classList.contains("vt-cur"))draw(vt,c)};c.addEventListener("mouseenter",f);c.addEventListener("focus",f);c.addEventListener("click",f)});
+    draw(vt,cards[0]);
+  }
+  function run(){document.querySelectorAll("#oceans article.ocean").forEach(mount)}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
+})();</script>
 </body>
 </html>
