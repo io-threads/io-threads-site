@@ -1808,71 +1808,82 @@ F.addEventListener("click",function(){if(!busy){if(runs>=SETS.length-1){runs=0;v
   var paused=false;document.addEventListener("visibilitychange",function(){if(paused&&!document.hidden){paused=false;requestAnimationFrame(tick)}});
   requestAnimationFrame(tick)});</script>
 <style id="ent-spire-css">
-/* The flywheel as a turning hexagonal spire (2026-12-03, operator): seven tapered hex layers, one per step, glass and
-   carved wood in turn with gaps between them. Scrolling the steps lights each layer in order; the beam lands on it.
-   Pure CSS 3D: one compositor animation, paused off-screen or while the tab is hidden; still with reduced motion. */
+/* The flywheel as a parametric spire (2026-12-03, operator; reference: a laser-cut wood stack): 35 thin hex slices, five per
+   step, tapering upward and twisting along an S-curve, on a white hex plinth. It stands still; drag, press and hold, or use
+   ← → to turn it (like the iolin scene). The current step's slices light up and the beam lands on its label. */
 .fly.spire-on svg#fly,.fly.spire-on .mglobe,.fly.spire-on .flypop{display:none!important}
-.spire{position:relative;height:430px;display:grid;place-items:center;perspective:1000px;perspective-origin:50% 30%}
-.spire .sp-rot{position:relative;width:1px;height:1px;transform-style:preserve-3d;transform:rotateX(-14deg) rotateY(0deg);animation:spSpin 30s linear infinite}
-.spire.paused .sp-rot{animation-play-state:paused}
-@keyframes spSpin{to{transform:rotateX(-14deg) rotateY(360deg)}}
-.spire .ly{position:absolute;left:0;top:0;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
-.spire .fc{position:absolute;left:calc(var(--w)/-2);top:calc(var(--h)/-2);width:var(--w);height:var(--h);backface-visibility:visible;
-  border:1px solid rgba(255,255,255,.35);
-  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(190,210,255,.10) 45%,rgba(120,150,220,.16));box-shadow:inset 0 0 12px rgba(255,255,255,.18)}
-/* carved wood (every other layer): grain + engraved lines, still a little see-through */
-.spire .ly.wood .fc{border-color:rgba(255,226,190,.35);
-  background:repeating-linear-gradient(92deg,rgba(120,72,36,.0) 0 3px,rgba(120,72,36,.22) 3px 4px,rgba(120,72,36,0) 4px 9px),
-    repeating-linear-gradient(180deg,rgba(255,236,210,.0) 0 6px,rgba(80,45,20,.28) 6px 7px),
-    linear-gradient(180deg,rgba(196,140,86,.55),rgba(140,92,52,.45))}
-.spire .ly.on .fc{border-color:#fff;box-shadow:inset 0 0 18px rgba(255,255,255,.55),0 0 18px var(--vc,rgba(157,187,255,.8))}
-.spire .ly.on{--glow:1}
+.spire{position:relative;height:440px;display:grid;place-items:center;perspective:1100px;perspective-origin:50% 22%;cursor:grab;touch-action:pan-y;outline:none;-webkit-user-select:none;user-select:none}
+.spire.held{cursor:grabbing}
+.spire:focus-visible{box-shadow:0 0 0 2px var(--ring,#F0A27E);border-radius:14px}
+.spire .sp-rot{position:relative;width:1px;height:1px;transform-style:preserve-3d;transform:rotateX(-20deg) rotateY(-24deg)}
+.spire .sl,.spire .sl i{position:absolute;left:calc(var(--r)*-1);top:calc(var(--r)*-1);width:calc(var(--r)*2);height:calc(var(--r)*2);
+  clip-path:polygon(50% 0,93.3% 25%,93.3% 75%,50% 100%,6.7% 75%,6.7% 25%);backface-visibility:visible}
+.spire .sl{background:#5a381c}
+.spire .sl i{left:2px;top:2px;width:calc(var(--r)*2 - 4px);height:calc(var(--r)*2 - 4px);
+  background:repeating-linear-gradient(97deg,rgba(120,72,36,0) 0 5px,rgba(120,72,36,.18) 5px 6px),linear-gradient(135deg,#e2c39c,#c99b69 60%,#b78657)}
+.spire .sl.edge{background:#3e2612}.spire .sl.edge i{display:none}
+.spire .sl.on i{background:linear-gradient(135deg,#fff,var(--vc,#9DBBFF))}
+.spire .sl.on.edge{background:var(--vc,#9DBBFF)}
+.spire .pl{position:absolute;left:calc(var(--r)*-1);top:calc(var(--r)*-1);width:calc(var(--r)*2);height:calc(var(--r)*2);clip-path:polygon(50% 0,93.3% 25%,93.3% 75%,50% 100%,6.7% 75%,6.7% 25%);background:#cfcac2}
+.spire .pl.top{background:#f1eee9}
 .spire-labs{position:absolute;inset:0;pointer-events:none}
-.spire-lab{position:absolute;right:4%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;pointer-events:auto;all:unset;cursor:pointer;position:absolute;right:4%;
-  font:600 .7rem/1 var(--f-mono,ui-monospace,Menlo,monospace);letter-spacing:.06em;color:var(--muted,#9aa3b2);transform:translateY(-50%);display:flex;align-items:center;gap:8px}
+.spire-lab{all:unset;cursor:pointer;pointer-events:auto;position:absolute;right:4%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
+  font:600 .7rem/1 var(--f-mono,ui-monospace,Menlo,monospace);letter-spacing:.06em;color:var(--muted,#9aa3b2)}
 .spire-lab i{width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.6}
 .spire-lab.on{color:var(--ink,#E8ECF3)}
 .spire-lab.on i{opacity:1;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 25%,transparent)}
 .spire-lab:focus-visible{outline:2px solid var(--ring,#F0A27E);outline-offset:3px;border-radius:4px}
-@media (prefers-reduced-motion:reduce){.spire .sp-rot{animation:none}.spire .ly{transition:none}}
-@media (max-width:860px){.spire{height:340px}}
+.spire-hint{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font:500 .62rem/1 var(--f-mono,ui-monospace,Menlo,monospace);letter-spacing:.08em;color:var(--muted,#9aa3b2);opacity:.75;pointer-events:none;transition:opacity .4s}
+.spire.turned .spire-hint{opacity:0}
+@media (max-width:860px){.spire{height:360px}}
 </style>
 <script id="ent-spire">document.addEventListener("DOMContentLoaded",function(){
   var fly=document.querySelector(".hero .fly"),st=[].slice.call(document.querySelectorAll(".stp"));if(!fly||!st.length)return;
-  var VC={pass:"rgba(127,200,160,.9)",fail:"rgba(229,132,116,.9)",abst:"rgba(230,188,92,.9)"};
-  // asymmetric (2026-12-03, operator): each layer has its own height, width, offset off the axis, twist and tilt
-  var AH=[30,40,26,44,32,38,28],AR=[0,7,-5,11,-3,9,-6],AX=[0,12,-8,18,4,-12,9],AZ=[0,-10,7,-4,12,0,-7],AT=[0,9,-6,14,3,-11,6],AK=[0,2,-1.5,3,-2,1.2,-2.4];
-  var N=st.length,GAP=12,HS=[],tot=0;for(var q=0;q<N;q++){HS.push(AH[q%AH.length]);tot+=AH[q%AH.length]}tot+=(N-1)*GAP;var acc=-tot/2;
-  var wrap=document.createElement("div");wrap.className="spire";wrap.setAttribute("aria-hidden","true");
+  var VC={pass:"#7FC8A0",fail:"#E58474",abst:"#E6BC5C"},N=st.length,PER=5,S=N*PER,TOP=-170,SP=9,TILT=-20;
+  var RM=function(){return window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches};
+  var wrap=document.createElement("div");wrap.className="spire";wrap.tabIndex=0;wrap.setAttribute("role","slider");wrap.setAttribute("aria-label","The checks as a spire, one band of slices per step: drag, hold or use the arrow keys to turn it");
+  wrap.setAttribute("aria-valuemin","0");wrap.setAttribute("aria-valuemax","359");
   var rot=document.createElement("div");rot.className="sp-rot";wrap.appendChild(rot);
-  var labs=document.createElement("div");labs.className="spire-labs";
-  var layers=[],lab=[];
-  st.forEach(function(card,k){
-    var H=HS[k],R=46+k*9+AR[k%AR.length],side=R,face=Math.round(side)+1,ap=R*Math.cos(Math.PI/6),y=acc+H/2;acc+=H+GAP;
-    var off="translate3d("+AX[k%AX.length]+"px,"+y+"px,"+AZ[k%AZ.length]+"px) rotateY("+AT[k%AT.length]+"deg) rotateZ("+AK[k%AK.length]+"deg)";
-    var ly=document.createElement("div");ly.className="ly"+(k%2?" wood":"");ly.style.setProperty("--vc",VC[card.getAttribute("data-v")]||VC.pass);
-    ly.style.transform=off;
-    for(var j=0;j<6;j++){var f=document.createElement("div");f.className="fc";f.style.setProperty("--w",face+"px");f.style.setProperty("--h",H+"px");
-      f.style.transform="rotateY("+(j*60)+"deg) translateZ("+ap.toFixed(1)+"px)";ly.appendChild(f)}
-    rot.appendChild(ly);layers.push({el:ly,y:y,off:off});
-    var b=document.createElement("button");b.type="button";b.className="spire-lab";b.setAttribute("data-k",k);
-    b.style.top="calc(50% + "+(y-14*Math.sin(14*Math.PI/180))+"px)";
-    var dot=document.createElement("i"),t=document.createElement("span");t.textContent=card.getAttribute("data-name")||("Step "+(k+1));
-    b.style.color=VC[card.getAttribute("data-v")]||"";b.append(t,dot);
-    b.setAttribute("aria-label","Go to step "+(k+1)+": "+t.textContent);
-    b.addEventListener("click",function(){st[k].scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"})});
-    labs.appendChild(b);lab.push(b);
-  });
-  wrap.appendChild(labs);fly.insertBefore(wrap,fly.firstChild);fly.classList.add("spire-on");
-  // one layer per step: the current card (the flywheel's own "on") lights its layer and pushes it out a little
+  var labs=document.createElement("div");labs.className="spire-labs";var groups=[],lab=[];
+  function face(cls,r,tr){var d=document.createElement("div");d.className=cls;d.style.setProperty("--r",r.toFixed(1)+"px");d.style.transform=tr;return d}
+  // slices: t=0 at the top, 1 at the base; radius tapers upward, the centre follows an S-curve and each slice twists a little more
+  for(var k=0;k<N;k++)groups.push([]);
+  for(var i=0;i<S;i++){var t=i/(S-1),u=1-t,r=20+72*Math.pow(t,1.15),y=TOP+i*SP,
+      x=40*Math.sin(Math.PI*1.25*u)*u,z=24*Math.sin(Math.PI*u),tw=150*u,k2=Math.floor(i/PER);
+    var base="translate3d("+x.toFixed(1)+"px,"+y+"px,"+z.toFixed(1)+"px) rotateX(90deg) rotateZ("+tw.toFixed(1)+"deg)";
+    var e=face("sl edge",r,"translate3d("+x.toFixed(1)+"px,"+(y+2.5)+"px,"+z.toFixed(1)+"px) rotateX(90deg) rotateZ("+tw.toFixed(1)+"deg)"),f=face("sl",r,base);f.appendChild(document.createElement("i"));
+    var vc=VC[st[k2].getAttribute("data-v")]||VC.pass;e.style.setProperty("--vc",vc);f.style.setProperty("--vc",vc);
+    rot.appendChild(e);rot.appendChild(f);groups[k2].push(e,f)}
+  // white hex plinth under the base
+  var by=TOP+(S-1)*SP+14;for(var j=0;j<9;j++)rot.appendChild(face(j?"pl":"pl top",112,"translate3d(0,"+(by+j*2.4)+"px,0) rotateX(90deg) rotateZ(30deg)"));
+  st.forEach(function(card,k){var mid=TOP+(k*PER+(PER-1)/2)*SP,b=document.createElement("button");b.type="button";b.className="spire-lab";b.setAttribute("data-k",k);
+    b.style.top="calc(50% + "+(mid*Math.cos(TILT*Math.PI/180)).toFixed(1)+"px)";
+    var dot=document.createElement("i"),tx=document.createElement("span");tx.textContent=card.getAttribute("data-name")||("Step "+(k+1));
+    b.style.color=VC[card.getAttribute("data-v")]||"";b.append(tx,dot);b.setAttribute("aria-label","Go to step "+(k+1)+": "+tx.textContent);
+    b.addEventListener("click",function(){st[k].scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"})});labs.appendChild(b);lab.push(b)});
+  var hint=document.createElement("span");hint.className="spire-hint";hint.textContent="drag or hold to turn · ← →";
+  wrap.appendChild(labs);wrap.appendChild(hint);fly.insertBefore(wrap,fly.firstChild);fly.classList.add("spire-on");
   function sync(){var k=-1;for(var i=0;i<N;i++)if(st[i].classList.contains("on")){k=i;break}
-    layers.forEach(function(L,i){var on=i===k;L.el.classList.toggle("on",on);L.el.style.transform=L.off+(on?" scale(1.12)":"")});
-    lab.forEach(function(b,i){b.classList.toggle("on",i===k)})}
+    groups.forEach(function(g,i){g.forEach(function(el){el.classList.toggle("on",i===k)})});lab.forEach(function(b,i){b.classList.toggle("on",i===k)})}
   new MutationObserver(sync).observe(document.querySelector(".steps")||document.body,{subtree:true,attributes:true,attributeFilter:["class"]});sync();
-  // pause the turn when the spire is off-screen or the tab is hidden
-  var seen=true;function pp(){wrap.classList.toggle("paused",!seen||document.hidden)}
-  if("IntersectionObserver" in window)new IntersectionObserver(function(e){seen=e[0].isIntersecting;pp()}).observe(wrap);
-  document.addEventListener("visibilitychange",pp);
+  // turning: still by default; drag, press-and-hold (turns toward the side pressed) or keys; a released drag coasts to a stop
+  var yaw=-24,vel=0,raf=0,drag=null,holdT=0,hold=0,last=0;
+  function apply(){rot.style.transform="rotateX("+TILT+"deg) rotateY("+yaw.toFixed(2)+"deg)";wrap.setAttribute("aria-valuenow",String(((Math.round(yaw)%360)+360)%360))}
+  function tick(now){raf=0;var dt=Math.min(50,now-(last||now));last=now;
+    if(hold){yaw+=hold*0.06*dt;vel=hold*0.06*16}else if(!drag&&Math.abs(vel)>.02){yaw+=vel;vel*=.92}else if(!drag){vel=0;last=0;apply();return}
+    apply();raf=requestAnimationFrame(tick)}
+  function run(){if(!raf){raf=requestAnimationFrame(tick)}}
+  function turned(){wrap.classList.add("turned")}
+  wrap.addEventListener("pointerdown",function(e){if(e.target.closest(".spire-lab")||!e.isPrimary)return;drag={x:e.clientX,id:e.pointerId,moved:false};vel=0;wrap.classList.add("held");
+    try{wrap.setPointerCapture(e.pointerId)}catch(_){}
+    var side=e.clientX<wrap.getBoundingClientRect().left+wrap.clientWidth/2?-1:1;clearTimeout(holdT);holdT=setTimeout(function(){if(drag&&!drag.moved){hold=RM()?0:side;if(RM()){yaw+=side*60;apply()}last=0;run();turned()}},180)});
+  wrap.addEventListener("pointermove",function(e){if(!drag||e.pointerId!==drag.id)return;var dx=e.clientX-drag.x;if(Math.abs(dx)>3)drag.moved=true;if(!drag.moved)return;
+    hold=0;drag.x=e.clientX;yaw+=dx*.5;vel=RM()?0:dx*.5;apply();turned()});
+  function end(){if(!drag)return;drag=null;hold=0;clearTimeout(holdT);wrap.classList.remove("held");if(RM())vel=0;last=0;run()}
+  ["pointerup","pointercancel","lostpointercapture"].forEach(function(n){wrap.addEventListener(n,end)});addEventListener("blur",end);
+  wrap.addEventListener("keydown",function(e){var d=e.key==="ArrowLeft"?-15:e.key==="ArrowRight"?15:e.key==="PageUp"?-60:e.key==="PageDown"?60:0;
+    if(e.key==="Home"){yaw=-24;vel=0;apply();e.preventDefault();return}if(!d)return;e.preventDefault();yaw+=d;vel=0;apply();turned()});
+  apply();
 });</script>
 </body>
 </html>
