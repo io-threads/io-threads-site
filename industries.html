@@ -753,7 +753,9 @@ html:root[data-site="light"] .fly:not(.fly2){background:radial-gradient(closest-
         var x2=core.left+2,y2=core.top+core.height/2,dx=Math.max(40,(x2-x1)*.45);
         if(!wide.matches){x1=r.left+22;y1=Math.max(fly.getBoundingClientRect().bottom+10,r.top+14);x2=core.left+core.width/2;y2=core.bottom-1;var dy=Math.max(30,(y1-y2)*.45);
           return {d:"M"+x1+" "+y1+" C"+x1+" "+(y1-dy)+" "+x2+" "+(y2+dy)+" "+x2+" "+y2,x1:x1,y1:y1,x2:x2,y2:y2}}
-        return {d:"M"+x1+" "+y1+" C"+(x1+dx)+" "+y1+" "+(x2-dx)+" "+y2+" "+x2+" "+y2,x1:x1,y1:y1,x2:x2,y2:y2};
+        // leave from the card's left edge (its accent bar), curl up over the card's top, then out to the spire (2026-12-03, operator)
+        var xl=r.left,yt=Math.max(70,r.top-16),cx0=Math.max(8,xl-44),xr=r.right-16,dr=Math.max(40,(x2-xr)*.45);
+        return {d:"M"+xl+" "+y1+" C"+cx0+" "+y1+" "+cx0+" "+yt+" "+(xl+18)+" "+yt+" L"+xr+" "+yt+" C"+(xr+dr)+" "+yt+" "+(x2-dr)+" "+y2+" "+x2+" "+y2,x1:xl,y1:y1,x2:x2,y2:y2};
       }
       function detach(){if(!beam)return;var old=beam;beam=null;old.classList.remove("drawn");void old.getBoundingClientRect();old.classList.add("gone");setTimeout(function(){if(old.parentNode)old.parentNode.removeChild(old)},800);tip.classList.remove("on");src.classList.remove("on")}
       function frame(){tk=false;
@@ -1838,18 +1840,21 @@ F.addEventListener("click",function(){if(!busy){if(runs>=SETS.length-1){runs=0;v
 <script id="ent-spire">document.addEventListener("DOMContentLoaded",function(){
   var fly=document.querySelector(".hero .fly"),st=[].slice.call(document.querySelectorAll(".stp"));if(!fly||!st.length)return;
   var VC={pass:"rgba(127,200,160,.9)",fail:"rgba(229,132,116,.9)",abst:"rgba(230,188,92,.9)"};
-  var N=st.length,H=34,GAP=14,top0=-((N*H+(N-1)*GAP)/2)+H/2;
+  // asymmetric (2026-12-03, operator): each layer has its own height, width, offset off the axis, twist and tilt
+  var AH=[30,40,26,44,32,38,28],AR=[0,7,-5,11,-3,9,-6],AX=[0,12,-8,18,4,-12,9],AZ=[0,-10,7,-4,12,0,-7],AT=[0,9,-6,14,3,-11,6],AK=[0,2,-1.5,3,-2,1.2,-2.4];
+  var N=st.length,GAP=12,HS=[],tot=0;for(var q=0;q<N;q++){HS.push(AH[q%AH.length]);tot+=AH[q%AH.length]}tot+=(N-1)*GAP;var acc=-tot/2;
   var wrap=document.createElement("div");wrap.className="spire";wrap.setAttribute("aria-hidden","true");
   var rot=document.createElement("div");rot.className="sp-rot";wrap.appendChild(rot);
   var labs=document.createElement("div");labs.className="spire-labs";
   var layers=[],lab=[];
   st.forEach(function(card,k){
-    var R=46+k*9,side=R,face=Math.round(side)+1,ap=R*Math.cos(Math.PI/6),y=top0+k*(H+GAP);
+    var H=HS[k],R=46+k*9+AR[k%AR.length],side=R,face=Math.round(side)+1,ap=R*Math.cos(Math.PI/6),y=acc+H/2;acc+=H+GAP;
+    var off="translate3d("+AX[k%AX.length]+"px,"+y+"px,"+AZ[k%AZ.length]+"px) rotateY("+AT[k%AT.length]+"deg) rotateZ("+AK[k%AK.length]+"deg)";
     var ly=document.createElement("div");ly.className="ly"+(k%2?" wood":"");ly.style.setProperty("--vc",VC[card.getAttribute("data-v")]||VC.pass);
-    ly.style.transform="translateY("+y+"px)";
+    ly.style.transform=off;
     for(var j=0;j<6;j++){var f=document.createElement("div");f.className="fc";f.style.setProperty("--w",face+"px");f.style.setProperty("--h",H+"px");
       f.style.transform="rotateY("+(j*60)+"deg) translateZ("+ap.toFixed(1)+"px)";ly.appendChild(f)}
-    rot.appendChild(ly);layers.push({el:ly,y:y});
+    rot.appendChild(ly);layers.push({el:ly,y:y,off:off});
     var b=document.createElement("button");b.type="button";b.className="spire-lab";b.setAttribute("data-k",k);
     b.style.top="calc(50% + "+(y-14*Math.sin(14*Math.PI/180))+"px)";
     var dot=document.createElement("i"),t=document.createElement("span");t.textContent=card.getAttribute("data-name")||("Step "+(k+1));
@@ -1861,7 +1866,7 @@ F.addEventListener("click",function(){if(!busy){if(runs>=SETS.length-1){runs=0;v
   wrap.appendChild(labs);fly.insertBefore(wrap,fly.firstChild);fly.classList.add("spire-on");
   // one layer per step: the current card (the flywheel's own "on") lights its layer and pushes it out a little
   function sync(){var k=-1;for(var i=0;i<N;i++)if(st[i].classList.contains("on")){k=i;break}
-    layers.forEach(function(L,i){var on=i===k;L.el.classList.toggle("on",on);L.el.style.transform="translateY("+L.y+"px)"+(on?" scale(1.12)":"")});
+    layers.forEach(function(L,i){var on=i===k;L.el.classList.toggle("on",on);L.el.style.transform=L.off+(on?" scale(1.12)":"")});
     lab.forEach(function(b,i){b.classList.toggle("on",i===k)})}
   new MutationObserver(sync).observe(document.querySelector(".steps")||document.body,{subtree:true,attributes:true,attributeFilter:["class"]});sync();
   // pause the turn when the spire is off-screen or the tab is hidden
