@@ -2350,6 +2350,48 @@ form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||
   new MutationObserver(soon).observe(sc,{childList:true,subtree:true,attributes:true,attributeFilter:["viewBox","transform","cx","cy"]});
   if(window.ResizeObserver)new ResizeObserver(soon).observe(pane);
   window.addEventListener("resize",soon);window.addEventListener("load",soon);pane.addEventListener("scroll",soon,{passive:true});soon()})();</script>
+<style id="io-globe-glass">
+/* Glass globe (2026-12-02, operator): a lit rim, a highlight and a soft floor shadow, so it reads as a glass sphere resting
+   on iolin. While iolin is working (a run deploying) it sinks into the floor and the grid around it bends, then rises back. */
+#p-live .io-globe{transition:opacity .35s,transform .9s cubic-bezier(.3,1.4,.4,1);-webkit-backdrop-filter:blur(1.5px) saturate(1.4);backdrop-filter:blur(1.5px) saturate(1.4);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),inset -10px -14px 26px rgba(91,63,176,.22),inset 8px 10px 22px rgba(255,255,255,.28)}
+#p-live .io-globe::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:1;
+  background:radial-gradient(38% 30% at 32% 24%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%),radial-gradient(60% 40% at 70% 92%,rgba(167,139,250,.28),transparent 70%)}
+#p-live .io-globe.deploy{transform:translate(-50%,-62%) scale(.94,.9)}
+#p-live .io-gshadow{position:absolute;z-index:1;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(closest-side,rgba(60,40,120,.28),rgba(60,40,120,.1) 60%,transparent);transition:opacity .35s,width .9s,height .9s}
+#p-live .io-gshadow.off{opacity:0}
+#p-live #scene.warp{filter:url(#io-gwarp)}
+@media (prefers-reduced-motion:reduce){#p-live .io-globe{transition:opacity .35s}#p-live #scene.warp{filter:none}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="io-gwarp" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB" x="0" y="0" width="4000" height="4000"><feFlood flood-color="rgb(128,128,128)" result="n"/><feImage id="io-gwarp-map" preserveAspectRatio="none" x="0" y="0" width="1" height="1" result="m"/><feComposite in="m" in2="n" operator="over" result="mm"/><feDisplacementMap id="io-gwarp-d" in="SourceGraphic" in2="mm" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>
+<script id="io-globe-deploy">(function(){
+  var g=document.querySelector("#p-live .io-globe"),sc=document.getElementById("scene"),pane=document.getElementById("p-live");if(!g||!sc||!pane)return;
+  var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // the lens: a map that pulls the floor toward the orb (a gravity well), strongest at the middle, neutral at the rim
+  var M=96,cv=document.createElement("canvas");cv.width=cv.height=M;var c=cv.getContext("2d"),im=c.createImageData(M,M);
+  for(var y=0;y<M;y++)for(var x=0;x<M;x++){var dx=(x+.5)/M*2-1,dy=(y+.5)/M*2-1,r=Math.hypot(dx,dy),f=r<1?Math.sin(Math.PI*r)*(1-r):0,i=(y*M+x)*4;
+    im.data[i]=Math.round(128+127*dx*f*1.6);im.data[i+1]=Math.round(128+127*dy*f*1.6);im.data[i+2]=128;im.data[i+3]=r<1?255:0}
+  c.putImageData(im,0,0);var map=document.getElementById("io-gwarp-map"),disp=document.getElementById("io-gwarp-d");
+  if(map)map.setAttribute("href",cv.toDataURL());
+  var sh=document.createElement("div");sh.className="io-gshadow";sh.setAttribute("aria-hidden","true");pane.insertBefore(sh,sc);
+  var on=false,amt=0,raf=0,lastT=0;
+  function working(){var t=sc.querySelectorAll("text");for(var i=0;i<t.length;i++)if(/iolin · working/.test(t[i].textContent))return true;return false}
+  function lens(){var orb=sc.querySelector("circle.orb");if(!orb)return null;var s=sc.getBoundingClientRect(),o=orb.getBoundingClientRect(),gw=g.getBoundingClientRect();
+    return {x:o.left+o.width/2-s.left,y:o.top+o.height/2-s.top,r:Math.max(40,gw.width*1.25),px:o.left+o.width/2-pane.getBoundingClientRect().left+pane.scrollLeft,py:o.top+o.height/2-pane.getBoundingClientRect().top+pane.scrollTop,w:gw.width}}
+  function tick(t){raf=0;var L=lens();if(!L)return;
+    sh.style.left=L.px.toFixed(1)+"px";sh.style.top=L.py.toFixed(1)+"px";var sw=L.w*(on?1.25:1),shh=sw*.34;sh.style.width=sw.toFixed(0)+"px";sh.style.height=shh.toFixed(0)+"px";
+    sh.classList.toggle("off",g.classList.contains("off"));
+    if(map){map.setAttribute("x",(L.x-L.r).toFixed(1));map.setAttribute("y",(L.y-L.r*.6).toFixed(1));map.setAttribute("width",(L.r*2).toFixed(1));map.setAttribute("height",(L.r*1.2).toFixed(1))}
+    var dt=lastT?Math.min(.05,(t-lastT)/1000):0;lastT=t;var target=on&&!still?1:0;amt+=(target-amt)*Math.min(1,dt*3.2);if(Math.abs(target-amt)<.01)amt=target;
+    var wob=on?Math.sin(t/420)*.12:0;if(disp)disp.setAttribute("scale",((amt+wob*amt)*26).toFixed(2));
+    sc.classList.toggle("warp",amt>0.01);
+    if(amt!==target||on)raf=requestAnimationFrame(tick);else lastT=0}
+  function check(){var w=working()&&!g.classList.contains("off");if(w!==on){on=w;g.classList.toggle("deploy",on)}if(!raf)raf=requestAnimationFrame(tick)}
+  new MutationObserver(check).observe(sc,{childList:true,subtree:true,characterData:true});
+  new MutationObserver(check).observe(g,{attributes:true,attributeFilter:["class","style"]});
+  window.addEventListener("resize",check);check();
+})();</script>
 <script>document.addEventListener("DOMContentLoaded",function(){
   var fig=document.querySelector(".tri-sea");if(!fig)return;var MINI=fig.classList.contains("io-globe");var cv=fig.querySelector("canvas"),cx=cv.getContext("2d"),W=0,H=0,DPR=Math.min(devicePixelRatio||1,2),vis=true;
   var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,t0=performance.now();
