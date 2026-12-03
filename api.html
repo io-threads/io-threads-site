@@ -285,6 +285,13 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
 <td><code>bench</code></td>
 </tr>
 <tr>
+<td>GET</td>
+<td><code>/v1/keys</code></td>
+<td>no</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
 <td>POST</td>
 <td><code>/v1/mcp</code></td>
 <td>per tool</td>
@@ -311,6 +318,13 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
 <td>yes</td>
 <td><code>iot_forwardtrain_gates</code></td>
 <td><code>call gates</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/v1/agents/scores</code></td>
+<td>yes</td>
+<td><code>iot_agent_scores</code></td>
+<td><code>call agents</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -413,7 +427,7 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
 </tr>
 </tbody>
 </table></div>
-<p>Local: models on your own machines (LM Studio or any OpenAI-compatible server, e.g. over Tailscale) listed next to matching leaderboards; runs in the CLI, the hosted API can't see your network: <code>iot_term.py bench --local http://&lt;tailnet-host&gt;:1234</code>.</p>
+<p>Local: models on your own machines (LM Studio or any OpenAI-compatible server, e.g. over Tailscale) listed next to matching leaderboards; runs in the CLI, the hosted API can't see your network: <code>iot_term.py bench --local=http://&lt;tailnet-host&gt;:1234</code>.</p>
 <p>A listing, not an endorsement: tier says who published it, not that its method is sound.</p>
 <h2 class="dh">Before training: <code>/v1/pretrain/checks</code></h2>
 <p>Leakage, duplicates, label quality, group coverage and personal data on rows sent inline.</p>
@@ -670,6 +684,81 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
 </tr>
 </tbody>
 </table></div>
+<h2 class="dh" id="agents">Agent setups: <code>/v1/agents/scores</code></h2>
+<p>Which agent setup (arm: role × model × policy × tools) is doing best on one task, from counts of finished runs you send: each arm's success rate gets an interval against a floor, a chance of being best and a suggested share of the next runs; a rule breach takes an arm out.</p>
+<p>People also say: agent fitness, which agent is best, arm scores, multi-agent eval, agent leaderboard, model routing, bandit arms, A/B agents.</p>
+<div class="dt"><table>
+<thead>
+<tr>
+<th>field</th>
+<th>type</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>arms</code> (required)</td>
+<td>array</td>
+<td>one per agent setup: {id, pass, fail} counts of finished runs, optional abstain, breaches, cost_usd (total), tokens (total), p95_ms; at most 50</td>
+</tr>
+<tr>
+<td><code>floor</code></td>
+<td>number</td>
+<td>success rate an arm has to clear, between 0 and 1; default 0.8</td>
+</tr>
+<tr>
+<td><code>cost_weight</code></td>
+<td>number</td>
+<td>0 to 1: how much cost per success lowers an arm's suggested share (needs cost_usd on every arm with passes); default 0</td>
+</tr>
+<tr>
+<td><code>task</code></td>
+<td>string</td>
+<td>task name, echoed back</td>
+</tr>
+</tbody>
+</table></div>
+<div class="dt"><table>
+<thead>
+<tr>
+<th>check</th>
+<th>what it tests</th>
+<th>people also say</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>floor</code></td>
+<td>the arm's whole 95% interval is at or above the floor (PASS), under it (FAIL), or straddles it (ABSTAIN)</td>
+<td>success rate, pass rate, threshold</td>
+</tr>
+<tr>
+<td><code>p_best</code></td>
+<td>chance the arm has the highest true success rate, from seeded Beta draws; the leader is decided at 95% or more</td>
+<td>probability best, Thompson, win rate</td>
+</tr>
+<tr>
+<td><code>breach_gate</code></td>
+<td>an arm with any rule breach (out-of-scope tool, act after stop, forged step) is FAIL and gets no share</td>
+<td>hard gate, policy violation, safety gate</td>
+</tr>
+<tr>
+<td><code>cost_weight</code></td>
+<td>suggested share = chance of being best minus cost_weight × cost per success (relative to the costliest arm)</td>
+<td>cost penalty, budget, price</td>
+</tr>
+</tbody>
+</table></div>
+<h2 class="dh" id="keys">Signed verdicts: <code>/v1/keys</code></h2>
+<p>When signing is on, every answer with a verdict (pretrain, intratrain, forwardtrain, agents) carries receipt: an iothreads.receipt/0.1 record of receipt_type iostem-api-verdict. Its signature checks with iolin's verifier too, but verify API receipts with engine/verify_receipt.py, which also checks the receipt_type and the answer and request hashes.</p>
+<p>People also say: receipt, signature, signed record, verify.</p>
+<p>Signed fields: <code>api_version</code>, <code>endpoint</code>, <code>request_sha256</code>, <code>answer_sha256</code>, <code>request_id</code>, <code>verdict</code>, <code>summary</code> (each check, gate or arm name with its verdict; for each gate also n, the effective min_n of an _all/_none gate, and a baseline's direction, margin_bp and baseline_n, as whole numbers), <code>host_id</code> (iostem-api:&lt;project ref&gt;, so staging and production differ), <code>schema</code>, <code>receipt_type</code> (iostem-api-verdict), <code>alg</code>, <code>limits</code>, <code>signed_at</code>, <code>key_id</code>.</p>
+<p>Ed25519 over the canonical JSON of the receipt without its signature field (keys sorted by code point, no spaces, UTF-8, non-ASCII not escaped); signature in base64; key_id is the first 16 hex of sha256 of the 32-byte raw public key, which GET /v1/keys publishes in base64.</p>
+<p><code>request_sha256</code> is the sha256 hex of the request body as canonical JSON, with numbers written as JavaScript writes them; answer_sha256 is the same hash of the whole answer as sent (every field, figures included) without its receipt field, so editing any k, n, interval, margin or min_n in a saved answer makes the check fail. If a receipt fails to sign while signing is on, the answer says why in receipt_error.</p>
+<p>With no signing key on a deployment, answers carry no receipt field and GET /v1/keys says signing is off.</p>
+<p>Check one offline: <code>python3 engine/verify_receipt.py answer.json --key &lt;public_key&gt; --request body.json</code>.</p>
+<p>A receipt shows only which key signed it: pin the production key_id (d1f8f0d08e9124a1 since 2026-11-28) and public_key from GET /v1/keys on the production API (https://api.io-threads.com/functions/v1/iot/v1/keys), and trust no other key, a staging key included. Without --request the verifier says "request not checked"; given the receipt alone it says "answer not checked"; verify_receipt.py prints VALID only for an io threads key_id (built in) or one you name with --trust-key-id; a correct signature from any other key prints SIGNATURE OK, KEY NOT RECOGNISED and exits 3.</p>
+<p>A receipt shows this API's key signed this record: the verdicts in its summary and the hashes of the request and of the whole answer; it doesn't show the counts or rows sent were real or complete, and doesn't identify who asked.</p>
 <h2 class="dh">Limits</h2>
 <p>Body at most 800 KB. rows 2000, evalRows 500, chars 2000, totalChars 750000, gates 50, history 200.</p>
 <p>Counting: a POST counts once its key and JSON body are accepted, including when a check then answers 400 for a missing field; /v1/me and refused calls don't count. Plan limits: <code>GET /v1/plans</code>.</p>
