@@ -478,7 +478,10 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 })();</script>
 <script src="theme.js" defer></script>
 <script src="nav-auth.js"></script>
-<script id="join-members">(function(){try{var K="sb-tckvatqkjfrvavleunzk-auth-token",r=sessionStorage.getItem(K)||localStorage.getItem(K),x=r&&JSON.parse(r);if(!x||!x.refresh_token)return}catch(e){return}
-var f=document.getElementById("way-free"),i=document.getElementById("way-iolin");if(f)f.hidden=true;if(i)i.hidden=false})();</script>
+<script id="join-members">/* Signed in: the free sign-up card hides. Paid members and admins (nav-auth.js checks the plan, then sets
+   html[data-iolin] and fires iot:iolin) see the iolin card instead; free accounts see neither. */
+(function(){var f=document.getElementById("way-free"),i=document.getElementById("way-iolin"),h=document.documentElement;
+function sync(){if(h.hasAttribute("data-signedin")&&f)f.hidden=true;if(h.getAttribute("data-iolin")==="1"&&i)i.hidden=false}
+sync();document.addEventListener("iot:iolin",sync);if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync)})();</script>
 </body>
 </html>
