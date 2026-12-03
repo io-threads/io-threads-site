@@ -748,7 +748,7 @@ html:root[data-site="light"] .fly:not(.fly2){background:radial-gradient(closest-
       var zaps=[].slice.call(svg.querySelectorAll(".zap")),spokes=fly.querySelectorAll(".spoke"),grad=svg.querySelector("#bmg"),s0=grad.children[0],s1=grad.children[1],tip=svg.querySelector(".tip"),src=svg.querySelector(".src"),beam=null,cur=-1,tk=false;
       var col={pass:"#7FC8A0",fail:"#E58474",abst:"#E6BC5C"};
       function geo(k){
-        var r=st[k].getBoundingClientRect(),core=nodes[k].querySelector(".core").getBoundingClientRect(),vh=innerHeight;
+        var r=st[k].getBoundingClientRect(),tg=document.querySelector('.spire-lab[data-k="'+k+'"] i'),core=(tg||nodes[k].querySelector(".core")).getBoundingClientRect(),vh=innerHeight;
         var x1=r.right,y1=Math.max(r.top+28,Math.min(r.bottom-28,vh*.5));y1=Math.max(84,Math.min(vh-24,y1));
         var x2=core.left+2,y2=core.top+core.height/2,dx=Math.max(40,(x2-x1)*.45);
         if(!wide.matches){x1=r.left+22;y1=Math.max(fly.getBoundingClientRect().bottom+10,r.top+14);x2=core.left+core.width/2;y2=core.bottom-1;var dy=Math.max(30,(y1-y2)*.45);
@@ -1805,5 +1805,69 @@ F.addEventListener("click",function(){if(!busy){if(runs>=SETS.length-1){runs=0;v
     setTimeout(function(){requestAnimationFrame(tick)},bm&&!far&&!still?33:500)}
   var paused=false;document.addEventListener("visibilitychange",function(){if(paused&&!document.hidden){paused=false;requestAnimationFrame(tick)}});
   requestAnimationFrame(tick)});</script>
+<style id="ent-spire-css">
+/* The flywheel as a turning hexagonal spire (2026-12-03, operator): seven tapered hex layers, one per step, glass and
+   carved wood in turn with gaps between them. Scrolling the steps lights each layer in order; the beam lands on it.
+   Pure CSS 3D: one compositor animation, paused off-screen or while the tab is hidden; still with reduced motion. */
+.fly.spire-on svg#fly,.fly.spire-on .mglobe,.fly.spire-on .flypop{display:none!important}
+.spire{position:relative;height:430px;display:grid;place-items:center;perspective:1000px;perspective-origin:50% 30%}
+.spire .sp-rot{position:relative;width:1px;height:1px;transform-style:preserve-3d;transform:rotateX(-14deg) rotateY(0deg);animation:spSpin 30s linear infinite}
+.spire.paused .sp-rot{animation-play-state:paused}
+@keyframes spSpin{to{transform:rotateX(-14deg) rotateY(360deg)}}
+.spire .ly{position:absolute;left:0;top:0;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+.spire .fc{position:absolute;left:calc(var(--w)/-2);top:calc(var(--h)/-2);width:var(--w);height:var(--h);backface-visibility:visible;
+  border:1px solid rgba(255,255,255,.35);
+  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(190,210,255,.10) 45%,rgba(120,150,220,.16));box-shadow:inset 0 0 12px rgba(255,255,255,.18)}
+/* carved wood (every other layer): grain + engraved lines, still a little see-through */
+.spire .ly.wood .fc{border-color:rgba(255,226,190,.35);
+  background:repeating-linear-gradient(92deg,rgba(120,72,36,.0) 0 3px,rgba(120,72,36,.22) 3px 4px,rgba(120,72,36,0) 4px 9px),
+    repeating-linear-gradient(180deg,rgba(255,236,210,.0) 0 6px,rgba(80,45,20,.28) 6px 7px),
+    linear-gradient(180deg,rgba(196,140,86,.55),rgba(140,92,52,.45))}
+.spire .ly.on .fc{border-color:#fff;box-shadow:inset 0 0 18px rgba(255,255,255,.55),0 0 18px var(--vc,rgba(157,187,255,.8))}
+.spire .ly.on{--glow:1}
+.spire-labs{position:absolute;inset:0;pointer-events:none}
+.spire-lab{position:absolute;right:4%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;pointer-events:auto;all:unset;cursor:pointer;position:absolute;right:4%;
+  font:600 .7rem/1 var(--f-mono,ui-monospace,Menlo,monospace);letter-spacing:.06em;color:var(--muted,#9aa3b2);transform:translateY(-50%);display:flex;align-items:center;gap:8px}
+.spire-lab i{width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.6}
+.spire-lab.on{color:var(--ink,#E8ECF3)}
+.spire-lab.on i{opacity:1;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 25%,transparent)}
+.spire-lab:focus-visible{outline:2px solid var(--ring,#F0A27E);outline-offset:3px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){.spire .sp-rot{animation:none}.spire .ly{transition:none}}
+@media (max-width:860px){.spire{height:340px}}
+</style>
+<script id="ent-spire">document.addEventListener("DOMContentLoaded",function(){
+  var fly=document.querySelector(".hero .fly"),st=[].slice.call(document.querySelectorAll(".stp"));if(!fly||!st.length)return;
+  var VC={pass:"rgba(127,200,160,.9)",fail:"rgba(229,132,116,.9)",abst:"rgba(230,188,92,.9)"};
+  var N=st.length,H=34,GAP=14,top0=-((N*H+(N-1)*GAP)/2)+H/2;
+  var wrap=document.createElement("div");wrap.className="spire";wrap.setAttribute("aria-hidden","true");
+  var rot=document.createElement("div");rot.className="sp-rot";wrap.appendChild(rot);
+  var labs=document.createElement("div");labs.className="spire-labs";
+  var layers=[],lab=[];
+  st.forEach(function(card,k){
+    var R=46+k*9,side=R,face=Math.round(side)+1,ap=R*Math.cos(Math.PI/6),y=top0+k*(H+GAP);
+    var ly=document.createElement("div");ly.className="ly"+(k%2?" wood":"");ly.style.setProperty("--vc",VC[card.getAttribute("data-v")]||VC.pass);
+    ly.style.transform="translateY("+y+"px)";
+    for(var j=0;j<6;j++){var f=document.createElement("div");f.className="fc";f.style.setProperty("--w",face+"px");f.style.setProperty("--h",H+"px");
+      f.style.transform="rotateY("+(j*60)+"deg) translateZ("+ap.toFixed(1)+"px)";ly.appendChild(f)}
+    rot.appendChild(ly);layers.push({el:ly,y:y});
+    var b=document.createElement("button");b.type="button";b.className="spire-lab";b.setAttribute("data-k",k);
+    b.style.top="calc(50% + "+(y-14*Math.sin(14*Math.PI/180))+"px)";
+    var dot=document.createElement("i"),t=document.createElement("span");t.textContent=card.getAttribute("data-name")||("Step "+(k+1));
+    b.style.color=VC[card.getAttribute("data-v")]||"";b.append(t,dot);
+    b.setAttribute("aria-label","Go to step "+(k+1)+": "+t.textContent);
+    b.addEventListener("click",function(){st[k].scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"})});
+    labs.appendChild(b);lab.push(b);
+  });
+  wrap.appendChild(labs);fly.insertBefore(wrap,fly.firstChild);fly.classList.add("spire-on");
+  // one layer per step: the current card (the flywheel's own "on") lights its layer and pushes it out a little
+  function sync(){var k=-1;for(var i=0;i<N;i++)if(st[i].classList.contains("on")){k=i;break}
+    layers.forEach(function(L,i){var on=i===k;L.el.classList.toggle("on",on);L.el.style.transform="translateY("+L.y+"px)"+(on?" scale(1.12)":"")});
+    lab.forEach(function(b,i){b.classList.toggle("on",i===k)})}
+  new MutationObserver(sync).observe(document.querySelector(".steps")||document.body,{subtree:true,attributes:true,attributeFilter:["class"]});sync();
+  // pause the turn when the spire is off-screen or the tab is hidden
+  var seen=true;function pp(){wrap.classList.toggle("paused",!seen||document.hidden)}
+  if("IntersectionObserver" in window)new IntersectionObserver(function(e){seen=e[0].isIntersecting;pp()}).observe(wrap);
+  document.addEventListener("visibilitychange",pp);
+});</script>
 </body>
 </html>
