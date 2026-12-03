@@ -993,7 +993,8 @@ async function cmdAgents(rest, raw) {
   try { r = await fetch(API_BASE + "/agents/scores", {method: "POST", headers: {"Content-Type": "application/json", Authorization: "Bearer " + iotKey}, body: JSON.stringify(body)}); d = await r.json().catch(() => ({})); }
   catch { return out('<span class="u-bad">unreachable</span> couldn\'t reach the iostem API'); }
   if (r.status === 404) return out('<span class="u-bad">404</span> agent scores didn\'t answer at this address · type <span class="u-hl">agents</span> for the sample');
-  if (!r.ok) return out(`<span class="u-bad">${r.status}</span> ${esc(d.error?.code || "")}: ${esc(d.error?.message || "")}`);
+  if (!r.ok) { if (d.error?.code === "no_plan") document.dispatchEvent(new CustomEvent("iol:credits-out"));   // the globe stops running
+    return out(`<span class="u-bad">${r.status}</span> ${esc(d.error?.code || "")}: ${esc(d.error?.message || "")}`); }
   checked.harness = d.verdict || null;   // Auth access shows ok only after a real PASS here
   renderArms(d, `POST /v1/agents/scores · ${Math.round(performance.now() - t0)} ms · ${esc(r.headers.get("X-RateLimit-Remaining") ?? "?")} calls left`);
   checkApiReceipt(d);
@@ -1396,6 +1397,7 @@ const rot = (x, y) => { const [u, v] = rotV(x - CX, y - CY); return [u + CX, v +
 const AUTH_DROP = -3.4; let ZOFF = 0;
 const iso2 = (x, y, z = 0) => { const [X, Y] = rot(x, y); return [390 + (X - Y) * 0.866 * 30, 250 + (X + Y) * 0.5 * 30 - (z + ZOFF) * 30]; };
 const depth = (x, y) => { const [X, Y] = rot(x, y); return X + Y; };   // larger = nearer the viewer
+window.__iolinIso = (x, y, z = 0) => { const k = ZOFF; ZOFF = 0; const p = iso2(x, y, z); ZOFF = k; return p; };   // read-only: the scene projection for the iolin wires overlay
 const poly = (pts, f, s, o = 1) => `<polygon points="${pts.map(p => p.join(",")).join(" ")}" fill="${f}" stroke="${s}" stroke-width="1" opacity="${o}"/>`;
 function box(x, y, w, d, h, top, side, front, z = 0) {
   // the two walls turned toward the viewer (at any yaw), then the top; shaded by which way each wall faces
@@ -2324,10 +2326,10 @@ form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||
 });</script><style id="io-globe-css">
 /* The home page's globe under the live space floor (2026-12-02): the same drawing (globe, council ring, iostem call lines
    rippling at the rim), behind the scene so the floor sits over it and the calls show below. */
-#p-live .io-globe{position:absolute;left:50%;top:50%;width:120px;height:120px;transform:translate(-50%,-50%);margin:0;z-index:0;pointer-events:none;transition:opacity .35s;
-  border-radius:16px;overflow:hidden;-webkit-mask-image:radial-gradient(120% 100% at 50% 50%,#000 60%,transparent);mask-image:radial-gradient(120% 100% at 50% 50%,#000 60%,transparent)}
+#p-live .io-globe{position:absolute;left:50%;top:50%;width:120px;height:120px;transform:translate(-50%,-100%);margin:0;z-index:2;pointer-events:none;transition:opacity .35s;
+  border-radius:50%;overflow:hidden;-webkit-mask-image:radial-gradient(closest-side,#000 88%,transparent);mask-image:radial-gradient(closest-side,#000 88%,transparent)}
 #p-live .io-globe canvas{display:block;width:100%;height:100%}
-#p-live #scene{z-index:1}
+#p-live #scene{position:relative;z-index:1}
 /* iolin's own orb glow steps back so the globe reads as iolin; its centre dot stays */
 #p-live .io-globe:not(.off) ~ #scene .orb{opacity:.3}
 /* the globe belongs to the iolin agents zone: shown in the full view and on Agent sessions, faded out on any other zone */
@@ -2336,7 +2338,7 @@ form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||
 <script>(function(){var z=document.getElementById("zones"),g=document.querySelector("#p-live .io-globe");if(!z||!g)return;
   function sync(){var on=z.querySelector("div.on");g.classList.toggle("off",!!on&&on.getAttribute("data-z")!=="agents")}
   new MutationObserver(sync).observe(z,{subtree:true,attributes:true,attributeFilter:["class"],childList:true});sync();
-  // sit on iolin: centre the globe on the agents-zone orb and size it from the orb's ring, after every redraw of the scene
+  // sit on iolin: the globe rests on the floor with its bottom on the agents-zone orb (where the iolin wire attaches) and size it from the orb's ring, after every redraw of the scene
   // (orbit, zoom, resize), so it turns and scales with the live space and stays inside the iolin zone
   var sc=document.getElementById("scene"),pane=document.getElementById("p-live"),raf=0;if(!sc||!pane)return;
   function place(){raf=0;var orb=sc.querySelector("circle.orb");if(!orb){g.style.visibility="hidden";return}
@@ -2347,10 +2349,121 @@ form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||
     g.style.left=(o.left+o.width/2-pr.left+pane.scrollLeft).toFixed(1)+"px";g.style.top=(o.top+o.height/2-pr.top+pane.scrollTop).toFixed(1)+"px";
   }
   function soon(){if(!raf)raf=requestAnimationFrame(place)}
-  new MutationObserver(soon).observe(sc,{childList:true,attributes:true,attributeFilter:["viewBox"]});
-  window.addEventListener("resize",soon);soon()})();</script>
+  new MutationObserver(soon).observe(sc,{childList:true,subtree:true,attributes:true,attributeFilter:["viewBox","transform","cx","cy"]});
+  if(window.ResizeObserver)new ResizeObserver(soon).observe(pane);
+  window.addEventListener("resize",soon);window.addEventListener("load",soon);pane.addEventListener("scroll",soon,{passive:true});soon()})();</script>
+<style id="io-globe-glass">
+/* Glass globe (2026-12-02, operator): a lit rim, a highlight and a soft floor shadow, so it reads as a glass sphere resting
+   on iolin. While iolin is working (a run deploying) it sinks into the floor and the grid around it bends, then rises back. */
+#p-live .io-globe{transition:opacity .35s,transform .9s cubic-bezier(.3,1.4,.4,1);-webkit-backdrop-filter:blur(1.5px) saturate(1.4);backdrop-filter:blur(1.5px) saturate(1.4);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),inset -10px -14px 26px rgba(91,63,176,.22),inset 8px 10px 22px rgba(255,255,255,.28)}
+#p-live .io-globe::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:1;
+  background:radial-gradient(38% 30% at 32% 24%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%),radial-gradient(60% 40% at 70% 92%,rgba(167,139,250,.28),transparent 70%)}
+#p-live .io-globe.deploy{transform:translate(-50%,-62%) scale(.94,.9)}
+#p-live .io-gshadow{position:absolute;z-index:1;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(closest-side,rgba(60,40,120,.28),rgba(60,40,120,.1) 60%,transparent);transition:opacity .35s,width .9s,height .9s}
+#p-live .io-gshadow.off{opacity:0}
+#p-live #scene.warp{filter:url(#io-gwarp)}
+#p-live .io-run{right:auto;left:50%;transform:translateX(-50%)}
+#p-live .io-run[disabled]{opacity:.6;cursor:default}
+@media (prefers-reduced-motion:reduce){#p-live .io-globe{transition:opacity .35s}#p-live #scene.warp{filter:none}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="io-gwarp" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB" x="0" y="0" width="4000" height="4000"><feFlood flood-color="rgb(128,128,128)" result="n"/><feImage id="io-gwarp-map" preserveAspectRatio="none" x="0" y="0" width="1" height="1" result="m"/><feComposite in="m" in2="n" operator="over" result="mm"/><feDisplacementMap id="io-gwarp-d" in="SourceGraphic" in2="mm" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>
+<script id="io-globe-deploy">(function(){
+  var g=document.querySelector("#p-live .io-globe"),sc=document.getElementById("scene"),pane=document.getElementById("p-live");if(!g||!sc||!pane)return;
+  var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // the lens: a map that pulls the floor toward the orb (a gravity well), strongest at the middle, neutral at the rim
+  var M=96,cv=document.createElement("canvas");cv.width=cv.height=M;var c=cv.getContext("2d"),im=c.createImageData(M,M);
+  for(var y=0;y<M;y++)for(var x=0;x<M;x++){var dx=(x+.5)/M*2-1,dy=(y+.5)/M*2-1,r=Math.hypot(dx,dy),f=r<1?Math.sin(Math.PI*r)*(1-r):0,i=(y*M+x)*4;
+    im.data[i]=Math.round(128+127*dx*f*1.6);im.data[i+1]=Math.round(128+127*dy*f*1.6);im.data[i+2]=128;im.data[i+3]=r<1?255:0}
+  c.putImageData(im,0,0);var map=document.getElementById("io-gwarp-map"),disp=document.getElementById("io-gwarp-d");
+  if(map)map.setAttribute("href",cv.toDataURL());
+  var sh=document.createElement("div");sh.className="io-gshadow";sh.setAttribute("aria-hidden","true");pane.insertBefore(sh,sc);
+  var on=false,amt=0,raf=0,lastT=0,out=false,pref=true;
+  // Running by default (2026-12-02, operator: an opened workspace has credits): the globe sits low, the grid bends and current
+  // runs through the wires. The visitor can switch it off (remembered); it switches off when an API call says the credits are used.
+  try{pref=localStorage.getItem("iol-globe-run")!=="off"}catch(e){}
+  var tb=document.createElement("button");tb.type="button";tb.className="oreset io-run";tb.setAttribute("aria-pressed","true");pane.appendChild(tb);
+  function label(){tb.textContent=out?"globe off · credits used":pref?"globe running · turn off":"globe off · turn on";tb.setAttribute("aria-pressed",String(pref&&!out));tb.disabled=out}
+  tb.addEventListener("click",function(){pref=!pref;try{localStorage.setItem("iol-globe-run",pref?"on":"off")}catch(e){}label();check()});
+  document.addEventListener("iol:credits-out",function(){out=true;label();check()});label();
+  function working(){var t=sc.querySelectorAll("text");for(var i=0;i<t.length;i++)if(/iolin · working/.test(t[i].textContent))return true;return false}
+  function lens(){var orb=sc.querySelector("circle.orb");if(!orb)return null;var s=sc.getBoundingClientRect(),o=orb.getBoundingClientRect(),gw=g.getBoundingClientRect();
+    return {x:o.left+o.width/2-s.left,y:o.top+o.height/2-s.top,r:Math.max(40,gw.width*1.25),px:o.left+o.width/2-pane.getBoundingClientRect().left+pane.scrollLeft,py:o.top+o.height/2-pane.getBoundingClientRect().top+pane.scrollTop,w:gw.width}}
+  function tick(t){raf=0;var L=lens();if(!L)return;
+    sh.style.left=L.px.toFixed(1)+"px";sh.style.top=L.py.toFixed(1)+"px";var sw=L.w*(on?1.25:1),shh=sw*.34;sh.style.width=sw.toFixed(0)+"px";sh.style.height=shh.toFixed(0)+"px";
+    sh.classList.toggle("off",g.classList.contains("off"));
+    if(map){map.setAttribute("x",(L.x-L.r).toFixed(1));map.setAttribute("y",(L.y-L.r*.6).toFixed(1));map.setAttribute("width",(L.r*2).toFixed(1));map.setAttribute("height",(L.r*1.2).toFixed(1))}
+    var dt=lastT?Math.min(.05,(t-lastT)/1000):0;lastT=t;var target=on&&!still?1:0;amt+=(target-amt)*Math.min(1,dt*3.2);if(Math.abs(target-amt)<.01)amt=target;
+    var wob=on?Math.sin(t/420)*.12:0;if(disp)disp.setAttribute("scale",((amt+wob*amt)*26).toFixed(2));
+    sc.classList.toggle("warp",amt>0.01);
+    if(amt!==target||on)raf=requestAnimationFrame(tick);else lastT=0}
+  function check(){var run=pref&&!out;if(pane.dataset.run!==(run?"1":""))pane.dataset.run=run?"1":"";var w=(working()||run)&&!g.classList.contains("off");if(w!==on){on=w;g.classList.toggle("deploy",on)}if(!raf)raf=requestAnimationFrame(tick)}
+  new MutationObserver(check).observe(sc,{childList:true,subtree:true,characterData:true});
+  new MutationObserver(check).observe(g,{attributes:true,attributeFilter:["class","style"]});
+  window.addEventListener("resize",check);check();
+})();</script>
+<style id="io-wires-css">
+/* iolin wires (2026-12-02, operator): an edge-and-node network from the bottom of iolin down to the floor, then along the
+   grid lines (right angles only) to grid points; while iolin is working, current runs along it and the nodes flash. */
+#scene .iow path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#scene .iow .base{stroke:#a78bfa;stroke-width:1.4;opacity:.18;transition:opacity .4s}
+#scene .iow .cur{stroke:#c4b5fd;stroke-width:2.4;opacity:0;filter:drop-shadow(0 0 3px #a78bfa)}
+#scene .iow circle{fill:#fff;stroke:#a78bfa;stroke-width:1.4;opacity:.35;transition:opacity .25s,r .25s}
+#scene .iow.on .base{opacity:.55}
+#scene .iow.on .cur{opacity:1}
+#scene .iow circle.hit{opacity:1;fill:#ede9fe;filter:drop-shadow(0 0 4px #a78bfa)}
+#scene .iow.off{display:none}
+</style>
+<script id="io-wires">(function boot(n){
+  // the scene is a module, so it runs after this script: wait for its projection hook (up to ~10 s)
+  if(!window.__iolinIso){if((n||0)<100)setTimeout(function(){boot((n||0)+1)},100);return}
+  var sc=document.getElementById("scene"),g=document.querySelector("#p-live .io-globe");if(!sc)return;
+  var NS="http://www.w3.org/2000/svg",still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // routes in grid units on the iolin (agents) tile, x 0..6, y 0..6; iolin stands at (3,3). Right angles only.
+  var ROUTES=[[[3,3],[3,1],[5,1]],[[3,3],[1,3],[1,5]],[[3,3],[5,3],[5,5],[6,5]],[[3,3],[3,5],[2,5],[2,6]],[[3,3],[3,0]],[[3,3],[6,3]]];
+  var on=false,busy=false,raf=0,t0=0,G=null,paths=[],nodes=[];
+  function P(x,y,z){var q=window.__iolinIso(x,y,z||0);return q[0].toFixed(1)+","+q[1].toFixed(1)}
+  function build(){busy=true;
+    if(G&&G.parentNode)G.parentNode.removeChild(G);
+    G=document.createElementNS(NS,"g");G.setAttribute("class","iow"+(on?" on":""));G.setAttribute("aria-hidden","true");paths=[];nodes=[];
+    var orb=sc.querySelector("circle.orb"),top=null;
+    if(orb){var r=+orb.getAttribute("r")||0;top=[+orb.getAttribute("cx"),+orb.getAttribute("cy")+r]}
+    var foot=window.__iolinIso(3,3,0);
+    function edge(d,len){var b=document.createElementNS(NS,"path");b.setAttribute("d",d);b.setAttribute("class","base");G.appendChild(b);
+      var c=document.createElementNS(NS,"path");c.setAttribute("d",d);c.setAttribute("class","cur");c.setAttribute("pathLength","100");
+      c.setAttribute("stroke-dasharray","14 186");c.setAttribute("stroke-dashoffset","14");G.appendChild(c);paths.push({c:c,len:len})}
+    // the drop: from iolin's base straight down to its foot on the floor
+    if(top&&Number.isFinite(top[0]))edge("M"+top[0].toFixed(1)+","+top[1].toFixed(1)+" L"+foot[0].toFixed(1)+","+foot[1].toFixed(1),1);
+    ROUTES.forEach(function(R){var d="M"+P(R[0][0],R[0][1]),L=0;
+      for(var i=1;i<R.length;i++){d+=" L"+P(R[i][0],R[i][1]);L+=Math.abs(R[i][0]-R[i-1][0])+Math.abs(R[i][1]-R[i-1][1]);
+        var n=document.createElementNS(NS,"circle"),q=window.__iolinIso(R[i][0],R[i][1],0);n.setAttribute("cx",q[0].toFixed(1));n.setAttribute("cy",q[1].toFixed(1));n.setAttribute("r","2.6");
+        n._at=L;n._route=paths.length;nodes.push(n)}
+      edge(d,L)});
+    nodes.forEach(function(n){G.appendChild(n)});
+    // under the labels and the globe, over the floor: insert before the first label group
+    var lab=sc.querySelector("g.lab");sc.insertBefore(G,lab||null);
+    sync();busy=false}
+  function working(){var t=sc.querySelectorAll("text");for(var i=0;i<t.length;i++)if(/iolin · working/.test(t[i].textContent))return true;return false}
+  function sync(){if(!G)return;var hide=g&&g.classList.contains("off");G.classList.toggle("off",!!hide);G.classList.toggle("on",on&&!hide)}
+  function frame(t){raf=0;if(!on||still||!G)return;if(!t0)t0=t;var s=(t-t0)/1000;
+    paths.forEach(function(p,i){var ph=((s*.9+i*.17)%1);p.c.setAttribute("stroke-dashoffset",(14-ph*114).toFixed(1))});
+    // a node flashes as the pulse head (at 1.14 × phase − 0.14 of its wire) passes it
+    nodes.forEach(function(n){var p=paths[n._route],L=Math.max(1,p?p.len:1),head=((s*.9+n._route*.17)%1)*1.14-.14;
+      n.classList.toggle("hit",Math.abs(head-n._at/L)<.08)});
+    raf=requestAnimationFrame(frame)}
+  function check(){if(busy)return;
+    if(!G||!G.parentNode||G.parentNode!==sc)build();
+    var pl=document.getElementById("p-live"),w=working()||(!!pl&&pl.dataset.run==="1");if(w!==on){on=w;t0=0;if(!on)nodes.forEach(function(n){n.classList.remove("hit")});paths.forEach(function(p){p.c.setAttribute("stroke-dashoffset","14")})}
+    sync();if(on&&!raf&&!still)raf=requestAnimationFrame(frame)}
+  new MutationObserver(function(ms){if(busy)return;for(var i=0;i<ms.length;i++){if(ms[i].target===sc&&ms[i].type==="childList"){var keep=G&&G.parentNode===sc;if(!keep){build();break}}}check()})
+    .observe(sc,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["viewBox"]});
+  if(g)new MutationObserver(sync).observe(g,{attributes:true,attributeFilter:["class"]});
+  var plw=document.getElementById("p-live");if(plw)new MutationObserver(check).observe(plw,{attributes:true,attributeFilter:["data-run"]});
+  check();
+})();</script>
 <script>document.addEventListener("DOMContentLoaded",function(){
-  var fig=document.querySelector(".tri-sea");if(!fig)return;var cv=fig.querySelector("canvas"),cx=cv.getContext("2d"),W=0,H=0,DPR=Math.min(devicePixelRatio||1,2),vis=true;
+  var fig=document.querySelector(".tri-sea");if(!fig)return;var MINI=fig.classList.contains("io-globe");var cv=fig.querySelector("canvas"),cx=cv.getContext("2d"),W=0,H=0,DPR=Math.min(devicePixelRatio||1,2),vis=true;
   var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,t0=performance.now();
   var Z=[[127,167,232],[114,227,203],[255,166,201],[240,178,58]],ZN=["DATA","RUN","SHIP","PEOPLE"],CO=[[194,155,255],[255,125,192],[255,212,92]];
   var MASK=["............................................................", "..........##########..........#.....########################", "....###############.######...#####..########################", "..#################..####.....###..#########################", "....##############....##.....#####.#########################", ".....##############..........#############################..", "......############..........###########################.....", ".......##########...........#########.##############..#.....", "........######..............###########.#####.#####.........", ".........####..............############...####..##..........", "...........###.............#############...##...#...........", "............#####...........###########.........##..........", "............#######...........#######...........###.#.......", ".............#######..........######.............##.##.##...", "..............######..........#####...................######", "...............####............###...................#######", "...............###.............##.....................######", "...............##.......................................##..", "................#...........................................", "................#...........................................", "............................................................", ".........................########################...........", "...................#########################################", "............................................................"],ISL=[[139,36,4],[138,43,3],[-2,54,3.5],[-8,53,2],[174,-41,4],[170,-45,3],[47,-19,4],[110,-7,3],[115,0,4],[122,12,4],[80,8,2],[-77,21,3],[-66,18,1.8],[-18,65,3],[145,-6,4],[125,-8,2.5],[100,0,3],[-155,20,1.8],[166,-21,1.8]];
@@ -2364,7 +2477,7 @@ form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||
   function proj(x,y,z,rot,R,ox,oy){var c=Math.cos(rot),s=Math.sin(rot),X=x*c-z*s,Z2=x*s+z*c,tl=-.22,ct=Math.cos(tl),st=Math.sin(tl),Y=y*ct-Z2*st,Zf=y*st+Z2*ct;return[ox+X*R,oy-Y*R,Zf]}
   function ll(lon,lat){return[Math.cos(lat)*Math.cos(lon),Math.sin(lat),Math.cos(lat)*Math.sin(lon)]}
   function frame(now){var t=(now-t0)/1000;cx.clearRect(0,0,W,H);
-    var R=Math.min(W,H)*.42,ox=W*.55,oy=H*.52,rot=t*.18,sweep=(t*.07)%1,K=Math.min(1,R/159);
+    var R=Math.min(W,H)*(MINI?.46:.42),ox=W*(MINI?.5:.55),oy=H*(MINI?.5:.52),rot=t*.18,sweep=(t*.07)%1,K=Math.min(1,R/159);
     var g=cx.createRadialGradient(ox-R*.3,oy-R*.3,R*.1,ox,oy,R*1.15);g.addColorStop(0,"rgba(90,130,200,.16)");g.addColorStop(1,"rgba(10,14,24,0)");cx.fillStyle=g;cx.beginPath();cx.arc(ox,oy,R*1.15,0,6.283);cx.fill();
     var L=[];PTS.forEach(function(p){var q=proj(p[0],p[1],p[2],rot,R,ox,oy);if(q[2]<-.15)return;var lon=Math.atan2(p[2],p[0]),u=(lon/6.283+.5),cov=Math.max(0,1-Math.abs(((u-sweep+1.5)%1)-.5)*8);L.push([q,u,cov,p[3]])});
     L.sort(function(a,b){return a[0][2]-b[0][2]});
@@ -2381,9 +2494,9 @@ form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||
     if(vis2){cx.strokeStyle="rgba(232,238,248,.5)";cx.setLineDash([2,3]);cx.beginPath();cx.moveTo(q[0],q[1]);cx.lineTo(Q[0],Q[1]);cx.stroke();cx.setLineDash([]);
       cx.strokeStyle="rgba(242,238,230,.7)";cx.beginPath();cx.arc(q[0],q[1],(5+3*Math.sin(t*4))*K,0,6.283);cx.stroke()}
     for(var k=0;k<3;k++){var a2=t*1.6+k*2.094,px=Q[0]+Math.cos(a2)*12*K,py=Q[1]+Math.sin(a2)*5*K;cx.fillStyle="rgba("+CO[k].join(",")+","+(vis2?1:.4)+")";cx.beginPath();cx.arc(px,py,3.6*K,0,6.283);cx.fill()}
-    cx.font="500 10px 'IBM Plex Mono',monospace";cx.textAlign="center";cx.fillStyle="rgba(232,238,248,.75)";cx.fillText("AGENT COUNCIL"+(f<.6?" · "+A[2]:""),Q[0],Q[1]-14);
+    cx.font="500 10px 'IBM Plex Mono',monospace";cx.textAlign="center";cx.fillStyle="rgba(232,238,248,.75)";if(!MINI)cx.fillText("AGENT COUNCIL"+(f<.6?" · "+A[2]:""),Q[0],Q[1]-14);
     // stage legend
-    cx.textAlign="left";ZN.forEach(function(n,i){var x=W*.06,y=H*.2+i*16;cx.fillStyle="rgba("+Z[i].join(",")+",.95)";cx.beginPath();cx.moveTo(x,y-5);cx.lineTo(x+5,y+3);cx.lineTo(x-5,y+3);cx.closePath();cx.fill();cx.fillStyle="rgba(232,238,248,.7)";cx.fillText(n,x+10,y+3)});
+    cx.textAlign="left";if(!MINI)ZN.forEach(function(n,i){var x=W*.06,y=H*.2+i*16;cx.fillStyle="rgba("+Z[i].join(",")+",.95)";cx.beginPath();cx.moveTo(x,y-5);cx.lineTo(x+5,y+3);cx.lineTo(x-5,y+3);cx.closePath();cx.fill();cx.fillStyle="rgba(232,238,248,.7)";cx.fillText(n,x+10,y+3)});
     if(!still&&vis)requestAnimationFrame(frame)}
   size();addEventListener("resize",function(){size();if(still)frame(performance.now())});
   if(window.ResizeObserver)new ResizeObserver(function(){size();if(still)frame(performance.now())}).observe(fig);
