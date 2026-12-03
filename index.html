@@ -2247,7 +2247,10 @@ footer.site{content-visibility:auto;contain-intrinsic-size:auto 320px}
 </style>
 <script id="fast-scroll-js">(function(){if(!("IntersectionObserver" in window))return;
   // pause the looping decorative animations (waves, strips, beads) while their section is off-screen
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle("fx-off",!e.isIntersecting)})},{rootMargin:"200px 0px"});
+  // CSS animations pause via .fx-off; SVG (SMIL) motion, like the strip's beads, pauses through the SVG itself
+  function svgs(el,on){(el.tagName&&el.tagName.toLowerCase()==="svg"?[el]:[]).concat([].slice.call(el.querySelectorAll("svg"))).forEach(function(v){if(v.pauseAnimations){on?v.unpauseAnimations():v.pauseAnimations()}})}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle("fx-off",!e.isIntersecting);svgs(e.target,e.isIntersecting&&!document.hidden)})},{rootMargin:"200px 0px"});
+  document.addEventListener("visibilitychange",function(){document.querySelectorAll(".ostrip,.osec>.ocean,.hero .fly,.drop,.band").forEach(function(el){svgs(el,!document.hidden&&!el.classList.contains("fx-off"))})});
   function run(){document.querySelectorAll(".ostrip,.osec>.ocean,.hero .fly,.drop,.band").forEach(function(el){io.observe(el)})}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();})();</script>
 </body></html>

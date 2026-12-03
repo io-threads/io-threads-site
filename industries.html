@@ -882,7 +882,7 @@ html:root[data-site="light"] .fly:not(.fly2){background:radial-gradient(closest-
     if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){if(s.pauseAnimations)s.pauseAnimations();return}
     var big=document.getElementById("fly-big"),l3=document.getElementById("fly-l3"),nodes=s.querySelectorAll(".nd");
     var st=[["Holding","#7FC8A0","1 fail · 2 abstain","#E58474",null],["PASS","#7FC8A0","4 checks held up","#7FC8A0","pass"],["FAIL","#E58474","1 check broke","#E58474","fail"],["ABSTAIN","#E6BC5C","2 couldn't be determined","#E6BC5C","abst"]],i=0;
-    setInterval(function(){if(f.dataset.hold)return;i=(i+1)%st.length;var x=st[i];big.textContent=x[0];big.setAttribute("fill",x[1]);l3.textContent=x[2];l3.setAttribute("fill",x[3]);
+    setInterval(function(){if(f.dataset.hold||f.classList.contains("spire-on")||document.hidden)return;i=(i+1)%st.length;var x=st[i];big.textContent=x[0];big.setAttribute("fill",x[1]);l3.textContent=x[2];l3.setAttribute("fill",x[3]);
       f.classList.toggle("cycling",!!x[4]);for(var k=0;k<nodes.length;k++){nodes[k].classList.toggle("dim",!!x[4]&&nodes[k].getAttribute("data-v")!==x[4])}},2600);
   })();</script>
   <style>
@@ -1926,7 +1926,10 @@ footer.site{content-visibility:auto;contain-intrinsic-size:auto 320px}
 </style>
 <script id="fast-scroll-js">(function(){if(!("IntersectionObserver" in window))return;
   // pause the looping decorative animations (waves, strips, beads) while their section is off-screen
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle("fx-off",!e.isIntersecting)})},{rootMargin:"200px 0px"});
+  // CSS animations pause via .fx-off; SVG (SMIL) motion, like the strip's beads, pauses through the SVG itself
+  function svgs(el,on){(el.tagName&&el.tagName.toLowerCase()==="svg"?[el]:[]).concat([].slice.call(el.querySelectorAll("svg"))).forEach(function(v){if(v.pauseAnimations){on?v.unpauseAnimations():v.pauseAnimations()}})}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle("fx-off",!e.isIntersecting);svgs(e.target,e.isIntersecting&&!document.hidden)})},{rootMargin:"200px 0px"});
+  document.addEventListener("visibilitychange",function(){document.querySelectorAll(".ostrip,.osec>.ocean,.hero .fly,.drop,.band").forEach(function(el){svgs(el,!document.hidden&&!el.classList.contains("fx-off"))})});
   function run(){document.querySelectorAll(".ostrip,.osec>.ocean,.hero .fly,.drop,.band").forEach(function(el){io.observe(el)})}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();})();</script>
 </body>
