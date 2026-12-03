@@ -177,6 +177,7 @@ body.full.stack .side .sh{padding:6px 0;margin:4px 0;border-bottom:1px solid var
 @media (max-width:560px){.ohint{top:36px;bottom:auto;left:16px;transform:none}}
 .osr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #scene .orb{transform-box:fill-box;transform-origin:center}@media (prefers-reduced-motion:no-preference){#scene .orb{animation:orbp 3s ease-in-out infinite}#scene .orb.hot{animation-duration:1.2s}}
+#scene .zap{fill:none;stroke-linecap:round}#scene .zap.on{stroke-dasharray:.07 .93;animation:zapr 1.2s linear infinite}#scene .znode.on{animation:zapn 1.2s linear infinite}@keyframes zapr{from{stroke-dashoffset:.07}to{stroke-dashoffset:-.93}}@keyframes zapn{0%,12%,100%{opacity:.35}4%{opacity:1}}@media (prefers-reduced-motion:reduce){#scene .zap.on,#scene .znode.on{animation:none;stroke-dasharray:none}}
 @keyframes orbp{0%,100%{transform:scale(.875)}50%{transform:scale(1.0625)}}#scene .orb.hot{animation-name:orbh}@keyframes orbh{0%,100%{transform:scale(.77)}50%{transform:scale(1.077)}}
 .pane{position:absolute;inset:0;padding:48px 16px 14px;overflow:auto;display:none}.pane.on{display:block}
 /* instruct */
@@ -1565,6 +1566,17 @@ function renderScene() {
   // network line (dashed) across back
   s += `<g opacity="${hi("net")}" data-sz="net"><polyline points="${[iso2(-6,-6,2.6),iso2(6,-6,2.6),iso2(6,6,2.6)].map(p=>p.join(",")).join(" ")}" fill="none" stroke="#34d399" stroke-dasharray="4 5" stroke-width="1.2"/>`;
   [[-3,-6],[0,-6],[3,-6],[6,-3],[6,0]].forEach(([x,y]) => { const [a,b] = iso2(x,y,2.6), [c,d] = iso2(x,y,1.8); s += `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#34d39966"/><circle cx="${a}" cy="${b}" r="3" fill="#34d399"/>`; }); s += `</g>`;
+  // iolin's floor wiring: from the point under the orb, lines run along the grid to each edge with a node at every
+  // crossing; while iolin works a pulse runs out along them and each node flashes as it passes (phase kept across redraws)
+  { const lightBg = $("win") && ["dawn", "light"].includes($("win").dataset.env), zc = lightBg ? "#7c3aed" : "#c4b5fd", P = 1200, ph = performance.now() % P;
+    const on = thinking ? " on" : "", base = thinking ? .9 : .28;
+    [[-6,3],[6,3],[3,-6],[3,6]].forEach(([ex, ey]) => { const [a, b] = iso2(3,3), [c2, d2] = iso2(ex,ey), L = Math.abs(ex - 3) + Math.abs(ey - 3);
+      s += `<g opacity="${hi("agents")}" data-sz="agents"><line x1="${a}" y1="${b}" x2="${c2}" y2="${d2}" stroke="${zc}" stroke-opacity="${thinking ? .35 : .22}" stroke-width="1"/>`
+        + (thinking ? `<line class="zap on" pathLength="1" style="animation-delay:-${Math.round(ph)}ms" x1="${a}" y1="${b}" x2="${c2}" y2="${d2}" stroke="${zc}" stroke-width="2.4"/>` : "");
+      for (let k = 1; k <= L; k++) { const t = k / L, [nx, ny] = iso2(3 + (ex - 3) * t, 3 + (ey - 3) * t);
+        s += `<circle class="znode${on}" style="animation-delay:${Math.round(t * P - ph)}ms" cx="${nx}" cy="${ny}" r="${k === L ? 2.6 : 1.9}" fill="${zc}" opacity="${base}"/>`; }
+      s += `</g>`; });
+    const [a, b] = iso2(3,3); s += `<circle cx="${a}" cy="${b}" r="3.2" fill="${zc}" opacity="${thinking ? 1 : .5}"/>`; }
   // objects are drawn back to front for the current yaw; labels go on top of everything
   const objs = [], labs = [], put = (x, y, z, svg) => objs.push([depth(x, y), `<g opacity="${hi(z)}" data-sz="${z}">${svg}</g>`]), tag = (z, ...ls) => ls.forEach(l => labs.push({...l, zk: z}));
   // auth access: a strip behind Devices, under the start of the network line; key, VPN shield, template sheets, gate
@@ -1622,6 +1634,8 @@ function renderScene() {
   // agents: orb + beams when thinking
   const [ox, oy] = iso2(3,3,2.6); let so = "";
   if (thinking) { const [tx, ty] = iso2(-1.6,-1.8,3.2), [rx, ry] = iso2(-3.4,2.9,1); so += `<polygon points="${ox},${oy} ${tx-14},${ty} ${tx+14},${ty+6}" fill="#a78bfa22" stroke="#a78bfa55"/><polygon points="${ox},${oy} ${rx-14},${ry} ${rx+16},${ry+8}" fill="#34d39918" stroke="#34d39955"/>`; }
+  { const [fx, fy] = iso2(3,3), zc = ($("win") && ["dawn", "light"].includes($("win").dataset.env)) ? "#7c3aed" : "#c4b5fd";
+    so += `<line x1="${ox}" y1="${oy + (thinking ? 26 : 16)}" x2="${fx}" y2="${fy}" stroke="${zc}" stroke-width="${thinking ? 1.6 : 1}" stroke-opacity="${thinking ? .8 : .35}"${thinking ? ` class="zap on" pathLength="1" style="animation-delay:-${Math.round(performance.now() % 1200)}ms"` : ""}/>`; }
   so += `<ellipse cx="${ox}" cy="${oy + 26}" rx="34" ry="12" fill="none" stroke="#a78bfa88"/><circle class="orb${thinking ? " hot" : ""}" style="animation-delay:-${Math.round(performance.now() % (thinking ? 1200 : 3000))}ms" cx="${ox}" cy="${oy}" r="${thinking ? 26 : 16}" fill="url(#glow)"/><circle cx="${ox}" cy="${oy}" r="5" fill="#d9ccff"/>`;
   put(3, 3, "agents", so); tag("agents", label(3,3,3.4, thinking ? "iolin · working" : loaded ? "iolin · ready" : "iolin · idle", "#a78bfa"));
   s += objs.sort((u, v) => u[0] - v[0]).map(o => o[1]).join("") + placeLabels(labs) + devButtons(hi);
