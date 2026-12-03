@@ -1713,7 +1713,7 @@ F.addEventListener("click",function(){if(!busy){if(runs>=SETS.length-1){runs=0;v
   running=true;requestAnimationFrame(frame);
 });</script>
 <style id="ent-vtree-css">
-/* Enterprise sections as three cards + a version tree (2026-12-02, operator): the words move off the cards; hovering or
+/* Enterprise sections as four cards (Show more for the rest; 2026-12-02 operator) + a version tree (2026-12-02, operator): the words move off the cards; hovering or
    focusing a card redraws the tree beside them with that card's gates (verdict, what was checked, what to do next). */
 #oceans .ocean.vt-on .vt-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
 @media (min-width:980px){#oceans .ocean.vt-on .vt-grid{grid-template-columns:minmax(0,1.55fr) minmax(280px,.85fr)}}
@@ -1742,6 +1742,9 @@ F.addEventListener("click",function(){if(!busy){if(runs>=SETS.length-1){runs=0;v
 #oceans .vt li.g.pass::before{border-color:#7FD6A4}#oceans .vt li.g.fail::before{border-color:#FF8A7A}#oceans .vt li.g.abstain::before{border-color:#F2C46D}
 #oceans .vt .vt-who{margin:0 0 10px;color:#E7ECF5;font:600 .9rem/1.3 var(--f-display)}
 #oceans .vt .vt-rc{margin:6px 0 0;color:#8E99AE;font-size:.66rem}
+#oceans .vt .vt-demo{display:inline-block;margin-top:12px;padding:8px 14px;border-radius:999px;background:#F0A27E;color:#1A0F0A;font:600 .74rem/1 var(--f-mono);letter-spacing:.06em;text-decoration:none;transition:transform .2s,box-shadow .2s}
+#oceans .vt .vt-demo:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(240,162,126,.35)}#oceans .vt .vt-demo:focus-visible{outline:2px solid #C9D9FF;outline-offset:2px}
+#oceans .vt.swap .vt-demo{animation:vtIn .35s cubic-bezier(.2,.8,.2,1) both}
 @media (prefers-reduced-motion:no-preference){#oceans .vt.swap li{animation:vtIn .35s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*60ms)}
   @keyframes vtIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}}
 </style>
@@ -1763,16 +1766,18 @@ F.addEventListener("click",function(){if(!busy){if(runs>=SETS.length-1){runs=0;v
     var vs=[].map.call(card.querySelectorAll(".sc-runs>li b"),function(b){return b.textContent.trim()});
     node("",vs.indexOf("FAIL")>=0?"hold":vs.indexOf("ABSTAIN")>=0?"wait for more items":"ship","the decision these gates point to");
     rc.textContent=t(card,".sc-rc");
+    var dm=vt.querySelector(".vt-demo");if(dm)dm.setAttribute("aria-label","Book a demo: "+who.textContent);
     [].forEach.call(card.parentNode.children,function(c){c.classList.toggle("vt-cur",c===card)});
   }
   function mount(oc){
     var ul=oc.querySelector(".sols");if(!ul||oc.dataset.vt)return;oc.dataset.vt="1";
     var cards=[].slice.call(ul.children).filter(function(c){return c.classList.contains("sc")});if(!cards.length)return;
-    cards.forEach(function(c,i){if(i>2)c.classList.add("vt-rest")});
+    cards.forEach(function(c,i){if(i>3)c.classList.add("vt-rest")});
     var grid=mk("div","vt-grid"),left=mk("div","vt-left");ul.parentNode.insertBefore(grid,ul);left.appendChild(ul);grid.appendChild(left);
-    if(cards.length>3){var more=mk("button","vt-more","Show all "+cards.length);more.type="button";more.setAttribute("aria-expanded","false");
-      more.addEventListener("click",function(){var on=oc.classList.toggle("vt-all");more.textContent=on?"Show three":"Show all "+cards.length;more.setAttribute("aria-expanded",String(on))});left.appendChild(more)}
+    if(cards.length>4){var more=mk("button","vt-more","Show more ("+(cards.length-4)+")");more.type="button";more.setAttribute("aria-expanded","false");
+      more.addEventListener("click",function(){var on=oc.classList.toggle("vt-all");more.textContent=on?"Show fewer":"Show more ("+(cards.length-4)+")";more.setAttribute("aria-expanded",String(on))});left.appendChild(more)}
     var vt=mk("aside","vt");vt.setAttribute("aria-live","polite");vt.appendChild(mk("h4","","Version tree"));vt.appendChild(mk("p","vt-who"));vt.appendChild(mk("ol"));vt.appendChild(mk("p","vt-rc"));
+    var demo=mk("a","vt-demo","Book a demo");demo.href="contact.html";vt.appendChild(demo);
     grid.appendChild(vt);oc.classList.add("vt-on");
     cards.forEach(function(c){var f=function(){if(!c.classList.contains("vt-cur"))draw(vt,c)};c.addEventListener("mouseenter",f);c.addEventListener("focus",f);c.addEventListener("click",f)});
     draw(vt,cards[0]);
