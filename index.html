@@ -2238,4 +2238,50 @@ html[data-site="twilight"] .gwire,html[data-site="dusk"] .gwire,html[data-theme=
   new MutationObserver(function(){wake(1500)}).observe(fig,{attributes:true,attributeFilter:["class"]});
   setTimeout(function(){draw();wake(800)},350);
 });</script>
+<style id="ph-widget-css">
+/* Widget focus (2026-12-02, operator): opening a card's summary (≡) or code ({ }) turns the card into a focused widget.
+   The card widens, the chart and the window sit side by side (no overlay), the other cards in the row dim, and the window
+   has its own controls: – collapses it to a bar under the chart (click the bar to bring it back), ⤢ gives it the room. */
+#oceans .ph{transition:flex-basis .35s cubic-bezier(.2,.8,.2,1),opacity .25s,filter .25s}
+#oceans .ph-track.ph-focusing>.ph:not(.ph-focus){opacity:.35;filter:blur(1.5px)}
+#oceans .wbtn{all:unset;box-sizing:border-box;display:none;place-items:center;position:absolute;top:6px;width:24px;height:24px;border-radius:6px;cursor:pointer;
+  font:500 13px/1 system-ui,sans-serif;color:#C9D9FF;background:rgba(255,255,255,.06);z-index:2}
+#oceans .wbtn:hover{background:rgba(255,255,255,.14);color:#fff}#oceans .wbtn:focus-visible{outline:2px solid #F0A27E;outline-offset:1px}
+#oceans .wbtn.w-min{right:34px}#oceans .wbtn.w-max{right:62px}
+#oceans .ph.ph-focus .wbtn{display:grid}
+#oceans .ph.ph-focus .ph-sum h3,#oceans .ph.ph-focus .ph-code .pc-bar{padding-right:96px}
+@media (min-width:761px){
+  #oceans .ph.ph-focus{flex-basis:min(1080px,94vw)!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important;column-gap:20px;align-items:start}
+  #oceans .ph.ph-focus>.ph-doc{grid-column:1;grid-row:1}
+  #oceans .ph.ph-focus.sum-open>.ph-sum,#oceans .ph.ph-focus.code-open>.ph-code{grid-column:2;grid-row:1;position:relative!important;top:auto!important;right:auto!important;left:auto!important;
+    width:auto!important;max-height:min(560px,70vh)!important;margin-top:14px;animation:phWin .3s cubic-bezier(.2,.8,.2,1) both}
+  #oceans .ph.ph-focus.ph-max{grid-template-columns:minmax(150px,.42fr) minmax(0,1.58fr)!important}
+  #oceans .ph.ph-focus.ph-min{grid-template-columns:minmax(0,1fr)!important}
+  #oceans .ph.ph-focus.ph-min>.ph-sum,#oceans .ph.ph-focus.ph-min>.ph-code{grid-column:1!important;grid-row:2!important;margin-top:8px;max-height:46px!important;overflow:hidden!important;cursor:pointer;
+    -webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+}
+@keyframes phWin{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#oceans .ph{transition:none}#oceans .ph.ph-focus>.ph-sum,#oceans .ph.ph-focus>.ph-code{animation:none!important}}
+</style>
+<script id="ph-widget">(function(){
+  function btn(cls,txt,label){var b=document.createElement("button");b.type="button";b.className="wbtn "+cls;b.textContent=txt;b.setAttribute("aria-label",label);b.title=label;return b}
+  function sync(card){var open=card.classList.contains("sum-open")||card.classList.contains("code-open"),tr=card.closest(".ph-track"),was=card.classList.contains("ph-focus");
+    card.classList.toggle("ph-focus",open);if(!open)card.classList.remove("ph-min","ph-max");
+    card.querySelectorAll(".w-max").forEach(function(b){var on=card.classList.contains("ph-max");b.textContent=on?"⤡":"⤢";b.setAttribute("aria-label",on?"Give the chart its room back":"Give the window the room");b.setAttribute("aria-pressed",String(on))});
+    card.querySelectorAll(".w-min").forEach(function(b){var on=card.classList.contains("ph-min");b.textContent=on?"▢":"–";b.setAttribute("aria-label",on?"Open the window again":"Collapse the window");b.setAttribute("aria-pressed",String(on))});
+    if(tr)tr.classList.toggle("ph-focusing",!!tr.querySelector(".ph.ph-focus"));
+    if(open&&!was&&matchMedia("(min-width:761px)").matches)setTimeout(function(){var tb=tr&&tr.getBoundingClientRect(),cb=card.getBoundingClientRect();if(tr&&(cb.left<tb.left||cb.right>tb.right))tr.scrollBy({left:cb.left-tb.left-12,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})},360)}
+  function mount(card){if(card.dataset.w)return;card.dataset.w="1";
+    [card.querySelector(".ph-sum"),card.querySelector(".ph-code")].forEach(function(p){if(!p)return;
+      var mn=btn("w-min","–","Collapse the window"),mx=btn("w-max","⤢","Give the window the room");
+      mn.addEventListener("click",function(e){e.stopPropagation();card.classList.toggle("ph-min");card.classList.remove("ph-max");sync(card)});
+      mx.addEventListener("click",function(e){e.stopPropagation();card.classList.toggle("ph-max");card.classList.remove("ph-min");sync(card)});
+      p.addEventListener("click",function(){if(card.classList.contains("ph-min")){card.classList.remove("ph-min");sync(card)}});
+      p.appendChild(mx);p.appendChild(mn)});
+    new MutationObserver(function(){sync(card)}).observe(card,{attributes:true,attributeFilter:["class"]})}
+  function run(){document.querySelectorAll("#oceans article.ph").forEach(mount)}
+  // after the panels exist (ph-codenode mounts on DOMContentLoaded too)
+  function go(){setTimeout(run,0)}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
+})();</script>
 </body></html>
