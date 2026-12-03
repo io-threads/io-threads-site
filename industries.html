@@ -655,7 +655,7 @@ html:root[data-site="light"] .fly:not(.fly2){background:radial-gradient(closest-
         <div class="ide" role="figure" aria-label="Report finding log: ops/drift.watch" data-f="{&quot;name&quot;: &quot;DriftWatch&quot;, &quot;v&quot;: &quot;PASS&quot;, &quot;items&quot;: [[&quot;30-DAY&quot;, null, &quot;accuracy inside the ±1.5 pt baseline band&quot;], [&quot;ALERT&quot;, null, &quot;upstream data 49 h stale → resolved&quot;], [&quot;NEXT&quot;, null, &quot;full re-check booked against v4.0&quot;]], &quot;board&quot;: &quot;Stable. No action needed this month.&quot;, &quot;tab&quot;: &quot;ops/drift.watch&quot;}"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">ops/drift.watch</span><label class="lang"><span class="sr">Show findings as</span><select><option value="log">Log</option><option value="swift">SwiftUI</option><option value="py">Python</option><option value="sh">Bash</option><option value="ts">TypeScript</option><option value="go">Go</option><option value="rs">Rust</option><option value="json">JSON</option><option value="yaml">YAML</option><option value="sql">SQL</option></select></label><span class="vb pass">PASS</span></div><ol class="ide-code"><li><span class="kw">30-DAY</span> accuracy inside the <span class="num">±1.5</span> pt baseline band</li><li><span class="kw">ALERT</span> upstream data <span class="num">49 h</span> stale <span class="op">→</span> <span class="ok">resolved</span></li><li><span class="kw">NEXT</span>  full re-check booked against <span class="num">v4.0</span></li><li class="board"><span class="cm">// Board read:</span> Stable. No action needed this month.<span class="caret" aria-hidden="true"></span></li></ol></div>
         <span class="sv v pass">PASS · no drift beyond baseline</span></li>
     </ol>
-    <p class="fine">Findings shown are an illustration of how a report reads, not client results.</p>
+    <p class="fine">We check the claims, costs and systems from sensors to sign-off. Start with a 1–2 week Diagnostic.</p>
     <style>
     .ide-bar i{flex:none}
     .ide-bar .lang{margin-left:auto;position:relative;display:inline-flex}
@@ -1488,7 +1488,7 @@ section.free2{border-bottom:1px solid var(--rule)}
       <details><summary>Why not build the eval internally?</summary><p>You should. But your buyer asks for proof. An internal eval answers "can we measure it"; a check by someone who didn't build it answers "should you believe it".</p></details>
       <details><summary>Can we see the work first?</summary><p>Yes. The check list, the benchmarks feed and the full stemthreads (each industry sample, run across the iostem API every day) are open to anyone, and every card on this page shows a real run on the iostem API, with the date it ran and a receipt you can check. Judge the work before you pay for it.</p></details>
       <details><summary>What if the verdict is bad?</summary><p>Then you hear it from us before your buyer does, with what to fix. A FAIL in a Diagnostic is the cheapest one you'll get.</p></details>
-      <details><summary>What access do you need?</summary><p>Usually the system and a sample of real inputs. The Diagnostic works out the smallest access that answers the question.</p></details><details><summary>How is enterprise priced?</summary><p>It starts with a Diagnostic; pilots and rechecks are scoped and priced in writing before work starts. Starting prices are on the memberships page.</p></details><details><summary>Can you work under our security rules?</summary><p>Yes. NDA first, the least access that answers the question, testing only in environments you authorize, and nothing used to train a model.</p></details>
+      <details><summary>What access do you need?</summary><p>Usually the system and a sample of real inputs. The Diagnostic works out the smallest access that answers the question.</p></details><details><summary>How is enterprise priced?</summary><p>It starts with a Diagnostic; pilots and rechecks are scoped and priced in writing before work starts. Starting prices: <a href="join.html">See pricing</a>.</p></details><details><summary>Can you work under our security rules?</summary><p>Yes. NDA first, the least access that answers the question, testing only in environments you authorize, and nothing used to train a model.</p></details>
     </div>
   </div>
 </section>
@@ -1896,5 +1896,23 @@ F.addEventListener("click",function(){if(!busy){if(runs>=SETS.length-1){runs=0;v
     if(e.key==="Home"){yaw=-24;vel=0;apply();e.preventDefault();return}if(!d)return;e.preventDefault();yaw+=d;vel=0;apply();turned()});
   apply();
 });</script>
+<style id="spire-tint">
+/* Spire (2026-12-03, operator): see-through slices tinted with the complement of each theme's main colour, so the spire
+   doesn't blend into the page; no dark backdrop behind it; labels further right of the slices. */
+:root{--spc:#2E93B5}                                         /* Light: terracotta → teal */
+html:root[data-site="dawn"]{--spc:#2F6F8F}                   /* Dawn: kraft brown → slate blue */
+html:root[data-site="twilight"]{--spc:#F2C46D}               /* Twilight: night blue → amber */
+html:root:not([data-site])[data-theme="dark"]{--spc:#52B8E0} /* Dusk: maroon/terracotta → sky */
+@media (prefers-color-scheme:dark){html:root:not([data-site]):not([data-theme="light"]){--spc:#52B8E0}}
+.fly.spire-on{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+.spire .sl{background:color-mix(in srgb,var(--spc) 62%,#000)!important;opacity:.55}
+.spire .sl.edge{background:color-mix(in srgb,var(--spc) 48%,#000)!important}
+.spire .sl i{background:linear-gradient(135deg,color-mix(in srgb,var(--spc) 30%,#fff),color-mix(in srgb,var(--spc) 80%,transparent))!important}
+.spire .sl.on{opacity:.95}
+.spire .sl.on i{background:linear-gradient(135deg,#fff,var(--vc,var(--spc)))!important}
+.spire .sl.on.edge{background:var(--vc,var(--spc))!important}
+@media (min-width:1100px){.spire-lab{right:-14%!important}}
+@media (min-width:861px) and (max-width:1099px){.spire-lab{right:-5%!important}}
+</style>
 </body>
 </html>
