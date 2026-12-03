@@ -512,6 +512,7 @@ html[data-site="light"] .phead .plede{color:#17181C}
             <div class="coach" id="coach" style="display:none"></div>
             <!-- live -->
             <div class="pane on" id="p-live" style="padding:0">
+              <figure class="tri-sea io-globe" aria-hidden="true"><canvas></canvas></figure>
               <svg id="scene" viewBox="0 0 780 520" preserveAspectRatio="xMidYMid meet" tabindex="0" role="slider" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-valuetext="viewing from the front" aria-label="Live space view angle. Press and hold or drag to turn; left and right arrows turn 15°, Page Up and Page Down 90°, Home resets."></svg>
               <button type="button" class="devbtn" id="devAdd" data-act="adddev" aria-label="Add a demo device" hidden></button><button type="button" class="devbtn" id="devRm" data-act="rmdev" aria-label="Remove the last demo device" hidden></button>
               <button type="button" class="oreset" id="orbitReset">Reset view</button>
@@ -1390,7 +1391,10 @@ let sceneTurning = false;   // true while a gesture or its settle animation runs
 let CX = 0, CY = -1.5;   // turning centre: the middle of everything for "all" (grid -6..6 plus the auth strip to y -9), a focused zone's own centre otherwise
 const rotV = (x, y) => { const c = Math.cos(yaw), n = Math.sin(yaw); return [x * c - y * n, x * n + y * c]; };   // directions (wall normals)
 const rot = (x, y) => { const [u, v] = rotV(x - CX, y - CY); return [u + CX, v + CY]; };                          // points, about C
-const iso2 = (x, y, z = 0) => { const [X, Y] = rot(x, y); return [390 + (X - Y) * 0.866 * 30, 250 + (X + Y) * 0.5 * 30 - z * 30]; };
+// AUTH_DROP: the auth access strip and its objects sit one level down (the height of iolin's orb), so their base lines up
+// with the bottom of the globe that sits on iolin (2026-12-02). Applied only while the auth block draws.
+const AUTH_DROP = -3.4; let ZOFF = 0;
+const iso2 = (x, y, z = 0) => { const [X, Y] = rot(x, y); return [390 + (X - Y) * 0.866 * 30, 250 + (X + Y) * 0.5 * 30 - (z + ZOFF) * 30]; };
 const depth = (x, y) => { const [X, Y] = rot(x, y); return X + Y; };   // larger = nearer the viewer
 const poly = (pts, f, s, o = 1) => `<polygon points="${pts.map(p => p.join(",")).join(" ")}" fill="${f}" stroke="${s}" stroke-width="1" opacity="${o}"/>`;
 function box(x, y, w, d, h, top, side, front, z = 0) {
@@ -1423,7 +1427,7 @@ const ZR = {auth:[-6,-9,5,3], devices:[-6,-6,5,5], files:[0,-6,5,5], runs:[-6,0,
 function zoneCentre(k) { const r = ZR[k]; if (!r) return [0, -1.5]; if (!Array.isArray(r[0])) return [r[0] + r[2] / 2, r[1] + r[3] / 2];
   const xs = r.map(p => p[0]), ys = r.map(p => p[1]); return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]; }
 const zonePts = k => { const r = ZR[k]; if (Array.isArray(r[0])) return r; const [x, y, w, d] = r, p = [];
-  for (const [a, b] of [[x,y],[x+w,y],[x+w,y+d],[x,y+d]]) p.push([a, b, 0], [a, b, 4]); return p; };
+  for (const [a, b] of [[x,y],[x+w,y],[x+w,y+d],[x,y+d]]) p.push([a, b, k === "auth" ? AUTH_DROP : 0], [a, b, 4]); return p; };
 const FRAMES = {}, labBucket = t => Math.ceil(t.length / 8) * 8;   // label widths rounded up, so a status word changing rarely moves the frame
 function sceneFrame(L) {
   const wide = innerWidth > 560, key = `${zone}|${wide ? "w" : "n"}|${L.map(l => l.zk + labBucket(l.text)).join(",")}`;
@@ -1516,8 +1520,8 @@ function devButtons(hi) {
   const btn = (x, act, glyph, title, off) => `<g data-act="${act}" data-sz="devices" aria-hidden="true" opacity="${off ? .35 : hi("devices")}">`
     + `<circle class="dbtn" cx="${x}" cy="${b}" r="13" fill="${col}" stroke="${SP.edge}" stroke-width="1.5"/>`
     + `<path d="${glyph(x, b)}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>`;
-  return btn(a, "adddev", (x, y) => `M${x - 6} ${y}H${x + 6}` + `M${x} ${y - 6}V${y + 6}`, full ? `Devices full (${DEV_SLOTS.length})` : `Add a demo device (${n} of ${DEV_SLOTS.length})`, full)
-    + (n ? btn(a + gap, "rmdev", (x, y) => `M${x - 6} ${y}H${x + 6}`, "Remove the last demo device", false) : "");
+  // the + (add a demo device) was removed (2026-12-02); − stays while demo devices exist, in the spot the + used
+  return (n ? btn(a, "rmdev", (x, y) => `M${x - 6} ${y}H${x + 6}`, "Remove the last demo device", false) : "");
 }
 function placeDevBtns() {
   const sc = $("scene"), ad = $("devAdd"); if (!sc || !ad) return; if (ad.hidden && sc.querySelector('g[data-act="adddev"]')) ad.hidden = false;
@@ -1546,6 +1550,7 @@ function devAct(act) {
   if (typeof ev === "function") ev("you", act === "adddev" ? `added a demo ${DEV_KINDS[L[L.length - 1]].name} · ${L.length} demo device${L.length === 1 ? "" : "s"}` : `removed a demo device · ${L.length} left`);
 }
 function renderScene() {
+  ZOFF = 0;   // never carried over from a redraw that stopped early
   [CX, CY] = zoneCentre(zone);   // a focused zone turns in place; "all" turns about the middle of the space
   SP = SCENE_PAL[($("win") && $("win").dataset.env) || "twilight"] || SCENE_PAL.twilight;
   const hi = z => zone === "all" || zone === z ? 1 : .28; let s = `<defs><radialGradient id="glow"><stop offset="0" stop-color="#a78bfa" stop-opacity=".9"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></radialGradient></defs>`;
@@ -1561,7 +1566,7 @@ function renderScene() {
   // objects are drawn back to front for the current yaw; labels go on top of everything
   const objs = [], labs = [], put = (x, y, z, svg) => objs.push([depth(x, y), `<g opacity="${hi(z)}" data-sz="${z}">${svg}</g>`]), tag = (z, ...ls) => ls.forEach(l => labs.push({...l, zk: z}));
   // auth access: a strip behind Devices, under the start of the network line; key, VPN shield, template sheets, gate
-  s += tile(-6,-9,5,3,"#f472b6","auth");
+  ZOFF = AUTH_DROP; s += tile(-6,-9,5,3,"#f472b6","auth");
   { const R = sceneTurning && authRowsNow ? authRowsNow : (authRowsNow = authRows()), st = k => (R.find(r => r[0] === k) || [])[1];
     const SC = {ok: ["#34d399", "#1f7a58", "#2a9a6f"], set: ["#f5a524", "#9a6512", "#c47f19"], todo: ["#f5a524", "#9a6512", "#c47f19"], warn: ["#f87171", "#9b3b3b", "#c24c4c"]};
     // hover titles: what each object is for, then the live state of the rows it stands for
@@ -1585,9 +1590,13 @@ function renderScene() {
     put(-1.8, -7.2, "auth", tip("Gate", "the checks a run must pass before it counts; the dot on top is the test harness", "Gates", "Harness") + box(-2.6,-7.3,0.2,0.2,2.2,gt,gs,gf) + box(-1.2,-7.3,0.2,0.2,2.2,gt,gs,gf) + box(-2.6,-7.3,1.6,0.2,0.2,gt,gs,gf,2.2) + dot(-1.8,-7.2,2.8,"Harness"));
     // label where the network line starts (above mac and host), tied to the strip by a leader line
     // straight up from the corner where the network line starts: same floor point, so it stays vertical at any yaw
-    const [la, lb] = iso2(-6,-6,4.4), [ta, tb] = iso2(-6,-6,2.6);
-    s += `<g opacity="${hi("auth")}" data-sz="auth"><line x1="${la}" y1="${lb}" x2="${ta}" y2="${tb}" stroke="#f472b6" stroke-width="1.2" stroke-dasharray="2 3" opacity=".8"/><circle cx="${ta}" cy="${tb}" r="2.5" fill="#f472b6"/></g>`;
-    tag("auth", label(-6,-6,4.4, `auth access · ${R.filter(r => r[1] === "ok").length} of ${R.length} set`, ($("win") && ["dawn", "light"].includes($("win").dataset.env)) ? "#9d2f6b" : "#f9a8d4")); }
+    ZOFF = 0;   // the connector up to the network line stays at the line's height
+    // the strip hangs below the main floor: a hanger from the network line down to its corner, and a drop from the floor's
+    // edge to its far front corner, so it reads as a lower deck the gate stands on; the label follows the strip
+    const [ta, tb] = iso2(-6,-6,2.6), [ha, hb] = iso2(-6,-6,AUTH_DROP), hang = (x) => { const [a1, b1] = iso2(x,-6,0), [a2, b2] = iso2(x,-6,AUTH_DROP);
+      return `<line x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" stroke="#f472b6" stroke-width="1" stroke-dasharray="1 3" opacity=".55"/>`; };
+    s += `<g opacity="${hi("auth")}" data-sz="auth"><line x1="${ta}" y1="${tb}" x2="${ha}" y2="${hb}" stroke="#f472b6" stroke-width="1.2" stroke-dasharray="2 3" opacity=".8"/>${hang(-1)}<circle cx="${ta}" cy="${tb}" r="2.5" fill="#f472b6"/><circle cx="${ha}" cy="${hb}" r="2" fill="#f472b6"/></g>`;
+    tag("auth", label(-6,-9,AUTH_DROP + 0.9, `auth access · ${R.filter(r => r[1] === "ok").length} of ${R.length} set`, ($("win") && ["dawn", "light"].includes($("win").dataset.env)) ? "#9d2f6b" : "#f9a8d4")); }
   // device (this device)
   const phone = /iPhone|Android/.test(dev.name);
   put(-3.4, -3.6, "devices", (phone ? box(-4,-4,1.2,0.4,2,"#c9d2e3","#8792a8","#a4aec2") : box(-4.6,-4.4,2.4,1.6,0.35,"#dfe3ea","#9aa1ae","#b8bec9") + box(-4.6,-4.4,2.4,0.15,1.6,"#2b3140","#1f2430","#3a4256",0.35)));
@@ -2312,5 +2321,74 @@ function sync(){log.textContent="";var kids=chat.children;if(!kids.length){var e
   var nm=document.getElementById("tcName");if(nm&&name)nm.textContent=name.textContent&&name.textContent!=="no model"?name.textContent:"iolin"}
 new MutationObserver(sync).observe(chat,{childList:true,subtree:true,characterData:true});sync();
 form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||"").trim();if(!v||!ask||!send)return;ask.value=v;ask.dispatchEvent(new Event("input",{bubbles:true}));send.click();inp.value=""});
-});</script></body>
+});</script><style id="io-globe-css">
+/* The home page's globe under the live space floor (2026-12-02): the same drawing (globe, council ring, iostem call lines
+   rippling at the rim), behind the scene so the floor sits over it and the calls show below. */
+#p-live .io-globe{position:absolute;left:50%;top:50%;width:120px;height:120px;transform:translate(-50%,-50%);margin:0;z-index:0;pointer-events:none;transition:opacity .35s;
+  border-radius:16px;overflow:hidden;-webkit-mask-image:radial-gradient(120% 100% at 50% 50%,#000 60%,transparent);mask-image:radial-gradient(120% 100% at 50% 50%,#000 60%,transparent)}
+#p-live .io-globe canvas{display:block;width:100%;height:100%}
+#p-live #scene{z-index:1}
+/* iolin's own orb glow steps back so the globe reads as iolin; its centre dot stays */
+#p-live .io-globe:not(.off) ~ #scene .orb{opacity:.3}
+/* the globe belongs to the iolin agents zone: shown in the full view and on Agent sessions, faded out on any other zone */
+#p-live .io-globe.off{opacity:0}
+</style>
+<script>(function(){var z=document.getElementById("zones"),g=document.querySelector("#p-live .io-globe");if(!z||!g)return;
+  function sync(){var on=z.querySelector("div.on");g.classList.toggle("off",!!on&&on.getAttribute("data-z")!=="agents")}
+  new MutationObserver(sync).observe(z,{subtree:true,attributes:true,attributeFilter:["class"],childList:true});sync();
+  // sit on iolin: centre the globe on the agents-zone orb and size it from the orb's ring, after every redraw of the scene
+  // (orbit, zoom, resize), so it turns and scales with the live space and stays inside the iolin zone
+  var sc=document.getElementById("scene"),pane=document.getElementById("p-live"),raf=0;if(!sc||!pane)return;
+  function place(){raf=0;var orb=sc.querySelector("circle.orb");if(!orb){g.style.visibility="hidden";return}
+    var ring=orb.previousElementSibling&&orb.previousElementSibling.tagName.toLowerCase()==="ellipse"?orb.previousElementSibling:orb;
+    var pr=pane.getBoundingClientRect(),o=orb.getBoundingClientRect(),r=ring.getBoundingClientRect();
+    var size=Math.max(40,Math.min(r.width*1.7,pr.width*.34));
+    g.style.visibility="";var cur=parseFloat(g.style.width)||0;if(Math.abs(cur-size)>=4)g.style.width=g.style.height=size.toFixed(0)+"px";
+    g.style.left=(o.left+o.width/2-pr.left+pane.scrollLeft).toFixed(1)+"px";g.style.top=(o.top+o.height/2-pr.top+pane.scrollTop).toFixed(1)+"px";
+  }
+  function soon(){if(!raf)raf=requestAnimationFrame(place)}
+  new MutationObserver(soon).observe(sc,{childList:true,attributes:true,attributeFilter:["viewBox"]});
+  window.addEventListener("resize",soon);soon()})();</script>
+<script>document.addEventListener("DOMContentLoaded",function(){
+  var fig=document.querySelector(".tri-sea");if(!fig)return;var cv=fig.querySelector("canvas"),cx=cv.getContext("2d"),W=0,H=0,DPR=Math.min(devicePixelRatio||1,2),vis=true;
+  var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,t0=performance.now();
+  var Z=[[127,167,232],[114,227,203],[255,166,201],[240,178,58]],ZN=["DATA","RUN","SHIP","PEOPLE"],CO=[[194,155,255],[255,125,192],[255,212,92]];
+  var MASK=["............................................................", "..........##########..........#.....########################", "....###############.######...#####..########################", "..#################..####.....###..#########################", "....##############....##.....#####.#########################", ".....##############..........#############################..", "......############..........###########################.....", ".......##########...........#########.##############..#.....", "........######..............###########.#####.#####.........", ".........####..............############...####..##..........", "...........###.............#############...##...#...........", "............#####...........###########.........##..........", "............#######...........#######...........###.#.......", ".............#######..........######.............##.##.##...", "..............######..........#####...................######", "...............####............###...................#######", "...............###.............##.....................######", "...............##.......................................##..", "................#...........................................", "................#...........................................", "............................................................", ".........................########################...........", "...................#########################################", "............................................................"],ISL=[[139,36,4],[138,43,3],[-2,54,3.5],[-8,53,2],[174,-41,4],[170,-45,3],[47,-19,4],[110,-7,3],[115,0,4],[122,12,4],[80,8,2],[-77,21,3],[-66,18,1.8],[-18,65,3],[145,-6,4],[125,-8,2.5],[100,0,3],[-155,20,1.8],[166,-21,1.8]];
+  function land(lon,lat){var L=lon*180/Math.PI,B=lat*180/Math.PI;for(var i=0;i<ISL.length;i++){var d=Math.hypot((L-ISL[i][0])*Math.cos(lat),B-ISL[i][1]);if(d<ISL[i][2])return true}var c=Math.floor((L+180)/6),r=Math.floor((90-B)/7.5);if(r<2||r>=MASK.length-1)return false;return MASK[r].charAt(((c%60)+60)%60)==="#"}
+  var N=1700,PTS=[];for(var k=0;k<N;k++){var y=1-2*(k+.5)/N,r=Math.sqrt(1-y*y),ph=k*2.39996,x=Math.cos(ph)*r,z=Math.sin(ph)*r;PTS.push([x,y,z,land(-Math.atan2(z,x),Math.asin(y))])}
+  // region hotspots (lon, lat in radians) the council visits
+  var HS=[[-2.1,.65,"SF"],[-1.29,.7,"NYC"],[0,.89,"LDN"],[.14,.87,"FRA"],[1.34,.23,"BLR"],[1.81,.02,"SIN"],[2.44,.62,"TYO"],[.05,.1,"LOS"]];
+  function size(){var r=fig.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);fig.style.setProperty("--gx",(W*.55)+"px");fig.style.setProperty("--gy",(H*.52)+"px");fig.style.setProperty("--gr",(Math.min(W,H)*.42)+"px")}
+  function mix(a,b,f){return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]}
+  function zc(u){u=((u%1)+1)%1;var z=u*4,i=Math.floor(z)%4,f=z-Math.floor(z);return mix(Z[i],Z[(i+1)%4],f)}
+  function proj(x,y,z,rot,R,ox,oy){var c=Math.cos(rot),s=Math.sin(rot),X=x*c-z*s,Z2=x*s+z*c,tl=-.22,ct=Math.cos(tl),st=Math.sin(tl),Y=y*ct-Z2*st,Zf=y*st+Z2*ct;return[ox+X*R,oy-Y*R,Zf]}
+  function ll(lon,lat){return[Math.cos(lat)*Math.cos(lon),Math.sin(lat),Math.cos(lat)*Math.sin(lon)]}
+  function frame(now){var t=(now-t0)/1000;cx.clearRect(0,0,W,H);
+    var R=Math.min(W,H)*.42,ox=W*.55,oy=H*.52,rot=t*.18,sweep=(t*.07)%1,K=Math.min(1,R/159);
+    var g=cx.createRadialGradient(ox-R*.3,oy-R*.3,R*.1,ox,oy,R*1.15);g.addColorStop(0,"rgba(90,130,200,.16)");g.addColorStop(1,"rgba(10,14,24,0)");cx.fillStyle=g;cx.beginPath();cx.arc(ox,oy,R*1.15,0,6.283);cx.fill();
+    var L=[];PTS.forEach(function(p){var q=proj(p[0],p[1],p[2],rot,R,ox,oy);if(q[2]<-.15)return;var lon=Math.atan2(p[2],p[0]),u=(lon/6.283+.5),cov=Math.max(0,1-Math.abs(((u-sweep+1.5)%1)-.5)*8);L.push([q,u,cov,p[3]])});
+    L.sort(function(a,b){return a[0][2]-b[0][2]});
+    L.forEach(function(e){var q=e[0],d=(q[2]+.15)/1.15,col=zc(e[1]);
+      if(e[3]){var lc=mix([205,196,170],col,.35),la=.25+.7*d+e[2]*.2,ls=(1.6+2.4*d)*K;cx.fillStyle="rgba("+(lc[0]|0)+","+(lc[1]|0)+","+(lc[2]|0)+","+Math.min(.95,la).toFixed(3)+")";cx.beginPath();cx.arc(q[0],q[1],ls,0,6.283);cx.fill();return}
+      var s=(1.2+1.9*d)*(1+e[2]*.35)*K,a=(.1+.55*d+e[2]*.2);
+      cx.fillStyle="rgba("+(col[0]|0)+","+(col[1]|0)+","+(col[2]|0)+","+Math.min(.95,a).toFixed(3)+")";cx.beginPath();cx.moveTo(q[0],q[1]-s);cx.lineTo(q[0]+s*.85,q[1]+s*.55);cx.lineTo(q[0]-s*.85,q[1]+s*.55);cx.closePath();cx.fill()});
+    
+    // council hopping between visible hotspots
+    var seg=4.5,idx=Math.floor(t/seg),f=(t%seg)/seg,e2=f<.6?0:(f-.6)/.4;e2=e2*e2*(3-2*e2);
+    function hp(i){var h=HS[((i%HS.length)+HS.length)%HS.length];return h}
+    var A=hp(idx),B=hp(idx+1),lon=A[0]+(((B[0]-A[0]+Math.PI*3)%(Math.PI*2))-Math.PI)*e2,lat=A[1]+(B[1]-A[1])*e2,P0=ll(lon,lat),q=proj(P0[0],P0[1],P0[2],rot,R,ox,oy),vis2=q[2]>-.05;
+    var lift=1.18,Q=proj(P0[0]*lift,P0[1]*lift,P0[2]*lift,rot,R,ox,oy);
+    if(vis2){cx.strokeStyle="rgba(232,238,248,.5)";cx.setLineDash([2,3]);cx.beginPath();cx.moveTo(q[0],q[1]);cx.lineTo(Q[0],Q[1]);cx.stroke();cx.setLineDash([]);
+      cx.strokeStyle="rgba(242,238,230,.7)";cx.beginPath();cx.arc(q[0],q[1],(5+3*Math.sin(t*4))*K,0,6.283);cx.stroke()}
+    for(var k=0;k<3;k++){var a2=t*1.6+k*2.094,px=Q[0]+Math.cos(a2)*12*K,py=Q[1]+Math.sin(a2)*5*K;cx.fillStyle="rgba("+CO[k].join(",")+","+(vis2?1:.4)+")";cx.beginPath();cx.arc(px,py,3.6*K,0,6.283);cx.fill()}
+    cx.font="500 10px 'IBM Plex Mono',monospace";cx.textAlign="center";cx.fillStyle="rgba(232,238,248,.75)";cx.fillText("AGENT COUNCIL"+(f<.6?" · "+A[2]:""),Q[0],Q[1]-14);
+    // stage legend
+    cx.textAlign="left";ZN.forEach(function(n,i){var x=W*.06,y=H*.2+i*16;cx.fillStyle="rgba("+Z[i].join(",")+",.95)";cx.beginPath();cx.moveTo(x,y-5);cx.lineTo(x+5,y+3);cx.lineTo(x-5,y+3);cx.closePath();cx.fill();cx.fillStyle="rgba(232,238,248,.7)";cx.fillText(n,x+10,y+3)});
+    if(!still&&vis)requestAnimationFrame(frame)}
+  size();addEventListener("resize",function(){size();if(still)frame(performance.now())});
+  if(window.ResizeObserver)new ResizeObserver(function(){size();if(still)frame(performance.now())}).observe(fig);
+  if("IntersectionObserver" in window)new IntersectionObserver(function(e){var v=e[0].isIntersecting;if(v&&!vis&&!still){vis=true;requestAnimationFrame(frame)}vis=v}).observe(fig);
+  requestAnimationFrame(frame);
+});</script>
+</body>
 </html>
