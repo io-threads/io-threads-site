@@ -2395,9 +2395,10 @@ form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||
     sh.classList.toggle("off",g.classList.contains("off"));
     if(map){map.setAttribute("x",(L.x-L.r).toFixed(1));map.setAttribute("y",(L.y-L.r*.6).toFixed(1));map.setAttribute("width",(L.r*2).toFixed(1));map.setAttribute("height",(L.r*1.2).toFixed(1))}
     var dt=lastT?Math.min(.05,(t-lastT)/1000):0;lastT=t;var target=on&&!still?1:0;amt+=(target-amt)*Math.min(1,dt*3.2);if(Math.abs(target-amt)<.01)amt=target;
-    var wob=on?Math.sin(t/420)*.12:0;if(disp)disp.setAttribute("scale",((amt+wob*amt)*26).toFixed(2));
+    // light on the machine (2026-12-03): the warp only wobbles during a real run, and the loop stops once settled
+    var live=on&&working()&&!still&&!document.hidden,wob=live?Math.sin(t/420)*.12:0;if(disp)disp.setAttribute("scale",((amt+wob*amt)*26).toFixed(1));
     sc.classList.toggle("warp",amt>0.01);
-    if(amt!==target||on)raf=requestAnimationFrame(tick);else lastT=0}
+    if(amt!==target||live)raf=setTimeout(function(){raf=requestAnimationFrame(tick)},33);else lastT=0}
   function check(){var run=pref&&!out;if(pane.dataset.run!==(run?"1":""))pane.dataset.run=run?"1":"";var w=(working()||run)&&!g.classList.contains("off");if(w!==on){on=w;g.classList.toggle("deploy",on)}if(!raf)raf=requestAnimationFrame(tick)}
   new MutationObserver(check).observe(sc,{childList:true,subtree:true,characterData:true});
   new MutationObserver(check).observe(g,{attributes:true,attributeFilter:["class","style"]});
@@ -2446,12 +2447,14 @@ form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||
     sync();busy=false}
   function working(){var t=sc.querySelectorAll("text");for(var i=0;i<t.length;i++)if(/iolin · working/.test(t[i].textContent))return true;return false}
   function sync(){if(!G)return;var hide=g&&g.classList.contains("off");G.classList.toggle("off",!!hide);G.classList.toggle("on",on&&!hide)}
-  function frame(t){raf=0;if(!on||still||!G)return;if(!t0)t0=t;var s=(t-t0)/1000;
+  var seen=true;if("IntersectionObserver" in window)new IntersectionObserver(function(e){seen=e[0].isIntersecting;if(seen)check()}).observe(sc);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)check()});
+  function frame(t){raf=0;if(!on||still||!G||document.hidden||!seen)return;if(!t0)t0=t;var s=(t-t0)/1000;
     paths.forEach(function(p,i){var ph=((s*.9+i*.17)%1);p.c.setAttribute("stroke-dashoffset",(14-ph*114).toFixed(1))});
     // a node flashes as the pulse head (at 1.14 × phase − 0.14 of its wire) passes it
     nodes.forEach(function(n){var p=paths[n._route],L=Math.max(1,p?p.len:1),head=((s*.9+n._route*.17)%1)*1.14-.14;
       n.classList.toggle("hit",Math.abs(head-n._at/L)<.08)});
-    raf=requestAnimationFrame(frame)}
+    raf=setTimeout(function(){raf=requestAnimationFrame(frame)},33)}
   function check(){if(busy)return;
     if(!G||!G.parentNode||G.parentNode!==sc)build();
     var pl=document.getElementById("p-live"),w=working()||(!!pl&&pl.dataset.run==="1");if(w!==on){on=w;t0=0;if(!on)nodes.forEach(function(n){n.classList.remove("hit")});paths.forEach(function(p){p.c.setAttribute("stroke-dashoffset","14")})}
@@ -2463,7 +2466,7 @@ form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||
   check();
 })();</script>
 <script>document.addEventListener("DOMContentLoaded",function(){
-  var fig=document.querySelector(".tri-sea");if(!fig)return;var MINI=fig.classList.contains("io-globe");var cv=fig.querySelector("canvas"),cx=cv.getContext("2d"),W=0,H=0,DPR=Math.min(devicePixelRatio||1,2),vis=true;
+  var fig=document.querySelector(".tri-sea");if(!fig)return;var MINI=fig.classList.contains("io-globe");var cv=fig.querySelector("canvas"),cx=cv.getContext("2d"),W=0,H=0,DPR=Math.min(devicePixelRatio||1,2),vis=true,paused=false;
   var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,t0=performance.now();
   var Z=[[127,167,232],[114,227,203],[255,166,201],[240,178,58]],ZN=["DATA","RUN","SHIP","PEOPLE"],CO=[[194,155,255],[255,125,192],[255,212,92]];
   var MASK=["............................................................", "..........##########..........#.....########################", "....###############.######...#####..########################", "..#################..####.....###..#########################", "....##############....##.....#####.#########################", ".....##############..........#############################..", "......############..........###########################.....", ".......##########...........#########.##############..#.....", "........######..............###########.#####.#####.........", ".........####..............############...####..##..........", "...........###.............#############...##...#...........", "............#####...........###########.........##..........", "............#######...........#######...........###.#.......", ".............#######..........######.............##.##.##...", "..............######..........#####...................######", "...............####............###...................#######", "...............###.............##.....................######", "...............##.......................................##..", "................#...........................................", "................#...........................................", "............................................................", ".........................########################...........", "...................#########################################", "............................................................"],ISL=[[139,36,4],[138,43,3],[-2,54,3.5],[-8,53,2],[174,-41,4],[170,-45,3],[47,-19,4],[110,-7,3],[115,0,4],[122,12,4],[80,8,2],[-77,21,3],[-66,18,1.8],[-18,65,3],[145,-6,4],[125,-8,2.5],[100,0,3],[-155,20,1.8],[166,-21,1.8]];
@@ -2497,10 +2500,12 @@ form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||
     cx.font="500 10px 'IBM Plex Mono',monospace";cx.textAlign="center";cx.fillStyle="rgba(232,238,248,.75)";if(!MINI)cx.fillText("AGENT COUNCIL"+(f<.6?" · "+A[2]:""),Q[0],Q[1]-14);
     // stage legend
     cx.textAlign="left";if(!MINI)ZN.forEach(function(n,i){var x=W*.06,y=H*.2+i*16;cx.fillStyle="rgba("+Z[i].join(",")+",.95)";cx.beginPath();cx.moveTo(x,y-5);cx.lineTo(x+5,y+3);cx.lineTo(x-5,y+3);cx.closePath();cx.fill();cx.fillStyle="rgba(232,238,248,.7)";cx.fillText(n,x+10,y+3)});
-    if(!still&&vis)requestAnimationFrame(frame)}
+    if(!still&&vis){if(document.hidden)paused=true;else setTimeout(function(){requestAnimationFrame(frame)},33)}}
   size();addEventListener("resize",function(){size();if(still)frame(performance.now())});
   if(window.ResizeObserver)new ResizeObserver(function(){size();if(still)frame(performance.now())}).observe(fig);
   if("IntersectionObserver" in window)new IntersectionObserver(function(e){var v=e[0].isIntersecting;if(v&&!vis&&!still){vis=true;requestAnimationFrame(frame)}vis=v}).observe(fig);
+  // 30 fps and paused while the tab is hidden (2026-12-03: keep the machine light); resumes when shown
+  document.addEventListener("visibilitychange",function(){if(paused&&!document.hidden){paused=false;requestAnimationFrame(frame)}});
   requestAnimationFrame(frame);
 });</script>
 <script src="../nav-auth.js"></script>
