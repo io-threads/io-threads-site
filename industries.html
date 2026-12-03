@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-page-theme="twilight">
 <head>
-<script>/* site theme before first paint (switch at the bottom right); Light is the default */try{var t=null;try{t=localStorage.getItem("iot-site-theme")}catch(x){}if(t!=="dawn"&&t!=="twilight"&&t!=="dusk")t="light";var e=document.documentElement;if(t==="dusk")e.setAttribute("data-theme","dark");else{e.setAttribute("data-site",t);e.setAttribute("data-theme",t==="twilight"?"dark":"light")}}catch(x){}</script>
+<script>/* site theme before first paint (switch at the bottom right); Light is the default */try{var t=null;try{t=localStorage.getItem("iot-site-theme")}catch(x){}if(t!=="dawn"&&t!=="twilight"&&t!=="dusk"&&t!=="light")t=document.documentElement.getAttribute("data-page-theme")||"light";var e=document.documentElement;if(t==="dusk")e.setAttribute("data-theme","dark");else{e.setAttribute("data-site",t);e.setAttribute("data-theme",t==="twilight"?"dark":"light")}}catch(x){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Enterprise: industries and partnerships | io threads</title>
@@ -125,21 +125,21 @@ footer.site a.mark.mark b{font-size:1.05rem}
 </style>
 <style id="anchor-css">
 /* The o-ring mark hangs from the thread by its tick (x 32px, 1px from the top at 64px wide); it drops, then the ring draws and the tick settles, like the header. */
-.osec .anchor{--rope:130px;position:relative;height:73px;width:64px;margin-bottom:var(--sp2);z-index:1;will-change:transform,opacity}
+.anchor{--rope:130px;position:relative;height:73px;width:64px;margin-bottom:var(--sp2);z-index:1;will-change:transform,opacity}
 .osec .anc-sway{position:absolute;inset:0;transform-origin:32px calc(-1 * var(--rope))}
 .osec .rope{position:absolute;left:31.3px;bottom:calc(100% - 2px);width:1.4px;height:var(--rope);transform-origin:50% 0;
   background:linear-gradient(180deg,rgba(185,204,255,.15),rgba(220,230,255,.75));box-shadow:0 0 6px rgba(157,187,255,.45)}
 .osec .anc{display:block;width:64px;height:auto;overflow:visible;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--ring) 45%,transparent)) drop-shadow(0 6px 12px rgba(0,0,0,.3))}
 .osec .anc .or-o,.osec .anc .or-i{stroke:var(--ring)}
 @media (prefers-reduced-motion:no-preference){
- .osec .anchor:not(.dropped) .rope{transform:scaleY(0)}
- .osec .anchor:not(.dropped) .anc-drop{transform:translateY(calc(-1 * var(--rope) + 6px));opacity:0}
- .osec .anchor .rope,.osec .anchor .anc-drop{transition:transform 1.5s cubic-bezier(.3,1.25,.45,1),opacity .4s ease}
- .osec .anchor.dropped .anc-sway{animation:asway 5.5s ease-in-out 1.5s infinite}
- .osec .anchor .anc .or-o{stroke-dasharray:100;stroke-dashoffset:100}
- .osec .anchor .anc .or-i{opacity:0;transform:translateY(-40px)}
- .osec .anchor.dropped .anc .or-o{animation:anc-draw 1.1s cubic-bezier(.65,0,.35,1) .5s forwards}
- .osec .anchor.dropped .anc .or-i{animation:anc-tick .5s cubic-bezier(.2,1.4,.4,1) 1.45s forwards}
+ .anchor:not(.dropped) .rope{transform:scaleY(0)}
+ .anchor:not(.dropped) .anc-drop{transform:translateY(calc(-1 * var(--rope) + 6px));opacity:0}
+ .anchor .rope,.anchor .anc-drop{transition:transform 1.5s cubic-bezier(.3,1.25,.45,1),opacity .4s ease}
+ .anchor.dropped .anc-sway{animation:asway 5.5s ease-in-out 1.5s infinite}
+ .anchor .anc .or-o{stroke-dasharray:100;stroke-dashoffset:100}
+ .anchor .anc .or-i{opacity:0;transform:translateY(-40px)}
+ .anchor.dropped .anc .or-o{animation:anc-draw 1.1s cubic-bezier(.65,0,.35,1) .5s forwards}
+ .anchor.dropped .anc .or-i{animation:anc-tick .5s cubic-bezier(.2,1.4,.4,1) 1.45s forwards}
  @keyframes anc-draw{to{stroke-dashoffset:0}}
  @keyframes anc-tick{to{opacity:1;transform:none}}
  @keyframes asway{0%,100%{transform:rotate(2.5deg)}50%{transform:rotate(-2.5deg)}}
@@ -630,7 +630,7 @@ html:root[data-site="light"] .fly:not(.fly2){background:radial-gradient(closest-
       @keyframes blink{0%{opacity:1}50%{opacity:0}}
     }
     </style>
-    <div class="loop-head"><p class="label">Enterprise · what we do</p><h2 class="loop-h">From photon to people. Checked at every layer.</h2><p class="fine">We check the claims, costs and systems from sensors to sign-off. Start with a 1–2 week Diagnostic.</p></div>
+    <div class="loop-head"><div class="anchor" id="anchor" aria-hidden="true"><div class="anc-sway"><span class="rope"></span><div class="anc-drop"><svg class="anc or" viewBox="110 82 292 332" aria-hidden="true"><circle class="or-o" cx="256" cy="268" r="140" fill="none" stroke-width="14" pathLength="100"/><line class="or-i" x1="256" y1="88" x2="256" y2="122" stroke-width="14" stroke-linecap="round"/></svg></div></div></div><p class="label">Enterprise · what we do</p><h2 class="loop-h">From photon to people. Checked at every layer.</h2><p class="fine">We check the claims, costs and systems from sensors to sign-off. Start with a 1–2 week Diagnostic.</p></div>
     <ol class="steps">
       <li class="stp" data-v="pass" data-name="Diagnostic" data-verdict="PASS · checks held 8/8"><span class="sn">Step 1 of 7</span><h3>Diagnostic</h3><p>One claim, 1–2 weeks of deep testing. It tells you which other checks you need, if any.</p>
         <div class="ide" role="figure" aria-label="Report finding log: dx/claim.check" data-f="{&quot;name&quot;: &quot;ClaimCheck&quot;, &quot;v&quot;: &quot;PASS&quot;, &quot;items&quot;: [[&quot;CLAIM&quot;, null, &quot;\&quot;Answers product questions correctly\&quot; · src pricing-page@v3.1&quot;], [&quot;TEST&quot;, null, &quot;412 held-out questions · vendor never saw them&quot;], [&quot;TEST&quot;, null, &quot;adversarial: misspellings, two-part asks, discontinued SKUs&quot;], [&quot;RESULT&quot;, null, &quot;8/8 checks ran · 8 held&quot;]], &quot;board&quot;: &quot;Claim holds as written. Safe to quote with its version.&quot;, &quot;tab&quot;: &quot;dx/claim.check&quot;}"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">dx/claim.check</span><label class="lang"><span class="sr">Show findings as</span><select><option value="log">Log</option><option value="swift">SwiftUI</option><option value="py">Python</option><option value="sh">Bash</option><option value="ts">TypeScript</option><option value="go">Go</option><option value="rs">Rust</option><option value="json">JSON</option><option value="yaml">YAML</option><option value="sql">SQL</option></select></label><span class="vb pass">PASS</span></div><ol class="ide-code"><li><span class="kw">CLAIM</span> <span class="str">&quot;Answers product questions correctly&quot;</span> · src pricing-page@v3.1</li><li><span class="kw">TEST</span>  <span class="num">412</span> held-out questions · vendor never saw them</li><li><span class="kw">TEST</span>  adversarial: misspellings, two-part asks, discontinued SKUs</li><li><span class="kw">RESULT</span> <span class="num">8/8</span> checks ran · <span class="ok">8 held</span></li><li class="board"><span class="cm">// Board read:</span> Claim holds as written. Safe to quote with its version.<span class="caret" aria-hidden="true"></span></li></ol></div>
@@ -748,11 +748,15 @@ html:root[data-site="light"] .fly:not(.fly2){background:radial-gradient(closest-
       var zaps=[].slice.call(svg.querySelectorAll(".zap")),spokes=fly.querySelectorAll(".spoke"),grad=svg.querySelector("#bmg"),s0=grad.children[0],s1=grad.children[1],tip=svg.querySelector(".tip"),src=svg.querySelector(".src"),beam=null,cur=-1,tk=false;
       var col={pass:"#7FC8A0",fail:"#E58474",abst:"#E6BC5C"};
       function geo(k){
-        var r=st[k].getBoundingClientRect(),core=nodes[k].querySelector(".core").getBoundingClientRect(),vh=innerHeight;
+        var r=st[k].getBoundingClientRect(),tg=document.querySelector('.spire-lab[data-k="'+k+'"] i'),core=(tg||nodes[k].querySelector(".core")).getBoundingClientRect(),vh=innerHeight;
         var x1=r.right,y1=Math.max(r.top+28,Math.min(r.bottom-28,vh*.5));y1=Math.max(84,Math.min(vh-24,y1));
         var x2=core.left+2,y2=core.top+core.height/2,dx=Math.max(40,(x2-x1)*.45);
         if(!wide.matches){x1=r.left+22;y1=Math.max(fly.getBoundingClientRect().bottom+10,r.top+14);x2=core.left+core.width/2;y2=core.bottom-1;var dy=Math.max(30,(y1-y2)*.45);
           return {d:"M"+x1+" "+y1+" C"+x1+" "+(y1-dy)+" "+x2+" "+(y2+dy)+" "+x2+" "+y2,x1:x1,y1:y1,x2:x2,y2:y2}}
+        // short beam (2026-12-03, operator): from the card's right edge to the left side of its own band of spire slices
+        var band=[].slice.call(document.querySelectorAll('.spire .sl:not(.edge)[data-k="'+k+'"]'));
+        if(band.length){var L=1e9,T=1e9,B=-1e9;band.forEach(function(el){var q=el.getBoundingClientRect();if(q.width){L=Math.min(L,q.left);T=Math.min(T,q.top);B=Math.max(B,q.bottom)}});
+          if(L<1e9){x2=L+4;y2=(T+B)/2;dx=Math.max(30,(x2-x1)*.45)}}
         return {d:"M"+x1+" "+y1+" C"+(x1+dx)+" "+y1+" "+(x2-dx)+" "+y2+" "+x2+" "+y2,x1:x1,y1:y1,x2:x2,y2:y2};
       }
       function detach(){if(!beam)return;var old=beam;beam=null;old.classList.remove("drawn");void old.getBoundingClientRect();old.classList.add("gone");setTimeout(function(){if(old.parentNode)old.parentNode.removeChild(old)},800);tip.classList.remove("on");src.classList.remove("on")}
@@ -769,7 +773,7 @@ html:root[data-site="light"] .fly:not(.fly2){background:radial-gradient(closest-
           tip.setAttribute("cx",g2.x2);tip.setAttribute("cy",g2.y2);src.setAttribute("cx",g2.x1);src.setAttribute("cy",g2.y1);}
       }
       function req(){if(!tk){tk=true;requestAnimationFrame(frame)}}
-      addEventListener("scroll",req,{passive:true});addEventListener("resize",req);setTimeout(req,50);
+      addEventListener("scroll",req,{passive:true});addEventListener("resize",req);setTimeout(req,50);addEventListener("spire-turn",req);
       new MutationObserver(req).observe(list,{subtree:true,attributes:true,attributeFilter:["class"]});
     });</script>
 
@@ -1233,7 +1237,6 @@ section.free2{border-bottom:1px solid var(--rule)}
 <circle class="sbead b2" r="5"><animateMotion dur="26s" begin="-9s" repeatCount="indefinite"><mpath href="#sthread-v"></mpath></animateMotion></circle>
 <circle class="sbead b3" r="4"><animateMotion dur="26s" begin="-17s" repeatCount="indefinite"><mpath href="#sthread-v"></mpath></animateMotion></circle>
 </g><use href="#sx1" x="3200"/></svg></div></div>
-  <div class="anchor" id="anchor" aria-hidden="true"><div class="anc-sway"><span class="rope"></span><div class="anc-drop"><svg class="anc or" viewBox="110 82 292 332" aria-hidden="true"><circle class="or-o" cx="256" cy="268" r="140" fill="none" stroke-width="14" pathLength="100"/><line class="or-i" x1="256" y1="88" x2="256" y2="122" stroke-width="14" stroke-linecap="round"/></svg></div></div></div>
   <div class="stack">
     <h1 id="h-ind" class="as-h2 ind-h">Industries</h1>
     <div class="ojump" role="group" aria-label="Jump to a group">
@@ -1785,5 +1788,109 @@ F.addEventListener("click",function(){if(!busy){if(runs>=SETS.length-1){runs=0;v
   function run(){document.querySelectorAll("#oceans article.ocean").forEach(mount)}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
 })();</script>
+<style id="ent-hook-css">
+/* Enterprise (2026-12-02, operator): the anchor hook hangs at the left of the "what we do" write-up; the beam from the
+   current step to its flywheel node carries a pulse, and fades out instead of dangling when the node is off-screen. */
+.loop-head{position:relative}
+.loop-head .anchor{margin:0 0 var(--sp2)}
+@media (min-width:1100px){.loop-head .anchor{position:absolute;left:-88px;top:-6px;margin:0}}
+.beamsvg .pulse{opacity:0;transition:opacity .3s;filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px rgba(157,187,255,.9))}
+.beamsvg.live .pulse{opacity:1}
+.beamsvg.far .bm,.beamsvg.far .zap,.beamsvg.far .tip,.beamsvg.far .pulse{opacity:0!important;transition:opacity .35s}
+@media (prefers-reduced-motion:reduce){.beamsvg .pulse{display:none}}
+</style>
+<script id="ent-beam-pulse">document.addEventListener("DOMContentLoaded",function(){
+  var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,NS="http://www.w3.org/2000/svg",svg=null,dot=null,t0=0;
+  function tick(t){var s=svg||(svg=document.querySelector(".beamsvg"));if(!s){requestAnimationFrame(tick);return}
+    if(!dot){dot=document.createElementNS(NS,"circle");dot.setAttribute("class","pulse");dot.setAttribute("r","3.6");dot.setAttribute("fill","#fff");s.appendChild(dot)}
+    var bm=s.querySelector(".bm.drawn"),tip=s.querySelector(".tip");
+    // connected only while the flywheel node is on screen; otherwise the beam fades instead of hanging loose
+    var far=!bm;if(bm&&tip){var y=+tip.getAttribute("cy"),x=+tip.getAttribute("cx");far=!(y>20&&y<innerHeight-10&&x>0&&x<innerWidth)}
+    s.classList.toggle("far",far);
+    if(bm&&!far&&!still){if(!t0)t0=t;var L=bm.getTotalLength(),f=((t-t0)/1400)%1,q=bm.getPointAtLength(f*L);dot.setAttribute("cx",q.x.toFixed(1));dot.setAttribute("cy",q.y.toFixed(1));
+      dot.setAttribute("r",(2.6+2*Math.sin(Math.PI*f)).toFixed(2))}
+    // light on the machine: 30 fps while a beam shows, a slow 2 fps check otherwise, nothing while the tab is hidden
+    if(document.hidden){paused=true;return}
+    setTimeout(function(){requestAnimationFrame(tick)},bm&&!far&&!still?33:500)}
+  var paused=false;document.addEventListener("visibilitychange",function(){if(paused&&!document.hidden){paused=false;requestAnimationFrame(tick)}});
+  requestAnimationFrame(tick)});</script>
+<style id="ent-spire-css">
+/* The flywheel as a parametric spire (2026-12-03, operator; reference: a laser-cut wood stack): 35 thin hex slices, five per
+   step, tapering upward and twisting along an S-curve, on a white hex plinth. It stands still; drag, press and hold, or use
+   ← → to turn it (like the iolin scene). The current step's slices light up and the beam lands on its label. */
+.fly.spire-on svg#fly,.fly.spire-on .mglobe,.fly.spire-on .flypop{display:none!important}
+.spire{position:relative;height:440px;display:grid;place-items:center;perspective:1100px;perspective-origin:50% 22%;cursor:grab;touch-action:pan-y;outline:none;-webkit-user-select:none;user-select:none}
+.spire.held{cursor:grabbing}
+.spire:focus-visible{box-shadow:0 0 0 2px var(--ring,#F0A27E);border-radius:14px}
+.spire .sp-rot{position:relative;width:1px;height:1px;transform-style:preserve-3d;transform:rotateX(-20deg) rotateY(-24deg)}
+.spire .sl,.spire .sl i{position:absolute;left:calc(var(--r)*-1);top:calc(var(--r)*-1);width:calc(var(--r)*2);height:calc(var(--r)*2);
+  clip-path:polygon(50% 0,93.3% 25%,93.3% 75%,50% 100%,6.7% 75%,6.7% 25%);backface-visibility:visible}
+.spire .sl{background:#5a381c}
+.spire .sl i{left:2px;top:2px;width:calc(var(--r)*2 - 4px);height:calc(var(--r)*2 - 4px);
+  background:repeating-linear-gradient(97deg,rgba(120,72,36,0) 0 5px,rgba(120,72,36,.18) 5px 6px),linear-gradient(135deg,#e2c39c,#c99b69 60%,#b78657)}
+.spire .sl.edge{background:#3e2612}.spire .sl.edge i{display:none}
+.spire .sl.on i{background:linear-gradient(135deg,#fff,var(--vc,#9DBBFF))}
+.spire .sl.on.edge{background:var(--vc,#9DBBFF)}
+.spire .pl{position:absolute;left:calc(var(--r)*-1);top:calc(var(--r)*-1);width:calc(var(--r)*2);height:calc(var(--r)*2);clip-path:polygon(50% 0,93.3% 25%,93.3% 75%,50% 100%,6.7% 75%,6.7% 25%);background:#cfcac2}
+.spire .pl.top{background:#f1eee9}
+.spire-labs{position:absolute;inset:0;pointer-events:none}
+.spire-lab{all:unset;cursor:pointer;pointer-events:auto;position:absolute;right:4%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;
+  font:600 .7rem/1 var(--f-mono,ui-monospace,Menlo,monospace);letter-spacing:.06em;color:var(--muted,#9aa3b2)}
+.spire-lab i{width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.6}
+.spire-lab.on{color:var(--ink,#E8ECF3)}
+.spire-lab.on i{opacity:1;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 25%,transparent)}
+.spire-lab:focus-visible{outline:2px solid var(--ring,#F0A27E);outline-offset:3px;border-radius:4px}
+.spire-hint{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font:500 .62rem/1 var(--f-mono,ui-monospace,Menlo,monospace);letter-spacing:.08em;color:var(--muted,#9aa3b2);opacity:.75;pointer-events:none;transition:opacity .4s}
+.spire.turned .spire-hint{opacity:0}
+@media (max-width:860px){.spire{height:360px}}
+</style>
+<script id="ent-spire">document.addEventListener("DOMContentLoaded",function(){
+  var fly=document.querySelector(".hero .fly"),st=[].slice.call(document.querySelectorAll(".stp"));if(!fly||!st.length)return;
+  var VC={pass:"#7FC8A0",fail:"#E58474",abst:"#E6BC5C"},N=st.length,PER=5,S=N*PER,TOP=-170,SP=9,TILT=-20;
+  var RM=function(){return window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches};
+  var wrap=document.createElement("div");wrap.className="spire";wrap.tabIndex=0;wrap.setAttribute("role","slider");wrap.setAttribute("aria-label","The checks as a spire, one band of slices per step: drag, hold or use the arrow keys to turn it");
+  wrap.setAttribute("aria-valuemin","0");wrap.setAttribute("aria-valuemax","359");
+  var rot=document.createElement("div");rot.className="sp-rot";wrap.appendChild(rot);
+  var labs=document.createElement("div");labs.className="spire-labs";var groups=[],lab=[];
+  function face(cls,r,tr){var d=document.createElement("div");d.className=cls;d.style.setProperty("--r",r.toFixed(1)+"px");d.style.transform=tr;return d}
+  // slices: t=0 at the top, 1 at the base; radius tapers upward, the centre follows an S-curve and each slice twists a little more
+  for(var k=0;k<N;k++)groups.push([]);
+  for(var i=0;i<S;i++){var t=i/(S-1),u=1-t,r=20+72*Math.pow(t,1.15),y=TOP+i*SP,
+      x=40*Math.sin(Math.PI*1.25*u)*u,z=24*Math.sin(Math.PI*u),tw=150*u,k2=Math.floor(i/PER);
+    var base="translate3d("+x.toFixed(1)+"px,"+y+"px,"+z.toFixed(1)+"px) rotateX(90deg) rotateZ("+tw.toFixed(1)+"deg)";
+    var e=face("sl edge",r,"translate3d("+x.toFixed(1)+"px,"+(y+2.5)+"px,"+z.toFixed(1)+"px) rotateX(90deg) rotateZ("+tw.toFixed(1)+"deg)"),f=face("sl",r,base);f.setAttribute("data-k",k2);f.appendChild(document.createElement("i"));
+    var vc=VC[st[k2].getAttribute("data-v")]||VC.pass;e.style.setProperty("--vc",vc);f.style.setProperty("--vc",vc);
+    rot.appendChild(e);rot.appendChild(f);groups[k2].push(e,f)}
+  // white hex plinth under the base
+  var by=TOP+(S-1)*SP+14;for(var j=0;j<9;j++)rot.appendChild(face(j?"pl":"pl top",112,"translate3d(0,"+(by+j*2.4)+"px,0) rotateX(90deg) rotateZ(30deg)"));
+  st.forEach(function(card,k){var mid=TOP+(k*PER+(PER-1)/2)*SP,b=document.createElement("button");b.type="button";b.className="spire-lab";b.setAttribute("data-k",k);
+    b.style.top="calc(50% + "+(mid*Math.cos(TILT*Math.PI/180)).toFixed(1)+"px)";
+    var dot=document.createElement("i"),tx=document.createElement("span");tx.textContent=card.getAttribute("data-name")||("Step "+(k+1));
+    b.style.color=VC[card.getAttribute("data-v")]||"";b.append(tx,dot);b.setAttribute("aria-label","Go to step "+(k+1)+": "+tx.textContent);
+    b.addEventListener("click",function(){st[k].scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"})});labs.appendChild(b);lab.push(b)});
+  var hint=document.createElement("span");hint.className="spire-hint";hint.textContent="drag or hold to turn · ← →";
+  wrap.appendChild(labs);wrap.appendChild(hint);fly.insertBefore(wrap,fly.firstChild);fly.classList.add("spire-on");
+  function sync(){var k=-1;for(var i=0;i<N;i++)if(st[i].classList.contains("on")){k=i;break}
+    groups.forEach(function(g,i){g.forEach(function(el){el.classList.toggle("on",i===k)})});lab.forEach(function(b,i){b.classList.toggle("on",i===k)})}
+  new MutationObserver(sync).observe(document.querySelector(".steps")||document.body,{subtree:true,attributes:true,attributeFilter:["class"]});sync();
+  // turning: still by default; drag, press-and-hold (turns toward the side pressed) or keys; a released drag coasts to a stop
+  var yaw=-24,vel=0,raf=0,drag=null,holdT=0,hold=0,last=0;
+  function apply(){rot.style.transform="rotateX("+TILT+"deg) rotateY("+yaw.toFixed(2)+"deg)";wrap.setAttribute("aria-valuenow",String(((Math.round(yaw)%360)+360)%360));dispatchEvent(new Event("spire-turn"))}
+  function tick(now){raf=0;var dt=Math.min(50,now-(last||now));last=now;
+    if(hold){yaw+=hold*0.06*dt;vel=hold*0.06*16}else if(!drag&&Math.abs(vel)>.02){yaw+=vel;vel*=.92}else if(!drag){vel=0;last=0;apply();return}
+    apply();raf=requestAnimationFrame(tick)}
+  function run(){if(!raf){raf=requestAnimationFrame(tick)}}
+  function turned(){wrap.classList.add("turned")}
+  wrap.addEventListener("pointerdown",function(e){if(e.target.closest(".spire-lab")||!e.isPrimary)return;drag={x:e.clientX,id:e.pointerId,moved:false};vel=0;wrap.classList.add("held");
+    try{wrap.setPointerCapture(e.pointerId)}catch(_){}
+    var side=e.clientX<wrap.getBoundingClientRect().left+wrap.clientWidth/2?-1:1;clearTimeout(holdT);holdT=setTimeout(function(){if(drag&&!drag.moved){hold=RM()?0:side;if(RM()){yaw+=side*60;apply()}last=0;run();turned()}},180)});
+  wrap.addEventListener("pointermove",function(e){if(!drag||e.pointerId!==drag.id)return;var dx=e.clientX-drag.x;if(Math.abs(dx)>3)drag.moved=true;if(!drag.moved)return;
+    hold=0;drag.x=e.clientX;yaw+=dx*.5;vel=RM()?0:dx*.5;apply();turned()});
+  function end(){if(!drag)return;drag=null;hold=0;clearTimeout(holdT);wrap.classList.remove("held");if(RM())vel=0;last=0;run()}
+  ["pointerup","pointercancel","lostpointercapture"].forEach(function(n){wrap.addEventListener(n,end)});addEventListener("blur",end);
+  wrap.addEventListener("keydown",function(e){var d=e.key==="ArrowLeft"?-15:e.key==="ArrowRight"?15:e.key==="PageUp"?-60:e.key==="PageDown"?60:0;
+    if(e.key==="Home"){yaw=-24;vel=0;apply();e.preventDefault();return}if(!d)return;e.preventDefault();yaw+=d;vel=0;apply();turned()});
+  apply();
+});</script>
 </body>
 </html>
