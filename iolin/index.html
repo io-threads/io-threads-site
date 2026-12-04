@@ -1080,7 +1080,14 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
 #ithread[data-mode="thread"]{height:220px}
 .tpls-tog{all:unset;cursor:pointer;display:table;max-width:980px;margin:0 auto 8px;padding:3px 10px;border:1px solid var(--w-line);border-radius:99px;font-size:12.5px;color:var(--w-quiet)}
 .tpls-tog:hover,.tpls-tog:focus-visible{color:var(--w-ink);border-color:var(--w-quiet)}
-#tpls .tl{display:none}#tpls.tpls-off{display:none!important}
+#tpls .tl{display:none}
+/* Recommended workflows under Recent (2026-12-04, operator) */
+.recs{display:flex;gap:8px;max-width:980px;margin:0 auto 10px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}
+.recs.tpls-off{display:none!important}
+.recs .rec{all:unset;box-sizing:border-box;cursor:pointer;flex:0 0 200px;scroll-snap-align:start;display:grid;gap:4px;align-content:start;padding:10px 12px;border:1px solid var(--w-line);border-radius:10px;background:var(--w-field,var(--w-panel))}
+.recs .rec:hover{border-color:var(--w-quiet)}.recs .rec:focus-visible{outline:1.5px solid var(--w-acc,#9dbbff);outline-offset:1px}
+.recs .rec b{font-weight:500;font-size:13.5px;color:var(--w-ink)}.recs .rec span{font-size:12px;color:var(--w-quiet);line-height:1.35}
+.recs .rec em{font:500 10.5px ui-monospace,Menlo,monospace;font-style:normal;color:var(--w-dim);margin-top:2px}#tpls.tpls-off{display:none!important}
 
 /* the split chat keeps the window theme, so it reads apart from the terminal beside it (operator 2026-12-04) */
 .term.split .tchat{background:var(--w-panel)!important;border-left:1px solid var(--w-line)!important}
@@ -1116,6 +1123,34 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
     var req=function(){if(!q){q=true;requestAnimationFrame(draw)}};
     new MutationObserver(req).observe(cht,{childList:true,subtree:true,characterData:true});addEventListener("resize",function(){if(dst.dataset.mode==="thread")req()});
     if(src)new MutationObserver(function(){if(dst.dataset.mode!=="thread")req()}).observe(src,{childList:true,subtree:true});draw()}
+  // Recommended: workflow chains as cards, under Recent. Each shows its steps and the engine it runs best on; the ones that
+  // fit the loaded model come first. A click runs it as an instruction (it lands in the chat and on the line above).
+  var tp0=document.getElementById("tpls");
+  if(tp0){var REC=[
+      ["Release gate","Data check → eval → gate → signed receipt","any model","Run a release gate: check the data, run the eval, apply the gate, and sign a receipt for the verdict."],
+      ["Leakage sweep","Scan training notes → match test set → report","local","Scan the training notes for test questions, match them against the test set, and report what leaked."],
+      ["Privacy review","Map the flow → find personal data → findings","local","Map this data flow, find any personal data it touches, and list the findings with where each one was seen."],
+      ["Drift recheck","Baseline → live sample → compare → ABSTAIN if unclear","frontier","Recheck drift: compare last week's live sample with the baseline and answer PASS, FAIL or ABSTAIN with the gap."],
+      ["Agent red team","Roles → injection probes → tool limits → verdicts","frontier","Red-team the agent: write roles and abuse cases, probe for prompt injection and tool misuse, and give a verdict per check."],
+      ["GPU cost read","Usage → cost per run → budget check","your machines","Read GPU usage for this week, work out the cost per run, and check it against the budget."],
+      ["Meeting → actions","Notes → decisions → owners and dates","local","Turn these meeting notes into decisions, each with an owner and a date."],
+      ["Code review","Diff → risky changes → missing tests","frontier","Review this diff: list the risky changes and the tests that are missing."],
+      ["Incident summary","Timeline → cause → fixes, blameless","local","Write a short, blameless incident summary: timeline, cause, and the fixes with owners."],
+      ["Recheck all","Every saved check → new receipts → what changed","any model","Rerun every saved check against the current version, sign new receipts, and list what changed since last time."]];
+    var row=document.createElement("div");row.className="recs";row.id="recs";row.setAttribute("role","group");row.setAttribute("aria-label","Recommended workflows");
+    var tg2=document.createElement("button");tg2.type="button";tg2.className="tpls-tog";tg2.setAttribute("aria-controls","recs");
+    tp0.parentNode.insertBefore(row,tp0.nextSibling);tp0.parentNode.insertBefore(tg2,row);
+    var fit=function(){var m=((document.getElementById("tModel")||{}).textContent||"").toLowerCase();return /demo|no model/.test(m)||!m?"":(/gpt|claude|gemini|grok|frontier/.test(m)?"frontier":"local")};
+    function draw(){row.textContent="";var f=fit();REC.slice().sort(function(a,b){return (b[2]===f)-(a[2]===f)}).forEach(function(r){
+      var b=document.createElement("button");b.type="button";b.className="rec";var h=document.createElement("b");h.textContent=r[0];
+      var c=document.createElement("span");c.textContent=r[1];var e=document.createElement("em");e.textContent=(f&&r[2]===f?"fits this model · ":"")+"best on "+r[2];
+      b.append(h,c,e);b.addEventListener("click",function(){var a=document.getElementById("ask"),sb=document.getElementById("sendBtn");if(!a||!sb)return;
+        a.value=r[3];a.dispatchEvent(new Event("input",{bubbles:true}));sb.click();
+        var t=document.querySelector(".term");if(t&&!t.classList.contains("split")){var x=document.getElementById("tSplit");if(x)x.click()}});
+      row.appendChild(b)})}
+    draw();var mn=document.getElementById("tModel");if(mn)new MutationObserver(draw).observe(mn,{childList:true,characterData:true,subtree:true});
+    var setR=function(open){row.classList.toggle("tpls-off",!open);tg2.setAttribute("aria-expanded",open?"true":"false");tg2.textContent=open?"Recommended ▾":"Recommended ▸";try{localStorage.setItem("iolin-recs-open",open?"1":"0")}catch(e){}};
+    var sr=null;try{sr=localStorage.getItem("iolin-recs-open")}catch(e){}setR(sr!=="0");tg2.addEventListener("click",function(){setR(row.classList.contains("tpls-off"))})}
   // Recent threads: collapsed behind one toggle, so the row doesn't add to the noise (remembered per browser)
   var tp=document.getElementById("tpls");
   if(tp){var tg=document.createElement("button");tg.type="button";tg.className="tpls-tog";tg.setAttribute("aria-controls","tpls");tp.parentNode.insertBefore(tg,tp);
