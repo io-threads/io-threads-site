@@ -3,7 +3,8 @@
    (dark scheme, no data-site); Twilight is the night-blue ocean. Light's colours are inline in every page (painted before this file loads); only the dock styling lives here. */
 (function(){
   var KEY="iot-site-theme", NAMES=[["light","Light"],["dawn","Dawn"],["twilight","Twilight"],["dusk","Dusk"]], root=document.documentElement;
-  function get(){try{var t=localStorage.getItem(KEY);return t==="dawn"||t==="twilight"||t==="dusk"?t:"light"}catch(x){return "light"}}
+  var PAGE=root.getAttribute("data-page-theme")||"light";   // a page may open in its own theme until the visitor picks one
+  function get(){try{var t=localStorage.getItem(KEY);return t==="dawn"||t==="twilight"||t==="dusk"||t==="light"?t:PAGE}catch(x){return PAGE}}
   var CSS=''
     // the same control iolin has at its top right: a sunrise icon that opens the choices (icon + popover, no bar)
     +'.envtog.site{position:relative;display:inline-flex;align-items:center;margin-right:6px}'
@@ -34,7 +35,7 @@
     btn.innerHTML='<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 13h16" stroke-linecap="round"/><circle cx="10" cy="13" r="4"/><path d="M10 4.5V6M4.6 7.6l1 1M15.4 7.6l-1 1" stroke-linecap="round"/></svg>';
     var box=document.createElement("span");box.className="eopts";box.setAttribute("role","group");box.setAttribute("aria-label","Site theme");
     NAMES.forEach(function(n){var b=document.createElement("button");b.type="button";b.setAttribute("data-t",n[0]);b.textContent=n[1];
-      b.addEventListener("click",function(){try{if(n[0]==="light")localStorage.removeItem(KEY);else localStorage.setItem(KEY,n[0])}catch(x){}apply(n[0]);close()});box.appendChild(b)});
+      b.addEventListener("click",function(){try{localStorage.setItem(KEY,n[0])}catch(x){}apply(n[0]);close()});box.appendChild(b)});
     function close(){tog.classList.remove("open");btn.setAttribute("aria-expanded","false")}
     btn.addEventListener("click",function(e){e.stopPropagation();var o=tog.classList.toggle("open");btn.setAttribute("aria-expanded",String(o))});
     document.addEventListener("click",function(e){if(!tog.contains(e.target))close()});
@@ -47,3 +48,6 @@
   window.addEventListener("storage",function(e){if(e.key===KEY)apply(get())});   // other open tabs follow
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build);else build();
 })();
+/* 2026-12-04: the site worker (sw.js) caches stamped files, fonts and images for fast repeat visits; pages stay network first.
+   iolin registers its own worker for /iolin/. */
+if("serviceWorker" in navigator&&location.protocol==="https:"&&!/^\/iolin\//.test(location.pathname))addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});
