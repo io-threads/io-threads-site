@@ -1648,7 +1648,8 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
   // Instruct order (2026-12-04, operator): the roadmap tree on top, then Context, Recent and Recommended, and the Threads
   // bar with its views last, so they sit right above the chat at the bottom of the window. Runs after the rows are built.
   setTimeout(function(){var P=document.getElementById("p-instruct");if(!P)return;
-    var pick=function(q){return P.querySelector(q)},order=[pick("#ithread"),pick(".fbar"),pick("#fdr"),pick(".tuner"),pick(".ctxbar"),pick('.tpls-tog[aria-controls="tpls"]'),pick("#tpls"),pick('.tpls-tog[aria-controls="recs"]'),pick("#recs")];   // per-thread tools right under the Threads views
+    var pick=function(q){return P.querySelector(q)},order=[pick(".fbar"),pick("#fdr"),pick("#ithread"),pick(".tuner"),   // roadmap under the Threads views, above the tuner (operator)
+      pick(".ctxbar"),pick('.tpls-tog[aria-controls="tpls"]'),pick("#tpls"),pick('.tpls-tog[aria-controls="recs"]'),pick("#recs")];   // per-thread tools right under the Threads views
     var first=P.firstElementChild;order.filter(Boolean).forEach(function(el){P.insertBefore(el,null)});
     [].forEach.call(P.querySelectorAll(":scope>#chat,:scope>.compose"),function(el){P.appendChild(el)})},20);
   // Recent threads: collapsed behind one toggle, so the row doesn't add to the noise (remembered per browser)
