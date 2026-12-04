@@ -1508,7 +1508,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
     // stage legend
     cx.textAlign="left";ZN.forEach(function(n,i){var x=W*.06,y=H*.2+i*16;cx.fillStyle="rgba("+Z[i].join(",")+",.95)";cx.beginPath();cx.moveTo(x,y-5);cx.lineTo(x+5,y+3);cx.lineTo(x-5,y+3);cx.closePath();cx.fill();cx.fillStyle="rgba(232,238,248,.7)";cx.fillText(n,x+10,y+3)});
     if(vis){if(document.hidden)paused=true;else setTimeout(function(){requestAnimationFrame(frame)},still?66:33)}}
-  size();addEventListener("resize",size);
+  size();addEventListener("resize",size);if(window.ResizeObserver)new ResizeObserver(function(){size()}).observe(fig);   // Safari text size, zoom and late layout change the box without a resize event (2026-12-04)
   if("IntersectionObserver" in window)new IntersectionObserver(function(e){var v=e[0].isIntersecting;if(v&&!vis){vis=true;requestAnimationFrame(frame)}vis=v}).observe(fig);
   requestAnimationFrame(frame);
   document.addEventListener("visibilitychange",function(){if(paused&&!document.hidden){paused=false;requestAnimationFrame(frame)}});   // 30 fps, paused while hidden
