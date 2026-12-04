@@ -478,6 +478,14 @@ html[data-site="light"] .phead .plede{color:#17181C}
 .site>h1 b,.site>h1 strong,.app-sec>h2 b,.app-sec>h2 strong{font-weight:500}
 </style>
 <style id="ide-first">.phead{margin-top:var(--sp6,32px)}</style><style id="term-split">/* Terminal | chat split (2026-11-28): the demo agent's chat beside the terminal; one thread with Instruct. */.term.split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.term .ttabs{grid-column:1/-1}.term>.tbody{grid-column:1}.term .tchat{display:none}.term.split .tchat{display:grid;grid-column:2;grid-row:2;grid-template-rows:auto 1fr auto;min-height:0;border-left:1px solid #23262f;background:#0d0e12}.tchat .tc-h{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #23262f;font:12px/1.2 var(--mono);color:#8a90a0}.tchat .tc-h b{color:#dfe2e8;font-weight:600}.tchat .tc-h .dot{width:7px;height:7px;border-radius:50%;background:#34d399}.tchat .tc-log{overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font:13px/1.5 var(--sans,system-ui);color:#cfd3dc}.tchat .tc-log>*{max-width:100%;margin:0}.tchat .tc-log .tc-empty{color:#6f7686;font:12px/1.5 var(--mono)}.tchat .tc-in{display:flex;gap:6px;padding:8px;border-top:1px solid #23262f}.tchat .tc-in input{flex:1;min-width:0;background:#15171d;border:1px solid #2a2e38;border-radius:6px;color:#e8eaf0;padding:7px 9px;font:13px var(--mono)}.term .ttab.tsplit{margin-left:6px;border:1px solid #2a2e38}.term .ttab.tsplit:not(.on){opacity:.7}.tchat .bub{max-width:92%;padding:8px 10px;border-radius:10px;font:13px/1.5 var(--sans,system-ui);color:#e8eaf0!important}.tchat .bub.u{align-self:flex-end;background:#2b2f3a!important;border:0}.tchat .bub.a{align-self:flex-start;background:#181b22!important;border:1px solid #2a2e38!important}.tchat .bub *{color:inherit}.tchat .bub small{color:#8a90a0!important}@media (max-width:900px){.term.split{grid-template-columns:minmax(0,1fr)}.term.split .tchat{display:none}.term .ttab.tsplit{display:none}}</style><style id="term-toggles">
+/* chat: Send is a green send icon, Stop a square icon next to it (2026-12-04, operator) */
+.tchat .tc-in .tc-send,.tchat .tc-in .tc-stop{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%}
+.tchat .tc-in .tc-send{background:#22a861;color:#fff}.tchat .tc-in .tc-send:hover{background:#1e9656}
+.tchat .tc-in .tc-stop{border:1px solid var(--w-line);color:var(--w-ink)}.tchat .tc-in .tc-stop:not(:disabled):hover{border-color:#e5484d;color:#e5484d}
+.tchat .tc-in .tc-stop:disabled{opacity:.35;cursor:default}
+.tchat .tc-in .tc-send:focus-visible,.tchat .tc-in .tc-stop:focus-visible{outline:2px solid #9DBBFF;outline-offset:2px}
+.tchat .tc-in{align-items:center}
+
 #scene .swall{fill:var(--w-bg,#0f1115);stroke:none;transition:fill .25s,stroke .25s}
 #scene .srim{stroke:transparent;stroke-width:1.4;transition:stroke .25s}
 #scene:has(g[data-box="sess"]:hover) .swall{fill:color-mix(in srgb,#a78bfa 16%,var(--w-bg,#0f1115));stroke:#a78bfa;stroke-opacity:.6;stroke-width:1}
@@ -717,7 +725,7 @@ html[data-site="light"] .phead .plede{color:#17181C}
             <div class="ttabs"><button class="ttab on" data-t="term">Terminal</button><button class="ttab" data-t="out">Output</button><span style="flex:1"></span><button class="ttab tshow on" id="tShow" type="button" aria-pressed="true" title="Show or hide the terminal">▣ Terminal</button><button class="ttab tsplit on" id="tSplit" type="button" aria-pressed="true" title="Show or hide the chat">▣ Chat</button><span class="thelp" style="color:var(--w-dim);font-size:12px;margin-left:8px">type <span class="u-hl">help</span></span></div>
             <div class="tbody" id="termPane"><div id="tlog"></div><div class="prompt"><span class="u-pj" id="pUser">you</span><span style="color:var(--w-dim)">$</span><input id="cmd" autocomplete="off" spellcheck="false" aria-label="terminal"></div></div>
             <div class="tbody" id="outPane"></div>
-            <aside class="tchat" id="tchat" aria-label="Chat with the demo agent"><div class="tc-h"><span class="dot"></span><b id="tcName">iolin</b><span id="tcMode">demo agent</span></div><div class="tc-log" id="tcLog" aria-live="polite"></div><form class="tc-in" id="tcForm"><input id="tcAsk" autocomplete="off" placeholder="Ask the agent… (same thread as Instruct)" aria-label="Ask the agent"><button class="wbtn pri" type="submit">Send</button></form></aside>
+            <aside class="tchat" id="tchat" aria-label="Chat with the demo agent"><div class="tc-h"><span class="dot"></span><b id="tcName">iolin</b><span id="tcMode">demo agent</span></div><div class="tc-log" id="tcLog" aria-live="polite"></div><form class="tc-in" id="tcForm"><input id="tcAsk" autocomplete="off" placeholder="Ask the agent… (same thread as Instruct)" aria-label="Ask the agent"><button class="tc-send" type="submit" aria-label="Send" title="Send"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 10l14-7-5 14-2.5-5.5L3 10z" fill="currentColor"/></svg></button><button class="tc-stop" id="tcStop" type="button" aria-label="Stop" title="Stop" disabled><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><rect x="4" y="4" width="12" height="12" rx="2.5" fill="currentColor"/></svg></button></form></aside>
           </div>
         </section>
       </div>
@@ -1111,25 +1119,28 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
 .bub{color:var(--w-ink)}
 .bub.u{background:color-mix(in srgb,var(--blue,#4f7cff) 22%,var(--w-raise));border:1px solid color-mix(in srgb,var(--blue,#4f7cff) 35%,var(--w-line))}
 .bub.a{background:var(--w-bg,#0f1115)}
-#ithread{position:relative;display:grid;grid-template-columns:190px minmax(0,1fr) 210px;gap:14px;align-items:center;height:auto!important;max-width:980px;margin:0 auto 14px;padding:22px 16px;border-radius:14px;overflow:hidden;
-  background:radial-gradient(120% 90% at 30% 10%,#1d3a66 0%,#13274a 45%,#0c1628 100%);color:#E8ECF3}
+#ithread{--tk-bg:radial-gradient(120% 90% at 30% 10%,#1d3a66 0%,#13274a 45%,#0c1628 100%);--tk-panel:#141A26;--tk-edge:#232B3B;--tk-ink:#F2F4F7;--tk-muted:rgba(232,238,248,.55);--tk-line:#F2F4F7;--tk-glow:#8FB0FF;--tk-node:#0E131D;--tk-pass:#7FC8A0;--tk-fail:#E58474;--tk-abst:#E6BC5C;--tk-bar:#2A3242;
+  position:relative;display:grid;grid-template-columns:170px minmax(0,1fr) 190px;gap:14px;align-items:center;height:auto!important;max-width:980px;margin:0 auto 14px;padding:20px 16px;border-radius:14px;overflow:hidden;background:var(--tk-bg);color:var(--tk-ink)}
+.win[data-env="light"] #ithread{--tk-bg:linear-gradient(160deg,#F4F7FD,#E6ECF8);--tk-panel:#FFFFFF;--tk-edge:#D8DAE0;--tk-ink:#17181C;--tk-muted:#5B606B;--tk-line:#2b2f3a;--tk-glow:#3B78F0;--tk-node:#FFFFFF;--tk-pass:#1f7a52;--tk-fail:#b3261e;--tk-abst:#9a5b0a;--tk-bar:#E9EAEE}
+.win[data-env="dawn"] #ithread{--tk-bg:linear-gradient(160deg,#EADCC2,#DCC8A6);--tk-panel:#F3E8D3;--tk-edge:#BFA983;--tk-ink:#2B2118;--tk-muted:#5A4835;--tk-line:#2B2118;--tk-glow:#8A4A26;--tk-node:#F3E8D3;--tk-pass:#1f7a52;--tk-fail:#9b2c22;--tk-abst:#8a5208;--tk-bar:#D9C7A7}
+.win[data-env="dusk"] #ithread{--tk-bg:radial-gradient(120% 90% at 30% 10%,#4a2428 0%,#341A1C 50%,#24100f 100%);--tk-panel:#2A1416;--tk-edge:#4C2C2D;--tk-ink:#F4E9E3;--tk-muted:#CDB0A6;--tk-line:#F4E9E3;--tk-glow:#E07A52;--tk-node:#2A1416;--tk-bar:#4C2C2D}
 #ithread[hidden]{display:none}
 #ithread .tk-line svg{display:block;width:100%;height:auto}
-#ithread .tk-main{stroke:#F2F4F7;stroke-width:4;stroke-linecap:round}#ithread .tk-glow{stroke:#8FB0FF;stroke-width:1.5;stroke-opacity:.9}
-#ithread .tk-arrow{fill:#8FB0FF}#ithread .tk-br{fill:none;stroke:#F2F4F7;stroke-width:2;stroke-linecap:round}
-#ithread .tk-n{fill:#0E131D;stroke-width:2.6}
-#ithread .tk-v{font:500 10px ui-monospace,Menlo,monospace;fill:rgba(232,238,248,.55)}
-#ithread .tk-l{font:600 12.5px -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;fill:#F2F4F7}
-#ithread .tk-s{font:400 10.5px -apple-system,system-ui,sans-serif;fill:rgba(232,238,248,.55)}
-#ithread .tk-base{font:400 10px ui-monospace,Menlo,monospace;fill:rgba(232,238,248,.45)}#ithread .tk-end{font:600 11px ui-monospace,Menlo,monospace;fill:#F2EEE6}
-#ithread .tk-run,#ithread .tk-use{background:#141A26;box-shadow:0 0 0 1px #232B3B;border-radius:12px;padding:14px 16px;display:grid;gap:6px}
-#ithread .tk-h{margin:0;font:500 .8rem/1 -apple-system,system-ui,sans-serif;color:#A1A9B6}
-#ithread .tk-big{margin:2px 0 4px;font:300 1.6rem/1 -apple-system,system-ui,sans-serif;letter-spacing:-.02em;color:#F2F4F7}
-#ithread .tk-r{margin:0;display:flex;justify-content:space-between;font:300 .86rem/1.3 -apple-system,system-ui,sans-serif;color:#C5CBD5}#ithread .tk-r b{font-weight:400;color:#F2F4F7}
-#ithread .tk-u p{margin:0 0 5px;display:flex;justify-content:space-between;font:400 .84rem/1 -apple-system,system-ui,sans-serif;color:#F2F4F7}#ithread .tk-u span{color:#C5CBD5}
-#ithread .tk-u i{display:block;height:5px;border-radius:3px;background:#2A3242;overflow:hidden;margin-bottom:8px}#ithread .tk-u s{display:block;height:100%;border-radius:3px;text-decoration:none}
-#ithread .tk-u s.q{background:linear-gradient(90deg,#F0B23A,#FF7EB6)}#ithread .tk-u s.h{background:linear-gradient(90deg,#9DBBFF,#E8ECF3)}#ithread .tk-u s.d{background:linear-gradient(90deg,#72E3CB,#7FC8A0)}
-#ithread .tk-f{margin:0;font:300 .78rem/1.3 -apple-system,system-ui,sans-serif;color:#8E96A4}
+#ithread .tk-main{fill:none;stroke:var(--tk-line);stroke-width:3;stroke-linecap:round}#ithread .tk-glow{stroke:var(--tk-glow);stroke-width:1.2;stroke-opacity:.9}
+#ithread .tk-arrow{fill:var(--tk-glow)}#ithread .tk-n{fill:var(--tk-node);stroke-width:2.6}
+#ithread .tk-node{cursor:pointer;outline:none}#ithread .tk-node:hover .tk-n,#ithread .tk-node:focus-visible .tk-n{stroke-width:4}
+#ithread .tk-lane{font:600 10px ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;fill:var(--tk-muted)}
+#ithread .tk-l{font:600 11.5px -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;fill:var(--tk-ink)}
+#ithread .tk-s{font:400 10px -apple-system,system-ui,sans-serif;fill:var(--tk-muted)}
+#ithread .tk-link{fill:none;stroke:var(--tk-glow);stroke-width:1.3;stroke-dasharray:3 4;stroke-opacity:.8}
+#ithread .tk-run,#ithread .tk-use{background:var(--tk-panel);box-shadow:0 0 0 1px var(--tk-edge);border-radius:12px;padding:14px 16px;display:grid;gap:6px}
+#ithread .tk-h{margin:0;font:500 .8rem/1 -apple-system,system-ui,sans-serif;color:var(--tk-muted)}
+#ithread .tk-big{margin:2px 0 4px;font:300 1.6rem/1 -apple-system,system-ui,sans-serif;letter-spacing:-.02em;color:var(--tk-ink)}
+#ithread .tk-r{margin:0;display:flex;justify-content:space-between;gap:8px;font:300 .84rem/1.3 -apple-system,system-ui,sans-serif;color:var(--tk-muted)}#ithread .tk-r b{font-weight:500;color:var(--tk-ink)}
+#ithread .tk-u p{margin:0 0 5px;display:flex;justify-content:space-between;font:400 .84rem/1 -apple-system,system-ui,sans-serif;color:var(--tk-ink)}#ithread .tk-u span{color:var(--tk-muted)}
+#ithread .tk-u i{display:block;height:5px;border-radius:3px;background:var(--tk-bar);overflow:hidden;margin-bottom:8px}#ithread .tk-u s{display:block;height:100%;border-radius:3px;text-decoration:none}
+#ithread .tk-u s.q{background:linear-gradient(90deg,#F0B23A,#FF7EB6)}#ithread .tk-u s.h{background:linear-gradient(90deg,var(--tk-glow),var(--tk-line))}#ithread .tk-u s.d{background:linear-gradient(90deg,#72E3CB,#7FC8A0)}
+#ithread .tk-f{margin:0;font:300 .78rem/1.3 -apple-system,system-ui,sans-serif;color:var(--tk-muted)}
 @media (max-width:760px){#ithread{grid-template-columns:minmax(0,1fr)}#ithread .tk-line{order:-1}}
 /* Send and Stop in each theme's accent (2026-12-04, operator) */
 .win{--acc-btn:#5b3fb0;--acc-ink:#fff}
@@ -1168,39 +1179,56 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
 .tchat .bub small{color:var(--w-dim)!important}
 </style>
 <script id="iolin-chat-side-js">document.addEventListener("DOMContentLoaded",function(){
-  // The task image under Threads (2026-12-04, operator): the Instant deploy look (This run · the branch line · Usage, on the
-  // sea), driven by this thread: one ringed node per instruction (v1.n, its first words, the result its reply gave).
-  // An empty thread shows the example run. Redrawn only when the chat changes, at the box's real width.
+  // The task roadmap under Threads (2026-12-04, operator): one trunk, a stem per section of the workspace (this thread's
+  // instructions, Tasks, Models · releases, Workspace), read live from the sidebar; dashed links tie an instruction to the
+  // section it touches. Click a node to open it in its section. Colours follow the window theme. Redrawn on change only.
   var dst=document.getElementById("ithread"),cht=document.getElementById("chat");
-  if(dst&&cht){var q=false,COL={PASS:"#7FC8A0",FAIL:"#E58474",ABSTAIN:"#E6BC5C",running:"#9DBBFF",answered:"#B8C2D6"},
-      RING=["#9DBBFF","#72E3CB","#F0B23A","#FFA6C9","#C9A8FF","#7FC8A0","#E8ECF3"],
+  if(dst&&cht){var q=false,VC={PASS:"var(--tk-pass)",FAIL:"var(--tk-fail)",ABSTAIN:"var(--tk-abst)",running:"var(--tk-glow)",answered:"var(--tk-muted)"},REFS=[],
       DEMO=[["leakage scan","frontier"],["holdout run","frontier"],["error bars","frontier"],["baseline diff","frontier"],["contamination","local models"],["calibration","local models"],["report draft","your machines"]];
     var esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
-    var short=function(t){var w=t.replace(/\s+/g," ").trim().split(" ");return w.slice(0,3).join(" ")+(w.length>3?"…":"")};
-    function tasks(){var out=[],cur=null;[].forEach.call(cht.querySelectorAll(".bub"),function(b){
-      if(b.classList.contains("u")){cur={t:b.textContent,v:"running",r:0};out.push(cur)}
+    var short=function(t,k){var w=String(t).replace(/\s+/g," ").trim().split(" ");return w.slice(0,k||3).join(" ")+(w.length>(k||3)?"…":"")};
+    var txt=function(e){return e?e.textContent.trim():""};
+    function thread(){var out=[],cur=null;[].forEach.call(cht.querySelectorAll(".bub"),function(b){
+      if(b.classList.contains("u")){cur={t:b.textContent,s:"running",r:0};out.push(cur)}
       else if(b.classList.contains("a")&&cur){var m=b.textContent.match(/\b(PASS|FAIL|ABSTAIN)\b/g)||[];
-        cur.v=m.length?(m.indexOf("FAIL")>=0?"FAIL":m.indexOf("ABSTAIN")>=0?"ABSTAIN":"PASS"):(b.classList.contains("typing")?"running":"answered");
-        cur.r=/receipt|signed/i.test(b.textContent)?1:0}});return out.slice(-8)}
-    function draw(){q=false;var T=tasks(),demo=!T.length,eng=((document.getElementById("tModel")||{}).textContent||"this device").trim()||"this device";
-      if(demo)T=DEMO.map(function(d){return {t:d[0],v:d[1],r:1,demo:1}});
-      var n=T.length,done=T.filter(function(t){return t.v!=="running"}).length,rec=T.filter(function(t){return t.r}).length,cnt={};
-      T.forEach(function(t){var k=demo?t.v:t.v;cnt[k]=(cnt[k]||0)+1});
-      var W=Math.max(300,Math.round((dst.clientWidth||900)-(dst.clientWidth>760?420:0))),H=230,y0=112,x0=10,x1=W-26,step=(x1-x0-24)/n;
-      var o='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet"><line x1="'+x0+'" y1="'+y0+'" x2="'+x1+'" y2="'+y0+'" class="tk-main"/><line x1="'+x0+'" y1="'+y0+'" x2="'+x1+'" y2="'+y0+'" class="tk-glow"/><path d="M'+x1+' '+(y0-7)+'L'+(x1+13)+' '+y0+'L'+x1+' '+(y0+7)+'Z" class="tk-arrow"/>';
-      T.forEach(function(t,i){var x=x0+24+step*i+step/2,up=i%2===0,ny=up?y0-62:y0+62,c=demo?RING[i%RING.length]:(COL[t.v]||COL.answered),ty=up?ny-40:ny+24;
-        o+='<path d="M'+(x-30)+' '+y0+'C'+(x-6)+' '+y0+' '+x+' '+(y0+(up?-18:18))+' '+x+' '+(ny+(up?8:-8))+'" class="tk-br"/><circle cx="'+x+'" cy="'+ny+'" r="7" class="tk-n" stroke="'+c+'"/>'
-          +'<text x="'+x+'" y="'+ty+'" class="tk-v" text-anchor="middle">v1.'+(i+1)+'</text><text x="'+x+'" y="'+(ty+15)+'" class="tk-l" text-anchor="middle">'+esc(demo?t.t:short(t.t))+'</text>'
-          +'<text x="'+x+'" y="'+(ty+29)+'" class="tk-s" text-anchor="middle"'+(demo?'':' fill="'+c+'"')+'>'+esc(demo?t.v:t.v)+'</text>'});
-      o+='<text x="'+x0+'" y="'+(y0+22)+'" class="tk-base">main · '+(demo?"eval":"this thread")+'</text><text x="'+(x1+12)+'" y="'+(y0+44)+'" class="tk-end" text-anchor="end">v1.'+n+' · '+(done===n?"merged":"running")+'</text></svg>';
-      var rows=demo?[["frontier",4],["local models",2],["your machines",1]]:Object.keys(cnt).map(function(k){return [k,cnt[k]]});
+        cur.s=m.length?(m.indexOf("FAIL")>=0?"FAIL":m.indexOf("ABSTAIN")>=0?"ABSTAIN":"PASS"):(b.classList.contains("typing")?"running":"answered");cur.r=/receipt|signed/i.test(b.textContent)?1:0}});
+      return out.slice(-7)}
+    function lanes(){var T=thread(),demo=!T.length,L=[];
+      L.push({k:"thread",n:demo?"Example run":"This thread",items:demo?DEMO.map(function(d){return {l:d[0],s:d[1]}}):T.map(function(t){return {l:short(t.t),s:t.s,full:t.t,r:t.r}})});
+      L.push({k:"tasks",n:"Tasks",items:[].slice.call(document.querySelectorAll("#tasks>div")).slice(0,7).map(function(r){var c=r.children;return {l:txt(c[1]).replace(/^→\s*/,""),s:txt(c[2]),el:r}})});
+      L.push({k:"models",n:"Models · releases",items:[].slice.call(document.querySelectorAll("#vers>div")).slice(0,7).reverse().map(function(r){var c=r.children;return {l:txt(c[0])+" · "+short(txt(c[1]).replace(/^you asked\s*/i,""),2),s:txt(c[2]),el:r}})});
+      L.push({k:"ws",n:"Workspace",items:[].slice.call(document.querySelectorAll("#tree>.d1")).slice(0,7).map(function(r){var t=txt(r).replace(/^[▸▾]\s*/,"");return {l:t,s:/\/$/.test(t)?"folder":"file",el:r}})});
+      return {L:L.filter(function(l){return l.items.length}),demo:demo,T:T}}
+    function draw(){q=false;var D=lanes(),L=D.L,demo=D.demo,n=L[0].items.length;REFS=[];
+      var W=Math.max(320,Math.round((dst.clientWidth||900)-(dst.clientWidth>760?380:0))),LH=74,top=30,H=top+L.length*LH+4,xT=14,x0=28,x1=W-22,pos={};
+      var o='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet"><line x1="'+xT+'" y1="'+(top+LH/2-12)+'" x2="'+xT+'" y2="'+(top+(L.length-1)*LH+LH/2)+'" class="tk-main"/>';
+      L.forEach(function(ln,li){var y=top+li*LH+LH/2,m=ln.items.length,step=(x1-x0-18)/Math.max(m,1);
+        o+='<path d="M'+xT+' '+(y-12)+'Q'+xT+' '+y+' '+(xT+12)+' '+y+'L'+x1+' '+y+'" class="tk-main"/><line x1="'+(xT+12)+'" y1="'+y+'" x2="'+x1+'" y2="'+y+'" class="tk-glow"/><path d="M'+x1+' '+(y-6)+'L'+(x1+11)+' '+y+'L'+x1+' '+(y+6)+'Z" class="tk-arrow"/>'
+          +'<text x="'+(xT+16)+'" y="'+(y-26)+'" class="tk-lane">'+esc(ln.n)+'</text>';
+        ln.items.forEach(function(it,ii){var x=x0+step*ii+step/2,c=ln.k==="thread"?(demo?"var(--tk-glow)":(VC[it.s]||VC.answered)):(/PASS|live|saved|ready/i.test(it.s)?"var(--tk-pass)":/FAIL/.test(it.s)?"var(--tk-fail)":/ABSTAIN/.test(it.s)?"var(--tk-abst)":"var(--tk-muted)"),id=REFS.length;
+          REFS.push(it);pos[ln.k+":"+ii]=[x,y];
+          o+='<g class="tk-node" data-i="'+id+'" tabindex="0" role="button" aria-label="'+esc(ln.n+": "+it.l+" · "+it.s)+'"><title>'+esc(it.full||it.l)+" · "+esc(it.s)+'</title><circle cx="'+x+'" cy="'+y+'" r="6.5" class="tk-n" style="stroke:'+c+'"/>'
+            +(function(){var up=ii%2===0,mc=Math.max(5,Math.floor(step*2/6.6)),t=String(it.l);t=t.length>mc?t.slice(0,mc-1)+"…":t;   // alternate above/below so neighbours never collide
+              return '<text x="'+x+'" y="'+(up?y-12:y+21)+'" class="tk-l" text-anchor="middle">'+esc(t)+'</text>'})()+'</g>'})});
+      // links: an instruction to the section it touches (release / check → Tasks, model → Models, notes / files → Workspace)
+      if(!demo)D.T.forEach(function(t,i){var a=pos["thread:"+i];if(!a)return;var tg=null,x=t.t.toLowerCase();
+        if(/release|gate|check|verify|recheck/.test(x))tg=pos["tasks:0"];else if(/model|laptop|engine|gpu/.test(x))tg=pos["models:"+((L.filter(function(l){return l.k==="models"})[0]||{items:[1]}).items.length-1)];else if(/note|file|setting|workspace|export|recap|summar/.test(x))tg=pos["ws:0"];
+        if(tg)o+='<path d="M'+a[0]+' '+(a[1]+7)+'C'+a[0]+' '+(a[1]+40)+' '+tg[0]+' '+(tg[1]-40)+' '+tg[0]+' '+(tg[1]-7)+'" class="tk-link"/>'});
+      o+='</svg>';
+      var done=D.T.filter(function(t){return t.s!=="running"}).length,rec=D.T.filter(function(t){return t.r}).length,nT=demo?7:D.T.length;
+      var rows=demo?[["frontier",4],["local models",2],["your machines",1]]:L.map(function(l){return [l.n,l.items.length]});
       var bar=function(lab,a,b,cls){var f=b?Math.min(1,a/b):0;return '<div class="tk-u"><p><b>'+lab+'</b><span>'+a+' / '+b+'</span></p><i><s class="'+cls+'" style="width:'+Math.round(f*100)+'%"></s></i></div>'};
-      dst.innerHTML='<div class="tk-run"><p class="tk-h">'+(demo?"Example run":"This thread")+'</p><p class="tk-big">'+n+' task'+(n>1?"s":"")+'</p>'
+      var eng=((document.getElementById("tModel")||{}).textContent||"this device").trim();
+      dst.innerHTML='<div class="tk-run"><p class="tk-h">'+(demo?"Example run":"This thread")+'</p><p class="tk-big">'+nT+' task'+(nT>1?"s":"")+'</p>'
         +rows.map(function(r){return '<p class="tk-r"><span>'+esc(r[0])+'</span><b>'+r[1]+'</b></p>'}).join("")+'</div><div class="tk-line">'+o+'</div>'
-        +'<div class="tk-use"><p class="tk-h">Usage</p>'+bar("Task queue",done,n,"q")+bar("Receipts",rec,n,"h")+bar("Engine",1,1,"d")+'<p class="tk-f">'+esc(demo?"example · pre-recorded":eng)+'</p></div>';
+        +'<div class="tk-use"><p class="tk-h">Usage</p>'+bar("Task queue",demo?7:done,nT,"q")+bar("Receipts",demo?7:rec,nT,"h")+bar("Sections",L.length,4,"d")+'<p class="tk-f">'+esc(demo?"example · pre-recorded":eng)+'</p></div>';
       dst.dataset.mode=demo?"demo":"thread";dst.hidden=false}
+    dst.addEventListener("click",function(e){var g=e.target.closest(".tk-node");if(!g)return;var it=REFS[+g.dataset.i];if(it&&it.el)it.el.click()});
+    dst.addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;var g=e.target.closest(".tk-node");if(!g)return;e.preventDefault();var it=REFS[+g.dataset.i];if(it&&it.el)it.el.click()});
     var req=function(){if(!q){q=true;requestAnimationFrame(draw)}};
-    new MutationObserver(req).observe(cht,{childList:true,subtree:true,characterData:true});addEventListener("resize",req);draw()}
+    new MutationObserver(req).observe(cht,{childList:true,subtree:true,characterData:true});
+    ["tasks","vers","tree"].forEach(function(id){var e=document.getElementById(id);if(e)new MutationObserver(req).observe(e,{childList:true,subtree:true,characterData:true})});
+    addEventListener("resize",req);draw()}
   // Recommended: workflow chains as cards, under Recent. Each shows its steps and the engine it runs best on; the ones that
   // fit the loaded model come first. A click runs it as an instruction (it lands in the chat and on the line above).
   var tp0=document.getElementById("tpls");
@@ -2974,6 +3002,8 @@ function sync(){log.textContent="";var kids=chat.children;if(!kids.length){var e
   var mt=(name&&name.textContent)||"";if(mode)mode.textContent=/demo/i.test(mt)||(demo&&demo.style.display!=="none")?"demo agent · pre-recorded replies":"agent";
   var nm=document.getElementById("tcName");if(nm&&name)nm.textContent=name.textContent&&name.textContent!=="no model"?name.textContent:"iolin"}
 new MutationObserver(sync).observe(chat,{childList:true,subtree:true,characterData:true});sync();
+var stopB=document.getElementById("tcStop"),stopG=document.getElementById("stopGen");   // Stop beside Send mirrors the app's Stop
+if(stopB&&stopG){var syncStop=function(){stopB.disabled=stopG.disabled};new MutationObserver(syncStop).observe(stopG,{attributes:true,attributeFilter:["disabled"]});syncStop();stopB.addEventListener("click",function(){stopG.click()})}
 form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||"").trim();if(!v||!ask||!send)return;ask.value=v;ask.dispatchEvent(new Event("input",{bubbles:true}));send.click();inp.value=""});
 });</script><style id="io-globe-css">
 /* The home page's globe under the live space floor (2026-12-02): the same drawing (globe, council ring, iostem call lines
