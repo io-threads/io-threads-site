@@ -498,6 +498,13 @@ html[data-site="light"] .phead .plede{color:#17181C}
 .site>h1 b,.site>h1 strong,.app-sec>h2 b,.app-sec>h2 strong{font-weight:500}
 </style>
 <style id="ide-first">.phead{margin-top:var(--sp6,32px)}</style><style id="term-split">/* Terminal | chat split (2026-11-28): the demo agent's chat beside the terminal; one thread with Instruct. */.term.split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.term .ttabs{grid-column:1/-1}.term>.tbody{grid-column:1}.term .tchat{display:none}.term.split .tchat{display:grid;grid-column:2;grid-row:2;grid-template-rows:auto 1fr auto;min-height:0;border-left:1px solid #23262f;background:#0d0e12}.tchat .tc-h{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #23262f;font:12px/1.2 var(--mono);color:#8a90a0}.tchat .tc-h b{color:#dfe2e8;font-weight:600}.tchat .tc-h .dot{width:7px;height:7px;border-radius:50%;background:#34d399}.tchat .tc-log{overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font:13px/1.5 var(--sans,system-ui);color:#cfd3dc}.tchat .tc-log>*{max-width:100%;margin:0}.tchat .tc-log .tc-empty{color:#6f7686;font:12px/1.5 var(--mono)}.tchat .tc-in{display:flex;gap:6px;padding:8px;border-top:1px solid #23262f}.tchat .tc-in input{flex:1;min-width:0;background:#15171d;border:1px solid #2a2e38;border-radius:6px;color:#e8eaf0;padding:7px 9px;font:13px var(--mono)}.term .ttab.tsplit{margin-left:6px;border:1px solid #2a2e38}.term .ttab.tsplit:not(.on){opacity:.7}.tchat .bub{max-width:92%;padding:8px 10px;border-radius:10px;font:13px/1.5 var(--sans,system-ui);color:#e8eaf0!important}.tchat .bub.u{align-self:flex-end;background:#2b2f3a!important;border:0}.tchat .bub.a{align-self:flex-start;background:#181b22!important;border:1px solid #2a2e38!important}.tchat .bub *{color:inherit}.tchat .bub small{color:#8a90a0!important}@media (max-width:900px){.term.split{grid-template-columns:minmax(0,1fr)}.term.split .tchat{display:none}.term .ttab.tsplit{display:none}}</style><style id="term-toggles">
+/* terminal | chat width bar (2026-12-04, operator) */
+.term.split:not(.no-term){grid-template-columns:minmax(0,1fr) var(--chat-w,minmax(0,.87fr))}
+.chat-grip{position:absolute;width:10px;z-index:8;cursor:ew-resize;touch-action:none;outline:none}
+.chat-grip::after{content:"";position:absolute;top:50%;left:3px;width:4px;height:44px;margin-top:-22px;border-radius:2px;background:var(--w-line);transition:background .15s}
+.chat-grip:hover::after,.chat-grip.on::after,.chat-grip:focus-visible::after{background:#9DBBFF}
+@media (max-width:900px){.chat-grip{display:none}}
+
 #p-instruct .tuner .tu-gen{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-top:8px;border-top:1px dashed var(--w-line)}
 #p-instruct .tuner .tu-sub{flex:1 1 100%;font:600 10.5px ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--w-dim)}
 #p-instruct .tuner .tu-num{width:64px;font:inherit;font-size:12.5px;color:var(--w-ink);background:var(--w-field,var(--w-bg));border:1px solid var(--w-line);border-radius:8px;padding:3px 6px}
@@ -1682,6 +1689,18 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
     var end=function(){if(!d)return;d=null;g.classList.remove("on");set(term.getBoundingClientRect().height,true)};g.addEventListener("pointerup",end);g.addEventListener("pointercancel",end);
     g.addEventListener("dblclick",function(){main.style.removeProperty("--term-h");try{localStorage.removeItem("iolin-term-h")}catch(e){}});
     g.addEventListener("keydown",function(e){var k=e.key==="ArrowUp"?40:e.key==="ArrowDown"?-40:0;if(!k)return;e.preventDefault();set(term.getBoundingClientRect().height+k,true)})})();
+  // Terminal | chat width (2026-12-04, operator): drag the bar between them sideways; double-click resets; ←/→ on the bar
+  (function(){var term=document.querySelector(".term");if(!term)return;
+    var g=document.createElement("div");g.className="chat-grip";g.setAttribute("role","separator");g.setAttribute("aria-orientation","vertical");g.setAttribute("aria-label","Resize the terminal and chat");g.tabIndex=0;g.title="Drag to resize · double-click to reset";term.appendChild(g);
+    function place(){var c=term.querySelector(".tchat");if(!c||!term.classList.contains("split")||term.classList.contains("no-term")||!c.offsetWidth){g.hidden=true;return}g.hidden=false;var tr=term.getBoundingClientRect(),cr=c.getBoundingClientRect();g.style.left=(cr.left-tr.left-5)+"px";g.style.top=(cr.top-tr.top)+"px";g.style.height=cr.height+"px"}
+    var set=function(px,keep){var w=term.getBoundingClientRect().width;px=Math.round(Math.min(w-220,Math.max(220,px)));term.style.setProperty("--chat-w",px+"px");if(keep)try{localStorage.setItem("iolin-chat-w",String(px))}catch(e){}requestAnimationFrame(place)};
+    var sv=0;try{sv=+localStorage.getItem("iolin-chat-w")||0}catch(e){}if(sv)set(sv,false);
+    var d=null;g.addEventListener("pointerdown",function(e){d={x:e.clientX,w:term.querySelector(".tchat").getBoundingClientRect().width,id:e.pointerId};g.setPointerCapture(e.pointerId);g.classList.add("on");e.preventDefault()});
+    g.addEventListener("pointermove",function(e){if(!d||e.pointerId!==d.id)return;set(d.w+(d.x-e.clientX),false)});
+    var end=function(){if(!d)return;d=null;g.classList.remove("on");set(term.querySelector(".tchat").getBoundingClientRect().width,true)};g.addEventListener("pointerup",end);g.addEventListener("pointercancel",end);
+    g.addEventListener("dblclick",function(){term.style.removeProperty("--chat-w");try{localStorage.removeItem("iolin-chat-w")}catch(e){}requestAnimationFrame(place)});
+    g.addEventListener("keydown",function(e){var k=e.key==="ArrowLeft"?40:e.key==="ArrowRight"?-40:0;if(!k)return;e.preventDefault();set(term.querySelector(".tchat").getBoundingClientRect().width+k,true)});
+    new MutationObserver(function(){requestAnimationFrame(place)}).observe(term,{attributes:true,attributeFilter:["class"]});if(window.ResizeObserver)new ResizeObserver(function(){place()}).observe(term);place()})();
   // Instruct order (2026-12-04, operator): the roadmap tree on top, then Context, Recent and Recommended, and the Threads
   // bar with its views last, so they sit right above the chat at the bottom of the window. Runs after the rows are built.
   setTimeout(function(){var P=document.getElementById("p-instruct");if(!P)return;
