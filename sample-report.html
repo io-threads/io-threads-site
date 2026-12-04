@@ -1815,58 +1815,5 @@ section.docs>*{grid-column:1/-1!important}
 });</script>
 <script src="theme.js" defer></script>
 <script src="nav-auth.js"></script>
-<style id="ship-lane-css">
-/* Release candidates as mini neon ships (2026-12-02): in the band under the last version on the tree, several candidates
-   sail as you scroll; one after another they capsize and sink, and one reaches the far side with the ship flag. */
-.tree-wrap .ship-lane{position:absolute;left:132px;right:0;bottom:6px;height:96px;pointer-events:none;z-index:1;overflow:hidden}
-.ship-lane svg{display:block;width:100%;height:100%}
-.ship-lane .sea{stroke:rgba(201,217,255,.16);stroke-width:1;fill:none}
-.ship-lane .ship{transition:opacity .4s}
-.ship-lane .ship path,.ship-lane .ship line,.ship-lane .ship polyline{fill:none;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
-.ship-lane .ship .sail{fill-opacity:.14}
-.ship-lane .lbl{font:500 8.5px/1 var(--f-mono,ui-monospace,Menlo,monospace);letter-spacing:.04em}
-.ship-lane .won .lbl{font-weight:700}
-@media (max-width:760px){.tree-wrap .ship-lane{left:72px}}
-</style>
-<script id="ship-lane">document.addEventListener("DOMContentLoaded",function(){
-  var W=document.querySelector(".tree-wrap");if(!W)return;
-  var NS="http://www.w3.org/2000/svg",still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var lane=document.createElement("div");lane.className="ship-lane";lane.setAttribute("aria-hidden","true");W.appendChild(lane);
-  var svg=document.createElementNS(NS,"svg");lane.appendChild(svg);
-  function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
-  // five candidates in the tree's own colours; only the one marked win reaches the far side
-  var C=[{c:"#7FA7E8",name:"rc-1",sink:.42,lane:22},{c:"#72E3CB",name:"rc-2",sink:.58,lane:50},{c:"#FFA6C9",name:"rc-3",win:true,lane:36},
-         {c:"#F0B23A",name:"rc-4",sink:.72,lane:64},{c:"#B79CFF",name:"rc-5",sink:.30,lane:78}];
-  var waves=el("path",{class:"sea"});
-  var ships=C.map(function(s,i){
-    var g=el("g",{class:"ship"+(s.win?" won":""),style:"filter:drop-shadow(0 0 3px "+s.c+") drop-shadow(0 0 8px "+s.c+"66)"});
-    var b=el("g",{},g);
-    el("path",{d:"M-15 0 L15 0 L10 7 L-10 7 Z",stroke:s.c},b);                       // hull
-    el("line",{x1:-1,y1:0,x2:-1,y2:-22,stroke:s.c},b);                                 // mast
-    el("path",{class:"sail",d:"M0 -20 Q11 -13 0 -4 Z",stroke:s.c,fill:s.c},b);          // main sail
-    el("path",{class:"sail",d:"M-3 -18 L-12 -4 L-3 -4 Z",stroke:s.c,fill:s.c},b);       // jib
-    el("polyline",{points:"-1,-22 7,-25 -1,-27",stroke:s.c},b);                          // pennant
-    el("path",{d:"M-6 3 h2 M-1 3 h2 M4 3 h2",stroke:s.c},b);                            // gun ports
-    var t=el("text",{class:"lbl",x:0,y:-30,"text-anchor":"middle",fill:s.c},g);t.textContent=s.name;
-    var f=null;if(s.win){f=el("text",{class:"lbl",x:18,y:-14,fill:s.c,opacity:0},g);f.textContent="ships ✓"}
-    return {s:s,g:g,b:b,f:f,i:i};
-  });
-  var w=0,h=0;
-  function size(){var r=lane.getBoundingClientRect();w=r.width;h=r.height;svg.setAttribute("viewBox","0 0 "+w+" "+h);
-    var d="";for(var x=0;x<=w;x+=24)d+=(x?"Q":"M")+(x?(x-12)+" "+(h-8)+" "+x+" "+(h-12):"0 "+(h-12));waves.setAttribute("d",d)}
-  function draw(p){   // p: 0 when the lane enters the viewport, 1 when it leaves
-    ships.forEach(function(o){var s=o.s,y=Math.min(h-14,10+s.lane);
-      var x=24+(w-90)*Math.min(1,p*(s.win?1.08:1.12)+(o.i%2?.02:0));
-      var sunk=!s.win&&p>=s.sink, q=sunk?Math.min(1,(p-s.sink)/.12):0;   // capsize, then go under
-      o.g.setAttribute("transform","translate("+x.toFixed(1)+" "+(y+q*26).toFixed(1)+")");
-      o.b.setAttribute("transform","rotate("+(q*58).toFixed(1)+")");
-      o.g.style.opacity=sunk?(1-q).toFixed(2):"1";
-      if(o.f)o.f.setAttribute("opacity",p>.86?"1":"0")})}
-  function progress(){var r=lane.getBoundingClientRect(),vh=innerHeight||1;return Math.max(0,Math.min(1,(vh-r.top)/(vh+r.height)))}
-  size();
-  if(still){draw(1);return}
-  var tk=false;function q(){if(!tk){tk=true;requestAnimationFrame(function(){tk=false;draw(progress())})}}
-  addEventListener("scroll",q,{passive:true});addEventListener("resize",function(){size();q()});q();
-});</script>
 </body>
 </html>
