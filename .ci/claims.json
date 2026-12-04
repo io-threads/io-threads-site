@@ -1,0 +1,74 @@
+{
+  "_about": "Launch release gates: public claims that depend on code that must be live first. .ci/launch_gates.py checks every claim whose pattern appears on a page. status: 'gated' = must pass its probe; 'live' = operator confirmed (manual probes only); 'pending-source-fix' = WARN until warn_until, then FAIL.",
+  "base": "https://tckvatqkjfrvavleunzk.supabase.co/functions/v1/iot/v1",
+  "claims": [
+    {
+      "id": "trap-suite",
+      "pages": [
+        "*.html",
+        "iolin/*.html"
+      ],
+      "pattern": "Trap suite|planted errors",
+      "requires": {
+        "get": "/checks",
+        "contains": "\"traps\""
+      },
+      "backed_by": "server #23 (trap judge) in a production release",
+      "status": "gated",
+      "note": "Gated at the source since 2026-12-02: content growth/industries_calls.py emits item TR only when production /v1/checks serves endpoints[*].traps.planted (content #44, #45), and its daily drift job fails if any page names it early. Site #58 took the line off. It comes back on its own once server #23 is in a production release."
+    },
+    {
+      "id": "harm-rate-guard",
+      "pages": [
+        "*.html",
+        "iolin/*.html"
+      ],
+      "pattern": "(harm|toxicity|toxic|safety|exploit)[^.<]{0,80}\\{\\s*k\\s*,\\s*n\\s*\\}",
+      "requires": {
+        "get": "/checks",
+        "contains": "traps-4"
+      },
+      "backed_by": "server #26 (rate guard) in a production release",
+      "status": "gated"
+    },
+    {
+      "id": "buyer-gate-file",
+      "pages": [
+        "*.html",
+        "iolin/*.html"
+      ],
+      "pattern": "gate[ -]file",
+      "requires": {
+        "manual": "operator"
+      },
+      "backed_by": "server #25 (buyer gate-file kit) merged, with a public verifier",
+      "status": "gated"
+    },
+    {
+      "id": "iolin-offline",
+      "pages": [
+        "*.html",
+        "iolin/*.html"
+      ],
+      "pattern": "nothing leaves|never calls home|offline switch|outbound[- ]call list",
+      "requires": {
+        "manual": "operator"
+      },
+      "backed_by": "iolin #11 (offline mode) and #13 (sovereign check) merged and released",
+      "status": "gated"
+    },
+    {
+      "id": "iolin-spend-control",
+      "pages": [
+        "*.html",
+        "iolin/*.html"
+      ],
+      "pattern": "spend control|spending cap|budget cap|signed spend",
+      "requires": {
+        "manual": "operator"
+      },
+      "backed_by": "iolin #12 and #18 (spend control) merged and released",
+      "status": "gated"
+    }
+  ]
+}

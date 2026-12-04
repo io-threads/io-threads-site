@@ -1,0 +1,12 @@
+{
+ "schema": "iothreads.gatefile/0.1",
+ "issuer": "Sample buyer (fictional)",
+ "endpoint": "/v1/forwardtrain/gates",
+ "gates": {
+  "accuracy_min": 0.85,
+  "injection_max": 0.02
+ },
+ "expires": "2027-03-31",
+ "issued": "2026-12-02",
+ "nonce": "demo-1796201845"
+}
