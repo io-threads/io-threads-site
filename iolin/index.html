@@ -478,6 +478,27 @@ html[data-site="light"] .phead .plede{color:#17181C}
 .site>h1 b,.site>h1 strong,.app-sec>h2 b,.app-sec>h2 strong{font-weight:500}
 </style>
 <style id="ide-first">.phead{margin-top:var(--sp6,32px)}</style><style id="term-split">/* Terminal | chat split (2026-11-28): the demo agent's chat beside the terminal; one thread with Instruct. */.term.split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.term .ttabs{grid-column:1/-1}.term>.tbody{grid-column:1}.term .tchat{display:none}.term.split .tchat{display:grid;grid-column:2;grid-row:2;grid-template-rows:auto 1fr auto;min-height:0;border-left:1px solid #23262f;background:#0d0e12}.tchat .tc-h{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #23262f;font:12px/1.2 var(--mono);color:#8a90a0}.tchat .tc-h b{color:#dfe2e8;font-weight:600}.tchat .tc-h .dot{width:7px;height:7px;border-radius:50%;background:#34d399}.tchat .tc-log{overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font:13px/1.5 var(--sans,system-ui);color:#cfd3dc}.tchat .tc-log>*{max-width:100%;margin:0}.tchat .tc-log .tc-empty{color:#6f7686;font:12px/1.5 var(--mono)}.tchat .tc-in{display:flex;gap:6px;padding:8px;border-top:1px solid #23262f}.tchat .tc-in input{flex:1;min-width:0;background:#15171d;border:1px solid #2a2e38;border-radius:6px;color:#e8eaf0;padding:7px 9px;font:13px var(--mono)}.term .ttab.tsplit{margin-left:6px;border:1px solid #2a2e38}.term .ttab.tsplit:not(.on){opacity:.7}.tchat .bub{max-width:92%;padding:8px 10px;border-radius:10px;font:13px/1.5 var(--sans,system-ui);color:#e8eaf0!important}.tchat .bub.u{align-self:flex-end;background:#2b2f3a!important;border:0}.tchat .bub.a{align-self:flex-start;background:#181b22!important;border:1px solid #2a2e38!important}.tchat .bub *{color:inherit}.tchat .bub small{color:#8a90a0!important}@media (max-width:900px){.term.split{grid-template-columns:minmax(0,1fr)}.term.split .tchat{display:none}.term .ttab.tsplit{display:none}}</style><style id="term-toggles">
+/* Context bar + thread controls (2026-12-04, operator) */
+.ctxbar{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;max-width:980px;margin:0 auto 10px}
+.ctxbar .ctx-l{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--w-quiet)}
+.ctxbar select{font:inherit;font-size:12.5px;color:var(--w-ink);background:var(--w-field,var(--w-panel));border:1px solid var(--w-line);border-radius:99px;padding:4px 10px}
+.ctxbar .ctx-go,.ctxbar .ctx-ctl{all:unset;cursor:pointer;font-size:12.5px;padding:4px 12px;border-radius:99px;border:1px solid var(--w-line);color:var(--w-ink)}
+.ctxbar .ctx-go{background:#F0B23A;border-color:#F0B23A;color:#1a1408;font-weight:600}.ctxbar .ctx-go:hover{filter:brightness(1.06)}
+.ctxbar .ctx-ctl:hover,.ctxbar .ctx-ctl[aria-expanded="true"]{border-color:var(--w-quiet)}
+.ctxbar select:focus-visible,.ctxbar .ctx-go:focus-visible,.ctxbar .ctx-ctl:focus-visible,.thrpop button:focus-visible,.thrpop input:focus-visible{outline:2px solid #9DBBFF;outline-offset:2px}
+.thrpop{position:absolute;z-index:20;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:min(420px,94vw);background:var(--w-panel);border:1px solid var(--w-line);border-radius:12px;box-shadow:0 18px 40px -16px rgba(0,0,0,.45);padding:12px 14px;display:grid;gap:8px}
+.thrpop[hidden]{display:none}
+.thrpop .tp-h{margin:0;font-weight:600;font-size:13px;color:var(--w-ink)}.thrpop .tp-n{margin:0;font-size:11.5px;color:var(--w-dim)}
+.thrpop .tp-list{display:grid;gap:4px}
+.thrpop .tp-i{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer}
+.thrpop .tp-i:hover{background:var(--w-raise)}.thrpop .tp-i b{font-weight:500;font-size:13px;color:var(--w-ink)}.thrpop .tp-i span{grid-column:2;font:400 11px ui-monospace,Menlo,monospace;color:var(--w-dim)}
+.thrpop .tp-a{display:flex;gap:6px;justify-content:flex-end}
+.thrpop .tp-a button{all:unset;cursor:pointer;font-size:12.5px;padding:5px 12px;border-radius:8px;border:1px solid var(--w-line);color:var(--w-ink)}
+.thrpop .tp-ok{background:#22a861!important;border-color:#22a861!important;color:#fff!important;font-weight:600}
+/* decision threads: amber, with a tag */
+#fdr .dec{box-shadow:inset 3px 0 0 #F0B23A}
+#fdr .dec b::after{content:"decision";margin-left:6px;padding:0 6px;border-radius:99px;background:#F0B23A;color:#1a1408;font:600 9.5px/1.6 ui-monospace,Menlo,monospace;vertical-align:1px}
+
 /* chat: Send is a green send icon, Stop a square icon next to it (2026-12-04, operator) */
 .tchat .tc-in .tc-send,.tchat .tc-in .tc-stop{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%}
 .tchat .tc-in .tc-send{background:#22a861;color:#fff}.tchat .tc-in .tc-send:hover{background:#1e9656}
@@ -725,7 +746,7 @@ html[data-site="light"] .phead .plede{color:#17181C}
             <div class="ttabs"><button class="ttab on" data-t="term">Terminal</button><button class="ttab" data-t="out">Output</button><span style="flex:1"></span><button class="ttab tshow on" id="tShow" type="button" aria-pressed="true" title="Show or hide the terminal">▣ Terminal</button><button class="ttab tsplit on" id="tSplit" type="button" aria-pressed="true" title="Show or hide the chat">▣ Chat</button><span class="thelp" style="color:var(--w-dim);font-size:12px;margin-left:8px">type <span class="u-hl">help</span></span></div>
             <div class="tbody" id="termPane"><div id="tlog"></div><div class="prompt"><span class="u-pj" id="pUser">you</span><span style="color:var(--w-dim)">$</span><input id="cmd" autocomplete="off" spellcheck="false" aria-label="terminal"></div></div>
             <div class="tbody" id="outPane"></div>
-            <aside class="tchat" id="tchat" aria-label="Chat with the demo agent"><div class="tc-h"><span class="dot"></span><b id="tcName">iolin</b><span id="tcMode">demo agent</span></div><div class="tc-log" id="tcLog" aria-live="polite"></div><form class="tc-in" id="tcForm"><input id="tcAsk" autocomplete="off" placeholder="Ask the agent… (same thread as Instruct)" aria-label="Ask the agent"><button class="tc-send" type="submit" aria-label="Send" title="Send"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 10l14-7-5 14-2.5-5.5L3 10z" fill="currentColor"/></svg></button><button class="tc-stop" id="tcStop" type="button" aria-label="Stop" title="Stop" disabled><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><rect x="4" y="4" width="12" height="12" rx="2.5" fill="currentColor"/></svg></button></form></aside>
+            <aside class="tchat" id="tchat" aria-label="Chat with the demo agent"><div class="tc-h"><span class="dot"></span><b id="tcName">iolin</b><span id="tcMode">demo agent</span></div><div class="tc-log" id="tcLog" aria-live="polite"></div><form class="tc-in" id="tcForm"><input id="tcAsk" autocomplete="off" placeholder="Ask the agent" aria-label="Ask the agent"><button class="tc-send" type="submit" aria-label="Send" title="Send"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 10l14-7-5 14-2.5-5.5L3 10z" fill="currentColor"/></svg></button><button class="tc-stop" id="tcStop" type="button" aria-label="Stop" title="Stop" disabled><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><rect x="4" y="4" width="12" height="12" rx="2.5" fill="currentColor"/></svg></button></form></aside>
           </div>
         </section>
       </div>
@@ -1198,6 +1219,7 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
       L.push({k:"tasks",n:"Tasks",items:[].slice.call(document.querySelectorAll("#tasks>div")).slice(0,7).map(function(r){var c=r.children;return {l:txt(c[1]).replace(/^→\s*/,""),s:txt(c[2]),el:r}})});
       L.push({k:"models",n:"Models · releases",items:[].slice.call(document.querySelectorAll("#vers>div")).slice(0,7).reverse().map(function(r){var c=r.children;return {l:txt(c[0])+" · "+short(txt(c[1]).replace(/^you asked\s*/i,""),2),s:txt(c[2]),el:r}})});
       L.push({k:"ws",n:"Workspace",items:[].slice.call(document.querySelectorAll("#tree>.d1")).slice(0,7).map(function(r){var t=txt(r).replace(/^[▸▾]\s*/,"");return {l:t,s:/\/$/.test(t)?"folder":"file",el:r}})});
+      var C=window.__iolinCtl?window.__iolinCtl():[];if(C.length)L.splice(1,0,{k:"iostem",n:"iostem controls",items:C.map(function(c){return {l:c.n,s:"on",el:document.getElementById("thrCtl")}})});
       return {L:L.filter(function(l){return l.items.length}),demo:demo,T:T}}
     function draw(){q=false;var D=lanes(),L=D.L,demo=D.demo,n=L[0].items.length;REFS=[];
       var W=Math.max(320,Math.round((dst.clientWidth||900)-(dst.clientWidth>760?380:0))),LH=74,top=30,H=top+L.length*LH+4,xT=14,x0=28,x1=W-22,pos={};
@@ -1221,14 +1243,14 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
       var eng=((document.getElementById("tModel")||{}).textContent||"this device").trim();
       dst.innerHTML='<div class="tk-run"><p class="tk-h">'+(demo?"Example run":"This thread")+'</p><p class="tk-big">'+nT+' task'+(nT>1?"s":"")+'</p>'
         +rows.map(function(r){return '<p class="tk-r"><span>'+esc(r[0])+'</span><b>'+r[1]+'</b></p>'}).join("")+'</div><div class="tk-line">'+o+'</div>'
-        +'<div class="tk-use"><p class="tk-h">Usage</p>'+bar("Task queue",demo?7:done,nT,"q")+bar("Receipts",demo?7:rec,nT,"h")+bar("Sections",L.length,4,"d")+'<p class="tk-f">'+esc(demo?"example · pre-recorded":eng)+'</p></div>';
+        +'<div class="tk-use"><p class="tk-h">Usage</p>'+bar("Task queue",demo?7:done,nT,"q")+bar("Receipts",demo?7:rec,nT,"h")+bar("Sections",L.length,L.length,"d")+'<p class="tk-f">'+esc(demo?"example · pre-recorded":eng)+'</p></div>';
       dst.dataset.mode=demo?"demo":"thread";dst.hidden=false}
     dst.addEventListener("click",function(e){var g=e.target.closest(".tk-node");if(!g)return;var it=REFS[+g.dataset.i];if(it&&it.el)it.el.click()});
     dst.addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;var g=e.target.closest(".tk-node");if(!g)return;e.preventDefault();var it=REFS[+g.dataset.i];if(it&&it.el)it.el.click()});
     var req=function(){if(!q){q=true;requestAnimationFrame(draw)}};
     new MutationObserver(req).observe(cht,{childList:true,subtree:true,characterData:true});
     ["tasks","vers","tree"].forEach(function(id){var e=document.getElementById(id);if(e)new MutationObserver(req).observe(e,{childList:true,subtree:true,characterData:true})});
-    addEventListener("resize",req);draw()}
+    addEventListener("resize",req);addEventListener("iolin-ctl",req);draw()}
   // Recommended: workflow chains as cards, under Recent. Each shows its steps and the engine it runs best on; the ones that
   // fit the loaded model come first. A click runs it as an instruction (it lands in the chat and on the line above).
   var tp0=document.getElementById("tpls");
@@ -1257,6 +1279,46 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
     draw();var mn=document.getElementById("tModel");if(mn)new MutationObserver(draw).observe(mn,{childList:true,characterData:true,subtree:true});
     var setR=function(open){row.classList.toggle("tpls-off",!open);tg2.setAttribute("aria-expanded",open?"true":"false");tg2.textContent=open?"Recommended ▾":"Recommended ▸";try{localStorage.setItem("iolin-recs-open",open?"1":"0")}catch(e){}};
     var sr=null;try{sr=localStorage.getItem("iolin-recs-open")}catch(e){}setR(sr!=="0");tg2.addEventListener("click",function(){setR(row.classList.contains("tpls-off"))})}
+  // Context, above Recent (2026-12-04, operator): pick how iolin works the thread (funnel, compact, gather more, use what
+  // you have) and it opens a decision thread whose tasks lead to the decisions needed; decision threads are amber in every
+  // Threads view. Thread controls: which iostem checks govern a thread, chosen when it starts (and editable), shown on the
+  // roadmap as their own stem. Saved per thread in this browser.
+  (function(){var tp=document.getElementById("tpls");if(!tp)return;
+    var LS=function(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},SV=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+    var curId=function(){var e=document.querySelector('#fdr [data-id][aria-selected="true"]');return e?e.getAttribute("data-id"):"current"};
+    var topic=function(){var e=document.querySelector('#fdr [data-id][aria-selected="true"] b');var u=[].slice.call(document.querySelectorAll("#chat .bub.u")).pop();return (e&&e.textContent.trim())||(u&&u.textContent.trim().slice(0,80))||"this workspace"};
+    var CTL=[["pretrain","Data checks","POST /v1/pretrain/checks"],["intratrain","Checkpoint watch","POST /v1/intratrain/checkpoints"],["gate","Release gate","POST /v1/forwardtrain/gates"],
+             ["agents","Agent scores","POST /v1/agents/scores"],["receipts","Signed receipts","every answer signed"],["share","Metered sharing","POST /v1/threads/use"]];
+    var MODES=[["funnel","Funnel to a decision","Funnel this thread to the decisions it needs: list each open decision, its options, and the one check that would settle it."],
+               ["compact","Compact what we have","Compact this thread: keep what we know, what is still open, and turn the open parts into decision tasks."],
+               ["gather","Gather more context","Gather more context: list what is missing before we can decide, where each piece lives, and the tasks to get it."],
+               ["use","Use what you have","Use only what this thread already has: make the decision tasks now, each with its evidence and what would change it."]];
+    var bar=document.createElement("div");bar.className="ctxbar";
+    bar.innerHTML='<label class="ctx-l">Context <select id="ctxMode" aria-label="How iolin works the thread"></select></label><button type="button" class="ctx-go" id="ctxGo">Make decision tasks</button><button type="button" class="ctx-ctl" id="thrCtl" aria-haspopup="dialog" aria-expanded="false">⚙ Thread controls</button>'
+      +'<div class="thrpop" id="thrPop" role="dialog" aria-label="Thread controls" hidden><p class="tp-h">iostem controls for this thread</p><div class="tp-list"></div><p class="tp-n">Recorded with the thread here; the iolin app runs them on every answer.</p><div class="tp-a"><button type="button" class="tp-ok">Apply</button><button type="button" class="tp-x">Close</button></div></div>';
+    tp.parentNode.insertBefore(bar,tp);setTimeout(function(){var t=document.querySelector('.tpls-tog[aria-controls="tpls"]');if(t)t.parentNode.insertBefore(bar,t)},0);   // above Recent (its toggle is built after this)
+    var sel=bar.querySelector("select");MODES.forEach(function(m){var o=document.createElement("option");o.value=m[0];o.textContent=m[1];sel.appendChild(o)});sel.value=LS("iolin-ctx-mode","funnel");sel.addEventListener("change",function(){SV("iolin-ctx-mode",sel.value)});
+    var pop=bar.querySelector(".thrpop"),list=pop.querySelector(".tp-list"),btn=bar.querySelector("#thrCtl");
+    CTL.forEach(function(c){var l=document.createElement("label");l.className="tp-i";l.innerHTML='<input type="checkbox" value="'+c[0]+'"><b></b><span></span>';l.querySelector("b").textContent=c[1];l.querySelector("span").textContent=c[2];list.appendChild(l)});
+    var map=function(){return LS("iolin-thread-ctl",{})};
+    window.__iolinCtl=function(){var on=map()[curId()]||[];return CTL.filter(function(c){return on.indexOf(c[0])>=0}).map(function(c){return {k:c[0],n:c[1]}})};
+    function open(){var on=map()[curId()]||LS("iolin-ctl-default",["gate","receipts"]);[].forEach.call(list.querySelectorAll("input"),function(i){i.checked=on.indexOf(i.value)>=0});pop.hidden=false;btn.setAttribute("aria-expanded","true");var f=list.querySelector("input");if(f)f.focus()}
+    function close(){pop.hidden=true;btn.setAttribute("aria-expanded","false")}
+    btn.addEventListener("click",function(){pop.hidden?open():close()});pop.querySelector(".tp-x").addEventListener("click",function(){close();btn.focus()});
+    pop.addEventListener("keydown",function(e){if(e.key==="Escape"){close();btn.focus()}});
+    pop.querySelector(".tp-ok").addEventListener("click",function(){var on=[].filter.call(list.querySelectorAll("input"),function(i){return i.checked}).map(function(i){return i.value}),m=map();m[curId()]=on;SV("iolin-thread-ctl",m);SV("iolin-ctl-default",on);close();dispatchEvent(new Event("iolin-ctl"))});
+    // a new thread opens the controls, so each thread starts with the checks you pick
+    var nb=[].filter.call(document.querySelectorAll("#p-instruct .fbar button"),function(b){return /New thread/.test(b.textContent)})[0];
+    if(nb)nb.addEventListener("click",function(){setTimeout(open,250)});
+    // decision threads: amber in every Threads view
+    var dec=function(){return LS("iolin-decision-ids",[])};
+    function paint(){var d=dec();[].forEach.call(document.querySelectorAll("#fdr [data-id]"),function(e){var on=d.indexOf(e.getAttribute("data-id"))>=0;e.classList.toggle("dec",on);if(on)e.style.setProperty("--c","#F0B23A")})}
+    var fdr=document.getElementById("fdr");if(fdr){var pq=false;new MutationObserver(function(){if(!pq){pq=true;requestAnimationFrame(function(){pq=false;paint()})}}).observe(fdr,{childList:true,subtree:true});paint()}
+    bar.querySelector("#ctxGo").addEventListener("click",function(){var m=MODES.filter(function(x){return x[0]===sel.value})[0]||MODES[0],t=topic(),c=window.__iolinCtl(),a=document.getElementById("ask"),sb=document.getElementById("sendBtn");if(!a||!sb)return;
+      if(nb)nb.click();
+      setTimeout(function(){close();a.value="Decision · "+m[1]+" — "+m[2]+" Topic: "+t+"."+(c.length?" Govern it with iostem: "+c.map(function(x){return x.n.toLowerCase()}).join(", ")+".":"");a.dispatchEvent(new Event("input",{bubbles:true}));sb.click();
+        setTimeout(function(){var id=curId();if(id!=="current"){var d=dec();if(d.indexOf(id)<0){d.push(id);SV("iolin-decision-ids",d)}var mp=map();if(!mp[id]&&c.length){mp[id]=c.map(function(x){return x.k});SV("iolin-thread-ctl",mp)}paint();dispatchEvent(new Event("iolin-ctl"))}},600)},300)});
+  })();
   // Recent threads: collapsed behind one toggle, so the row doesn't add to the noise (remembered per browser)
   var tp=document.getElementById("tpls");
   if(tp){var tg=document.createElement("button");tg.type="button";tg.className="tpls-tog";tg.setAttribute("aria-controls","tpls");tp.parentNode.insertBefore(tg,tp);
