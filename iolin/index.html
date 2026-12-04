@@ -533,6 +533,7 @@ html[data-site="light"] .phead .plede{color:#17181C}
                 <div class="fc c3" aria-live="polite"></div>
                 <div class="fv" role="listbox" aria-label="Threads"></div>
               </div>
+              <div class="ithread dbranch" id="ithread" role="img" aria-label="The current run: tasks branching off the main line" hidden></div>
               <div class="chat" id="chat"></div>
               <div class="tpls" id="tpls" role="group" aria-label="Recent threads"></div>
               <div class="compose"><textarea id="ask" placeholder="Ask your model. It runs on this device."></textarea><button class="wbtn pri" id="sendBtn">Send</button><button class="wbtn" id="stopGen" disabled>Stop</button></div>
@@ -1052,6 +1053,52 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
 <style id="dep-phone">/* phones: the run labels sat on top of each other ("error barscontamination") */
 @media (max-width:520px){.dbranch .lb{font-size:8.5px}.dbranch .ls{font-size:7.5px}.dbranch .lv{font-size:7.5px}}</style>
 <!-- /Instant deploy -->
+<style id="iolin-chat-side">
+/* 2026-12-04 (operator): the run line from Instant deploy sits under Threads, above the chat; the chat moves to a right
+   sidebar that pops out (a tab on the window's right edge opens and closes it). */
+#p-instruct .ithread{height:200px;max-width:980px;margin:0 auto 14px}
+.body{position:relative}
+.body.chat-open{grid-template-columns:320px minmax(0,1fr) 340px}
+.rchat{display:none;min-width:0;min-height:0;border-left:1px solid var(--w-line);background:var(--w-panel);grid-template-rows:auto minmax(0,1fr) auto}
+.body.chat-open .rchat{display:grid}
+.rchat .rh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--w-line);color:var(--w-quiet);font-size:13px}
+.rchat .rh button{all:unset;cursor:pointer;padding:2px 8px;border-radius:6px;color:var(--w-quiet)}
+.rchat .rh button:hover{color:var(--w-ink,#E8ECF3)}
+.rchat #chat{max-width:none;margin:0;padding:12px;overflow:auto;min-height:0}
+.rchat .compose{max-width:none;margin:0;padding:10px 12px;border-top:1px solid var(--w-line)}
+.chat-tab{all:unset;cursor:pointer;position:absolute;right:0;top:40%;z-index:6;writing-mode:vertical-rl;padding:12px 6px;border:1px solid var(--w-line);border-right:none;border-radius:10px 0 0 10px;background:var(--w-panel);color:var(--w-quiet);font-size:12px;letter-spacing:.06em}
+.chat-tab:hover,.chat-tab:focus-visible{color:var(--w-ink,#E8ECF3);outline:none;box-shadow:0 0 0 2px #9DBBFF}
+.body.chat-open .chat-tab{display:none}
+body.full.stack .body.chat-open{grid-template-columns:minmax(0,1fr)}
+@media (max-width:900px){.body.chat-open{grid-template-columns:320px minmax(0,1fr)}.body.chat-open .rchat{position:fixed;right:0;top:0;bottom:0;width:min(92vw,360px);z-index:60;box-shadow:-12px 0 40px rgba(0,0,0,.45)}}
+.rchat{overflow:hidden;grid-template-columns:minmax(0,1fr)}.rchat .compose textarea{min-width:0}.rchat .compose .wbtn{padding-inline:10px}.rchat #chat>*{max-width:100%}.rchat .tcards{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* the run line under Threads takes the window theme (it was drawn for the dark sea) */
+#ithread .lb,#ithread .ver{fill:var(--w-ink,#E8ECF3)}#ithread .lv,#ithread .ls,#ithread .base{fill:var(--w-quiet,#9aa3b2)}
+/* chat bubbles follow the window theme (operator 2026-12-04: the user bubble was dark-on-dark in Light and Dawn) */
+.bub{color:var(--w-ink)}
+.bub.u{background:color-mix(in srgb,var(--blue,#4f7cff) 22%,var(--w-raise));border:1px solid color-mix(in srgb,var(--blue,#4f7cff) 35%,var(--w-line))}
+.bub.a{background:var(--w-bg,#0f1115)}
+.rchat{background:var(--w-panel)}
+body.full.stack .body.chat-open .rchat{position:fixed;right:0;top:0;bottom:0;width:min(92vw,360px);z-index:60;box-shadow:-12px 0 40px rgba(0,0,0,.45)}
+</style>
+<script id="iolin-chat-side-js">document.addEventListener("DOMContentLoaded",function(){
+  var body=document.querySelector(".win .body")||document.querySelector(".body"),chat=document.getElementById("chat"),comp=document.querySelector("#p-instruct .compose");
+  if(body&&chat&&comp){
+    var side=document.createElement("aside");side.className="rchat";side.setAttribute("aria-label","Chat");
+    side.innerHTML='<div class="rh"><b>Chat</b><button type="button" aria-label="Close the chat">Close ▸</button></div>';
+    side.appendChild(chat);side.appendChild(comp);body.appendChild(side);   // the same elements move, so the app's chat code keeps working
+    var tab=document.createElement("button");tab.type="button";tab.className="chat-tab";tab.textContent="◂ Chat";tab.setAttribute("aria-label","Open the chat");body.appendChild(tab);
+    function set(on){body.classList.toggle("chat-open",on);try{localStorage.setItem("iolin-chat-open",on?"1":"0")}catch(e){}if(on){var a=document.getElementById("ask");if(a)a.focus({preventScroll:true})}}
+    tab.addEventListener("click",function(){set(true)});side.querySelector(".rh button").addEventListener("click",function(){set(false);tab.focus()});
+    var saved=null;try{saved=localStorage.getItem("iolin-chat-open")}catch(e){}
+    body.classList.toggle("chat-open",saved?saved==="1":innerWidth>=1100);
+  }
+  // the run line: a live copy of Instant deploy's thread (same fleet, same tasks)
+  var src=document.querySelector("section.osec.dep .dbranch"),dst=document.getElementById("ithread");
+  if(src&&dst){var q=false;function copy(){q=false;dst.innerHTML=src.innerHTML;dst.hidden=!src.innerHTML}
+    new MutationObserver(function(){if(!q){q=true;requestAnimationFrame(copy)}}).observe(src,{childList:true,subtree:true,attributes:true,characterData:true});copy()}
+});</script>
+
 <section class="app-sec" aria-labelledby="h-app">
     <p class="kick"><span>iolin · the app</span><span>No. 01 · Nov 2026</span></p>
     <h2 id="h-app">What held. What broke.</h2>
