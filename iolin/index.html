@@ -498,6 +498,23 @@ html[data-site="light"] .phead .plede{color:#17181C}
 .site>h1 b,.site>h1 strong,.app-sec>h2 b,.app-sec>h2 strong{font-weight:500}
 </style>
 <style id="ide-first">.phead{margin-top:var(--sp6,32px)}</style><style id="term-split">/* Terminal | chat split (2026-11-28): the demo agent's chat beside the terminal; one thread with Instruct. */.term.split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.term .ttabs{grid-column:1/-1}.term>.tbody{grid-column:1}.term .tchat{display:none}.term.split .tchat{display:grid;grid-column:2;grid-row:2;grid-template-rows:auto 1fr auto;min-height:0;border-left:1px solid #23262f;background:#0d0e12}.tchat .tc-h{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #23262f;font:12px/1.2 var(--mono);color:#8a90a0}.tchat .tc-h b{color:#dfe2e8;font-weight:600}.tchat .tc-h .dot{width:7px;height:7px;border-radius:50%;background:#34d399}.tchat .tc-log{overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font:13px/1.5 var(--sans,system-ui);color:#cfd3dc}.tchat .tc-log>*{max-width:100%;margin:0}.tchat .tc-log .tc-empty{color:#6f7686;font:12px/1.5 var(--mono)}.tchat .tc-in{display:flex;gap:6px;padding:8px;border-top:1px solid #23262f}.tchat .tc-in input{flex:1;min-width:0;background:#15171d;border:1px solid #2a2e38;border-radius:6px;color:#e8eaf0;padding:7px 9px;font:13px var(--mono)}.term .ttab.tsplit{margin-left:6px;border:1px solid #2a2e38}.term .ttab.tsplit:not(.on){opacity:.7}.tchat .bub{max-width:92%;padding:8px 10px;border-radius:10px;font:13px/1.5 var(--sans,system-ui);color:#e8eaf0!important}.tchat .bub.u{align-self:flex-end;background:#2b2f3a!important;border:0}.tchat .bub.a{align-self:flex-start;background:#181b22!important;border:1px solid #2a2e38!important}.tchat .bub *{color:inherit}.tchat .bub small{color:#8a90a0!important}@media (max-width:900px){.term.split{grid-template-columns:minmax(0,1fr)}.term.split .tchat{display:none}.term .ttab.tsplit{display:none}}</style><style id="term-toggles">
+/* Projects: the board fills the pane down to the terminal, no blank space (2026-12-04, operator) */
+#p-projects.on{display:flex!important;flex-direction:column}
+#p-projects .zboard{flex:1 1 auto;height:auto!important;min-height:430px;max-width:none!important;width:100%}
+
+/* main stemthread on top of the roadmap (2026-12-04, operator): the thread's steps, branching down into the layers below */
+#ithread .tk-mainstem{grid-column:1/-1;margin:-8px 0 4px}
+#ithread .tk-mainsvg{display:block;width:100%;height:auto}
+#ithread .mk-main{stroke:var(--tk-line);stroke-width:5;stroke-linecap:round}#ithread .mk-glow{stroke:var(--tk-glow);stroke-width:2;stroke-opacity:.9}
+#ithread .mk-arrow{fill:var(--tk-glow)}#ithread .mk-br{fill:none;stroke:var(--tk-line);stroke-width:2.4;stroke-linecap:round}
+#ithread .mk-n{fill:var(--tk-node);stroke-width:3}
+#ithread .mk-v{font:500 11px ui-monospace,Menlo,monospace;fill:var(--tk-muted)}#ithread .mk-l{font:600 14px -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;fill:var(--tk-ink)}
+#ithread .mk-s{font:400 11.5px -apple-system,system-ui,sans-serif;fill:var(--tk-muted)}
+#ithread .mk-base{font:400 11px ui-monospace,Menlo,monospace;fill:var(--tk-muted)}#ithread .mk-end{font:600 12px ui-monospace,Menlo,monospace;fill:var(--tk-ink)}
+#ithread .mk-fan{fill:none;stroke:var(--tk-glow);stroke-width:1.4;stroke-opacity:.55;stroke-dasharray:3 4}
+#ithread .mk-dot{fill:var(--tk-glow)}
+#ithread .mk-fl{font:600 9.5px ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;fill:var(--tk-muted)}
+
 /* terminal + chat resize bar (2026-12-04, operator) */
 .term{position:relative}
 .term-grip{position:absolute;left:0;right:0;top:-5px;height:10px;z-index:8;cursor:ns-resize;touch-action:none;outline:none}
@@ -1357,7 +1374,7 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
     function fmtT(ms){var s=Math.max(0,Math.floor(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60,ss=s%60,p=function(n){return (n<10?"0":"")+n};
       return d?d+"d "+h+"h":h?h+":"+p(m)+":"+p(ss):p(m)+":"+p(ss)}
     setInterval(function(){if(document.hidden)return;var t=dst.querySelector(".tk-timer");if(t)t.textContent=fmtT(Date.now()- +t.getAttribute("data-t0"));var wt=dst.querySelector(".tk-wait");if(wt)wt.textContent=fmtT(Math.max(0,Date.now()- +wt.getAttribute("data-t0")- +wt.getAttribute("data-ag")))},1000);
-    function draw(){q=false;var D=lanes(),L=D.L,demo=D.demo,n=L[0].items.length;REFS=[];
+    function draw(){q=false;var D=lanes(),LA=D.L,TH=LA.filter(function(l){return l.k==="thread"})[0]||{items:[]},L=LA.filter(function(l){return l.k!=="thread"}),demo=D.demo,n=TH.items.length;REFS=[];
       var W=Math.max(320,Math.round((dst.clientWidth||900)-(dst.clientWidth>760?380:0))),LH=74,top=30,H=top+L.length*LH+4,xT=14,x0=28,x1=W-22,pos={};
       var o='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet"><line x1="'+xT+'" y1="'+(top+LH/2-12)+'" x2="'+xT+'" y2="'+(top+(L.length-1)*LH+LH/2)+'" class="tk-main"/>';
       L.forEach(function(ln,li){var y=top+li*LH+LH/2,m=ln.items.length,step=(x1-x0-18)/Math.max(m,1);
@@ -1373,7 +1390,7 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
       if(!demo)D.T.forEach(function(t,i){var a=pos["thread:"+i];if(!a)return;var tg=null,x=t.t.toLowerCase();
         if(/release|gate|check|verify|recheck/.test(x))tg=pos["tasks:0"];else if(/model|laptop|engine|gpu/.test(x))tg=pos["models:"+((L.filter(function(l){return l.k==="models"})[0]||{items:[1]}).items.length-1)];else if(/note|file|setting|workspace|export|recap|summar/.test(x))tg=pos["ws:0"];
         if(tg)o+='<path d="M'+a[0]+' '+(a[1]+7)+'C'+a[0]+' '+(a[1]+40)+' '+tg[0]+' '+(tg[1]-40)+' '+tg[0]+' '+(tg[1]-7)+'" class="tk-link"/>'});
-      if(D.selK&&pos["thread:0"]){var si=window.__iolinStages.indexOf(D.selK.stage),a=pos["thread:0"],b2=pos["delivery:"+si];
+      if(false&&D.selK&&pos["thread:0"]){var si=window.__iolinStages.indexOf(D.selK.stage),a=pos["thread:0"],b2=pos["delivery:"+si];
         if(b2)o+='<path d="M'+a[0]+' '+(a[1]+7)+'C'+a[0]+' '+(a[1]+40)+' '+b2[0]+' '+(b2[1]-44)+' '+b2[0]+' '+(b2[1]-10)+'" class="tk-link cur"/>'}
       o+='</svg>';
       var done=D.T.filter(function(t){return t.s!=="running"}).length,rec=D.T.filter(function(t){return t.r}).length,nT=demo?7:D.T.length;
@@ -1389,12 +1406,26 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
       var last=D.T.length?D.T[D.T.length-1].s:"", nx=D.selK?NEXT[D.selK.stage]:null;
       var bar=function(lab,a,b,cls){var f=b?Math.min(1,a/b):0;return '<div class="tk-u"><p><b>'+lab+'</b><span>'+a+' / '+b+'</span></p><i><s class="'+cls+'" style="width:'+Math.round(f*100)+'%"></s></i></div>'};
       var eng=((document.getElementById("tModel")||{}).textContent||"this device").trim();
+      var MW=Math.max(320,Math.round((dst.clientWidth||900)-32)),MH=300+12,my=118,mx0=22,mx1=MW-40,mn=TH.items.length,mstep=(mx1-mx0-40)/Math.max(mn,1),RING=["#9DBBFF","#72E3CB","#F0B23A","#FFA6C9","#C9A8FF","#7FC8A0","#E8ECF3"];
+      var kindW=D.selK?D.selK.kind.toLowerCase():(demo?"eval":"thread");
+      var mo='<svg class="tk-mainsvg" viewBox="0 0 '+MW+' '+MH+'" preserveAspectRatio="xMidYMid meet" aria-label="Main stemthread: this thread\'s steps">'
+        +'<line x1="'+mx0+'" y1="'+my+'" x2="'+mx1+'" y2="'+my+'" class="mk-main"/><line x1="'+mx0+'" y1="'+my+'" x2="'+mx1+'" y2="'+my+'" class="mk-glow"/><path d="M'+mx1+' '+(my-9)+'L'+(mx1+16)+' '+my+'L'+mx1+' '+(my+9)+'Z" class="mk-arrow"/>'
+        +'<text x="'+mx0+'" y="'+(my+26)+'" class="mk-base">main · '+esc(kindW)+'</text><text x="'+(mx1+14)+'" y="'+(my+30)+'" class="mk-end" text-anchor="end">v1.'+mn+' · '+(TH.items.some(function(i){return i.s==="running"})?"running":"merged")+'</text>';
+      TH.items.forEach(function(it,i){var x=mx0+34+mstep*i+mstep/2,up=i%2===0,ny=up?my-66:my+66,c=demo?RING[i%RING.length]:(VC[it.s]||RING[i%RING.length]),mc=Math.max(6,Math.floor(mstep*2/7.4)),lab=String(it.l);lab=lab.length>mc?lab.slice(0,mc-1)+"…":lab,ty=up?ny-44:ny+26;
+        mo+='<path d="M'+(x-34)+' '+my+'C'+(x-8)+' '+my+' '+x+' '+(my+(up?-20:20))+' '+x+' '+(ny+(up?9:-9))+'" class="mk-br"/><circle cx="'+x+'" cy="'+ny+'" r="8" class="mk-n" style="stroke:'+c+'"><title>'+esc(it.full||it.l)+" · "+esc(it.s)+'</title></circle>'
+          +'<text x="'+x+'" y="'+ty+'" class="mk-v" text-anchor="middle">v1.'+(i+1)+'</text><text x="'+x+'" y="'+(ty+17)+'" class="mk-l" text-anchor="middle">'+esc(lab)+'</text><text x="'+x+'" y="'+(ty+32)+'" class="mk-s" text-anchor="middle">'+esc(it.s)+'</text>'});
+      // the branch-down into the layers below (the architecture behind the thread)
+      // a bus below every label: a drop from the trunk's start, then one short drop per layer (no line crosses the step text)
+      var by=my+142,fy1=MH-6,fl=L.length,fxs=L.map(function(l,i){return mx0+24+((mx1-mx0-48)*(i+.5)/fl)});
+      if(fl){mo+='<path d="M'+(mx0+6)+' '+(my+6)+'L'+(mx0+6)+' '+(by-8)+'Q'+(mx0+6)+' '+by+' '+(mx0+14)+' '+by+'L'+fxs[fl-1]+' '+by+'" class="mk-fan"/>';
+        L.forEach(function(l,i){mo+='<line x1="'+fxs[i]+'" y1="'+by+'" x2="'+fxs[i]+'" y2="'+(fy1-14)+'" class="mk-fan"/><circle cx="'+fxs[i]+'" cy="'+by+'" r="2.6" class="mk-dot"/><text x="'+fxs[i]+'" y="'+fy1+'" class="mk-fl" text-anchor="middle">'+esc(l.n)+'</text>'})}
+      mo+='</svg>';
       var ids={},thr=[].slice.call(document.querySelectorAll("#fdr [data-id]")).filter(function(e){var k=e.getAttribute("data-id");if(ids[k])return false;ids[k]=1;return true});
       var open=true;try{open=localStorage.getItem("iolin-thrstrip")!=="0"}catch(e){}
       var strip=(stageF?'<p class="tk-filt">Showing <b>'+esc(stageF)+'</b> threads · <button type="button" class="tk-clr">show all</button></p>':'')+'<div class="tk-strip'+(open?"":" off")+'"><button type="button" class="tk-stog" aria-expanded="'+open+'">Threads '+(open?"▾":"▸")+'</button><div class="tk-list" role="list">'
         +thr.filter(function(e){if(!stageF)return true;var b=e.querySelector("b");return window.__iolinKind(b?(b.getAttribute("data-raw")||b.textContent):"").stage===stageF}).map(function(e){var b=e.querySelector("b"),t=window.__iolinKind((b?(b.getAttribute("data-raw")||b.textContent):e.textContent).trim()).title,on=e.getAttribute("aria-selected")==="true",dc=e.classList.contains("dec");
           return '<button type="button" role="listitem" class="tk-th'+(on?" on":"")+(dc?" dec":"")+'" data-id="'+esc(e.getAttribute("data-id"))+'" title="'+esc(t)+'"><i style="--c:'+esc(e.style.getPropertyValue("--c")||"#8E96A4")+'"></i>'+esc(t.length>30?t.slice(0,29)+"…":t)+'</button>'}).join("")+'</div></div>';
-      dst.innerHTML=strip+'<svg class="tk-arrowlink" aria-hidden="true"></svg><div class="tk-run">'+(demo||!D.selK?'<p class="tk-h">Example run</p><p class="tk-big">'+nT+' task'+(nT>1?"s":"")+'</p>'
+      dst.innerHTML='<div class="tk-mainstem">'+mo+'</div><div class="tk-run">'+(demo||!D.selK?'<p class="tk-h">Example run</p><p class="tk-big">'+nT+' task'+(nT>1?"s":"")+'</p>'
           :(function(){   // compact card + stemthread timer (2026-12-04, operator): stage bar, latest verdict, time since the thread began
             var st=window.__iolinStages,ci=st.indexOf(D.selK.stage),v=/PASS|FAIL|ABSTAIN/.test(last)?last:(last==="running"?"RUNNING":"OPEN"),t0=threadStart();
             return '<p class="tk-h">Ongoing</p><p class="tk-task">'+esc(D.selK.title)+'</p><div class="tk-sbar" role="img" aria-label="Stage '+esc(D.selK.stage)+' of Plan, Build, Check, Release, Recheck">'
