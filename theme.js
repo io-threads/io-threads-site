@@ -48,3 +48,6 @@
   window.addEventListener("storage",function(e){if(e.key===KEY)apply(get())});   // other open tabs follow
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build);else build();
 })();
+/* 2026-12-04: the site worker (sw.js) caches stamped files, fonts and images for fast repeat visits; pages stay network first.
+   iolin registers its own worker for /iolin/. */
+if("serviceWorker" in navigator&&location.protocol==="https:"&&!/^\/iolin\//.test(location.pathname))addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});
