@@ -478,6 +478,11 @@ html[data-site="light"] .phead .plede{color:#17181C}
 .site>h1 b,.site>h1 strong,.app-sec>h2 b,.app-sec>h2 strong{font-weight:500}
 </style>
 <style id="ide-first">.phead{margin-top:var(--sp6,32px)}</style><style id="term-split">/* Terminal | chat split (2026-11-28): the demo agent's chat beside the terminal; one thread with Instruct. */.term.split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.term .ttabs{grid-column:1/-1}.term>.tbody{grid-column:1}.term .tchat{display:none}.term.split .tchat{display:grid;grid-column:2;grid-row:2;grid-template-rows:auto 1fr auto;min-height:0;border-left:1px solid #23262f;background:#0d0e12}.tchat .tc-h{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #23262f;font:12px/1.2 var(--mono);color:#8a90a0}.tchat .tc-h b{color:#dfe2e8;font-weight:600}.tchat .tc-h .dot{width:7px;height:7px;border-radius:50%;background:#34d399}.tchat .tc-log{overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font:13px/1.5 var(--sans,system-ui);color:#cfd3dc}.tchat .tc-log>*{max-width:100%;margin:0}.tchat .tc-log .tc-empty{color:#6f7686;font:12px/1.5 var(--mono)}.tchat .tc-in{display:flex;gap:6px;padding:8px;border-top:1px solid #23262f}.tchat .tc-in input{flex:1;min-width:0;background:#15171d;border:1px solid #2a2e38;border-radius:6px;color:#e8eaf0;padding:7px 9px;font:13px var(--mono)}.term .ttab.tsplit{margin-left:6px;border:1px solid #2a2e38}.term .ttab.tsplit:not(.on){opacity:.7}.tchat .bub{max-width:92%;padding:8px 10px;border-radius:10px;font:13px/1.5 var(--sans,system-ui);color:#e8eaf0!important}.tchat .bub.u{align-self:flex-end;background:#2b2f3a!important;border:0}.tchat .bub.a{align-self:flex-start;background:#181b22!important;border:1px solid #2a2e38!important}.tchat .bub *{color:inherit}.tchat .bub small{color:#8a90a0!important}@media (max-width:900px){.term.split{grid-template-columns:minmax(0,1fr)}.term.split .tchat{display:none}.term .ttab.tsplit{display:none}}</style><style id="term-toggles">
+#scene .awall{fill:var(--w-bg,#0f1115);stroke:none;transition:fill .25s,stroke .25s}
+#scene .arim{stroke:transparent;stroke-width:1.4;transition:stroke .25s}
+#scene:has(g[data-sz="auth"]:hover) .awall{fill:color-mix(in srgb,#f472b6 16%,var(--w-bg,#0f1115));stroke:#f472b6;stroke-opacity:.6;stroke-width:1}
+#scene:has(g[data-sz="auth"]:hover) .arim{stroke:#f472b6}
+
 /* Terminal and Chat are two toggles: either one, or both side by side (2026-12-04, operator) */
 .term .ttab.tshow,.term .ttab.tsplit{border:1px solid #2a2e38;margin-left:6px}
 .term .ttab.tshow:not(.on),.term .ttab.tsplit:not(.on){opacity:.6}
@@ -1094,19 +1099,47 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
 /* 2026-12-04 (operator): Instruct shows Threads and the line of instructed steps; the conversation lives in the terminal's
    split chat below (the Instruct chat and composer stay in the page, hidden: the split chat and the line read them). */
 #p-instruct>#chat,#p-instruct>.compose{display:none}
-#p-instruct .ithread{height:200px;max-width:980px;margin:0 auto 14px}
+
 /* the run line under Threads takes the window theme (it was drawn for the dark sea) */
 #ithread .lb,#ithread .ver{fill:var(--w-ink,#E8ECF3)}#ithread .lv,#ithread .ls,#ithread .base{fill:var(--w-quiet,#9aa3b2)}
 /* chat bubbles follow the window theme (operator 2026-12-04: the user bubble was dark-on-dark in Light and Dawn) */
 .bub{color:var(--w-ink)}
 .bub.u{background:color-mix(in srgb,var(--blue,#4f7cff) 22%,var(--w-raise));border:1px solid color-mix(in srgb,var(--blue,#4f7cff) 35%,var(--w-line))}
 .bub.a{background:var(--w-bg,#0f1115)}
-#ithread svg{display:block;width:100%;height:100%}
+#ithread{position:relative;display:grid;grid-template-columns:190px minmax(0,1fr) 210px;gap:14px;align-items:center;height:auto!important;max-width:980px;margin:0 auto 14px;padding:22px 16px;border-radius:14px;overflow:hidden;
+  background:radial-gradient(120% 90% at 30% 10%,#1d3a66 0%,#13274a 45%,#0c1628 100%);color:#E8ECF3}
+#ithread[hidden]{display:none}
+#ithread .tk-line svg{display:block;width:100%;height:auto}
+#ithread .tk-main{stroke:#F2F4F7;stroke-width:4;stroke-linecap:round}#ithread .tk-glow{stroke:#8FB0FF;stroke-width:1.5;stroke-opacity:.9}
+#ithread .tk-arrow{fill:#8FB0FF}#ithread .tk-br{fill:none;stroke:#F2F4F7;stroke-width:2;stroke-linecap:round}
+#ithread .tk-n{fill:#0E131D;stroke-width:2.6}
+#ithread .tk-v{font:500 10px ui-monospace,Menlo,monospace;fill:rgba(232,238,248,.55)}
+#ithread .tk-l{font:600 12.5px -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;fill:#F2F4F7}
+#ithread .tk-s{font:400 10.5px -apple-system,system-ui,sans-serif;fill:rgba(232,238,248,.55)}
+#ithread .tk-base{font:400 10px ui-monospace,Menlo,monospace;fill:rgba(232,238,248,.45)}#ithread .tk-end{font:600 11px ui-monospace,Menlo,monospace;fill:#F2EEE6}
+#ithread .tk-run,#ithread .tk-use{background:#141A26;box-shadow:0 0 0 1px #232B3B;border-radius:12px;padding:14px 16px;display:grid;gap:6px}
+#ithread .tk-h{margin:0;font:500 .8rem/1 -apple-system,system-ui,sans-serif;color:#A1A9B6}
+#ithread .tk-big{margin:2px 0 4px;font:300 1.6rem/1 -apple-system,system-ui,sans-serif;letter-spacing:-.02em;color:#F2F4F7}
+#ithread .tk-r{margin:0;display:flex;justify-content:space-between;font:300 .86rem/1.3 -apple-system,system-ui,sans-serif;color:#C5CBD5}#ithread .tk-r b{font-weight:400;color:#F2F4F7}
+#ithread .tk-u p{margin:0 0 5px;display:flex;justify-content:space-between;font:400 .84rem/1 -apple-system,system-ui,sans-serif;color:#F2F4F7}#ithread .tk-u span{color:#C5CBD5}
+#ithread .tk-u i{display:block;height:5px;border-radius:3px;background:#2A3242;overflow:hidden;margin-bottom:8px}#ithread .tk-u s{display:block;height:100%;border-radius:3px;text-decoration:none}
+#ithread .tk-u s.q{background:linear-gradient(90deg,#F0B23A,#FF7EB6)}#ithread .tk-u s.h{background:linear-gradient(90deg,#9DBBFF,#E8ECF3)}#ithread .tk-u s.d{background:linear-gradient(90deg,#72E3CB,#7FC8A0)}
+#ithread .tk-f{margin:0;font:300 .78rem/1.3 -apple-system,system-ui,sans-serif;color:#8E96A4}
+@media (max-width:760px){#ithread{grid-template-columns:minmax(0,1fr)}#ithread .tk-line{order:-1}}
+/* Send and Stop in each theme's accent (2026-12-04, operator) */
+.win{--acc-btn:#5b3fb0;--acc-ink:#fff}
+.win[data-env="light"]{--acc-btn:#3B78F0;--acc-ink:#fff}.win[data-env="dawn"]{--acc-btn:#8A4A26;--acc-ink:#FFF6EA}
+.win[data-env="twilight"]{--acc-btn:#F2C46D;--acc-ink:#1a1408}.win[data-env="dusk"]{--acc-btn:#E07A52;--acc-ink:#1f0f0a}
+#sendBtn,#tcForm .wbtn.pri{background:var(--acc-btn)!important;border-color:var(--acc-btn)!important;color:var(--acc-ink)!important;border-radius:10px;font-weight:600}
+#sendBtn:hover,#tcForm .wbtn.pri:hover{filter:brightness(1.08)}
+#stopGen{background:transparent!important;border:1px solid var(--acc-btn)!important;color:var(--acc-btn)!important;border-radius:10px;font-weight:600}
+#stopGen:disabled{border-color:var(--w-line)!important;color:var(--w-dim)!important;opacity:1}
+
 #ithread .it-main{stroke:var(--w-quiet,#8e96a4);stroke-width:3;stroke-linecap:round}#ithread .it-arrow{fill:var(--w-quiet,#8e96a4)}
 #ithread .it-br{fill:none;stroke:var(--w-quiet,#8e96a4);stroke-opacity:.7;stroke-width:1.6}#ithread .it-n{fill:var(--w-bg,#0f1115);stroke-width:2.4}
 #ithread .it-v{font:500 10px ui-monospace,Menlo,monospace;fill:var(--w-dim,#8a8f99)}#ithread .it-l{font:500 12px -apple-system,system-ui,sans-serif;fill:var(--w-ink,#E8ECF3)}
 #ithread .it-s{font:600 10px ui-monospace,Menlo,monospace}#ithread .it-base{font:400 10px ui-monospace,Menlo,monospace;fill:var(--w-dim,#8a8f99)}
-#ithread[data-mode="thread"]{height:220px}
+
 .tpls-tog{all:unset;cursor:pointer;display:table;max-width:980px;margin:0 auto 8px;padding:3px 10px;border:1px solid var(--w-line);border-radius:99px;font-size:12.5px;color:var(--w-quiet)}
 .tpls-tog:hover,.tpls-tog:focus-visible{color:var(--w-ink);border-color:var(--w-quiet)}
 #tpls .tl{display:none}
@@ -1130,28 +1163,39 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
 .tchat .bub small{color:var(--w-dim)!important}
 </style>
 <script id="iolin-chat-side-js">document.addEventListener("DOMContentLoaded",function(){
-  // the run line: one branch per instruction in this thread (first words, then the verdict its reply gave); an empty thread
-  // shows the Instant deploy demo run instead. Redrawn only when the chat or the demo changes.
-  var src=document.querySelector("section.osec.dep .dbranch"),dst=document.getElementById("ithread"),cht=document.getElementById("chat");
-  if(dst&&cht){var q=false,COL={PASS:"#7FC8A0",FAIL:"#E58474",ABSTAIN:"#E6BC5C",running:"#9DBBFF",answered:"#B8C2D6"};
-    var esc=function(t){return t.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
-    var short=function(t){var w=t.replace(/\s+/g," ").trim().split(" ");return w.slice(0,4).join(" ")+(w.length>4?"…":"")};
+  // The task image under Threads (2026-12-04, operator): the Instant deploy look (This run · the branch line · Usage, on the
+  // sea), driven by this thread: one ringed node per instruction (v1.n, its first words, the result its reply gave).
+  // An empty thread shows the example run. Redrawn only when the chat changes, at the box's real width.
+  var dst=document.getElementById("ithread"),cht=document.getElementById("chat");
+  if(dst&&cht){var q=false,COL={PASS:"#7FC8A0",FAIL:"#E58474",ABSTAIN:"#E6BC5C",running:"#9DBBFF",answered:"#B8C2D6"},
+      RING=["#9DBBFF","#72E3CB","#F0B23A","#FFA6C9","#C9A8FF","#7FC8A0","#E8ECF3"],
+      DEMO=[["leakage scan","frontier"],["holdout run","frontier"],["error bars","frontier"],["baseline diff","frontier"],["contamination","local models"],["calibration","local models"],["report draft","your machines"]];
+    var esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+    var short=function(t){var w=t.replace(/\s+/g," ").trim().split(" ");return w.slice(0,3).join(" ")+(w.length>3?"…":"")};
     function tasks(){var out=[],cur=null;[].forEach.call(cht.querySelectorAll(".bub"),function(b){
-      if(b.classList.contains("u")){cur={t:b.textContent,v:"running"};out.push(cur)}
+      if(b.classList.contains("u")){cur={t:b.textContent,v:"running",r:0};out.push(cur)}
       else if(b.classList.contains("a")&&cur){var m=b.textContent.match(/\b(PASS|FAIL|ABSTAIN)\b/g)||[];
-        cur.v=m.length?(m.indexOf("FAIL")>=0?"FAIL":m.indexOf("ABSTAIN")>=0?"ABSTAIN":"PASS"):(b.classList.contains("typing")?"running":"answered")}});
-      return out.slice(-8)}
-    function draw(){q=false;var T=tasks();
-      if(!T.length){dst.dataset.mode="demo";if(src&&src.innerHTML){dst.innerHTML=src.innerHTML;dst.hidden=false}else dst.hidden=true;return}
-      dst.dataset.mode="thread";dst.hidden=false;var W=Math.max(320,Math.round(dst.clientWidth||600)),H=220,y0=104,x0=12,x1=W-28,n=T.length,step=(x1-x0-30)/n;   // drawn at the box's real width, so text stays readable
-      var o='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet"><line x1="'+x0+'" y1="'+y0+'" x2="'+x1+'" y2="'+y0+'" class="it-main"/><path d="M'+x1+' '+(y0-6)+'L'+(x1+12)+' '+y0+'L'+x1+' '+(y0+6)+'Z" class="it-arrow"/>';
-      T.forEach(function(t,i){var x=x0+30+step*i+step/2,up=i%2===0,ny=up?y0-56:y0+56,c=COL[t.v]||COL.answered,ty=up?ny-36:ny+22;
-        o+='<path d="M'+(x-26)+' '+y0+'C'+(x-6)+' '+y0+' '+x+' '+(y0+(up?-16:16))+' '+x+' '+(ny+(up?7:-7))+'" class="it-br"/><circle cx="'+x+'" cy="'+ny+'" r="6" class="it-n" stroke="'+c+'"/>'
-          +'<text x="'+x+'" y="'+ty+'" class="it-v" text-anchor="middle">step '+(i+1)+'</text><text x="'+x+'" y="'+(ty+14)+'" class="it-l" text-anchor="middle">'+esc(short(t.t))+'</text><text x="'+x+'" y="'+(ty+28)+'" class="it-s" text-anchor="middle" fill="'+c+'">'+t.v+'</text>'});
-      dst.innerHTML=o+'<text x="'+x0+'" y="'+(y0+20)+'" class="it-base">this thread · '+n+' instruction'+(n>1?"s":"")+'</text></svg>'}
+        cur.v=m.length?(m.indexOf("FAIL")>=0?"FAIL":m.indexOf("ABSTAIN")>=0?"ABSTAIN":"PASS"):(b.classList.contains("typing")?"running":"answered");
+        cur.r=/receipt|signed/i.test(b.textContent)?1:0}});return out.slice(-8)}
+    function draw(){q=false;var T=tasks(),demo=!T.length,eng=((document.getElementById("tModel")||{}).textContent||"this device").trim()||"this device";
+      if(demo)T=DEMO.map(function(d){return {t:d[0],v:d[1],r:1,demo:1}});
+      var n=T.length,done=T.filter(function(t){return t.v!=="running"}).length,rec=T.filter(function(t){return t.r}).length,cnt={};
+      T.forEach(function(t){var k=demo?t.v:t.v;cnt[k]=(cnt[k]||0)+1});
+      var W=Math.max(300,Math.round((dst.clientWidth||900)-(dst.clientWidth>760?420:0))),H=230,y0=112,x0=10,x1=W-26,step=(x1-x0-24)/n;
+      var o='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet"><line x1="'+x0+'" y1="'+y0+'" x2="'+x1+'" y2="'+y0+'" class="tk-main"/><line x1="'+x0+'" y1="'+y0+'" x2="'+x1+'" y2="'+y0+'" class="tk-glow"/><path d="M'+x1+' '+(y0-7)+'L'+(x1+13)+' '+y0+'L'+x1+' '+(y0+7)+'Z" class="tk-arrow"/>';
+      T.forEach(function(t,i){var x=x0+24+step*i+step/2,up=i%2===0,ny=up?y0-62:y0+62,c=demo?RING[i%RING.length]:(COL[t.v]||COL.answered),ty=up?ny-40:ny+24;
+        o+='<path d="M'+(x-30)+' '+y0+'C'+(x-6)+' '+y0+' '+x+' '+(y0+(up?-18:18))+' '+x+' '+(ny+(up?8:-8))+'" class="tk-br"/><circle cx="'+x+'" cy="'+ny+'" r="7" class="tk-n" stroke="'+c+'"/>'
+          +'<text x="'+x+'" y="'+ty+'" class="tk-v" text-anchor="middle">v1.'+(i+1)+'</text><text x="'+x+'" y="'+(ty+15)+'" class="tk-l" text-anchor="middle">'+esc(demo?t.t:short(t.t))+'</text>'
+          +'<text x="'+x+'" y="'+(ty+29)+'" class="tk-s" text-anchor="middle"'+(demo?'':' fill="'+c+'"')+'>'+esc(demo?t.v:t.v)+'</text>'});
+      o+='<text x="'+x0+'" y="'+(y0+22)+'" class="tk-base">main · '+(demo?"eval":"this thread")+'</text><text x="'+x1+'" y="'+(y0+26)+'" class="tk-end" text-anchor="end">v1.'+n+' · '+(done===n?"merged":"running")+'</text></svg>';
+      var rows=demo?[["frontier",4],["local models",2],["your machines",1]]:Object.keys(cnt).map(function(k){return [k,cnt[k]]});
+      var bar=function(lab,a,b,cls){var f=b?Math.min(1,a/b):0;return '<div class="tk-u"><p><b>'+lab+'</b><span>'+a+' / '+b+'</span></p><i><s class="'+cls+'" style="width:'+Math.round(f*100)+'%"></s></i></div>'};
+      dst.innerHTML='<div class="tk-run"><p class="tk-h">'+(demo?"Example run":"This thread")+'</p><p class="tk-big">'+n+' task'+(n>1?"s":"")+'</p>'
+        +rows.map(function(r){return '<p class="tk-r"><span>'+esc(r[0])+'</span><b>'+r[1]+'</b></p>'}).join("")+'</div><div class="tk-line">'+o+'</div>'
+        +'<div class="tk-use"><p class="tk-h">Usage</p>'+bar("Task queue",done,n,"q")+bar("Receipts",rec,n,"h")+bar("Engine",1,1,"d")+'<p class="tk-f">'+esc(demo?"example · pre-recorded":eng)+'</p></div>';
+      dst.dataset.mode=demo?"demo":"thread";dst.hidden=false}
     var req=function(){if(!q){q=true;requestAnimationFrame(draw)}};
-    new MutationObserver(req).observe(cht,{childList:true,subtree:true,characterData:true});addEventListener("resize",function(){if(dst.dataset.mode==="thread")req()});
-    if(src)new MutationObserver(function(){if(dst.dataset.mode!=="thread")req()}).observe(src,{childList:true,subtree:true});draw()}
+    new MutationObserver(req).observe(cht,{childList:true,subtree:true,characterData:true});addEventListener("resize",req);draw()}
   // Recommended: workflow chains as cards, under Recent. Each shows its steps and the engine it runs best on; the ones that
   // fit the loaded model come first. A click runs it as an instruction (it lands in the chat and on the line above).
   var tp0=document.getElementById("tpls");
@@ -2141,8 +2185,10 @@ function renderScene() {
     // straight up from the corner where the network line starts: same floor point, so it stays vertical at any yaw
     // an open box (2026-12-04, operator): walls from the lower deck up to the floor's level, no lid, so you look down into it
     { const H = -AUTH_DROP, E = [[-6,-9,-1,-9],[-1,-9,-1,-6],[-1,-6,-6,-6],[-6,-6,-6,-9]];
-      E.forEach(([x1, y1, x2, y2]) => put((x1 + x2) / 2, (y1 + y2) / 2, "auth", poly([iso2(x1,y1,0), iso2(x2,y2,0), iso2(x2,y2,H), iso2(x1,y1,H)], "#f472b614", "#f472b666")
-        + (() => { const [a, b] = iso2(x1,y1,H), [c2, d2] = iso2(x2,y2,H); return `<line x1="${a}" y1="${b}" x2="${c2}" y2="${d2}" stroke="#f472b6" stroke-width="1.4" stroke-opacity=".8"/>`; })())); }
+      // walls in the theme's own background colour: the box reads as nothing there until you hover it (operator 2026-12-04)
+      const wall = pts => `<polygon class="awall" points="${pts.map(p => p.join(",")).join(" ")}"/>`;
+      E.forEach(([x1, y1, x2, y2]) => objs.push([Math.max(depth(x1,y1), depth(x2,y2)) + 0.3, `<g opacity="${hi("auth")}" data-sz="auth">` + wall([iso2(x1,y1,0), iso2(x2,y2,0), iso2(x2,y2,H), iso2(x1,y1,H)])
+        + (() => { const [a, b] = iso2(x1,y1,H), [c2, d2] = iso2(x2,y2,H); return `<line class="arim" x1="${a}" y1="${b}" x2="${c2}" y2="${d2}"/>`; })() + `</g>`])); }   // walls sort after everything inside, so the box reads empty
     ZOFF = 0;   // the connector up to the network line stays at the line's height
     // the strip hangs below the main floor: a hanger from the network line down to its corner, and a drop from the floor's
     // edge to its far front corner, so it reads as a lower deck the gate stands on; the label follows the strip
