@@ -498,6 +498,10 @@ html[data-site="light"] .phead .plede{color:#17181C}
 .site>h1 b,.site>h1 strong,.app-sec>h2 b,.app-sec>h2 strong{font-weight:500}
 </style>
 <style id="ide-first">.phead{margin-top:var(--sp6,32px)}</style><style id="term-split">/* Terminal | chat split (2026-11-28): the demo agent's chat beside the terminal; one thread with Instruct. */.term.split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.term .ttabs{grid-column:1/-1}.term>.tbody{grid-column:1}.term .tchat{display:none}.term.split .tchat{display:grid;grid-column:2;grid-row:2;grid-template-rows:auto 1fr auto;min-height:0;border-left:1px solid #23262f;background:#0d0e12}.tchat .tc-h{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #23262f;font:12px/1.2 var(--mono);color:#8a90a0}.tchat .tc-h b{color:#dfe2e8;font-weight:600}.tchat .tc-h .dot{width:7px;height:7px;border-radius:50%;background:#34d399}.tchat .tc-log{overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font:13px/1.5 var(--sans,system-ui);color:#cfd3dc}.tchat .tc-log>*{max-width:100%;margin:0}.tchat .tc-log .tc-empty{color:#6f7686;font:12px/1.5 var(--mono)}.tchat .tc-in{display:flex;gap:6px;padding:8px;border-top:1px solid #23262f}.tchat .tc-in input{flex:1;min-width:0;background:#15171d;border:1px solid #2a2e38;border-radius:6px;color:#e8eaf0;padding:7px 9px;font:13px var(--mono)}.term .ttab.tsplit{margin-left:6px;border:1px solid #2a2e38}.term .ttab.tsplit:not(.on){opacity:.7}.tchat .bub{max-width:92%;padding:8px 10px;border-radius:10px;font:13px/1.5 var(--sans,system-ui);color:#e8eaf0!important}.tchat .bub.u{align-self:flex-end;background:#2b2f3a!important;border:0}.tchat .bub.a{align-self:flex-start;background:#181b22!important;border:1px solid #2a2e38!important}.tchat .bub *{color:inherit}.tchat .bub small{color:#8a90a0!important}@media (max-width:900px){.term.split{grid-template-columns:minmax(0,1fr)}.term.split .tchat{display:none}.term .ttab.tsplit{display:none}}</style><style id="term-toggles">
+#p-instruct .tuner.closed .tu-body{display:none}#p-instruct .tuner.closed{padding:6px 10px}
+#p-instruct .tuner .tu-open{all:unset;cursor:pointer;font-size:12.5px;color:var(--w-ink);padding:2px 4px}#p-instruct .tuner:not(.closed) .tu-open{margin-bottom:8px}
+#p-instruct .tuner .tu-open:focus-visible{outline:2px solid #9DBBFF;outline-offset:2px}
+
 /* Usage on the left, Ongoing on the right (2026-12-04, operator) */
 #ithread{grid-template-columns:180px minmax(0,1fr) 210px!important}#ithread .tk-use{order:1}#ithread .tk-line{order:2}#ithread .tk-run{order:3}
 @media (max-width:760px){#ithread{grid-template-columns:minmax(0,1fr)!important}}
@@ -1558,7 +1562,7 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
     var W=[["Quick","one pass, no extra checks"],["Standard","check the answer and sign a receipt"],["Thorough","run the iostem checks on every step, sign each receipt, list what would change the verdict"]];
     var G=function(k,d){try{var v=localStorage.getItem("iolin-tu-"+k);return v===null?d:v}catch(e){return d}},PUT=function(k,v){try{localStorage.setItem("iolin-tu-"+k,v)}catch(e){}};
     var t=document.createElement("div");t.className="tuner";t.setAttribute("role","group");t.setAttribute("aria-label","Tune the next run");
-    t.innerHTML='<div class="tu-row"><label class="tu-f"><span>Context</span><select id="tuCtx"></select></label>'
+    t.className="tuner closed";t.innerHTML='<button type="button" class="tu-open" aria-expanded="false" aria-controls="tuBody">⚙ Thread settings ▸</button><div class="tu-body" id="tuBody"><div class="tu-row"><label class="tu-f"><span>Context</span><select id="tuCtx"></select></label>'
       +'<label class="tu-f tu-w"><span>Weight</span><input type="range" id="tuW" min="0" max="2" step="1"><b id="tuWl"></b></label>'
       +'<label class="tu-f" title="When the thread reaches this many runs it pauses as OPEN: a pause is never a pass"><span>Budget</span><select id="tuB"><option value="0">no limit</option><option>5</option><option>10</option><option>25</option><option>50</option></select><em id="tuBl"></em></label>'
       +'<label class="tu-f" title="Models that fit this device (from Setup)"><span>Model</span><select id="tuModel"><option value="">this device · auto</option></select></label>'
@@ -1572,7 +1576,9 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
       +'<label class="tu-f"><span>Compare with</span><select id="tuCmp"><option value="">nothing</option><option value="last">the last run</option><option value="variant">a variant</option></select></label>'
       +'<span class="tu-f tu-rules"><span>Rules</span><label><input type="checkbox" data-rule="Workspace"> Workspace</label><label><input type="checkbox" data-rule="Project"> Project</label><label><input type="checkbox" data-rule="Me"> Me</label></span>'
       +'<label class="tu-f" title="Rerun on a schedule; a run that cannot happen is ABSTAIN, an old PASS is never carried forward"><span>Repeat</span><select id="tuRep"><option value="">off</option><option value="daily">daily</option><option value="weekly">weekly</option></select></label>'
-      +'<span class="tu-acts"><button type="button" data-act="rewind">↺ Rewind</button><button type="button" data-act="score">⚖ Score weights</button><button type="button" data-act="share">🔗 Share for verify</button></span><p class="tu-msg" id="tuMsg" aria-live="polite"></p></div>';
+      +'<span class="tu-acts"><button type="button" data-act="rewind">↺ Rewind</button><button type="button" data-act="score">⚖ Score weights</button><button type="button" data-act="share">🔗 Share for verify</button></span><p class="tu-msg" id="tuMsg" aria-live="polite"></p></div></div>';
+    // collapsed every time the page opens: the thread's controls show only when you open its settings (operator 2026-12-04)
+    t.querySelector(".tu-open").addEventListener("click",function(){var c=t.classList.toggle("closed");this.setAttribute("aria-expanded",String(!c));this.textContent=c?"⚙ Thread settings ▸":"⚙ Thread settings ▾"});
     var $t=function(q){return t.querySelector(q)},sel=$t("#tuCtx");MODES.forEach(function(m){var o=document.createElement("option");o.value=m[0];o.textContent=m[1];sel.appendChild(o)});
     var ms=document.getElementById("model"),tm=t.querySelector("#tuModel");if(ms)[].forEach.call(ms.options,function(o){if(!o.value)return;var x=document.createElement("option");x.value=o.value;x.textContent=o.textContent;tm.appendChild(x)});
     // demo / no WebGPU: Setup's list is empty, so offer the sizes that fit common devices (memory each needs, roughly)
@@ -1587,7 +1593,7 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
       PUT("rules",[].filter.call(t.querySelectorAll("[data-rule]"),function(c){return c.checked}).map(function(c){return c.getAttribute("data-rule")}).join(","));budget()};
     t.addEventListener("change",save);w.addEventListener("input",function(){lab();save()});
     $t("#tuMore").addEventListener("click",function(){var a=$t("#tuAdv");a.hidden=!a.hidden;this.setAttribute("aria-expanded",String(!a.hidden));this.textContent=a.hidden?"More ▸":"More ▾";PUT("more",a.hidden?"0":"1")});
-    if(G("more","0")==="1")$t("#tuMore").click();
+
     var topic=function(){var b=document.querySelector('#fdr [data-id][aria-selected="true"] b');return b?(b.getAttribute("data-raw")||b.textContent).trim():""};
     function send(text,label){var a=document.getElementById("ask"),sb=document.getElementById("sendBtn");if(!a||!sb)return;a.value=text;a.dispatchEvent(new Event("input",{bubbles:true}));sb.click();if(window.__iolinAddRun)window.__iolinAddRun({k:"run",l:label,at:Date.now()})}
     var msg=function(x){$t("#tuMsg").textContent=x};
