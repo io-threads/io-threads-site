@@ -1187,7 +1187,7 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
         o+='<path d="M'+(x-30)+' '+y0+'C'+(x-6)+' '+y0+' '+x+' '+(y0+(up?-18:18))+' '+x+' '+(ny+(up?8:-8))+'" class="tk-br"/><circle cx="'+x+'" cy="'+ny+'" r="7" class="tk-n" stroke="'+c+'"/>'
           +'<text x="'+x+'" y="'+ty+'" class="tk-v" text-anchor="middle">v1.'+(i+1)+'</text><text x="'+x+'" y="'+(ty+15)+'" class="tk-l" text-anchor="middle">'+esc(demo?t.t:short(t.t))+'</text>'
           +'<text x="'+x+'" y="'+(ty+29)+'" class="tk-s" text-anchor="middle"'+(demo?'':' fill="'+c+'"')+'>'+esc(demo?t.v:t.v)+'</text>'});
-      o+='<text x="'+x0+'" y="'+(y0+22)+'" class="tk-base">main · '+(demo?"eval":"this thread")+'</text><text x="'+x1+'" y="'+(y0+26)+'" class="tk-end" text-anchor="end">v1.'+n+' · '+(done===n?"merged":"running")+'</text></svg>';
+      o+='<text x="'+x0+'" y="'+(y0+22)+'" class="tk-base">main · '+(demo?"eval":"this thread")+'</text><text x="'+(x1+12)+'" y="'+(y0+44)+'" class="tk-end" text-anchor="end">v1.'+n+' · '+(done===n?"merged":"running")+'</text></svg>';
       var rows=demo?[["frontier",4],["local models",2],["your machines",1]]:Object.keys(cnt).map(function(k){return [k,cnt[k]]});
       var bar=function(lab,a,b,cls){var f=b?Math.min(1,a/b):0;return '<div class="tk-u"><p><b>'+lab+'</b><span>'+a+' / '+b+'</span></p><i><s class="'+cls+'" style="width:'+Math.round(f*100)+'%"></s></i></div>'};
       dst.innerHTML='<div class="tk-run"><p class="tk-h">'+(demo?"Example run":"This thread")+'</p><p class="tk-big">'+n+' task'+(n>1?"s":"")+'</p>'
