@@ -150,7 +150,10 @@ html:root[data-site="dawn"] .fly .bead{fill:#8A4A26}
 @media (max-width:560px){.top .wrap{flex-wrap:nowrap!important;gap:8px!important}.top .nav{flex-wrap:nowrap!important;gap:0 clamp(6px,2.1vw,13px)!important;min-width:0;justify-content:flex-end}
 .top .nav a{font-size:clamp(12px,3.5vw,15px)!important;white-space:nowrap;flex:none}.top .nav a.login{padding:6px 8px!important}.top .nav a.login svg{display:none}.top .nav a.btn{padding:7px 10px!important}
 .top .mark.mark{flex:none}.top .mark.mark b{display:none}}
-@media (max-width:359px){.top .nav{gap:0 5px!important}.top .nav a{font-size:11px!important}.top .nav a.login{padding:5px 6px!important}.top .nav a.btn{padding:6px 8px!important}.top .mark.mark .mk{width:20px;height:20px}}</style><style id="iolin-head-type">
+@media (max-width:359px){.top .nav{gap:0 5px!important}.top .nav a{font-size:11px!important}.top .nav a.login{padding:5px 6px!important}.top .nav a.btn{padding:6px 8px!important}.top .mark.mark .mk{width:20px;height:20px}}
+/* 2026-12-04: the theme switch joined the nav after this block was tuned, so the nav ran 9-21px under the mark at 320-414px. Tighter below 431px. */
+@media (max-width:430px){.top .wrap{gap:6px!important}.top .nav{gap:0 clamp(7px,2vw,11px)!important}.top .nav .envtog{margin:0!important}.top .nav a.login{padding:6px 5px!important}.top .nav a.btn{padding:7px 8px!important}.top .nav a{font-size:clamp(11px,3.3vw,14px)!important}}
+@media (max-width:359px){.top .wrap{gap:4px!important}.top .nav{gap:0 4px!important}.top .nav a{font-size:10.5px!important}.top .nav a.login{padding:5px 4px!important}.top .nav a.btn{padding:6px 6px!important}}</style><style id="iolin-head-type">
 /* Header type (11-24): the same face as the iolin header on every page: the system UI font, regular weight. */
 header.top .nav a,header.top .nav .btn,header.top a.mark.mark b{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
 header.top .nav a{font-size:15px;font-weight:400;letter-spacing:normal}
@@ -163,7 +166,6 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   <div class="wrap">
     <a class="mark only" href="./" aria-label="io threads home"><svg class="mk or" viewBox="110 82 292 332" aria-hidden="true"><circle class="or-o" cx="256" cy="268" r="140" fill="none" stroke-width="7" pathLength="100"/><line class="or-i" x1="256" y1="88" x2="256" y2="122" stroke-width="7" stroke-linecap="round"/></svg><b>io</b></a>
     <nav class="nav" aria-label="Main">
-      <a href="iolin/" data-looop>iolin</a>
       <a href="sample-report.html">iostem API</a>
       <a href="industries.html">Enterprise</a>
       <a class="login" href="login.html"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="5.5" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 14c.8-2.8 3-4 5.5-4s4.7 1.2 5.5 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Log in</a>
@@ -178,7 +180,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   <p class="label">Join</p>
   <div class="stack">
     <h1 id="h-proof" class="as-h2">Choose your plan.</h1>
-    <p>Accounts are free and come with iolin in your browser. API plans are monthly, by card; cancel anytime. The Claim Diagnostic and the Team pilot are invoiced by io threads.</p>
+    <p>Accounts are free: sign up and get the newsletter. API plans are monthly, by card; cancel anytime. The Claim Diagnostic and the Team pilot are invoiced by io threads.</p>
     <style>
     .ways{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp4)}
     @media (max-width:980px){.ways{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -267,11 +269,18 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
     .way .pay,.way .join{width:100%}
     </style>
     <div class="ways ways3">
-      <article class="way">
-        <span class="who">→ iolin in your browser</span><h3>iolin</h3>
+      <article class="way" id="way-free">
+        <span class="who">→ start here</span><h3>Free account</h3>
+        <p class="for">Sign up free. No card.</p>
+        <ul class="opens"><li>A free io threads account</li><li>The io threads newsletter</li><li>Move to a plan whenever you need more</li></ul>
+        <div class="price"><b>Free</b></div>
+        <a class="btn line" href="login.html">Create a free account</a>
+      </article>
+      <article class="way" id="way-iolin" hidden>
+        <span class="who">→ yours as a member</span><h3>iolin</h3>
         <p class="for">Live now. Nothing to install.</p>
         <ul class="opens"><li>A private model on your own device</li><li>A signed receipt for every run</li><li>Export your workspace and receipts</li></ul>
-        <div class="price"><b>Free</b></div>
+        <div class="price"><b>Included with every paid plan</b></div>
         <p class="extra">Runs in Chrome or Edge on a laptop, or Safari on iOS 26 / macOS 26; other browsers get the demo mode.</p>
         <a class="btn line" href="iolin/">Open iolin</a>
       </article>
@@ -471,5 +480,10 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 })();</script>
 <script src="theme.js" defer></script>
 <script src="nav-auth.js"></script>
+<script id="join-members">/* Signed in: the free sign-up card hides. Paid members and admins (nav-auth.js checks the plan, then sets
+   html[data-iolin] and fires iot:iolin) see the iolin card instead; free accounts see neither. */
+(function(){var f=document.getElementById("way-free"),i=document.getElementById("way-iolin"),h=document.documentElement;
+function sync(){if(h.hasAttribute("data-signedin")&&f)f.hidden=true;if(h.getAttribute("data-iolin")==="1"&&i)i.hidden=false}
+sync();document.addEventListener("iot:iolin",sync);if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync)})();</script>
 </body>
 </html>
