@@ -57,7 +57,7 @@
     user: function () { return sb.auth.getUser().then(function (r) { return r.error ? null : r.data.user; }, function () { return null; }); },
     // Only the members pages are valid return targets.
     remember: function (on) { try { localStorage.setItem(KEEP, on ? "1" : "0"); } catch (e) {} },
-    safeNext: function (n) { return GATED.indexOf(n) >= 0 ? n : "app.html"; },
+    safeNext: function (n) { return GATED.indexOf(n) >= 0 || n === "iolin/" ? n : "app.html"; },
     // Hide the page until the server confirms who is viewing; anyone else goes to log in.
     gate: function (page) {
       var timer = setTimeout(function () { fail("Sign-in is taking too long to respond."); }, 8000);
@@ -66,7 +66,7 @@
         if (r.error || !r.data.user) {
           var q = "next=" + encodeURIComponent(page) + (linkError ? "&err=" + encodeURIComponent(linkError) : "");
           // Drop a saved session the server rejected, or login would send us straight back.
-          var go = function () { location.replace("login.html?" + q); };
+          var go = function () { location.replace("/login.html?" + q); };
           sb.auth.signOut({ scope: "local" }).then(go, go);
           return null;
         }
@@ -74,11 +74,22 @@
         return sb.auth.getSession().then(function (s) { return s.data.session; });
       }).catch(function () { clearTimeout(timer); fail("Sign-in couldn't be checked."); return null; });
     },
-    signOut: function () { return sb.auth.signOut().then(function () { location.href = "./"; }); }
+    signOut: function () { return sb.auth.signOut().then(function () { forgetIolin(); setTimeout(function () { location.href = "./"; }, 150); }); }
   };
 
+  // Sign-out removes the saved iolin app (IndexedDB "iolin-shell"): clear the record first (works even while another tab
+  // holds the database open), then ask for the database to go; open shells close their connection when asked.
+  function forgetIolin() {
+    try {
+      var r = indexedDB.open("iolin-shell", 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore("app"); };
+      r.onsuccess = function () { var d = r.result; try { var t = d.transaction("app", "readwrite"); t.objectStore("app").clear();
+        t.oncomplete = t.onerror = function () { d.close(); try { indexedDB.deleteDatabase("iolin-shell"); } catch (e) {} }; } catch (e) { d.close(); } };
+    } catch (e) {}
+  }
   // Signed out in another tab: leave the members page.
   sb.auth.onAuthStateChange(function (event) {
-    if (event === "SIGNED_OUT" && GATED.indexOf(location.pathname.split("/").pop()) >= 0) location.replace("login.html");
+    if (event === "SIGNED_OUT") forgetIolin();   // the saved iolin copy goes with the sign-in
+    if (event === "SIGNED_OUT" && GATED.indexOf(location.pathname.split("/").pop()) >= 0) location.replace("/login.html");
   });
 })();
