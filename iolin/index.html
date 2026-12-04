@@ -1321,7 +1321,7 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
       var selT=document.querySelector('#fdr [data-id][aria-selected="true"] b'),selRaw=selT?(selT.getAttribute("data-raw")||selT.textContent).trim():"",selK=selRaw?window.__iolinKind(selRaw):null,selN=selK?selK.title:"";
       // the thread moves along delivery as you take its next steps: the latest "Next step (Stage)" sets where it stands now
       if(selK){for(var ti=T.length-1;ti>=0;ti--){var nm=/^Next step \((Plan|Build|Check|Release|Recheck)\)/.exec(String(T[ti].t).trim());if(nm){selK={kind:selK.kind,stage:nm[1],title:selK.title};break}}}
-      L.push({k:"thread",n:demo?"Example run":"This thread"+(selN?" · "+(selN.length>34?selN.slice(0,33)+"…":selN):""),items:demo?DEMO.map(function(d){return {l:d[0],s:d[1]}}):T.map(function(t){return {l:short(t.t),s:t.s,full:t.t,r:t.r}})});
+      L.push({k:"thread",n:demo?"Example run":"Files from this thread",items:demo?DEMO.map(function(d){return {l:d[0],s:d[1]}}):T.map(function(t){return {l:short(t.t),s:t.s,full:t.t,r:t.r}})});
       L.push({k:"tasks",n:"Tasks",items:[].slice.call(document.querySelectorAll("#tasks>div")).slice(0,7).map(function(r){var c=r.children;return {l:txt(c[1]).replace(/^→\s*/,""),s:txt(c[2]),el:r}})});
       L.push({k:"models",n:"Models · releases",items:[].slice.call(document.querySelectorAll("#vers>div")).slice(0,7).reverse().map(function(r){var c=r.children;return {l:txt(c[0])+" · "+short(txt(c[1]).replace(/^you asked\s*/i,""),2),s:txt(c[2]),el:r}})});
       L.push({k:"ws",n:"Workspace",items:[].slice.call(document.querySelectorAll("#tree>.d1")).slice(0,7).map(function(r){var t=txt(r).replace(/^[▸▾]\s*/,"");return {l:t,s:/\/$/.test(t)?"folder":"file",el:r}})});
@@ -2438,8 +2438,8 @@ function renderScene() {
   s += tile(0,0,6,6,"#7aa2ff","devices") + tile(0,-6,5,5,"#a3a9b8","files") + tile(-6,0,5,6,"#f5a524","runs") + tile(-6,-6,5,5,"#a78bfa","agents");
   // network line (dashed) across back
   const netAt = s.length;   // 2026-12-04: the network line is lifted out and drawn after the objects (the Auth box walls cut it off)
-  s += `<g opacity="${hi("net")}" data-sz="net"><polyline points="${[iso2(-6,-6,2.6),iso2(6,-6,2.6),iso2(6,6,2.6)].map(p=>p.join(",")).join(" ")}" fill="none" stroke="#34d399" stroke-dasharray="4 5" stroke-width="1.2"/>`;
-  [[-3,-6],[0,-6],[3,-6],[6,-3],[6,0]].forEach(([x,y]) => { const [a,b] = iso2(x,y,2.6), [c,d] = iso2(x,y,1.8); s += `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#34d39966"/><circle cx="${a}" cy="${b}" r="3" fill="#34d399"/>`; }); s += `</g>`; const netS = s.slice(netAt); s = s.slice(0, netAt);
+  s += `<g opacity="${hi("net")}" data-sz="net"><polyline points="${[iso2(-6,-6,2.6),iso2(6,-6,2.6),iso2(6,6,2.6)].map(p=>p.join(",")).join(" ")}" fill="none" stroke="#34d399" stroke-opacity=".75" stroke-width="1.2" stroke-linejoin="round"/>`;   // continuous (2026-12-04: dashes read as a zigzag end-on)
+  [[-3,-6],[0,-6],[3,-6],[6,-3],[6,0]].forEach(([x,y]) => { const [a,b] = iso2(x,y,2.6); s += `<circle cx="${a}" cy="${b}" r="2.6" fill="#34d399"/>`; }); s += `</g>`; const netS = s.slice(netAt); s = s.slice(0, netAt);
   // iolin's floor wiring: from the point under the orb, lines run along the grid to each edge with a node at every
   // crossing; while iolin works a pulse runs out along them and each node flashes as it passes (phase kept across redraws)
   { const lightBg = $("win") && ["dawn", "light"].includes($("win").dataset.env), zc = lightBg ? "#7c3aed" : "#c4b5fd", P = 1200, ph = performance.now() % P;
@@ -2525,7 +2525,7 @@ function renderScene() {
     // two agents working at the Mac: small orbs with a ring and a tether to the desk
     [[1.9, 2.0, "#C9A8FF", "agent·a · working"], [3.5, 2.9, "#72E3CB", "agent·m · working"]].forEach(([x, y, c, n], i) => {
       const [a, b] = iso2(x, y, 2.4), [f, g] = iso2(x, y, 0.4), dl = Math.round(performance.now() % 2600) + i * 700;
-      put(x, y + 0.01, "devices", `<line x1="${a}" y1="${b + 8}" x2="${f}" y2="${g}" stroke="${c}" stroke-opacity=".45" stroke-dasharray="2 3"/><ellipse cx="${a}" cy="${b + 10}" rx="15" ry="5" fill="none" stroke="${c}" stroke-opacity=".7"/><circle class="orb" style="animation-delay:-${dl}ms" cx="${a}" cy="${b}" r="9" fill="${c}" fill-opacity=".35"/><circle cx="${a}" cy="${b}" r="4" fill="${c}"/>`);
+      put(x, y + 0.01, "devices", `<line x1="${a}" y1="${b + 8}" x2="${f}" y2="${g}" stroke="${c}" stroke-opacity=".45" stroke-dasharray="2 3"/><ellipse cx="${a}" cy="${b + 10}" rx="15" ry="5" fill="none" stroke="${c}" stroke-opacity=".7"/><circle class="orb aorb" style="animation-delay:-${dl}ms" cx="${a}" cy="${b}" r="9" fill="${c}" fill-opacity=".35"/><circle cx="${a}" cy="${b}" r="4" fill="${c}"/>`);
       tag("devices", label(x, y, 3.0, n, c)); }); }
   // demo devices added with the + on the Devices tile (kept in settings; demo only, nothing connects)
   devList().forEach((k, i) => { const [x, y] = DEV_SLOTS[i], K = DEV_KINDS[k] || DEV_KINDS.laptop, [w, d, h] = K.size;
@@ -3283,7 +3283,8 @@ form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||
   // sit on iolin: the globe rests on the floor with its bottom on the agents-zone orb (where the iolin wire attaches) and size it from the orb's ring, after every redraw of the scene
   // (orbit, zoom, resize), so it turns and scales with the live space and stays inside the iolin zone
   var sc=document.getElementById("scene"),pane=document.getElementById("p-live"),raf=0;if(!sc||!pane)return;
-  function place(){raf=0;var orb=sc.querySelector("circle.orb");if(!orb){g.style.visibility="hidden";return}
+  function place(){raf=0;var orb=sc.querySelector("circle.orb:not(.aorb)");   // iolin's orb, not the agents' (2026-12-04)
+   if(!orb){g.style.visibility="hidden";return}
     var ring=orb.previousElementSibling&&orb.previousElementSibling.tagName.toLowerCase()==="ellipse"?orb.previousElementSibling:orb;
     var pr=pane.getBoundingClientRect(),o=orb.getBoundingClientRect(),r=ring.getBoundingClientRect();
     var size=Math.max(40,Math.min(r.width*1.7,pr.width*.34));
