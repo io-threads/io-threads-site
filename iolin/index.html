@@ -438,8 +438,18 @@ body.full.stack .fdr:not(.m-cols){max-height:260px}body.full.stack .fbar{flex-wr
 .fdr .dt-a{display:flex;flex-wrap:wrap;gap:6px}
 /* Projects: board with template items (from the members page's .zboard) */
 .zboard{position:relative;height:430px;max-width:980px;margin:0 auto;overflow:hidden;border:1px solid var(--w-line);border-radius:12px;
-  background:radial-gradient(60% 80% at 15% 10%,rgba(194,155,255,.28),transparent 60%),radial-gradient(60% 80% at 90% 90%,rgba(114,227,203,.22),transparent 60%),
-  radial-gradient(circle at 1px 1px,rgba(255,255,255,.08) 1px,transparent 1.5px) 0 0/18px 18px,linear-gradient(140deg,#1B2340,#121A2E 60%,#0F2430)}
+  --zb-glow1:rgba(194,155,255,.28);--zb-glow2:rgba(114,227,203,.22);--zb-dot:rgba(255,255,255,.08);--zb-base:linear-gradient(140deg,#1B2340,#121A2E 60%,#0F2430);
+  background:radial-gradient(60% 80% at 15% 10%,var(--zb-glow1),transparent 60%),radial-gradient(60% 80% at 90% 90%,var(--zb-glow2),transparent 60%),
+  radial-gradient(circle at 1px 1px,var(--zb-dot) 1px,transparent 1.5px) 0 0/18px 18px,var(--zb-base)}
+/* the board's main colour follows the window theme; the glows and dot grid (the ambient layer) stay (2026-12-04, operator) */
+.win[data-env="light"] .zboard{--zb-glow1:rgba(124,92,214,.16);--zb-glow2:rgba(40,170,140,.14);--zb-dot:rgba(23,24,28,.08);--zb-base:linear-gradient(140deg,#F4F6FC,#ECEFF7 60%,#E7F1F0)}
+.win[data-env="dawn"] .zboard{--zb-glow1:rgba(138,74,38,.16);--zb-glow2:rgba(47,111,143,.14);--zb-dot:rgba(43,33,24,.1);--zb-base:linear-gradient(140deg,#EBDDC3,#E2D0B0 60%,#D8C4A2)}
+.win[data-env="dusk"] .zboard{--zb-glow1:rgba(224,122,82,.24);--zb-glow2:rgba(201,168,255,.16);--zb-dot:rgba(255,236,228,.07);--zb-base:linear-gradient(140deg,#4A2428,#341A1C 60%,#2A1416)}
+.win[data-env="light"] .zboard .ico span,.win[data-env="dawn"] .zboard .ico span{color:var(--w-ink);text-shadow:none}
+.win[data-env="light"] .zboard .ico em,.win[data-env="dawn"] .zboard .ico em{color:var(--w-quiet)}
+.win[data-env="light"] .zboard .ico svg,.win[data-env="dawn"] .zboard .ico svg{filter:drop-shadow(0 3px 5px rgba(0,0,0,.18))}
+.win[data-env="light"] .zboard .ico:hover,.win[data-env="dawn"] .zboard .ico:hover{background:rgba(0,0,0,.05)}
+.win[data-env="light"] .zboard .zb-hint,.win[data-env="dawn"] .zboard .zb-hint{color:var(--w-quiet)}
 .zboard .bi{position:absolute;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;transform:rotate(var(--r,0deg));transition:box-shadow .2s}
 .zboard .bi.drag{cursor:grabbing;z-index:5;box-shadow:0 18px 30px -10px rgba(0,0,0,.6)}.zboard .bi:focus-visible{outline:2px solid var(--w-acc,#c9d9ff);outline-offset:3px}
 .zboard .note{width:150px;padding:10px 11px 9px;border-radius:3px;color:#1F2430;box-shadow:0 8px 16px -8px rgba(0,0,0,.55);font-size:12.5px;line-height:1.35}
