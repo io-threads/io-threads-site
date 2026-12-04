@@ -1079,6 +1079,15 @@ body.full.stack .body.chat-open{grid-template-columns:minmax(0,1fr)}
 .bub.u{background:color-mix(in srgb,var(--blue,#4f7cff) 22%,var(--w-raise));border:1px solid color-mix(in srgb,var(--blue,#4f7cff) 35%,var(--w-line))}
 .bub.a{background:var(--w-bg,#0f1115)}
 .rchat{background:var(--w-panel)}
+#ithread svg{display:block;width:100%;height:100%}
+#ithread .it-main{stroke:var(--w-quiet,#8e96a4);stroke-width:3;stroke-linecap:round}#ithread .it-arrow{fill:var(--w-quiet,#8e96a4)}
+#ithread .it-br{fill:none;stroke:var(--w-quiet,#8e96a4);stroke-opacity:.7;stroke-width:1.6}#ithread .it-n{fill:var(--w-bg,#0f1115);stroke-width:2.4}
+#ithread .it-v{font:500 10px ui-monospace,Menlo,monospace;fill:var(--w-dim,#8a8f99)}#ithread .it-l{font:500 12px -apple-system,system-ui,sans-serif;fill:var(--w-ink,#E8ECF3)}
+#ithread .it-s{font:600 10px ui-monospace,Menlo,monospace}#ithread .it-base{font:400 10px ui-monospace,Menlo,monospace;fill:var(--w-dim,#8a8f99)}
+#ithread[data-mode="thread"]{height:220px}
+.tpls-tog{all:unset;cursor:pointer;display:table;max-width:980px;margin:0 auto 8px;padding:3px 10px;border:1px solid var(--w-line);border-radius:99px;font-size:12.5px;color:var(--w-quiet)}
+.tpls-tog:hover,.tpls-tog:focus-visible{color:var(--w-ink);border-color:var(--w-quiet)}
+#tpls .tl{display:none}#tpls.tpls-off{display:none!important}
 body.full.stack .body.chat-open .rchat{position:fixed;right:0;top:0;bottom:0;width:min(92vw,360px);z-index:60;box-shadow:-12px 0 40px rgba(0,0,0,.45)}
 </style>
 <script id="iolin-chat-side-js">document.addEventListener("DOMContentLoaded",function(){
@@ -1093,10 +1102,33 @@ body.full.stack .body.chat-open .rchat{position:fixed;right:0;top:0;bottom:0;wid
     var saved=null;try{saved=localStorage.getItem("iolin-chat-open")}catch(e){}
     body.classList.toggle("chat-open",saved?saved==="1":innerWidth>=1100);
   }
-  // the run line: a live copy of Instant deploy's thread (same fleet, same tasks)
-  var src=document.querySelector("section.osec.dep .dbranch"),dst=document.getElementById("ithread");
-  if(src&&dst){var q=false;function copy(){q=false;dst.innerHTML=src.innerHTML;dst.hidden=!src.innerHTML}
-    new MutationObserver(function(){if(!q){q=true;requestAnimationFrame(copy)}}).observe(src,{childList:true,subtree:true,attributes:true,characterData:true});copy()}
+  // the run line: one branch per instruction in this thread (first words, then the verdict its reply gave); an empty thread
+  // shows the Instant deploy demo run instead. Redrawn only when the chat or the demo changes.
+  var src=document.querySelector("section.osec.dep .dbranch"),dst=document.getElementById("ithread"),cht=document.getElementById("chat");
+  if(dst&&cht){var q=false,COL={PASS:"#7FC8A0",FAIL:"#E58474",ABSTAIN:"#E6BC5C",running:"#9DBBFF",answered:"#B8C2D6"};
+    var esc=function(t){return t.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+    var short=function(t){var w=t.replace(/\s+/g," ").trim().split(" ");return w.slice(0,4).join(" ")+(w.length>4?"…":"")};
+    function tasks(){var out=[],cur=null;[].forEach.call(cht.querySelectorAll(".bub"),function(b){
+      if(b.classList.contains("u")){cur={t:b.textContent,v:"running"};out.push(cur)}
+      else if(b.classList.contains("a")&&cur){var m=b.textContent.match(/\b(PASS|FAIL|ABSTAIN)\b/g)||[];
+        cur.v=m.length?(m.indexOf("FAIL")>=0?"FAIL":m.indexOf("ABSTAIN")>=0?"ABSTAIN":"PASS"):(b.classList.contains("typing")?"running":"answered")}});
+      return out.slice(-8)}
+    function draw(){q=false;var T=tasks();
+      if(!T.length){dst.dataset.mode="demo";if(src&&src.innerHTML){dst.innerHTML=src.innerHTML;dst.hidden=false}else dst.hidden=true;return}
+      dst.dataset.mode="thread";dst.hidden=false;var W=Math.max(320,Math.round(dst.clientWidth||600)),H=220,y0=104,x0=12,x1=W-28,n=T.length,step=(x1-x0-30)/n;   // drawn at the box's real width, so text stays readable
+      var o='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet"><line x1="'+x0+'" y1="'+y0+'" x2="'+x1+'" y2="'+y0+'" class="it-main"/><path d="M'+x1+' '+(y0-6)+'L'+(x1+12)+' '+y0+'L'+x1+' '+(y0+6)+'Z" class="it-arrow"/>';
+      T.forEach(function(t,i){var x=x0+30+step*i+step/2,up=i%2===0,ny=up?y0-56:y0+56,c=COL[t.v]||COL.answered,ty=up?ny-36:ny+22;
+        o+='<path d="M'+(x-26)+' '+y0+'C'+(x-6)+' '+y0+' '+x+' '+(y0+(up?-16:16))+' '+x+' '+(ny+(up?7:-7))+'" class="it-br"/><circle cx="'+x+'" cy="'+ny+'" r="6" class="it-n" stroke="'+c+'"/>'
+          +'<text x="'+x+'" y="'+ty+'" class="it-v" text-anchor="middle">step '+(i+1)+'</text><text x="'+x+'" y="'+(ty+14)+'" class="it-l" text-anchor="middle">'+esc(short(t.t))+'</text><text x="'+x+'" y="'+(ty+28)+'" class="it-s" text-anchor="middle" fill="'+c+'">'+t.v+'</text>'});
+      dst.innerHTML=o+'<text x="'+x0+'" y="'+(y0+20)+'" class="it-base">this thread · '+n+' instruction'+(n>1?"s":"")+'</text></svg>'}
+    var req=function(){if(!q){q=true;requestAnimationFrame(draw)}};
+    new MutationObserver(req).observe(cht,{childList:true,subtree:true,characterData:true});addEventListener("resize",function(){if(dst.dataset.mode==="thread")req()});
+    if(src)new MutationObserver(function(){if(dst.dataset.mode!=="thread")req()}).observe(src,{childList:true,subtree:true});draw()}
+  // Recent threads: collapsed behind one toggle, so the row doesn't add to the noise (remembered per browser)
+  var tp=document.getElementById("tpls");
+  if(tp){var tg=document.createElement("button");tg.type="button";tg.className="tpls-tog";tg.setAttribute("aria-controls","tpls");tp.parentNode.insertBefore(tg,tp);
+    var setT=function(open){tp.classList.toggle("tpls-off",!open);tg.setAttribute("aria-expanded",open?"true":"false");tg.textContent=open?"Recent ▾":"Recent ▸";try{localStorage.setItem("iolin-recent-open",open?"1":"0")}catch(e){}};
+    var sv=null;try{sv=localStorage.getItem("iolin-recent-open")}catch(e){}setT(sv==="1");tg.addEventListener("click",function(){setT(tp.classList.contains("tpls-off"))})}
 });</script>
 
 <section class="app-sec" aria-labelledby="h-app">
@@ -1828,7 +1860,7 @@ function placeLabels(L) {   // the focused zone's labels go first and are never 
   return out.filter(Boolean).join(""); }
 // one fixed frame per zone (and wide/narrow screen): the box that holds the zone at every yaw, so turning never zooms.
 // Each point sweeps an ellipse about C; labels add their box (and room for two lifts) around their anchor.
-const ZR = {auth:[-6,-9,5,3], devices:[-6,-6,5,5], files:[0,-6,5,5], runs:[-6,0,5,6], agents:[0,0,6,6],
+const ZR = {auth:[-6,-9,5,3], devices:[0,0,6,6], files:[0,-6,5,5], runs:[-6,0,5,6], agents:[-6,-6,5,5],   // 2026-12-04: Mac and iolin switched places (operator)
   net: [[-6,-6,2.6],[6,-6,2.6],[6,6,2.6],[-3,-6,1.8],[0,-6,1.8],[3,-6,1.8],[6,-3,1.8],[6,0,1.8]]};   // the network line and its posts
 function zoneCentre(k) { const r = ZR[k]; if (!r) return [0, -1.5]; if (!Array.isArray(r[0])) return [r[0] + r[2] / 2, r[1] + r[3] / 2];
   const xs = r.map(p => p[0]), ys = r.map(p => p[1]); return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]; }
@@ -1918,7 +1950,7 @@ const DEV_ORDER = ["phone", "laptop", "gpu", "pi", "sensor"];
 // stored value may come from an old build or an imported file: keep only known kinds, at most one per slot
 const devList = () => (Array.isArray(S.demoDevs) ? S.demoDevs : []).filter(k => typeof k === "string" && Object.prototype.hasOwnProperty.call(DEV_KINDS, k)).slice(0, DEV_SLOTS.length);
 // open floor only (left column, then the front row): nothing tall stands in front of these from the default view
-const DEV_SLOTS = [[-5.8,-5.0],[-5.8,-3.5],[-5.8,-2.0],[-4.5,-1.9],[-3.4,-1.9]];
+const DEV_SLOTS = [[5.3,1.6],[5.3,3.0],[5.3,3.9],[3.6,5.3],[1.8,5.3]];
 function devButtons(hi) {
   const n = devList().length, [a, b] = iso2(-2.6, -1.0, 0), col = "#3b63c4", full = n >= DEV_SLOTS.length;
   const scr = $("scene"), vb = scr && scr.viewBox && scr.viewBox.baseVal, sr0 = scr && scr.getBoundingClientRect();
@@ -1965,7 +1997,7 @@ function renderScene() {
     s += `<line x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" stroke="${SP.grid}"/><line x1="${c1}" y1="${d1}" x2="${c2}" y2="${d2}" stroke="${SP.grid}"/>`; }
   // zone tiles
   const tile = (x, y, w, d, c, z) => `<g opacity="${hi(z)}" data-sz="${z}">${poly([iso2(x,y),iso2(x+w,y),iso2(x+w,y+d),iso2(x,y+d)], c + "10", c + "55")}</g>`;
-  s += tile(-6,-6,5,5,"#7aa2ff","devices") + tile(0,-6,5,5,"#a3a9b8","files") + tile(-6,0,5,6,"#f5a524","runs") + tile(0,0,6,6,"#a78bfa","agents");
+  s += tile(0,0,6,6,"#7aa2ff","devices") + tile(0,-6,5,5,"#a3a9b8","files") + tile(-6,0,5,6,"#f5a524","runs") + tile(-6,-6,5,5,"#a78bfa","agents");
   // network line (dashed) across back
   s += `<g opacity="${hi("net")}" data-sz="net"><polyline points="${[iso2(-6,-6,2.6),iso2(6,-6,2.6),iso2(6,6,2.6)].map(p=>p.join(",")).join(" ")}" fill="none" stroke="#34d399" stroke-dasharray="4 5" stroke-width="1.2"/>`;
   [[-3,-6],[0,-6],[3,-6],[6,-3],[6,0]].forEach(([x,y]) => { const [a,b] = iso2(x,y,2.6), [c,d] = iso2(x,y,1.8); s += `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#34d39966"/><circle cx="${a}" cy="${b}" r="3" fill="#34d399"/>`; }); s += `</g>`;
@@ -1973,13 +2005,14 @@ function renderScene() {
   // crossing; while iolin works a pulse runs out along them and each node flashes as it passes (phase kept across redraws)
   { const lightBg = $("win") && ["dawn", "light"].includes($("win").dataset.env), zc = lightBg ? "#7c3aed" : "#c4b5fd", P = 1200, ph = performance.now() % P;
     const on = thinking ? " on" : "", base = thinking ? .9 : .28;
-    [[-6,3],[6,3],[3,-6],[3,6]].forEach(([ex, ey]) => { const [a, b] = iso2(3,3), [c2, d2] = iso2(ex,ey), L = Math.abs(ex - 3) + Math.abs(ey - 3);
+    const WX = -3.5, WY = -3.5;   // under the orb (2026-12-04: moved with it)
+    [[-6,WY],[6,WY],[WX,-6],[WX,6]].forEach(([ex, ey]) => { const [a, b] = iso2(WX,WY), [c2, d2] = iso2(ex,ey), L = Math.round(Math.abs(ex - WX) + Math.abs(ey - WY));
       s += `<g opacity="${hi("agents")}" data-sz="agents"><line x1="${a}" y1="${b}" x2="${c2}" y2="${d2}" stroke="${zc}" stroke-opacity="${thinking ? .35 : .22}" stroke-width="1"/>`
-        + (thinking ? `<line class="zap on" pathLength="1" style="animation-delay:-${Math.round(ph)}ms" x1="${a}" y1="${b}" x2="${c2}" y2="${d2}" stroke="${zc}" stroke-width="2.4"/>` : "");
-      for (let k = 1; k <= L; k++) { const t = k / L, [nx, ny] = iso2(3 + (ex - 3) * t, 3 + (ey - 3) * t);
-        s += `<circle class="znode${on}" style="animation-delay:${Math.round(t * P - ph)}ms" cx="${nx}" cy="${ny}" r="${k === L ? 2.6 : 1.9}" fill="${zc}" opacity="${base}"/>`; }
+        ;
+      for (let k = 1; k <= L; k++) { const t = k / L, [nx, ny] = iso2(WX + (ex - WX) * t, WY + (ey - WY) * t);
+        s += `<circle cx="${nx}" cy="${ny}" r="${k === L ? 2.6 : 1.9}" fill="${zc}" opacity="${base}"/>`; }
       s += `</g>`; });
-    const [a, b] = iso2(3,3); s += `<circle cx="${a}" cy="${b}" r="3.2" fill="${zc}" opacity="${thinking ? 1 : .5}"/>`; }
+    const [a, b] = iso2(WX,WY); s += `<circle cx="${a}" cy="${b}" r="3.2" fill="${zc}" opacity="${thinking ? 1 : .5}"/>`; }
   // objects are drawn back to front for the current yaw; labels go on top of everything
   const objs = [], labs = [], put = (x, y, z, svg) => objs.push([depth(x, y), `<g opacity="${hi(z)}" data-sz="${z}">${svg}</g>`]), tag = (z, ...ls) => ls.forEach(l => labs.push({...l, zk: z}));
   // auth access: a strip behind Devices, under the start of the network line; key, VPN shield, template sheets, gate
@@ -2016,12 +2049,33 @@ function renderScene() {
     tag("auth", label(-6,-9,AUTH_DROP + 0.9, `auth access · ${R.filter(r => r[1] === "ok").length} of ${R.length} set`, ($("win") && ["dawn", "light"].includes($("win").dataset.env)) ? "#9d2f6b" : "#f9a8d4")); }
   // device (this device)
   const phone = /iPhone|Android/.test(dev.name);
-  put(-3.4, -3.6, "devices", (phone ? box(-4,-4,1.2,0.4,2,"#c9d2e3","#8792a8","#a4aec2") : box(-4.6,-4.4,2.4,1.6,0.35,"#dfe3ea","#9aa1ae","#b8bec9") + box(-4.6,-4.4,2.4,0.15,1.6,"#2b3140","#1f2430","#3a4256",0.35)));
-  tag("devices", label(-3.6,-3.8, phone ? 2.4 : 2.2, dev.name.toLowerCase()));
+  put(2.6, 2.4, "devices", (phone ? box(2,2,1.2,0.4,2,"#c9d2e3","#8792a8","#a4aec2") : box(1.4,1.6,2.4,1.6,0.35,"#dfe3ea","#9aa1ae","#b8bec9") + box(1.4,1.6,2.4,0.15,1.6,"#2b3140","#1f2430","#3a4256",0.35)));
+  tag("devices", label(2.4,2.2, phone ? 2.4 : 2.2, dev.name.toLowerCase()));
   // model tower (lit when loaded)
-  const lit = !!loaded; put(-1.65, -1.85, "devices", box(-2.2,-2.4,1.1,1.1,3.2, lit ? "#2e3546" : "#1b1f29", lit ? "#121620" : "#101319", lit ? "#1b2130" : "#141820")
-     + (lit && angDist(yaw, 0) < 0.25 ? [0.6,1.2,1.8,2.4].map(z => { const [a,b] = iso2(-1.1,-1.8,z); return `<rect x="${a-1}" y="${b-6}" width="3" height="10" fill="#34d399" opacity=".8" transform="translate(${a} ${b}) skewY(-30) translate(${-a} ${-b})"/>`; }).join("") : ""));   // the lit windows are drawn on the original front wall only
-  tag("devices", label(-1.6,-1.8,3.5, loaded ? (loaded === "demo-engine" ? "host" : loaded.split("-").slice(0,3).join(" ").toLowerCase()) : "no model", lit ? "#34d399" : "#8a90a0"));
+  const lit = !!loaded; put(0.75, 0.75, "devices", box(0.2,0.2,1.1,1.1,3.2, lit ? "#2e3546" : "#1b1f29", lit ? "#121620" : "#101319", lit ? "#1b2130" : "#141820")
+     + (lit && angDist(yaw, 0) < 0.25 ? [0.6,1.2,1.8,2.4].map(z => { const [a,b] = iso2(1.3,0.8,z); return `<rect x="${a-1}" y="${b-6}" width="3" height="10" fill="#34d399" opacity=".8" transform="translate(${a} ${b}) skewY(-30) translate(${-a} ${-b})"/>`; }).join("") : ""));   // the lit windows are drawn on the original front wall only
+  tag("devices", label(0.8,0.8,3.5, loaded ? (loaded === "demo-engine" ? "host" : loaded.split("-").slice(0,3).join(" ").toLowerCase()) : "no model", lit ? "#34d399" : "#8a90a0"));
+  // the operator's objects around the Mac (2026-12-04, from the loop page's space): project files, a 1:1 model, two agents
+  { const L = SP === SCENE_PAL.dawn || SP === SCENE_PAL.light, ink = L ? "#2B2118" : "#E8ECF3";
+    const wire = (x, y, w, d, h, c) => { const P = [[x,y],[x+w,y],[x+w,y+d],[x,y+d]], e = [];
+      for (let i = 0; i < 4; i++) { const [a, b] = P[i], [c2, d2] = P[(i + 1) % 4]; e.push([a,b,0,c2,d2,0],[a,b,h,c2,d2,h],[a,b,0,a,b,h]); }
+      for (let k = 1; k < 4; k++) { e.push([x + w * k / 4, y, 0, x + w * k / 4, y, h], [x, y + d * k / 4, 0, x, y + d * k / 4, h], [x, y, h * k / 4, x + w, y, h * k / 4]); }
+      return e.map(([a,b,z1,c2,d2,z2]) => { const [p,q] = iso2(a,b,z1), [r,t] = iso2(c2,d2,z2); return `<line x1="${p}" y1="${q}" x2="${r}" y2="${t}" stroke="${c}" stroke-width="1" stroke-opacity=".85"/>`; }).join("")
+        + poly([iso2(x,y),iso2(x+w,y),iso2(x+w,y+d),iso2(x,y+d)], c + "22", c + "88"); };
+    const ob = [
+      [5.05, 0.9, wire(4.3,0.3,1.5,1.2,1.7,"#F0B23A"), label(5.05,0.9,2.1,"site.usdz · 1:1","#F0B23A")],
+      [2.4, 0.6, box(1.6,0.1,1.6,1.0,0.55,"#7fa3e6","#4b67a3","#6185c9") + box(1.6,0.1,0.6,1.0,0.68,"#93b3ee","#5674b0","#6b8fd6"), label(2.4,0.6,1.1,"drift-board/")],
+      [4.85, 5.05, box(4.4,4.5,0.9,1.1,0.25,"#E8ECF3","#9aa1ae","#c3c9d4"), label(4.85,5.05,0.7,"Gate plan v4")],
+      [0.7, 2.3, box(0.2,1.8,1.0,1.0,0.3,"#7FC8A0","#3f7a5c","#5aa07c") + [0.25,0.5,0.75].map(f => { const [a,b] = iso2(0.2 + f,1.8,0.31), [c2,d2] = iso2(0.2 + f,2.8,0.31), [e,g] = iso2(0.2,1.8 + f,0.31), [h2,k] = iso2(1.2,1.8 + f,0.31); return `<line x1="${a}" y1="${b}" x2="${c2}" y2="${d2}" stroke="#2c5a43" stroke-opacity=".6"/><line x1="${e}" y1="${g}" x2="${h2}" y2="${k}" stroke="#2c5a43" stroke-opacity=".6"/>`; }).join(""), label(0.7,2.3,0.8,"GPU cost sheet")],
+      [0.95, 4.2, box(0.3,3.7,1.3,1.0,0.15,"#2A3550","#18203a","#222c46") + box(0.45,4.0,0.25,0.25,0.75,"#F0B23A","#9a6512","#c47f19",0.15) + box(0.8,4.0,0.25,0.25,1.05,"#72E3CB","#2f8f7a","#48b8a0",0.15) + box(1.15,4.0,0.25,0.25,0.55,"#FFA6C9","#a35a78","#c97a9c",0.15), label(0.95,4.2,1.5,"drift-report.v3")],
+      [4.8, 2.4, box(4.4,2.0,0.8,0.8,0.5,"#C9A8FF","#7a5cb8","#9a7ad8") + (() => { const [a,b] = iso2(4.8,2.4,0.52); return `<text x="${a}" y="${b + 4}" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11" font-weight="700" fill="#2a1d4a">&gt;_</text>`; })(), label(4.8,2.4,1.0,".gate-v4")],
+      [2.35, 4.75, box(2.0,4.4,0.7,0.7,0.4,"#FFA6C9","#a35a78","#c97a9c") + box(2.9,4.6,0.6,0.6,0.65,"#72E3CB","#2f8f7a","#48b8a0"), label(2.7,4.8,1.0,"report fig 3")]];
+    ob.forEach(([x, y, svg, lab]) => { put(x, y, "devices", svg); tag("devices", lab); });
+    // two agents working at the Mac: small orbs with a ring and a tether to the desk
+    [[1.9, 2.0, "#C9A8FF", "agent·a · working"], [3.5, 2.9, "#72E3CB", "agent·m · working"]].forEach(([x, y, c, n], i) => {
+      const [a, b] = iso2(x, y, 2.4), [f, g] = iso2(x, y, 0.4), dl = Math.round(performance.now() % 2600) + i * 700;
+      put(x, y + 0.01, "devices", `<line x1="${a}" y1="${b + 8}" x2="${f}" y2="${g}" stroke="${c}" stroke-opacity=".45" stroke-dasharray="2 3"/><ellipse cx="${a}" cy="${b + 10}" rx="15" ry="5" fill="none" stroke="${c}" stroke-opacity=".7"/><circle class="orb" style="animation-delay:-${dl}ms" cx="${a}" cy="${b}" r="9" fill="${c}" fill-opacity=".35"/><circle cx="${a}" cy="${b}" r="4" fill="${c}"/>`);
+      tag("devices", label(x, y, 3.0, n, c)); }); }
   // demo devices added with the + on the Devices tile (kept in settings; demo only, nothing connects)
   devList().forEach((k, i) => { const [x, y] = DEV_SLOTS[i], K = DEV_KINDS[k] || DEV_KINDS.laptop, [w, d, h] = K.size;
     put(x + w / 2, y + d / 2, "devices", `<title>demo ${K.name} ${i + 1}: a drawing for the demo; nothing connects. Remove it with −.</title>` + box(x, y, w, d, h, ...K.c) + (K.led ? (() => { const [a, b] = iso2(x + w / 2, y + d / 2, h + 0.05); return `<circle cx="${a}" cy="${b}" r="2.4" fill="${K.led}"/>`; })() : ""));
@@ -2035,12 +2089,12 @@ function renderScene() {
     st += box(-4.6,2,2.4,1.8,0.16, bad ? "#f87171" : i === n - 1 ? "#ffd38a" : "#f5a524", bad ? "#9b3b3b" : "#9a6512", bad ? "#c24c4c" : "#c47f19", i * 0.2); }
   put(-3.4, 2.9, "runs", st); tag("runs", label(-3.4,2.9, n * 0.2 + 0.7, receipts.length ? `receipts · ${receipts.length}` : "receipts · 0"));
   // agents: orb + beams when thinking
-  const [ox, oy] = iso2(3,3,2.6); let so = "";
-  if (thinking) { const [tx, ty] = iso2(-1.6,-1.8,3.2), [rx, ry] = iso2(-3.4,2.9,1); so += `<polygon points="${ox},${oy} ${tx-14},${ty} ${tx+14},${ty+6}" fill="#a78bfa22" stroke="#a78bfa55"/><polygon points="${ox},${oy} ${rx-14},${ry} ${rx+16},${ry+8}" fill="#34d39918" stroke="#34d39955"/>`; }
-  { const [fx, fy] = iso2(3,3), zc = ($("win") && ["dawn", "light"].includes($("win").dataset.env)) ? "#7c3aed" : "#c4b5fd";
-    so += `<line x1="${ox}" y1="${oy + (thinking ? 26 : 16)}" x2="${fx}" y2="${fy}" stroke="${zc}" stroke-width="${thinking ? 1.6 : 1}" stroke-opacity="${thinking ? .8 : .35}"${thinking ? ` class="zap on" pathLength="1" style="animation-delay:-${Math.round(performance.now() % 1200)}ms"` : ""}/>`; }
+  const OX = -3.5, OY = -3.5, [ox, oy] = iso2(OX,OY,2.6); let so = "";
+  if (thinking) { const [tx, ty] = iso2(0.8,0.8,3.2), [rx, ry] = iso2(-3.4,2.9,1); so += `<polygon points="${ox},${oy} ${tx-14},${ty} ${tx+14},${ty+6}" fill="#a78bfa22" stroke="#a78bfa55"/><polygon points="${ox},${oy} ${rx-14},${ry} ${rx+16},${ry+8}" fill="#34d39918" stroke="#34d39955"/>`; }
+  { const [fx, fy] = iso2(OX,OY), zc = ($("win") && ["dawn", "light"].includes($("win").dataset.env)) ? "#7c3aed" : "#c4b5fd";
+    so += `<line x1="${ox}" y1="${oy + (thinking ? 26 : 16)}" x2="${fx}" y2="${fy}" stroke="${zc}" stroke-width="${thinking ? 1.6 : 1}" stroke-opacity="${thinking ? .8 : .35}"/>`; }   // no sparking pulse (2026-12-04: electricity removed)
   so += `<ellipse cx="${ox}" cy="${oy + 26}" rx="34" ry="12" fill="none" stroke="#a78bfa88"/><circle class="orb${thinking ? " hot" : ""}" style="animation-delay:-${Math.round(performance.now() % (thinking ? 1200 : 3000))}ms" cx="${ox}" cy="${oy}" r="${thinking ? 26 : 16}" fill="url(#glow)"/><circle cx="${ox}" cy="${oy}" r="5" fill="#d9ccff"/>`;
-  put(3, 3, "agents", so); tag("agents", label(3,3,3.4, thinking ? "iolin · working" : loaded ? "iolin · ready" : "iolin · idle", "#a78bfa"));
+  put(OX, OY, "agents", so); tag("agents", label(OX,OY,3.4, thinking ? "iolin · working" : loaded ? "iolin · ready" : "iolin · idle", "#a78bfa"));
   s += objs.sort((u, v) => u[0] - v[0]).map(o => o[1]).join("") + placeLabels(labs) + devButtons(hi);
   $("scene").innerHTML = s;
   const vb = sceneFrame(labs); if ($("scene").getAttribute("viewBox") !== vb) $("scene").setAttribute("viewBox", vb);
@@ -2839,7 +2893,7 @@ form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||
   var sc=document.getElementById("scene"),g=document.querySelector("#p-live .io-globe");if(!sc)return;
   var NS="http://www.w3.org/2000/svg",still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   // routes in grid units on the iolin (agents) tile, x 0..6, y 0..6; iolin stands at (3,3). Right angles only.
-  var ROUTES=[[[3,3],[3,1],[5,1]],[[3,3],[1,3],[1,5]],[[3,3],[5,3],[5,5],[6,5]],[[3,3],[3,5],[2,5],[2,6]],[[3,3],[3,0]],[[3,3],[6,3]]];
+  var ROUTES=[[[3,3],[3,1],[5,1]],[[3,3],[1,3],[1,5]],[[3,3],[5,3],[5,5],[6,5]],[[3,3],[3,5],[2,5],[2,6]],[[3,3],[3,0]],[[3,3],[6,3]]].map(function(r){return r.map(function(q){return [q[0]-6.5,q[1]-6.5]})});
   var on=false,busy=false,raf=0,t0=0,G=null,paths=[],nodes=[];
   function P(x,y,z){var q=window.__iolinIso(x,y,z||0);return q[0].toFixed(1)+","+q[1].toFixed(1)}
   function build(){busy=true;
@@ -2847,7 +2901,7 @@ form.addEventListener("submit",function(e){e.preventDefault();var v=(inp.value||
     G=document.createElementNS(NS,"g");G.setAttribute("class","iow"+(on?" on":""));G.setAttribute("aria-hidden","true");paths=[];nodes=[];
     var orb=sc.querySelector("circle.orb"),top=null;
     if(orb){var r=+orb.getAttribute("r")||0;top=[+orb.getAttribute("cx"),+orb.getAttribute("cy")+r]}
-    var foot=window.__iolinIso(3,3,0);
+    var foot=window.__iolinIso(-3.5,-3.5,0);
     function edge(d,len){var b=document.createElementNS(NS,"path");b.setAttribute("d",d);b.setAttribute("class","base");G.appendChild(b);
       var c=document.createElementNS(NS,"path");c.setAttribute("d",d);c.setAttribute("class","cur");c.setAttribute("pathLength","100");
       c.setAttribute("stroke-dasharray","14 186");c.setAttribute("stroke-dashoffset","14");G.appendChild(c);paths.push({c:c,len:len})}
