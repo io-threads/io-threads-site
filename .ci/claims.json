@@ -69,6 +69,21 @@
       },
       "backed_by": "iolin #12 and #18 (spend control) merged and released",
       "status": "gated"
+    },
+    {
+      "id": "stem05-share",
+      "pages": [
+        "*.html",
+        "iolin/*.html"
+      ],
+      "pattern": "POST</span>/v1/threads/use|Let others run your agent",
+      "requires": {
+        "get": "/",
+        "contains": "/v1/threads/use"
+      },
+      "backed_by": "metered shared use + thread receipts in a production release (iolin #12 spend/metering, server receipts check #28, usage block on receipts: teardown lessons 43-45)",
+      "status": "gated",
+      "note": "Stem 05 can't publish until the production API index lists /v1/threads/use."
     }
   ]
 }

@@ -1440,7 +1440,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   <p class="label">iostem API · preview spec</p>
   <h1>Checks before, during and after training.</h1>
   <p class="meta1"><span>preview · live reference on <a href="api.html">API docs</a></span><span>Bearer key</span><span>API plan from Starter</span><span>PASS · FAIL · ABSTAIN</span></p>
-  <nav class="pline" aria-label="On this page"><a href="#h-docs" class="go">Start here</a><a href="#pretrain"><i>01</i>Pre-train<em>the data</em></a><a href="#intratrain"><i>02</i>Intra-train<em>the run</em></a><a href="#forwardtrain"><i>03</i>Forward-train<em>what ships</em></a><a href="#local"><i>04</i>Local<em>free, on your machine</em></a></nav>
+  <nav class="pline" aria-label="On this page"><a href="#h-docs" class="go">Start here</a><a href="#pretrain"><i>01</i>Pre-train<em>the data</em></a><a href="#intratrain"><i>02</i>Intra-train<em>the run</em></a><a href="#forwardtrain"><i>03</i>Forward-train<em>what ships</em></a><a href="#local"><i>04</i>Local<em>free, on your machine</em></a><a href="#share"><i>05</i>Share<em>others use your agent, metered</em></a></nav>
 </div>
 
 <div class="tree-wrap"><div class="vtree" aria-hidden="true"></div><div class="vplus"><button type="button" class="vp-btn" aria-label="Add a branch" aria-expanded="false">+</button><div class="vp-menu" role="menu" hidden><button type="button" role="menuitem" data-k="rate">API rate</button><button type="button" role="menuitem" data-k="uni">Event universe</button><button type="button" role="menuitem" data-k="ctx">Context file</button></div></div><section class="ep ep-split" id="pretrain" aria-labelledby="h-pre" style="display:grid;grid-template-columns:minmax(0,1fr)">
@@ -1549,6 +1549,31 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   <span class="c">// fewer conflicts = a system you can stand behind</span>
 }</pre></div>
   </div>
+</section>
+<section class="ep ep-split" id="share" aria-labelledby="h-share" style="display:grid;grid-template-columns:minmax(0,1fr)">
+  <div class="ep-doc">
+  <p class="tag">05 · Share · metered</p>
+  <h2 id="h-share">Let others run your agent, and get paid for every use.</h2>
+  <p class="route"><span class="m">POST</span>/v1/threads/use<span class="fine" style="font-family:var(--f-mono)">· every use leaves a thread receipt</span></p>
+  <ul><li>Publish an agent from your iolin host; others call it under your rules: its tools, its data boundary, its egress list</li><li>Every use is metered from the runtime's own numbers (runs, tool steps, tokens, data out, GPU time) and priced from your table</li><li>Each use leaves a thread receipt the caller keeps: what ran, what it cost, which gates it passed, signed and chained to the use before it</li><li>More uses, more income: your share is summed from the receipts both sides hold, so a dropped or edited use shows</li></ul>
+  </div>
+  <div class="pair">
+    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">request.json</span><span class="st" style="color:#C9B6FF">caller</span></div><pre>{
+  <span class="s">"agent"</span>: <span class="s">"harbor-intake@v3"</span>,
+  <span class="s">"caller"</span>: <span class="s">"org:clinic-7"</span>,
+  <span class="s">"task"</span>: <span class="s">"book a cleaning, next free slot"</span>,
+  <span class="s">"budget_micros"</span>: <span class="n">250000</span>
+}</pre></div>
+    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">200 · thread receipt</span><span class="st w">use 1,842</span></div><pre>{
+  <span class="s">"thread"</span>: <span class="s">"th_9f2c…"</span>, <span class="s">"seq"</span>: <span class="n">1842</span>,
+  <span class="s">"usage"</span>: { <span class="s">"runs"</span>: <span class="n">1</span>, <span class="s">"tool_steps"</span>: <span class="n">4</span>, <span class="s">"input_tokens"</span>: <span class="n">1820</span>, <span class="s">"output_tokens"</span>: <span class="n">310</span> },
+  <span class="s">"cost_micros"</span>: <span class="n">41200</span>,
+  <span class="s">"gates"</span>: { <span class="s">"stays_in_role"</span>: <span class="ok">"PASS"</span>, <span class="s">"no_double_booking"</span>: <span class="ok">"PASS"</span> },
+  <span class="s">"prev_receipt"</span>: <span class="s">"sha256:4be1…"</span>,
+  <span class="c">// the caller keeps this; the owner's share is summed from receipts like it</span>
+}</pre></div>
+  </div>
+  <p class="fine">Marketplaces count the usage a seller reports. Here every use is a receipt both sides can check, chained per thread, so the count isn't anyone's word. A receipt shows what was signed, not that the agent's answer was right.</p>
 </section></div>
 
 <style id="runchk">/* How a run is checked (moved from iolin/): four steps; colours follow the site theme */
@@ -1774,7 +1799,7 @@ section.docs>*{grid-column:1/-1!important}
 <script>document.addEventListener("DOMContentLoaded",function(){
   var W=document.querySelector(".tree-wrap"),box=W&&W.querySelector(".vtree");if(!W||!box)return;
   var NS="http://www.w3.org/2000/svg",still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var STEPS=[{id:"pretrain",c:"#7FA7E8",n:3,tag:"data"},{id:"intratrain",c:"#72E3CB",n:5,tag:"ckpt"},{id:"forwardtrain",c:"#FFA6C9",n:2,tag:"gate"},{id:"local",c:"#F0B23A",n:4,tag:"self"}];
+  var STEPS=[{id:"pretrain",c:"#7FA7E8",n:3,tag:"data"},{id:"intratrain",c:"#72E3CB",n:5,tag:"ckpt"},{id:"forwardtrain",c:"#FFA6C9",n:2,tag:"gate"},{id:"local",c:"#F0B23A",n:4,tag:"self"},{id:"share",c:"#B79CFF",n:4,tag:"use"}];
   var X=30,svg,trunk,tipG,ver,cores=[],brs=[],extra=[],H=0,tipY=0,plus=W.querySelector(".vplus"),btn=plus.querySelector(".vp-btn"),menu=plus.querySelector(".vp-menu"),ADDN={rate:0,uni:0,ctx:0};
   function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
   function branch(y,c,label,dashed,i){var dx=24+(i%2)*14,len=Math.PI*dx/1.6+40;
