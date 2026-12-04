@@ -478,6 +478,11 @@ html[data-site="light"] .phead .plede{color:#17181C}
 .site>h1 b,.site>h1 strong,.app-sec>h2 b,.app-sec>h2 strong{font-weight:500}
 </style>
 <style id="ide-first">.phead{margin-top:var(--sp6,32px)}</style><style id="term-split">/* Terminal | chat split (2026-11-28): the demo agent's chat beside the terminal; one thread with Instruct. */.term.split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.term .ttabs{grid-column:1/-1}.term>.tbody{grid-column:1}.term .tchat{display:none}.term.split .tchat{display:grid;grid-column:2;grid-row:2;grid-template-rows:auto 1fr auto;min-height:0;border-left:1px solid #23262f;background:#0d0e12}.tchat .tc-h{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #23262f;font:12px/1.2 var(--mono);color:#8a90a0}.tchat .tc-h b{color:#dfe2e8;font-weight:600}.tchat .tc-h .dot{width:7px;height:7px;border-radius:50%;background:#34d399}.tchat .tc-log{overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font:13px/1.5 var(--sans,system-ui);color:#cfd3dc}.tchat .tc-log>*{max-width:100%;margin:0}.tchat .tc-log .tc-empty{color:#6f7686;font:12px/1.5 var(--mono)}.tchat .tc-in{display:flex;gap:6px;padding:8px;border-top:1px solid #23262f}.tchat .tc-in input{flex:1;min-width:0;background:#15171d;border:1px solid #2a2e38;border-radius:6px;color:#e8eaf0;padding:7px 9px;font:13px var(--mono)}.term .ttab.tsplit{margin-left:6px;border:1px solid #2a2e38}.term .ttab.tsplit:not(.on){opacity:.7}.tchat .bub{max-width:92%;padding:8px 10px;border-radius:10px;font:13px/1.5 var(--sans,system-ui);color:#e8eaf0!important}.tchat .bub.u{align-self:flex-end;background:#2b2f3a!important;border:0}.tchat .bub.a{align-self:flex-start;background:#181b22!important;border:1px solid #2a2e38!important}.tchat .bub *{color:inherit}.tchat .bub small{color:#8a90a0!important}@media (max-width:900px){.term.split{grid-template-columns:minmax(0,1fr)}.term.split .tchat{display:none}.term .ttab.tsplit{display:none}}</style><style id="term-toggles">
+#scene .swall{fill:var(--w-bg,#0f1115);stroke:none;transition:fill .25s,stroke .25s}
+#scene .srim{stroke:transparent;stroke-width:1.4;transition:stroke .25s}
+#scene:has(g[data-box="sess"]:hover) .swall{fill:color-mix(in srgb,#a78bfa 16%,var(--w-bg,#0f1115));stroke:#a78bfa;stroke-opacity:.6;stroke-width:1}
+#scene:has(g[data-box="sess"]:hover) .srim{stroke:#a78bfa}
+
 #scene .awall{fill:var(--w-bg,#0f1115);stroke:none;transition:fill .25s,stroke .25s}
 #scene .arim{stroke:transparent;stroke-width:1.4;transition:stroke .25s}
 #scene:has(g[data-sz="auth"]:hover) .awall{fill:color-mix(in srgb,#f472b6 16%,var(--w-bg,#0f1115));stroke:#f472b6;stroke-opacity:.6;stroke-width:1}
@@ -2196,6 +2201,16 @@ function renderScene() {
       return `<line x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" stroke="#f472b6" stroke-width="1" stroke-dasharray="1 3" opacity=".55"/>`; };
     s += `<g opacity="${hi("auth")}" data-sz="auth"><line x1="${ta}" y1="${tb}" x2="${ha}" y2="${hb}" stroke="#f472b6" stroke-width="1.2" stroke-dasharray="2 3" opacity=".8"/>${hang(-1)}<circle cx="${ta}" cy="${tb}" r="2.5" fill="#f472b6"/><circle cx="${ha}" cy="${hb}" r="2" fill="#f472b6"/></g>`;
     tag("auth", label(-6,-9,AUTH_DROP + 0.9, `auth access · ${R.filter(r => r[1] === "ok").length} of ${R.length} set`, ($("win") && ["dawn", "light"].includes($("win").dataset.env)) ? "#9d2f6b" : "#f9a8d4")); } YOFF = 0;
+  // agent sessions: a box like Auth's on the other side of iolin's tile, one level down beside the globe (2026-12-04,
+  // operator). Empty like Auth: walls in the theme background (they draw behind everything else, so nothing is hidden),
+  // purple walls on hover; the label carries the session count
+  { ZOFF = AUTH_DROP; const X0 = -9, X1 = -6, Y0 = -6, Y1 = -1, H = -AUTH_DROP, pc = "#a78bfa";
+    s += tile(X0, Y0, X1 - X0, Y1 - Y0, pc, "agents");
+    const wall = pts => `<polygon class="swall" points="${pts.map(p => p.join(",")).join(" ")}"/>`;
+    [[X0,Y0,X1,Y0],[X1,Y0,X1,Y1],[X1,Y1,X0,Y1],[X0,Y1,X0,Y0]].forEach(([x1, y1, x2, y2]) => { const [a, b] = iso2(x1,y1,H), [c2, d2] = iso2(x2,y2,H);
+      objs.push([Math.min(depth(x1,y1), depth(x2,y2)) - 0.3, `<g opacity="${hi("agents")}" data-sz="agents" data-box="sess">` + wall([iso2(x1,y1,0), iso2(x2,y2,0), iso2(x2,y2,H), iso2(x1,y1,H)]) + `<line class="srim" x1="${a}" y1="${b}" x2="${c2}" y2="${d2}"/></g>`]); });
+    tag("agents", label(X0, Y0, AUTH_DROP + 0.9, `agent sessions · ${sessions.length}`, ($("win") && ["dawn", "light"].includes($("win").dataset.env)) ? "#5b3fb0" : "#c4b5fd"));
+    ZOFF = 0; }
   // device (this device)
   const phone = /iPhone|Android/.test(dev.name);
   put(2.6, 2.4, "devices", (phone ? box(2,2,1.2,0.4,2,"#c9d2e3","#8792a8","#a4aec2") : box(1.4,1.6,2.4,1.6,0.35,"#dfe3ea","#9aa1ae","#b8bec9") + box(1.4,1.6,2.4,0.15,1.6,"#2b3140","#1f2430","#3a4256",0.35)));
