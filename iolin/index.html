@@ -503,7 +503,7 @@ html[data-site="light"] .phead .plede{color:#17181C}
 #p-projects .zboard{flex:1 1 auto;height:auto!important;min-height:430px;max-width:none!important;width:100%}
 
 /* main stemthread on top of the roadmap (2026-12-04, operator): the thread's steps, branching down into the layers below */
-#ithread .tk-mainstem{grid-column:1/-1;margin:-8px 0 4px}
+#ithread .tk-mainstem{grid-column:1/-1;order:9;margin:2px 0 -6px}
 #ithread .tk-mainsvg{display:block;width:100%;height:auto}
 #ithread .mk-main{stroke:var(--tk-line);stroke-width:5;stroke-linecap:round}#ithread .mk-glow{stroke:var(--tk-glow);stroke-width:2;stroke-opacity:.9}
 #ithread .mk-arrow{fill:var(--tk-glow)}#ithread .mk-br{fill:none;stroke:var(--tk-line);stroke-width:2.4;stroke-linecap:round}
@@ -539,7 +539,7 @@ html[data-site="light"] .phead .plede{color:#17181C}
 #p-instruct .tuner input[type=range]{width:110px;accent-color:var(--acc-btn,#5b3fb0)}#p-instruct .tuner input[type=checkbox]{accent-color:#22a861}
 #p-instruct .tuner .tu-w b{min-width:64px;color:var(--w-ink);font-weight:600}#p-instruct .tuner em{font:500 11px ui-monospace,Menlo,monospace;color:var(--w-dim);font-style:normal}
 #p-instruct .tuner .tu-more,#p-instruct .tuner .tu-acts button{all:unset;cursor:pointer;padding:4px 11px;border-radius:99px;border:1px solid var(--w-line);color:var(--w-ink);font-size:12.5px}
-#p-instruct .tuner .tu-more{margin-left:auto}#p-instruct .tuner .tu-row{flex-wrap:nowrap}#p-instruct .tuner .tu-row .tu-f{flex:none}#p-instruct .tuner .tu-acts{display:flex;flex-wrap:wrap;gap:6px}
+#p-instruct .tuner .tu-more{margin-left:auto}#p-instruct .tuner .tu-row{flex-wrap:wrap}#p-instruct .tuner .tu-row .tu-f{flex:none}#p-instruct .tuner button{white-space:nowrap}#p-instruct .tuner select{max-width:220px}#p-instruct .tuner .tu-acts{display:flex;flex-wrap:wrap;gap:6px}
 #p-instruct .tuner .tu-run{all:unset;cursor:pointer;padding:5px 14px;border-radius:99px;background:#22a861;color:#fff;font:600 12.5px -apple-system,system-ui,sans-serif}
 #p-instruct .tuner .tu-run:hover{background:#1e9656}#p-instruct .tuner .tu-run:disabled{background:var(--w-raise);color:var(--w-quiet);cursor:default}
 #p-instruct .tuner .tu-msg{flex:1 1 100%;margin:0;font-size:12px;color:var(--w-quiet)}#p-instruct .tuner .tu-msg:empty{display:none}
@@ -1406,7 +1406,7 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
       var last=D.T.length?D.T[D.T.length-1].s:"", nx=D.selK?NEXT[D.selK.stage]:null;
       var bar=function(lab,a,b,cls){var f=b?Math.min(1,a/b):0;return '<div class="tk-u"><p><b>'+lab+'</b><span>'+a+' / '+b+'</span></p><i><s class="'+cls+'" style="width:'+Math.round(f*100)+'%"></s></i></div>'};
       var eng=((document.getElementById("tModel")||{}).textContent||"this device").trim();
-      var MW=Math.max(320,Math.round((dst.clientWidth||900)-32)),MH=300+12,my=118,mx0=22,mx1=MW-40,mn=TH.items.length,mstep=(mx1-mx0-40)/Math.max(mn,1),RING=["#9DBBFF","#72E3CB","#F0B23A","#FFA6C9","#C9A8FF","#7FC8A0","#E8ECF3"];
+      var MW=Math.max(320,Math.round((dst.clientWidth||900)-32)),MH=300,my=176,mx0=22,mx1=MW-40,mn=TH.items.length,mstep=(mx1-mx0-40)/Math.max(mn,1),RING=["#9DBBFF","#72E3CB","#F0B23A","#FFA6C9","#C9A8FF","#7FC8A0","#E8ECF3"];
       var kindW=D.selK?D.selK.kind.toLowerCase():(demo?"eval":"thread");
       var mo='<svg class="tk-mainsvg" viewBox="0 0 '+MW+' '+MH+'" preserveAspectRatio="xMidYMid meet" aria-label="Main stemthread: this thread\'s steps">'
         +'<line x1="'+mx0+'" y1="'+my+'" x2="'+mx1+'" y2="'+my+'" class="mk-main"/><line x1="'+mx0+'" y1="'+my+'" x2="'+mx1+'" y2="'+my+'" class="mk-glow"/><path d="M'+mx1+' '+(my-9)+'L'+(mx1+16)+' '+my+'L'+mx1+' '+(my+9)+'Z" class="mk-arrow"/>'
@@ -1416,9 +1416,10 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
           +'<text x="'+x+'" y="'+ty+'" class="mk-v" text-anchor="middle">v1.'+(i+1)+'</text><text x="'+x+'" y="'+(ty+17)+'" class="mk-l" text-anchor="middle">'+esc(lab)+'</text><text x="'+x+'" y="'+(ty+32)+'" class="mk-s" text-anchor="middle">'+esc(it.s)+'</text>'});
       // the branch-down into the layers below (the architecture behind the thread)
       // a bus below every label: a drop from the trunk's start, then one short drop per layer (no line crosses the step text)
-      var by=my+142,fy1=MH-6,fl=L.length,fxs=L.map(function(l,i){return mx0+24+((mx1-mx0-48)*(i+.5)/fl)});
-      if(fl){mo+='<path d="M'+(mx0+6)+' '+(my+6)+'L'+(mx0+6)+' '+(by-8)+'Q'+(mx0+6)+' '+by+' '+(mx0+14)+' '+by+'L'+fxs[fl-1]+' '+by+'" class="mk-fan"/>';
-        L.forEach(function(l,i){mo+='<line x1="'+fxs[i]+'" y1="'+by+'" x2="'+fxs[i]+'" y2="'+(fy1-14)+'" class="mk-fan"/><circle cx="'+fxs[i]+'" cy="'+by+'" r="2.6" class="mk-dot"/><text x="'+fxs[i]+'" y="'+fy1+'" class="mk-fl" text-anchor="middle">'+esc(l.n)+'</text>'})}
+      // flipped (operator): main sits below the four layers; its trunk rises from the start into a bus that meets each layer
+      var by=34,fy1=16,fl=L.length,fxs=L.map(function(l,i){return mx0+24+((mx1-mx0-48)*(i+.5)/fl)});
+      if(fl){mo+='<path d="M'+(mx0+6)+' '+(my-6)+'L'+(mx0+6)+' '+(by+8)+'Q'+(mx0+6)+' '+by+' '+(mx0+14)+' '+by+'L'+fxs[fl-1]+' '+by+'" class="mk-fan"/>';
+        L.forEach(function(l,i){mo+='<line x1="'+fxs[i]+'" y1="'+by+'" x2="'+fxs[i]+'" y2="'+(fy1+5)+'" class="mk-fan"/><circle cx="'+fxs[i]+'" cy="'+by+'" r="2.6" class="mk-dot"/><text x="'+fxs[i]+'" y="'+fy1+'" class="mk-fl" text-anchor="middle">'+esc(l.n)+'</text>'})}
       mo+='</svg>';
       var ids={},thr=[].slice.call(document.querySelectorAll("#fdr [data-id]")).filter(function(e){var k=e.getAttribute("data-id");if(ids[k])return false;ids[k]=1;return true});
       var open=true;try{open=localStorage.getItem("iolin-thrstrip")!=="0"}catch(e){}
@@ -1556,6 +1557,10 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
     t.innerHTML='<div class="tu-row"><label class="tu-f"><span>Context</span><select id="tuCtx"></select></label>'
       +'<label class="tu-f tu-w"><span>Weight</span><input type="range" id="tuW" min="0" max="2" step="1"><b id="tuWl"></b></label>'
       +'<label class="tu-f" title="When the thread reaches this many runs it pauses as OPEN: a pause is never a pass"><span>Budget</span><select id="tuB"><option value="0">no limit</option><option>5</option><option>10</option><option>25</option><option>50</option></select><em id="tuBl"></em></label>'
+      +'<label class="tu-f" title="Models that fit this device (from Setup)"><span>Model</span><select id="tuModel"><option value="">this device · auto</option></select></label>'
+      +'<label class="tu-f" title="Where the answer\'s facts come from"><span>Knowledge</span><select id="tuKn"><option value="kg">Deterministic KG</option><option value="files">Workspace files</option><option value="thread">This thread only</option><option value="none">None</option></select></label>'
+      +'<label class="tu-f" title="Where it runs; frontier is opt-in and leaves this device"><span>Engine</span><select id="tuEng"><option value="device">This device</option><option value="machines">Your machines</option><option value="frontier">Frontier (opt-in)</option></select></label>'
+      +'<label class="tu-f" title="How the answer is checked"><span>Verify</span><select id="tuVer"><option value="gate">Signed + iostem gate</option><option value="signed">Signed receipt</option><option value="agents">Signed + agent scores</option></select></label>'
       +'<button type="button" class="tu-more" id="tuMore" aria-expanded="false" aria-controls="tuAdv">More ▸</button><button type="button" class="tu-run" id="tuRun">▶ Run</button></div>'
       +'<div class="tu-adv" id="tuAdv" hidden>'
       +'<label class="tu-c" title="Write the plan first and sign it; the build\'s receipt carries the plan, and steps not in it are listed"><input type="checkbox" id="tuPlan"> Sign the plan first</label>'
@@ -1565,12 +1570,16 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
       +'<label class="tu-f" title="Rerun on a schedule; a run that cannot happen is ABSTAIN, an old PASS is never carried forward"><span>Repeat</span><select id="tuRep"><option value="">off</option><option value="daily">daily</option><option value="weekly">weekly</option></select></label>'
       +'<span class="tu-acts"><button type="button" data-act="rewind">↺ Rewind</button><button type="button" data-act="score">⚖ Score weights</button><button type="button" data-act="share">🔗 Share for verify</button></span><p class="tu-msg" id="tuMsg" aria-live="polite"></p></div>';
     var $t=function(q){return t.querySelector(q)},sel=$t("#tuCtx");MODES.forEach(function(m){var o=document.createElement("option");o.value=m[0];o.textContent=m[1];sel.appendChild(o)});
+    var ms=document.getElementById("model"),tm=t.querySelector("#tuModel");if(ms)[].forEach.call(ms.options,function(o){if(!o.value)return;var x=document.createElement("option");x.value=o.value;x.textContent=o.textContent;tm.appendChild(x)});
+    // demo / no WebGPU: Setup's list is empty, so offer the sizes that fit common devices (memory each needs, roughly)
+    if(tm.options.length<2)[["qwen3-0.6b","Qwen3 0.6B · fits 4 GB"],["llama-3.2-1b","Llama 3.2 1B · fits 4 GB"],["qwen3-4b","Qwen3 4B · fits 8 GB"],["llama-3.1-8b","Llama 3.1 8B · fits 16 GB"]].forEach(function(m){var x=document.createElement("option");x.value=m[0];x.textContent=m[1];tm.appendChild(x)});
+    tm.value=G("model","");t.querySelector("#tuKn").value=G("kn","kg");t.querySelector("#tuEng").value=G("eng","device");t.querySelector("#tuVer").value=G("ver","gate");
     sel.value=G("ctx","compact");var w=$t("#tuW");w.value=G("w","1");$t("#tuB").value=G("b","0");$t("#tuCmp").value=G("cmp","");$t("#tuRep").value=G("rep","");
     $t("#tuPlan").checked=G("plan","0")==="1";$t("#tuIn").checked=G("in","0")==="1";var rules=(G("rules","Workspace")||"").split(",");[].forEach.call(t.querySelectorAll("[data-rule]"),function(c){c.checked=rules.indexOf(c.getAttribute("data-rule"))>=0});
     function lab(){var x=W[+w.value];$t("#tuWl").textContent=x[0];w.setAttribute("aria-valuetext",x[0]+": "+x[1]);w.title=x[1]}lab();
     var steps=function(){return document.querySelectorAll("#chat .bub.u").length};
     function budget(){var b=+$t("#tuB").value,n=steps(),el=$t("#tuBl");el.textContent=b?n+" / "+b:"";var over=b&&n>=b;$t("#tuRun").disabled=!!over;$t("#tuRun").textContent=over?"Paused · OPEN":"▶ Run";$t("#tuRun").title=over?"Budget reached: the thread pauses as OPEN (not a pass). Raise the budget to go on.":""}
-    var save=function(){PUT("ctx",sel.value);PUT("w",w.value);PUT("b",$t("#tuB").value);PUT("cmp",$t("#tuCmp").value);PUT("rep",$t("#tuRep").value);PUT("plan",$t("#tuPlan").checked?"1":"0");PUT("in",$t("#tuIn").checked?"1":"0");
+    var save=function(){PUT("model",$t("#tuModel").value);PUT("kn",$t("#tuKn").value);PUT("eng",$t("#tuEng").value);PUT("ver",$t("#tuVer").value);PUT("ctx",sel.value);PUT("w",w.value);PUT("b",$t("#tuB").value);PUT("cmp",$t("#tuCmp").value);PUT("rep",$t("#tuRep").value);PUT("plan",$t("#tuPlan").checked?"1":"0");PUT("in",$t("#tuIn").checked?"1":"0");
       PUT("rules",[].filter.call(t.querySelectorAll("[data-rule]"),function(c){return c.checked}).map(function(c){return c.getAttribute("data-rule")}).join(","));budget()};
     t.addEventListener("change",save);w.addEventListener("input",function(){lab();save()});
     $t("#tuMore").addEventListener("click",function(){var a=$t("#tuAdv");a.hidden=!a.hidden;this.setAttribute("aria-expanded",String(!a.hidden));this.textContent=a.hidden?"More ▸":"More ▾";PUT("more",a.hidden?"0":"1")});
@@ -1579,6 +1588,8 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
     function send(text,label){var a=document.getElementById("ask"),sb=document.getElementById("sendBtn");if(!a||!sb)return;a.value=text;a.dispatchEvent(new Event("input",{bubbles:true}));sb.click();if(window.__iolinAddRun)window.__iolinAddRun({k:"run",l:label,at:Date.now()})}
     var msg=function(x){$t("#tuMsg").textContent=x};
     $t("#tuRun").addEventListener("click",function(){var m=MODES.filter(function(x){return x[0]===sel.value})[0]||MODES[1],x=W[+w.value],parts=[m[2]," Weight: "+x[0].toLowerCase()+" ("+x[1]+")."];
+      var mo=$t("#tuModel"),KN={kg:"the deterministic workspace knowledge graph (same facts every run, each cited by its node)",files:"the workspace files",thread:"this thread only",none:"no extra knowledge"},EN={device:"this device",machines:"your own machines",frontier:"a frontier model (opt-in: the request leaves this device)"},VE={gate:"sign the receipt and apply the iostem release gate",signed:"sign the receipt",agents:"sign the receipt and score it with iostem agent scores"};
+      parts.push(" Model: "+(mo.value?mo.options[mo.selectedIndex].textContent:"the best fit for this device")+". Knowledge: "+KN[$t("#tuKn").value]+". Run on "+EN[$t("#tuEng").value]+". Verify: "+VE[$t("#tuVer").value]+".");
       if($t("#tuPlan").checked)parts.push(" Write the plan first and sign it; list any step not in the plan.");
       if($t("#tuIn").checked)parts.push(" Check the inputs first with the data checks (pretrain) and stop with ABSTAIN if they fail.");
       var c=$t("#tuCmp").value;if(c)parts.push(" Compare the result with "+(c==="last"?"the last run":"a variant")+": PASS, FAIL or ABSTAIN on the difference, with an interval.");
