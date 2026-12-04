@@ -251,7 +251,25 @@ body.full.stack .fbar{margin-top:14px}body.full.stack .zboard{zoom:.6;height:620
 .tpls .tl{color:var(--w-quiet);font-size:12.5px;white-space:nowrap;margin-right:2px}
 .tpls button{flex:none;font:inherit;font-size:12.5px;border:1px solid var(--w-line);background:var(--w-field,#13151b);color:var(--w-ink);border-radius:99px;padding:4px 11px;cursor:pointer;white-space:nowrap}
 .tpls button:hover{border-color:var(--w-quiet)}.tpls button[aria-pressed="true"]{background:#3B78F0;border-color:#3B78F0;color:#fff}.tpls button.more{border-style:dashed;color:var(--w-quiet)}
-.tpls button .d{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c,var(--w-quiet,#8e96a4));margin-right:6px;vertical-align:1px}.tpls button:focus-visible,.tcards button:focus-visible{outline:1.5px solid var(--w-acc,#9dbbff);outline-offset:1px}
+/* work thread: nodes on one line, receipts as marks (2026-12-01) */
+.tpls.wthread{position:relative;gap:14px;padding:6px 2px 10px;align-items:stretch}
+.tpls.wthread::before{content:"";position:absolute;left:8px;right:8px;top:30px;height:2px;background:linear-gradient(90deg,var(--w-line),var(--w-quiet),var(--w-line));opacity:.7;pointer-events:none}
+.tpls.wthread .wn{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:150px;max-width:190px;padding:20px 11px 9px;border-radius:10px;white-space:normal;text-align:left;background:var(--w-field,#13151b)}
+.tpls.wthread .wn::before{content:"";position:absolute;top:-1px;left:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--w-field,#13151b);border:2px solid var(--w-quiet)}
+.tpls.wthread .wn.receipted::before{border-color:#34d399;background:#34d399}.tpls.wthread .wn.running::before{border-color:#f5a524;background:#f5a524;box-shadow:0 0 0 4px rgba(245,165,36,.25)}
+.tpls.wthread .wn.check-failed::before{border-color:#f87171;background:#f87171}.tpls.wthread .wn.new::before,.tpls.wthread .wn.more::before{border-style:dashed}
+.tpls.wthread .wn[aria-pressed="true"]{background:var(--w-field,#13151b);color:var(--w-ink);border-color:#3B78F0;box-shadow:0 0 0 1px #3B78F0}
+.tpls.wthread .wl{font:600 9.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--w-quiet)}
+.tpls.wthread .wn.receipted .wl{color:#2a9a6f}.tpls.wthread .wn.running .wl{color:#c47f19}.tpls.wthread .wn.check-failed .wl{color:#c24c4c}
+.tpls.wthread .wn b{font-weight:600;font-size:13px;line-height:1.25}
+.tpls.wthread .wt{font-size:11.5px;color:var(--w-quiet)}
+.tpls.wthread .wm{display:flex;align-items:center;gap:0;margin-top:4px;position:relative}
+.tpls.wthread .wm i{font-style:normal;display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;font-size:10px;line-height:1;margin-right:6px;position:relative}
+.tpls.wthread .wm i+i::before{content:"";position:absolute;right:16px;top:50%;width:6px;height:1px;background:var(--w-line)}
+.tpls.wthread .wm i.ok{background:#34d39922;color:#1f7a58;border:1px solid #34d399}.tpls.wthread .wm i.host{background:#f5a52422;color:#9a6512;border:1px solid #f5a524}
+.tpls.wthread .wm i.bad{background:#f8717122;color:#9b3b3b;border:1px solid #f87171}.tpls.wthread .wm i.none{width:auto;height:auto;border:0;background:none;color:var(--w-quiet);font-size:11px}
+.tpls.wthread .wn.more{border-style:dashed}.tpls button .d{
+display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--c,var(--w-quiet,#8e96a4));margin-right:6px;vertical-align:1px}.tpls button:focus-visible,.tcards button:focus-visible{outline:1.5px solid var(--w-acc,#9dbbff);outline-offset:1px}
 .tcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin:4px 0 0}
 .tcards button{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--w-line);border-radius:10px;padding:10px 12px;background:var(--w-field,#13151b);display:grid;gap:3px;min-width:0}
 .tcards button:hover{border-color:var(--w-quiet)}.tcards b{font-weight:500;font-size:13.5px}.tcards span{font-size:12px;color:var(--w-quiet)}
@@ -1750,14 +1768,27 @@ const TPL_REPLIES = TEMPLATES.map(x => [new RegExp("^\\s*" + x.prompt.split(":")
 function useTemplate(id) { const x = allTpls().find(y => y.id === id); if (!x) return; if (view !== "instruct") setView("instruct");
   const a = $("ask"); a.value = x.prompt; a.focus({preventScroll:true}); const i = x.prompt.indexOf("["); if (i >= 0) a.setSelectionRange(i, x.prompt.indexOf("]", i) + 1); ev(me(), "template · " + x.name); }
 // Above the ask box: the newest threads, so recent work stays one tap away. Templates live under Threads › Samples.
-function renderTemplates() { const box = $("tpls"); if (!box || !cur) return; box.textContent = "";
-  const l = document.createElement("span"); l.className = "tl"; l.textContent = "Recent"; box.appendChild(l);
-  sessions.slice().sort((a, b) => lastAt(a) < lastAt(b) ? 1 : -1).slice(0, 8).forEach(s => { const b = document.createElement("button"); b.type = "button";
-    const d = document.createElement("span"); d.className = "d"; d.style.setProperty("--c", runsIn(s) ? "#7FC8A0" : "#8E96A4"); b.append(d, document.createTextNode(s.title));
-    b.title = lastMsg(s).replace(/\s+/g, " ").slice(0, 120); b.setAttribute("aria-pressed", s.id === cur.id);
+function renderTemplates() { const box = $("tpls"); if (!box || !cur) return; box.textContent = ""; box.classList.add("wthread");
+  // Work thread (2026-12-01): sessions as nodes on one line, oldest left; each node shows its lane and its own receipts as
+  // marks along a mini thread (green verified, amber host or demo reply, red failed check). Click a node to open it.
+  const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+  const recOf = s => { const ids = new Set(s.messages.filter(m => m.run_id).map(m => m.run_id)); return receipts.filter(r => ids.has(r.run_id)); };
+  const nw = el("button", "wn new"); nw.type = "button"; nw.append(el("span", "wl", "start"), el("b", null, "+ New"), el("span", "wt", "a fresh thread"));
+  nw.onclick = async () => { const s = newSession(); sessions.push(s); cur = s; await save(); renderAll(); if (view === "instruct") renderChat(); };
+  box.appendChild(nw);
+  sessions.slice().sort((a, b) => lastAt(a) < lastAt(b) ? -1 : 1).slice(-8).forEach(s => {
+    const rs = recOf(s), bad = rs.some(r => verified[r.run_id] === false), live = s.id === cur.id && thinking;
+    const lane = live ? "running" : bad ? "check failed" : rs.length ? "receipted" : "draft";
+    const b = el("button", "wn " + lane.replace(" ", "-")); b.type = "button"; b.setAttribute("aria-pressed", s.id === cur.id);
+    b.title = lastMsg(s).replace(/\s+/g, " ").slice(0, 120);
+    const marks = el("span", "wm"); rs.slice(-8).forEach(r => { const ok = verified[r.run_id]; const k = ok === false ? "bad" : r.execution_mode === "demo" ? "host" : ok ? "ok" : "host";
+      const m = el("i", k, ok === false ? "✗" : k === "ok" ? "✓" : "•"); m.title = `run ${String(r.run_id).slice(0, 8)} · ${k === "ok" ? "receipt verified" : k === "bad" ? "receipt check failed" : "host / demo reply"}`; marks.appendChild(m); });
+    if (!rs.length) marks.appendChild(el("i", "none", "no runs yet"));
+    b.append(el("span", "wl", lane), el("b", null, s.title.slice(0, 32)), el("span", "wt", `${sessWhen(lastAt(s))} · ${rs.length} receipt${rs.length === 1 ? "" : "s"}`), marks);
     b.onclick = async () => { cur = s; await save(); renderAll(); if (view === "instruct") renderChat(); }; box.appendChild(b); });
-  const m = document.createElement("button"); m.type = "button"; m.className = "more"; m.textContent = "Templates ›"; m.title = "Templates are under Threads › Samples";
-  m.onclick = () => { fOpen = true; fMode = "cols"; fGroup = "samples"; renderFinder(); $("fdr").scrollIntoView({block: "nearest"}); }; box.appendChild(m); }
+  const m = el("button", "wn more"); m.type = "button"; m.title = "Templates are under Threads › Samples"; m.append(el("span", "wl", "start from"), el("b", null, "Templates ›"), el("span", "wt", "release, privacy, recap…"));
+  m.onclick = () => { fOpen = true; fMode = "cols"; fGroup = "samples"; renderFinder(); $("fdr").scrollIntoView({block: "nearest"}); }; box.appendChild(m);
+  const cb = box.querySelector('[aria-pressed="true"]'); if (cb && box.scrollWidth > box.clientWidth) box.scrollLeft = cb.offsetLeft - box.clientWidth / 2; }
 
 /* ---------- Setup: model library ---------- */
 // Leaderboards come from io threads' public benchmarks feed (Kaggle + Hugging Face, polled every 6 h); a small snapshot is the offline fallback.
