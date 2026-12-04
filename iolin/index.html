@@ -498,6 +498,9 @@ html[data-site="light"] .phead .plede{color:#17181C}
 .site>h1 b,.site>h1 strong,.app-sec>h2 b,.app-sec>h2 strong{font-weight:500}
 </style>
 <style id="ide-first">.phead{margin-top:var(--sp6,32px)}</style><style id="term-split">/* Terminal | chat split (2026-11-28): the demo agent's chat beside the terminal; one thread with Instruct. */.term.split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.term .ttabs{grid-column:1/-1}.term>.tbody{grid-column:1}.term .tchat{display:none}.term.split .tchat{display:grid;grid-column:2;grid-row:2;grid-template-rows:auto 1fr auto;min-height:0;border-left:1px solid #23262f;background:#0d0e12}.tchat .tc-h{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #23262f;font:12px/1.2 var(--mono);color:#8a90a0}.tchat .tc-h b{color:#dfe2e8;font-weight:600}.tchat .tc-h .dot{width:7px;height:7px;border-radius:50%;background:#34d399}.tchat .tc-log{overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font:13px/1.5 var(--sans,system-ui);color:#cfd3dc}.tchat .tc-log>*{max-width:100%;margin:0}.tchat .tc-log .tc-empty{color:#6f7686;font:12px/1.5 var(--mono)}.tchat .tc-in{display:flex;gap:6px;padding:8px;border-top:1px solid #23262f}.tchat .tc-in input{flex:1;min-width:0;background:#15171d;border:1px solid #2a2e38;border-radius:6px;color:#e8eaf0;padding:7px 9px;font:13px var(--mono)}.term .ttab.tsplit{margin-left:6px;border:1px solid #2a2e38}.term .ttab.tsplit:not(.on){opacity:.7}.tchat .bub{max-width:92%;padding:8px 10px;border-radius:10px;font:13px/1.5 var(--sans,system-ui);color:#e8eaf0!important}.tchat .bub.u{align-self:flex-end;background:#2b2f3a!important;border:0}.tchat .bub.a{align-self:flex-start;background:#181b22!important;border:1px solid #2a2e38!important}.tchat .bub *{color:inherit}.tchat .bub small{color:#8a90a0!important}@media (max-width:900px){.term.split{grid-template-columns:minmax(0,1fr)}.term.split .tchat{display:none}.term .ttab.tsplit{display:none}}</style><style id="term-toggles">
+/* removed from Instruct (operator 2026-12-04): per-thread bar, Recent, Recommended */
+#p-instruct .ctxbar,#p-instruct .tpls-tog,#p-instruct #tpls,#p-instruct #recs{display:none!important}
+
 /* Ongoing task card (2026-12-04, operator) */
 #ithread .tk-task{margin:2px 0 0;font:500 1rem/1.25 -apple-system,system-ui,sans-serif;color:var(--tk-ink)}
 #ithread .tk-st{margin:0 0 4px;font:400 .78rem/1.3 -apple-system,system-ui,sans-serif;color:var(--tk-muted)}
@@ -1429,7 +1432,7 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
     pop.querySelector(".tp-ok").addEventListener("click",function(){var on=[].filter.call(list.querySelectorAll("input"),function(i){return i.checked}).map(function(i){return i.value}),m=map();m[curId()]=on;SV("iolin-thread-ctl",m);SV("iolin-ctl-default",on);close();dispatchEvent(new Event("iolin-ctl"))});
     // a new thread opens the controls, so each thread starts with the checks you pick
     var nb=[].filter.call(document.querySelectorAll("#p-instruct .fbar button"),function(b){return /New thread/.test(b.textContent)})[0];
-    if(nb)nb.addEventListener("click",function(){setTimeout(open,250)});
+    
     // decision threads: amber in every Threads view
     var dec=function(){return LS("iolin-decision-ids",[])};
     function paint(){var d=dec();[].forEach.call(document.querySelectorAll("#fdr [data-id]"),function(e){var on=d.indexOf(e.getAttribute("data-id"))>=0;e.classList.toggle("dec",on);if(on)e.style.setProperty("--c","#F0B23A")})}
@@ -2384,8 +2387,9 @@ function renderScene() {
   const tile = (x, y, w, d, c, z) => `<g opacity="${hi(z)}" data-sz="${z}">${poly([iso2(x,y),iso2(x+w,y),iso2(x+w,y+d),iso2(x,y+d)], c + "10", c + "55")}</g>`;
   s += tile(0,0,6,6,"#7aa2ff","devices") + tile(0,-6,5,5,"#a3a9b8","files") + tile(-6,0,5,6,"#f5a524","runs") + tile(-6,-6,5,5,"#a78bfa","agents");
   // network line (dashed) across back
+  const netAt = s.length;   // 2026-12-04: the network line is lifted out and drawn after the objects (the Auth box walls cut it off)
   s += `<g opacity="${hi("net")}" data-sz="net"><polyline points="${[iso2(-6,-6,2.6),iso2(6,-6,2.6),iso2(6,6,2.6)].map(p=>p.join(",")).join(" ")}" fill="none" stroke="#34d399" stroke-dasharray="4 5" stroke-width="1.2"/>`;
-  [[-3,-6],[0,-6],[3,-6],[6,-3],[6,0]].forEach(([x,y]) => { const [a,b] = iso2(x,y,2.6), [c,d] = iso2(x,y,1.8); s += `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#34d39966"/><circle cx="${a}" cy="${b}" r="3" fill="#34d399"/>`; }); s += `</g>`;
+  [[-3,-6],[0,-6],[3,-6],[6,-3],[6,0]].forEach(([x,y]) => { const [a,b] = iso2(x,y,2.6), [c,d] = iso2(x,y,1.8); s += `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#34d39966"/><circle cx="${a}" cy="${b}" r="3" fill="#34d399"/>`; }); s += `</g>`; const netS = s.slice(netAt); s = s.slice(0, netAt);
   // iolin's floor wiring: from the point under the orb, lines run along the grid to each edge with a node at every
   // crossing; while iolin works a pulse runs out along them and each node flashes as it passes (phase kept across redraws)
   { const lightBg = $("win") && ["dawn", "light"].includes($("win").dataset.env), zc = lightBg ? "#7c3aed" : "#c4b5fd", P = 1200, ph = performance.now() % P;
@@ -2492,7 +2496,7 @@ function renderScene() {
     so += `<line x1="${ox}" y1="${oy + (thinking ? 26 : 16)}" x2="${fx}" y2="${fy}" stroke="${zc}" stroke-width="${thinking ? 1.6 : 1}" stroke-opacity="${thinking ? .8 : .35}"/>`; }   // no sparking pulse (2026-12-04: electricity removed)
   so += `<ellipse cx="${ox}" cy="${oy + 26}" rx="34" ry="12" fill="none" stroke="#a78bfa88"/><circle class="orb${thinking ? " hot" : ""}" style="animation-delay:-${Math.round(performance.now() % (thinking ? 1200 : 3000))}ms" cx="${ox}" cy="${oy}" r="${thinking ? 26 : 16}" fill="url(#glow)"/><circle cx="${ox}" cy="${oy}" r="5" fill="#d9ccff"/>`;
   put(OX, OY, "agents", so); tag("agents", label(OX,OY,3.4, thinking ? "iolin · working" : loaded ? "iolin · ready" : "iolin · idle", "#a78bfa"));
-  s += objs.sort((u, v) => u[0] - v[0]).map(o => o[1]).join("") + placeLabels(labs) + devButtons(hi);
+  s += objs.sort((u, v) => u[0] - v[0]).map(o => o[1]).join("") + netS + placeLabels(labs) + devButtons(hi);
   $("scene").innerHTML = s;
   const vb = sceneFrame(labs); if ($("scene").getAttribute("viewBox") !== vb) $("scene").setAttribute("viewBox", vb);
   placeDevBtns();
