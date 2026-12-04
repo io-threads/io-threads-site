@@ -179,6 +179,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   <p class="label">iostem API</p>
   <h1>API and MCP docs</h1>
   <p>Checks that return PASS, FAIL or ABSTAIN with the evidence behind them, a hosted MCP feed for agents and IDEs, and an open benchmarks feed. One key for all of it.</p>
+  <p class="api-ver"><span class="vb">/v1</span><span class="vr" id="apiRelease" title="The release answering now, read from GET /v1/health">release …</span><a href="#h-versions">Versions and changes</a></p>
 </div>
 
 <section aria-labelledby="h-start">
@@ -197,6 +198,22 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
       <tr><td>Scale</td><td>100,000 a day</td></tr>
     </tbody></table></div>
     <p class="fine">Without an API plan a key gets <code>402 no_plan</code>. MCP tool calls count as API calls. A verdict is a check of the evidence you send under the stated limits; it isn't a third-party approval.</p>
+  </div>
+</section>
+
+<section aria-labelledby="h-versions">
+  <p class="label">Versions</p>
+  <div class="stack docs">
+    <h2 id="h-versions" class="dh">Versions and changes</h2>
+    <p><code>/v1</code> is the contract. Within it, changes only add: new fields, endpoints or checks. A field you use keeps its name and meaning. A change that would break a client ships as <code>/v2</code>, announced here first, while <code>/v1</code> keeps answering.</p>
+    <p>Each release is a date. You'll find it in the <code>version</code> field of <code>GET /v1</code> and <code>/v1/health</code>, and in a signed receipt's <code>api_version</code>, so you can tell which release judged a run.</p>
+    <div class="dt"><table><thead><tr><th>Release</th><th>What changed</th></tr></thead><tbody>
+      <tr><td>Next (in testing, not live)</td><td>Free-account credits; a forecast of how many more items would decide an ABSTAIN; a per-address rate guard; the release in an <code>X-Iostem-Version</code> header on every answer.</td></tr>
+      <tr><td>2026-11-29</td><td>Signing keys can be rotated: <code>GET /v1/keys</code> lists retired keys, so older receipts still check.</td></tr>
+      <tr><td>2026-11-28</td><td>Answers signed with the production key <code>d1f8f0d08e9124a1</code>. A harm-rate gate can't PASS on a single number; send counts.</td></tr>
+      <tr><td>2026-11-21</td><td>Renamed iostem API. Keys, the base path and every endpoint are unchanged.</td></tr>
+      <tr><td>2026-11-16</td><td><code>/v1</code> live: pre-train, intra-train and forward-train checks, agent scores, <code>/v1/me</code>, the hosted MCP feed and the benchmarks feed.</td></tr>
+    </tbody></table></div>
   </div>
 </section>
 
@@ -887,6 +904,15 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
   <nav aria-label="Footer"><a href="industries.html">Enterprise</a><a href="sample-report.html">iostem API</a><a href="api.html">API docs</a><a href="about.html">About</a><a href="services.html">Services</a></nav>
   <div><a href="mailto:team@io-threads.com">team@io-threads.com</a><br><a href="privacy.html">Privacy</a> · <a href="security.html">Security</a> · <a href="status.html">Status</a><p>&copy; 2026 io threads</p></div>
 </footer>
+<style id="api-ver-css">
+.page-head .api-ver{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:var(--sp2);font:500 .78rem/1 var(--f-mono,ui-monospace,Menlo,monospace)}
+.page-head .api-ver .vb,.page-head .api-ver .vr{padding:5px 8px;border-radius:6px;border:1px solid var(--rule)}
+.page-head .api-ver .vb{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.page-head .api-ver a{color:var(--muted)}
+</style>
+<script id="api-ver">(function(){var e=document.getElementById("apiRelease");if(!e||!window.fetch)return;
+  fetch("https://api.io-threads.com/functions/v1/iot/v1/health",{cache:"no-store"}).then(function(r){return r.ok?r.json():null})
+    .then(function(d){e.textContent=d&&d.version?"release "+d.version:"release: unavailable"}).catch(function(){e.textContent="release: unavailable"})})();</script>
 </main>
 <script>(function(){
   // Industry filter (industries page)
