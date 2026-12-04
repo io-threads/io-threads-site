@@ -2267,7 +2267,7 @@ html[data-site="twilight"] .gwire,html[data-site="dusk"] .gwire,html[data-theme=
 <script id="ph-widget">(function(){
   function btn(cls,txt,label){var b=document.createElement("button");b.type="button";b.className="wbtn "+cls;b.textContent=txt;b.setAttribute("aria-label",label);b.title=label;return b}
   function sync(card){var open=card.classList.contains("sum-open")||card.classList.contains("code-open"),tr=card.closest(".ph-track"),was=card.classList.contains("ph-focus");
-    card.classList.toggle("ph-focus",open);if(!open)card.classList.remove("ph-min","ph-max");
+    card.classList.toggle("ph-focus",open);if(!open&&(card.classList.contains("ph-min")||card.classList.contains("ph-max")))card.classList.remove("ph-min","ph-max");   // remove() rewrites class even when absent, which re-fires the observer below: only call it when there is something to remove
     card.querySelectorAll(".w-max").forEach(function(b){var on=card.classList.contains("ph-max");b.textContent=on?"⤡":"⤢";b.setAttribute("aria-label",on?"Give the chart its room back":"Give the window the room");b.setAttribute("aria-pressed",String(on))});
     card.querySelectorAll(".w-min").forEach(function(b){var on=card.classList.contains("ph-min");b.textContent=on?"▢":"–";b.setAttribute("aria-label",on?"Open the window again":"Collapse the window");b.setAttribute("aria-pressed",String(on))});
     if(tr)tr.classList.toggle("ph-focusing",!!tr.querySelector(".ph.ph-focus"));
