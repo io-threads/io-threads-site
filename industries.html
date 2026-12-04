@@ -440,7 +440,9 @@ html.fly-js .hero .fly:not(.spire-on)::before{content:"";display:block;height:44
 .spire{animation:spfade .5s ease-out both}@keyframes spfade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.spire{animation:none}}
 /* The round fade on .hero .fly was for the old drawing; on the spire it cut the step labels off ("Diag…", "Eval a…"). */
-html:root .hero .fly.spire-on{-webkit-mask-image:none;mask-image:none}</style>
+html:root .hero .fly.spire-on{-webkit-mask-image:none;mask-image:none}
+/* Phones and tablets: the spire stays where it is at the top instead of following the scroll (operator: it looked bad). */
+@media (max-width:860px){html:root .hero .fly{position:relative!important;top:auto!important}html:root .hero .fly.spire-on::before,html:root .hero .fly.spire-on::after{display:none!important}}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -667,7 +669,6 @@ html:root[data-site="light"] .fly:not(.fly2){background:radial-gradient(closest-
         <div class="ide" role="figure" aria-label="Report finding log: ops/drift.watch" data-f="{&quot;name&quot;: &quot;DriftWatch&quot;, &quot;v&quot;: &quot;PASS&quot;, &quot;items&quot;: [[&quot;30-DAY&quot;, null, &quot;accuracy inside the ±1.5 pt baseline band&quot;], [&quot;ALERT&quot;, null, &quot;upstream data 49 h stale → resolved&quot;], [&quot;NEXT&quot;, null, &quot;full re-check booked against v4.0&quot;]], &quot;board&quot;: &quot;Stable. No action needed this month.&quot;, &quot;tab&quot;: &quot;ops/drift.watch&quot;}"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">ops/drift.watch</span><label class="lang"><span class="sr">Show findings as</span><select><option value="log">Log</option><option value="swift">SwiftUI</option><option value="py">Python</option><option value="sh">Bash</option><option value="ts">TypeScript</option><option value="go">Go</option><option value="rs">Rust</option><option value="json">JSON</option><option value="yaml">YAML</option><option value="sql">SQL</option></select></label><span class="vb pass">PASS</span></div><ol class="ide-code"><li><span class="kw">30-DAY</span> accuracy inside the <span class="num">±1.5</span> pt baseline band</li><li><span class="kw">ALERT</span> upstream data <span class="num">49 h</span> stale <span class="op">→</span> <span class="ok">resolved</span></li><li><span class="kw">NEXT</span>  full re-check booked against <span class="num">v4.0</span></li><li class="board"><span class="cm">// Board read:</span> Stable. No action needed this month.<span class="caret" aria-hidden="true"></span></li></ol></div>
         <span class="sv v pass">PASS · no drift beyond baseline</span></li>
     </ol>
-    <p class="fine">We check the claims, costs and systems from sensors to sign-off. Start with a 1–2 week Diagnostic.</p>
     <style>
     .ide-bar i{flex:none}
     .ide-bar .lang{margin-left:auto;position:relative;display:inline-flex}
