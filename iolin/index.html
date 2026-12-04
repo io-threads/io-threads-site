@@ -2216,7 +2216,7 @@ const SCENE_PAL = {
   dusk: {edge: "#160a0b", grid: "#4c2c2d", labelBg: "#221012", ink: "#f4e9e3"},       // maroon o-ring, like the site's Dusk
 };
 let SP = SCENE_PAL.twilight;
-const ZONES = [["auth","Auth access","#f472b6"],["devices","Devices","#7aa2ff"],["files","Project files","#a3a9b8"],["runs","Builds · runs","#f5a524"],["agents","Agent sessions","#a78bfa"],["net","Networking","#34d399"]];
+const ZONES = [["auth","Auth access","#f472b6"],["devices","Production","#7aa2ff"],["files","Project files","#a3a9b8"],["runs","Builds · runs","#f5a524"],["agents","Agent sessions","#a78bfa"],["net","Networking","#34d399"]];
 let yaw = 0;   // drag, hold or arrow keys orbit the live space; 0 = the original isometric view; always kept in [0, 2π)
 const TAU = Math.PI * 2, QTR = Math.PI / 2, normYaw = a => ((a % TAU) + TAU) % TAU, angDist = (a, b) => { const d = normYaw(a - b); return Math.min(d, TAU - d); };
 let sceneTurning = false;   // true while a gesture or its settle animation runs (heavy per-render work is done once per gesture)
