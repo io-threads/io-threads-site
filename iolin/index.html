@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<script>/* site theme before first paint (iolin's top-right switch = the site switch); Light is the default */try{var t=null;try{t=localStorage.getItem("iot-site-theme")}catch(x){}if(t!=="dawn"&&t!=="twilight"&&t!=="dusk")t="light";document.documentElement.setAttribute("data-site",t);if(t==="light"){var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#F6F5F2")}}catch(x){}</script>
+<script>/* site theme before first paint (iolin's top-right switch = the site switch); Light is the default */try{var t=null;try{t=localStorage.getItem("iot-site-theme")}catch(x){}if(t!=="dawn"&&t!=="twilight"&&t!=="dusk")t="light";document.documentElement.setAttribute("data-site",t);if(t==="light"){var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#F6F5F2")}}catch(x){}try{var R=document.documentElement;R.classList.add("booting");setTimeout(function(){R.classList.remove("booting")},2500)}catch(x){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#d8c6a5">
@@ -477,6 +477,16 @@ body.full::before{display:none}
 html[data-site="light"]{--site:#F6F5F2;--site-ink:#17181C;--site-quiet:#5B606B;--site-line:rgba(23,24,28,.14)}
 html[data-site="light"] body{background-image:none}
 html[data-site="light"] body::before{display:none}
+/* the kraft wave tile is Dawn's alone: Twilight and Dusk get their own plain page colour around the window (2026-12-04) */
+html[data-site="twilight"]{--site:#0E2547;--site-ink:#E9EDF4;--site-quiet:#9FB0CC;--site-line:rgba(233,237,244,.16)}
+html[data-site="dusk"]{--site:#2A1416;--site-ink:#F4E9E3;--site-quiet:#CDB0A6;--site-line:rgba(244,233,227,.16)}
+html[data-site="twilight"] body,html[data-site="dusk"] body{background-image:none;background-color:var(--site)}
+html[data-site="twilight"] body::before,html[data-site="dusk"] body::before{display:none}
+/* no flash of the empty app: the window waits for the saved workspace (boot removes .booting; 2.5 s cap) */
+html.booting .win{visibility:hidden}
+/* and nothing under the window jumps up into view while it loads (the Instant deploy sea flashed in) */
+html.booting #stage{min-height:100vh}
+html.booting .site>*:not(.nav):not(#stage){visibility:hidden}
 html[data-site="light"] .phead .plabel{color:#5B606B}
 html[data-site="light"] .phead h1{color:#17181C;text-shadow:none}
 html[data-site="light"] .phead .plede{color:#17181C}
@@ -3112,6 +3122,7 @@ async function tour(n) {
   const q = new URLSearchParams(location.search);
   if (q.has("welcome") || !(await DB.get("tourDone"))) tour(0);
   if (q.has("welcome")) { q.delete("welcome"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "")); }
+  document.documentElement.classList.remove("booting");   // the window shows once the saved workspace is in
   window.__iolin = {ready:true, tourStep:() => tourStep, run, signer:() => ({alg:signer.alg, pub_b64:signer.pub_b64}), last:() => receipts.at(-1)};
 })();
 </script>
