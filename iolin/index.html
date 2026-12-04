@@ -1887,7 +1887,7 @@ function placeLabels(L) {   // the focused zone's labels go first and are never 
   return out.filter(Boolean).join(""); }
 // one fixed frame per zone (and wide/narrow screen): the box that holds the zone at every yaw, so turning never zooms.
 // Each point sweeps an ellipse about C; labels add their box (and room for two lifts) around their anchor.
-const ZR = {auth:[-6,-5,5,3], devices:[0,0,6,6], files:[0,-6,5,5], runs:[-6,0,5,6], agents:[-6,-6,5,5],   // 2026-12-04: Mac and iolin switched places (operator)
+const ZR = {auth:[-6,-9,5,3], devices:[0,0,6,6], files:[0,-6,5,5], runs:[-6,0,5,6], agents:[-6,-6,5,5],   // 2026-12-04: Mac and iolin switched places (operator)
   net: [[-6,-6,2.6],[6,-6,2.6],[6,6,2.6],[-3,-6,1.8],[0,-6,1.8],[3,-6,1.8],[6,-3,1.8],[6,0,1.8]]};   // the network line and its posts
 function zoneCentre(k) { const r = ZR[k]; if (!r) return [0, -1.5]; if (!Array.isArray(r[0])) return [r[0] + r[2] / 2, r[1] + r[3] / 2];
   const xs = r.map(p => p[0]), ys = r.map(p => p[1]); return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]; }
@@ -2043,7 +2043,7 @@ function renderScene() {
   // objects are drawn back to front for the current yaw; labels go on top of everything
   const objs = [], labs = [], put = (x, y, z, svg) => objs.push([depth(x, y), `<g opacity="${hi(z)}" data-sz="${z}">${svg}</g>`]), tag = (z, ...ls) => ls.forEach(l => labs.push({...l, zk: z}));
   // auth access: a strip behind Devices, under the start of the network line; key, VPN shield, template sheets, gate
-  ZOFF = AUTH_DROP; YOFF = 4; s += tile(-6,-9,5,3,"#f472b6","auth");
+  ZOFF = AUTH_DROP; s += tile(-6,-9,5,3,"#f472b6","auth");
   { const R = sceneTurning && authRowsNow ? authRowsNow : (authRowsNow = authRows()), st = k => (R.find(r => r[0] === k) || [])[1];
     const SC = {ok: ["#34d399", "#1f7a58", "#2a9a6f"], set: ["#f5a524", "#9a6512", "#c47f19"], todo: ["#f5a524", "#9a6512", "#c47f19"], warn: ["#f87171", "#9b3b3b", "#c24c4c"]};
     // hover titles: what each object is for, then the live state of the rows it stands for
@@ -2061,12 +2061,12 @@ function renderScene() {
     // templates: a stack of sheets; the top sheet takes the open-placeholders state
     let tp = ""; for (let i = 0; i < 4; i++) tp += box(-2.9,-8.7,1.2,0.9,0.08, i === 3 ? c("Open placeholders")[0] : "#f472b6", "#8a3c66", "#b04e85", i * 0.14);
     put(-2.3, -8.2, "auth", tip("Templates", "reusable prompts; placeholders get filled in before a run", "Templates", "Open placeholders", "Rules") + tp + dot(-2.3,-8.25,0.95,"Templates"));
-    // gate: two posts and a lintel, in front of the sheets, tinted by the Gates state (harness dot on top)
-    const [gt, gs, gf] = c("Gates");
-    // turned a quarter (2026-11-30) so the opening faces the mac on the Devices tile: posts along x, lintel across them
-    put(-1.8, -7.2, "auth", tip("Gate", "the checks a run must pass before it counts; the dot on top is the test harness", "Gates", "Harness") + box(-2.6,-7.3,0.2,0.2,2.2,gt,gs,gf) + box(-1.2,-7.3,0.2,0.2,2.2,gt,gs,gf) + box(-2.6,-7.3,1.6,0.2,0.2,gt,gs,gf,2.2) + dot(-1.8,-7.2,2.8,"Harness"));
     // label where the network line starts (above mac and host), tied to the strip by a leader line
     // straight up from the corner where the network line starts: same floor point, so it stays vertical at any yaw
+    // an open box (2026-12-04, operator): walls from the lower deck up to the floor's level, no lid, so you look down into it
+    { const H = -AUTH_DROP, E = [[-6,-9,-1,-9],[-1,-9,-1,-6],[-1,-6,-6,-6],[-6,-6,-6,-9]];
+      E.forEach(([x1, y1, x2, y2]) => put((x1 + x2) / 2, (y1 + y2) / 2, "auth", poly([iso2(x1,y1,0), iso2(x2,y2,0), iso2(x2,y2,H), iso2(x1,y1,H)], "#f472b614", "#f472b666")
+        + (() => { const [a, b] = iso2(x1,y1,H), [c2, d2] = iso2(x2,y2,H); return `<line x1="${a}" y1="${b}" x2="${c2}" y2="${d2}" stroke="#f472b6" stroke-width="1.4" stroke-opacity=".8"/>`; })())); }
     ZOFF = 0;   // the connector up to the network line stays at the line's height
     // the strip hangs below the main floor: a hanger from the network line down to its corner, and a drop from the floor's
     // edge to its far front corner, so it reads as a lower deck the gate stands on; the label follows the strip
