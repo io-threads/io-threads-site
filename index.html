@@ -368,6 +368,7 @@ section.osec::after{display:none}
 .page-head .tri-sea{position:relative;z-index:8;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55));will-change:transform;touch-action:pan-y}
 .page-head .tri-sea.landed{cursor:grab;-webkit-mask-image:linear-gradient(180deg,#000 82%,rgba(0,0,0,.8) 88%,rgba(0,0,0,.65));mask-image:linear-gradient(180deg,#000 82%,rgba(0,0,0,.8) 88%,rgba(0,0,0,.65))}
 .page-head .tri-sea.held{cursor:grabbing}
+@media (pointer:coarse){html:root .page-head figure.tri-sea{filter:none}.page-head .tri-sea.landed{cursor:auto}}   /* phones: a filter on a moving, redrawn canvas costs a full repaint per frame */
 #oceans{margin-top:0}
 #oceans::before,#oceans .seagl,#oceans .seafx{-webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.35) 50px,#000 170px,#000 calc(100% - 170px),transparent)!important;mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.35) 50px,#000 170px,#000 calc(100% - 170px),transparent)!important}
 #oceans .grip{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
@@ -514,7 +515,10 @@ html:root[data-site="twilight"] figure.tri-sea>canvas{filter:brightness(1.26) co
 @media (max-width:560px){.top .wrap{flex-wrap:nowrap!important;gap:8px!important}.top .nav{flex-wrap:nowrap!important;gap:0 clamp(6px,2.1vw,13px)!important;min-width:0;justify-content:flex-end}
 .top .nav a{font-size:clamp(12px,3.5vw,15px)!important;white-space:nowrap;flex:none}.top .nav a.login{padding:6px 8px!important}.top .nav a.login svg{display:none}.top .nav a.btn{padding:7px 10px!important}
 .top .mark.mark{flex:none}.top .mark.mark b{display:none}}
-@media (max-width:359px){.top .nav{gap:0 5px!important}.top .nav a{font-size:11px!important}.top .nav a.login{padding:5px 6px!important}.top .nav a.btn{padding:6px 8px!important}.top .mark.mark .mk{width:20px;height:20px}}</style><style id="iolin-head-type">
+@media (max-width:359px){.top .nav{gap:0 5px!important}.top .nav a{font-size:11px!important}.top .nav a.login{padding:5px 6px!important}.top .nav a.btn{padding:6px 8px!important}.top .mark.mark .mk{width:20px;height:20px}}
+/* 2026-12-04: the theme switch joined the nav after this block was tuned, so the nav ran 9-21px under the mark at 320-414px. Tighter below 431px. */
+@media (max-width:430px){.top .wrap{gap:6px!important}.top .nav{gap:0 clamp(7px,2vw,11px)!important}.top .nav .envtog{margin:0!important}.top .nav a.login{padding:6px 5px!important}.top .nav a.btn{padding:7px 8px!important}.top .nav a{font-size:clamp(11px,3.3vw,14px)!important}}
+@media (max-width:359px){.top .wrap{gap:4px!important}.top .nav{gap:0 4px!important}.top .nav a{font-size:10.5px!important}.top .nav a.login{padding:5px 4px!important}.top .nav a.btn{padding:6px 6px!important}}</style><style id="iolin-head-type">
 /* Header type (11-24): the same face as the iolin header on every page: the system UI font, regular weight. */
 header.top .nav a,header.top .nav .btn,header.top a.mark.mark b{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
 header.top .nav a{font-size:15px;font-weight:400;letter-spacing:normal}
@@ -549,7 +553,6 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   <div class="wrap">
     <a class="mark only" href="./" aria-label="io threads home"><svg class="mk or" viewBox="110 82 292 332" aria-hidden="true"><circle class="or-o" cx="256" cy="268" r="140" fill="none" stroke-width="7" pathLength="100"/><line class="or-i" x1="256" y1="88" x2="256" y2="122" stroke-width="7" stroke-linecap="round"/></svg><b>io</b></a>
     <nav class="nav" aria-label="Main">
-      <a href="iolin/" data-looop>iolin</a>
       <a href="sample-report.html">iostem API</a>
       <a href="industries.html">Enterprise</a>
       <a class="login" href="login.html"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="5.5" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 14c.8-2.8 3-4 5.5-4s4.7 1.2 5.5 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Log in</a>
@@ -1098,7 +1101,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   <span class="s">"min_n"</span>: 30,
   <span class="s">"result"</span>: &quot;no miss in 20 items, but at least 30 are needed: score more items&quot;
 }</pre><p class="pc-tail">run 2026-11-30 · request bfca4c57 · receipt ok (key d1f8f0d0)</p></div><!--/ph-code--></article></div><div class="ph-gets" aria-label="What you get, eight parts"><p class="pg-h"><b>You get</b>eight parts, each with its record</p><ol><li><i>01</i><b>A rule-to-check map</b><span>Rules mapped before launch</span><em>01 · Pre-train</em></li><li><i>02</i><b>A disclosure record</b><span>Notices that match the system</span><em>02 · Intra-train</em></li><li><i>03</i><b>A release evidence pack</b><span>Evidence filed per release</span><em>03 · Forward-train</em></li><li><i>04</i><b>A review-ready file</b><span>Ready for review</span><em>04 · Recheck</em></li><li><i>05</i><b>A running receipt</b><span>Every API check comes back signed. The key is public, so anyone can verify it.</span><em>every engagement</em></li><li><i>06</i><b>Repo modules</b><span>The same checks in your repo: a CI gate, the MCP feed and the agent skill.</span><em>every engagement</em></li><li><i>07</i><b>A verifier you keep</b><span>Check any receipt yourself, without us.</span><em>every engagement</em></li><li><i>08</i><b>A gap list</b><span>What failed or couldn&#x27;t be decided, and what to measure next.</span><em>every engagement</em></li></ol></div><p class="ph-note" style="margin:14px 4px 0;font:400 .86rem/1.45 var(--f-body);color:rgba(232,238,248,.78)">We check the rules you name and show the results. We don't certify compliance with any law.</p></div>
-      <div class="ph-glide" aria-hidden="true"><span class="ph-glass"></span></div>
+      
     </div>
     <div class="ostrip ostrip-below" id="ostrip" aria-hidden="true"><svg viewBox="0 0 6400 140" preserveAspectRatio="xMinYMid slice"><g id="sx1">
 <g class="sdots"><circle cx="20" cy="30" r="3.2" class="sd" style="animation-delay:0.00s"></circle><circle cx="60" cy="30" r="3.2" class="sd" style="animation-delay:0.18s"></circle><circle cx="100" cy="30" r="3.2" class="sd" style="animation-delay:0.36s"></circle><circle cx="140" cy="30" r="3.2" class="sd" style="animation-delay:0.54s"></circle><circle cx="180" cy="30" r="3.2" class="sd" style="animation-delay:0.72s"></circle><circle cx="220" cy="30" r="3.2" class="sd" style="animation-delay:0.90s"></circle><circle cx="260" cy="30" r="3.2" class="sd" style="animation-delay:1.08s"></circle><circle cx="300" cy="30" r="3.2" class="sd" style="animation-delay:1.26s"></circle><circle cx="340" cy="30" r="3.2" class="sd" style="animation-delay:1.44s"></circle><circle cx="380" cy="30" r="3.2" class="sd" style="animation-delay:1.62s"></circle><circle cx="420" cy="30" r="3.2" class="sd" style="animation-delay:1.80s"></circle><circle cx="460" cy="30" r="3.2" class="sd" style="animation-delay:1.98s"></circle><circle cx="500" cy="30" r="3.2" class="sd" style="animation-delay:0.00s"></circle><circle cx="540" cy="30" r="3.2" class="sd" style="animation-delay:0.18s"></circle><circle cx="580" cy="30" r="3.2" class="sd" style="animation-delay:0.36s"></circle><circle cx="620" cy="30" r="3.2" class="sd" style="animation-delay:0.54s"></circle><circle cx="660" cy="30" r="3.2" class="sd" style="animation-delay:0.72s"></circle><circle cx="700" cy="30" r="3.2" class="sd" style="animation-delay:0.90s"></circle><circle cx="740" cy="30" r="3.2" class="sd" style="animation-delay:1.08s"></circle><circle cx="780" cy="30" r="3.2" class="sd" style="animation-delay:1.26s"></circle><circle cx="820" cy="30" r="3.2" class="sd" style="animation-delay:1.44s"></circle><circle cx="860" cy="30" r="3.2" class="sd" style="animation-delay:1.62s"></circle><circle cx="900" cy="30" r="3.2" class="sd" style="animation-delay:1.80s"></circle><circle cx="940" cy="30" r="3.2" class="sd" style="animation-delay:1.98s"></circle><circle cx="980" cy="30" r="3.2" class="sd" style="animation-delay:0.00s"></circle><circle cx="1020" cy="30" r="3.2" class="sd" style="animation-delay:0.18s"></circle><circle cx="1060" cy="30" r="3.2" class="sd" style="animation-delay:0.36s"></circle><circle cx="1100" cy="30" r="3.2" class="sd" style="animation-delay:0.54s"></circle><circle cx="1140" cy="30" r="3.2" class="sd" style="animation-delay:0.72s"></circle><circle cx="1180" cy="30" r="3.2" class="sd" style="animation-delay:0.90s"></circle><circle cx="1220" cy="30" r="3.2" class="sd" style="animation-delay:1.08s"></circle><circle cx="1260" cy="30" r="3.2" class="sd" style="animation-delay:1.26s"></circle><circle cx="1300" cy="30" r="3.2" class="sd" style="animation-delay:1.44s"></circle><circle cx="1340" cy="30" r="3.2" class="sd" style="animation-delay:1.62s"></circle><circle cx="1380" cy="30" r="3.2" class="sd" style="animation-delay:1.80s"></circle><circle cx="1420" cy="30" r="3.2" class="sd" style="animation-delay:1.98s"></circle><circle cx="1460" cy="30" r="3.2" class="sd" style="animation-delay:0.00s"></circle><circle cx="1500" cy="30" r="3.2" class="sd" style="animation-delay:0.18s"></circle><circle cx="1540" cy="30" r="3.2" class="sd" style="animation-delay:0.36s"></circle><circle cx="1580" cy="30" r="3.2" class="sd" style="animation-delay:0.54s"></circle><circle cx="1620" cy="30" r="3.2" class="sd" style="animation-delay:0.72s"></circle><circle cx="1660" cy="30" r="3.2" class="sd" style="animation-delay:0.90s"></circle><circle cx="1700" cy="30" r="3.2" class="sd" style="animation-delay:1.08s"></circle><circle cx="1740" cy="30" r="3.2" class="sd" style="animation-delay:1.26s"></circle><circle cx="1780" cy="30" r="3.2" class="sd" style="animation-delay:1.44s"></circle><circle cx="1820" cy="30" r="3.2" class="sd" style="animation-delay:1.62s"></circle><circle cx="1860" cy="30" r="3.2" class="sd" style="animation-delay:1.80s"></circle><circle cx="1900" cy="30" r="3.2" class="sd" style="animation-delay:1.98s"></circle><circle cx="1940" cy="30" r="3.2" class="sd" style="animation-delay:0.00s"></circle><circle cx="1980" cy="30" r="3.2" class="sd" style="animation-delay:0.18s"></circle><circle cx="2020" cy="30" r="3.2" class="sd" style="animation-delay:0.36s"></circle><circle cx="2060" cy="30" r="3.2" class="sd" style="animation-delay:0.54s"></circle><circle cx="2100" cy="30" r="3.2" class="sd" style="animation-delay:0.72s"></circle><circle cx="2140" cy="30" r="3.2" class="sd" style="animation-delay:0.90s"></circle><circle cx="2180" cy="30" r="3.2" class="sd" style="animation-delay:1.08s"></circle><circle cx="2220" cy="30" r="3.2" class="sd" style="animation-delay:1.26s"></circle><circle cx="2260" cy="30" r="3.2" class="sd" style="animation-delay:1.44s"></circle><circle cx="2300" cy="30" r="3.2" class="sd" style="animation-delay:1.62s"></circle><circle cx="2340" cy="30" r="3.2" class="sd" style="animation-delay:1.80s"></circle><circle cx="2380" cy="30" r="3.2" class="sd" style="animation-delay:1.98s"></circle><circle cx="2420" cy="30" r="3.2" class="sd" style="animation-delay:0.00s"></circle><circle cx="2460" cy="30" r="3.2" class="sd" style="animation-delay:0.18s"></circle><circle cx="2500" cy="30" r="3.2" class="sd" style="animation-delay:0.36s"></circle><circle cx="2540" cy="30" r="3.2" class="sd" style="animation-delay:0.54s"></circle><circle cx="2580" cy="30" r="3.2" class="sd" style="animation-delay:0.72s"></circle><circle cx="2620" cy="30" r="3.2" class="sd" style="animation-delay:0.90s"></circle><circle cx="2660" cy="30" r="3.2" class="sd" style="animation-delay:1.08s"></circle><circle cx="2700" cy="30" r="3.2" class="sd" style="animation-delay:1.26s"></circle><circle cx="2740" cy="30" r="3.2" class="sd" style="animation-delay:1.44s"></circle><circle cx="2780" cy="30" r="3.2" class="sd" style="animation-delay:1.62s"></circle><circle cx="2820" cy="30" r="3.2" class="sd" style="animation-delay:1.80s"></circle><circle cx="2860" cy="30" r="3.2" class="sd" style="animation-delay:1.98s"></circle><circle cx="2900" cy="30" r="3.2" class="sd" style="animation-delay:0.00s"></circle><circle cx="2940" cy="30" r="3.2" class="sd" style="animation-delay:0.18s"></circle><circle cx="2980" cy="30" r="3.2" class="sd" style="animation-delay:0.36s"></circle><circle cx="3020" cy="30" r="3.2" class="sd" style="animation-delay:0.54s"></circle><circle cx="3060" cy="30" r="3.2" class="sd" style="animation-delay:0.72s"></circle><circle cx="3100" cy="30" r="3.2" class="sd" style="animation-delay:0.90s"></circle><circle cx="3140" cy="30" r="3.2" class="sd" style="animation-delay:1.08s"></circle><circle cx="3180" cy="30" r="3.2" class="sd" style="animation-delay:1.26s"></circle><circle cx="20" cy="70" r="3.2" class="sd" style="animation-delay:0.18s"></circle><circle cx="60" cy="70" r="3.2" class="sd" style="animation-delay:0.36s"></circle><circle cx="100" cy="70" r="3.2" class="sd" style="animation-delay:0.54s"></circle><circle cx="140" cy="70" r="3.2" class="sd" style="animation-delay:0.72s"></circle><circle cx="180" cy="70" r="3.2" class="sd" style="animation-delay:0.90s"></circle><circle cx="220" cy="70" r="3.2" class="sd" style="animation-delay:1.08s"></circle><circle cx="260" cy="70" r="3.2" class="sd" style="animation-delay:1.26s"></circle><circle cx="300" cy="70" r="3.2" class="sd" style="animation-delay:1.44s"></circle><circle cx="340" cy="70" r="3.2" class="sd" style="animation-delay:1.62s"></circle><circle cx="380" cy="70" r="3.2" class="sd" style="animation-delay:1.80s"></circle><circle cx="420" cy="70" r="3.2" class="sd" style="animation-delay:1.98s"></circle><circle cx="460" cy="70" r="3.2" class="sd" style="animation-delay:0.00s"></circle><circle cx="500" cy="70" r="3.2" class="sd" style="animation-delay:0.18s"></circle><circle cx="540" cy="70" r="3.2" class="sd" style="animation-delay:0.36s"></circle><circle cx="580" cy="70" r="3.2" class="sd" style="animation-delay:0.54s"></circle><circle cx="620" cy="70" r="3.2" class="sd" style="animation-delay:0.72s"></circle><circle cx="660" cy="70" r="3.2" class="sd" style="animation-delay:0.90s"></circle><circle cx="700" cy="70" r="3.2" class="sd" style="animation-delay:1.08s"></circle><circle cx="740" cy="70" r="3.2" class="sd" style="animation-delay:1.26s"></circle><circle cx="780" cy="70" r="3.2" class="sd" style="animation-delay:1.44s"></circle><circle cx="820" cy="70" r="3.2" class="sd" style="animation-delay:1.62s"></circle><circle cx="860" cy="70" r="3.2" class="sd" style="animation-delay:1.80s"></circle><circle cx="900" cy="70" r="3.2" class="sd" style="animation-delay:1.98s"></circle><circle cx="940" cy="70" r="3.2" class="sd" style="animation-delay:0.00s"></circle><circle cx="980" cy="70" r="3.2" class="sd" style="animation-delay:0.18s"></circle><circle cx="1020" cy="70" r="3.2" class="sd" style="animation-delay:0.36s"></circle><circle cx="1060" cy="70" r="3.2" class="sd" style="animation-delay:0.54s"></circle><circle cx="1100" cy="70" r="3.2" class="sd" style="animation-delay:0.72s"></circle><circle cx="1140" cy="70" r="3.2" class="sd" style="animation-delay:0.90s"></circle><circle cx="1180" cy="70" r="3.2" class="sd" style="animation-delay:1.08s"></circle><circle cx="1220" cy="70" r="3.2" class="sd" style="animation-delay:1.26s"></circle><circle cx="1260" cy="70" r="3.2" class="sd" style="animation-delay:1.44s"></circle><circle cx="1300" cy="70" r="3.2" class="sd" style="animation-delay:1.62s"></circle><circle cx="1340" cy="70" r="3.2" class="sd" style="animation-delay:1.80s"></circle><circle cx="1380" cy="70" r="3.2" class="sd" style="animation-delay:1.98s"></circle><circle cx="1420" cy="70" r="3.2" class="sd" style="animation-delay:0.00s"></circle><circle cx="1460" cy="70" r="3.2" class="sd" style="animation-delay:0.18s"></circle><circle cx="1500" cy="70" r="3.2" class="sd" style="animation-delay:0.36s"></circle><circle cx="1540" cy="70" r="3.2" class="sd" style="animation-delay:0.54s"></circle><circle cx="1580" cy="70" r="3.2" class="sd" style="animation-delay:0.72s"></circle><circle cx="1620" cy="70" r="3.2" class="sd" style="animation-delay:0.90s"></circle><circle cx="1660" cy="70" r="3.2" class="sd" style="animation-delay:1.08s"></circle><circle cx="1700" cy="70" r="3.2" class="sd" style="animation-delay:1.26s"></circle><circle cx="1740" cy="70" r="3.2" class="sd" style="animation-delay:1.44s"></circle><circle cx="1780" cy="70" r="3.2" class="sd" style="animation-delay:1.62s"></circle><circle cx="1820" cy="70" r="3.2" class="sd" style="animation-delay:1.80s"></circle><circle cx="1860" cy="70" r="3.2" class="sd" style="animation-delay:1.98s"></circle><circle cx="1900" cy="70" r="3.2" class="sd" style="animation-delay:0.00s"></circle><circle cx="1940" cy="70" r="3.2" class="sd" style="animation-delay:0.18s"></circle><circle cx="1980" cy="70" r="3.2" class="sd" style="animation-delay:0.36s"></circle><circle cx="2020" cy="70" r="3.2" class="sd" style="animation-delay:0.54s"></circle><circle cx="2060" cy="70" r="3.2" class="sd" style="animation-delay:0.72s"></circle><circle cx="2100" cy="70" r="3.2" class="sd" style="animation-delay:0.90s"></circle><circle cx="2140" cy="70" r="3.2" class="sd" style="animation-delay:1.08s"></circle><circle cx="2180" cy="70" r="3.2" class="sd" style="animation-delay:1.26s"></circle><circle cx="2220" cy="70" r="3.2" class="sd" style="animation-delay:1.44s"></circle><circle cx="2260" cy="70" r="3.2" class="sd" style="animation-delay:1.62s"></circle><circle cx="2300" cy="70" r="3.2" class="sd" style="animation-delay:1.80s"></circle><circle cx="2340" cy="70" r="3.2" class="sd" style="animation-delay:1.98s"></circle><circle cx="2380" cy="70" r="3.2" class="sd" style="animation-delay:0.00s"></circle><circle cx="2420" cy="70" r="3.2" class="sd" style="animation-delay:0.18s"></circle><circle cx="2460" cy="70" r="3.2" class="sd" style="animation-delay:0.36s"></circle><circle cx="2500" cy="70" r="3.2" class="sd" style="animation-delay:0.54s"></circle><circle cx="2540" cy="70" r="3.2" class="sd" style="animation-delay:0.72s"></circle><circle cx="2580" cy="70" r="3.2" class="sd" style="animation-delay:0.90s"></circle><circle cx="2620" cy="70" r="3.2" class="sd" style="animation-delay:1.08s"></circle><circle cx="2660" cy="70" r="3.2" class="sd" style="animation-delay:1.26s"></circle><circle cx="2700" cy="70" r="3.2" class="sd" style="animation-delay:1.44s"></circle><circle cx="2740" cy="70" r="3.2" class="sd" style="animation-delay:1.62s"></circle><circle cx="2780" cy="70" r="3.2" class="sd" style="animation-delay:1.80s"></circle><circle cx="2820" cy="70" r="3.2" class="sd" style="animation-delay:1.98s"></circle><circle cx="2860" cy="70" r="3.2" class="sd" style="animation-delay:0.00s"></circle><circle cx="2900" cy="70" r="3.2" class="sd" style="animation-delay:0.18s"></circle><circle cx="2940" cy="70" r="3.2" class="sd" style="animation-delay:0.36s"></circle><circle cx="2980" cy="70" r="3.2" class="sd" style="animation-delay:0.54s"></circle><circle cx="3020" cy="70" r="3.2" class="sd" style="animation-delay:0.72s"></circle><circle cx="3060" cy="70" r="3.2" class="sd" style="animation-delay:0.90s"></circle><circle cx="3100" cy="70" r="3.2" class="sd" style="animation-delay:1.08s"></circle><circle cx="3140" cy="70" r="3.2" class="sd" style="animation-delay:1.26s"></circle><circle cx="3180" cy="70" r="3.2" class="sd" style="animation-delay:1.44s"></circle><circle cx="20" cy="110" r="3.2" class="sd" style="animation-delay:0.36s"></circle><circle cx="60" cy="110" r="3.2" class="sd" style="animation-delay:0.54s"></circle><circle cx="100" cy="110" r="3.2" class="sd" style="animation-delay:0.72s"></circle><circle cx="140" cy="110" r="3.2" class="sd" style="animation-delay:0.90s"></circle><circle cx="180" cy="110" r="3.2" class="sd" style="animation-delay:1.08s"></circle><circle cx="220" cy="110" r="3.2" class="sd" style="animation-delay:1.26s"></circle><circle cx="260" cy="110" r="3.2" class="sd" style="animation-delay:1.44s"></circle><circle cx="300" cy="110" r="3.2" class="sd" style="animation-delay:1.62s"></circle><circle cx="340" cy="110" r="3.2" class="sd" style="animation-delay:1.80s"></circle><circle cx="380" cy="110" r="3.2" class="sd" style="animation-delay:1.98s"></circle><circle cx="420" cy="110" r="3.2" class="sd" style="animation-delay:0.00s"></circle><circle cx="460" cy="110" r="3.2" class="sd" style="animation-delay:0.18s"></circle><circle cx="500" cy="110" r="3.2" class="sd" style="animation-delay:0.36s"></circle><circle cx="540" cy="110" r="3.2" class="sd" style="animation-delay:0.54s"></circle><circle cx="580" cy="110" r="3.2" class="sd" style="animation-delay:0.72s"></circle><circle cx="620" cy="110" r="3.2" class="sd" style="animation-delay:0.90s"></circle><circle cx="660" cy="110" r="3.2" class="sd" style="animation-delay:1.08s"></circle><circle cx="700" cy="110" r="3.2" class="sd" style="animation-delay:1.26s"></circle><circle cx="740" cy="110" r="3.2" class="sd" style="animation-delay:1.44s"></circle><circle cx="780" cy="110" r="3.2" class="sd" style="animation-delay:1.62s"></circle><circle cx="820" cy="110" r="3.2" class="sd" style="animation-delay:1.80s"></circle><circle cx="860" cy="110" r="3.2" class="sd" style="animation-delay:1.98s"></circle><circle cx="900" cy="110" r="3.2" class="sd" style="animation-delay:0.00s"></circle><circle cx="940" cy="110" r="3.2" class="sd" style="animation-delay:0.18s"></circle><circle cx="980" cy="110" r="3.2" class="sd" style="animation-delay:0.36s"></circle><circle cx="1020" cy="110" r="3.2" class="sd" style="animation-delay:0.54s"></circle><circle cx="1060" cy="110" r="3.2" class="sd" style="animation-delay:0.72s"></circle><circle cx="1100" cy="110" r="3.2" class="sd" style="animation-delay:0.90s"></circle><circle cx="1140" cy="110" r="3.2" class="sd" style="animation-delay:1.08s"></circle><circle cx="1180" cy="110" r="3.2" class="sd" style="animation-delay:1.26s"></circle><circle cx="1220" cy="110" r="3.2" class="sd" style="animation-delay:1.44s"></circle><circle cx="1260" cy="110" r="3.2" class="sd" style="animation-delay:1.62s"></circle><circle cx="1300" cy="110" r="3.2" class="sd" style="animation-delay:1.80s"></circle><circle cx="1340" cy="110" r="3.2" class="sd" style="animation-delay:1.98s"></circle><circle cx="1380" cy="110" r="3.2" class="sd" style="animation-delay:0.00s"></circle><circle cx="1420" cy="110" r="3.2" class="sd" style="animation-delay:0.18s"></circle><circle cx="1460" cy="110" r="3.2" class="sd" style="animation-delay:0.36s"></circle><circle cx="1500" cy="110" r="3.2" class="sd" style="animation-delay:0.54s"></circle><circle cx="1540" cy="110" r="3.2" class="sd" style="animation-delay:0.72s"></circle><circle cx="1580" cy="110" r="3.2" class="sd" style="animation-delay:0.90s"></circle><circle cx="1620" cy="110" r="3.2" class="sd" style="animation-delay:1.08s"></circle><circle cx="1660" cy="110" r="3.2" class="sd" style="animation-delay:1.26s"></circle><circle cx="1700" cy="110" r="3.2" class="sd" style="animation-delay:1.44s"></circle><circle cx="1740" cy="110" r="3.2" class="sd" style="animation-delay:1.62s"></circle><circle cx="1780" cy="110" r="3.2" class="sd" style="animation-delay:1.80s"></circle><circle cx="1820" cy="110" r="3.2" class="sd" style="animation-delay:1.98s"></circle><circle cx="1860" cy="110" r="3.2" class="sd" style="animation-delay:0.00s"></circle><circle cx="1900" cy="110" r="3.2" class="sd" style="animation-delay:0.18s"></circle><circle cx="1940" cy="110" r="3.2" class="sd" style="animation-delay:0.36s"></circle><circle cx="1980" cy="110" r="3.2" class="sd" style="animation-delay:0.54s"></circle><circle cx="2020" cy="110" r="3.2" class="sd" style="animation-delay:0.72s"></circle><circle cx="2060" cy="110" r="3.2" class="sd" style="animation-delay:0.90s"></circle><circle cx="2100" cy="110" r="3.2" class="sd" style="animation-delay:1.08s"></circle><circle cx="2140" cy="110" r="3.2" class="sd" style="animation-delay:1.26s"></circle><circle cx="2180" cy="110" r="3.2" class="sd" style="animation-delay:1.44s"></circle><circle cx="2220" cy="110" r="3.2" class="sd" style="animation-delay:1.62s"></circle><circle cx="2260" cy="110" r="3.2" class="sd" style="animation-delay:1.80s"></circle><circle cx="2300" cy="110" r="3.2" class="sd" style="animation-delay:1.98s"></circle><circle cx="2340" cy="110" r="3.2" class="sd" style="animation-delay:0.00s"></circle><circle cx="2380" cy="110" r="3.2" class="sd" style="animation-delay:0.18s"></circle><circle cx="2420" cy="110" r="3.2" class="sd" style="animation-delay:0.36s"></circle><circle cx="2460" cy="110" r="3.2" class="sd" style="animation-delay:0.54s"></circle><circle cx="2500" cy="110" r="3.2" class="sd" style="animation-delay:0.72s"></circle><circle cx="2540" cy="110" r="3.2" class="sd" style="animation-delay:0.90s"></circle><circle cx="2580" cy="110" r="3.2" class="sd" style="animation-delay:1.08s"></circle><circle cx="2620" cy="110" r="3.2" class="sd" style="animation-delay:1.26s"></circle><circle cx="2660" cy="110" r="3.2" class="sd" style="animation-delay:1.44s"></circle><circle cx="2700" cy="110" r="3.2" class="sd" style="animation-delay:1.62s"></circle><circle cx="2740" cy="110" r="3.2" class="sd" style="animation-delay:1.80s"></circle><circle cx="2780" cy="110" r="3.2" class="sd" style="animation-delay:1.98s"></circle><circle cx="2820" cy="110" r="3.2" class="sd" style="animation-delay:0.00s"></circle><circle cx="2860" cy="110" r="3.2" class="sd" style="animation-delay:0.18s"></circle><circle cx="2900" cy="110" r="3.2" class="sd" style="animation-delay:0.36s"></circle><circle cx="2940" cy="110" r="3.2" class="sd" style="animation-delay:0.54s"></circle><circle cx="2980" cy="110" r="3.2" class="sd" style="animation-delay:0.72s"></circle><circle cx="3020" cy="110" r="3.2" class="sd" style="animation-delay:0.90s"></circle><circle cx="3060" cy="110" r="3.2" class="sd" style="animation-delay:1.08s"></circle><circle cx="3100" cy="110" r="3.2" class="sd" style="animation-delay:1.26s"></circle><circle cx="3140" cy="110" r="3.2" class="sd" style="animation-delay:1.44s"></circle><circle cx="3180" cy="110" r="3.2" class="sd" style="animation-delay:1.62s"></circle></g>
@@ -1227,8 +1230,8 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 
 
 <div class="band">
-  <div><h2>Building agents, IDEs or search apps?</h2><p>Plug in the check layer. The iostem API, MCP feed and agent skill put a PASS, FAIL or ABSTAIN on every answer your product gives, with the evidence attached.</p></div>
-  <div class="cta"><a class="btn solid" href="sample-report.html">Try the iostem API</a><a class="btn line" href="sample-report.html#h-sample">See a sample signed report →</a><a class="btn line" href="mailto:team@io-threads.com?subject=Partnership%3A%20agentic%20apps">Partner with us</a></div>
+  <div><h2>Building agents, custom silicon, robotics or AI-native apps?</h2><p>Put a verdict on what your product says. Send its answers through the iostem API, the MCP feed or the agent skill and get PASS, FAIL or ABSTAIN back, with the evidence behind it.</p></div>
+  <div class="cta"><a class="btn solid" href="sample-report.html">Try the iostem API</a><a class="btn line" href="verify/">See a sample signed report →</a><a class="btn line" href="mailto:team@io-threads.com?subject=Partnership%3A%20agentic%20apps">Partner with us</a></div>
 </div>
 <footer class="site">
   <div><a class="mark" href="./"><svg class="mk or" viewBox="110 82 292 332" aria-hidden="true"><circle class="or-o" cx="256" cy="268" r="140" fill="none" stroke-width="7" pathLength="100"/><line class="or-i" x1="256" y1="88" x2="256" y2="122" stroke-width="7" stroke-linecap="round"/></svg><b>io</b></a></div>
@@ -1469,7 +1472,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   new MutationObserver(upd).observe(l2,{childList:true,characterData:true,subtree:true});upd();
 });</script>
 <script>document.addEventListener("DOMContentLoaded",function(){
-  var fig=document.querySelector(".tri-sea");if(!fig)return;var cv=fig.querySelector("canvas"),cx=cv.getContext("2d"),W=0,H=0,DPR=Math.min(devicePixelRatio||1,2),vis=true;
+  var fig=document.querySelector(".tri-sea");if(!fig)return;var cv=fig.querySelector("canvas"),cx=cv.getContext("2d"),W=0,H=0,DPR=Math.min(devicePixelRatio||1,matchMedia("(pointer:coarse)").matches?1.5:2),vis=true,paused=false;
   var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,t0=performance.now();
   var Z=[[127,167,232],[114,227,203],[255,166,201],[240,178,58]],ZN=["DATA","RUN","SHIP","PEOPLE"],CO=[[194,155,255],[255,125,192],[255,212,92]];
   var MASK=["............................................................", "..........##########..........#.....########################", "....###############.######...#####..########################", "..#################..####.....###..#########################", "....##############....##.....#####.#########################", ".....##############..........#############################..", "......############..........###########################.....", ".......##########...........#########.##############..#.....", "........######..............###########.#####.#####.........", ".........####..............############...####..##..........", "...........###.............#############...##...#...........", "............#####...........###########.........##..........", "............#######...........#######...........###.#.......", ".............#######..........######.............##.##.##...", "..............######..........#####...................######", "...............####............###...................#######", "...............###.............##.....................######", "...............##.......................................##..", "................#...........................................", "................#...........................................", "............................................................", ".........................########################...........", "...................#########################################", "............................................................"],ISL=[[139,36,4],[138,43,3],[-2,54,3.5],[-8,53,2],[174,-41,4],[170,-45,3],[47,-19,4],[110,-7,3],[115,0,4],[122,12,4],[80,8,2],[-77,21,3],[-66,18,1.8],[-18,65,3],[145,-6,4],[125,-8,2.5],[100,0,3],[-155,20,1.8],[166,-21,1.8]];
@@ -1477,12 +1480,13 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   var N=1700,PTS=[];for(var k=0;k<N;k++){var y=1-2*(k+.5)/N,r=Math.sqrt(1-y*y),ph=k*2.39996,x=Math.cos(ph)*r,z=Math.sin(ph)*r;PTS.push([x,y,z,land(-Math.atan2(z,x),Math.asin(y))])}
   // region hotspots (lon, lat in radians) the council visits
   var HS=[[-2.1,.65,"SF"],[-1.29,.7,"NYC"],[0,.89,"LDN"],[.14,.87,"FRA"],[1.34,.23,"BLR"],[1.81,.02,"SIN"],[2.44,.62,"TYO"],[.05,.1,"LOS"]];
-  function size(){var r=fig.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);fig.style.setProperty("--gx",(W*.55)+"px");fig.style.setProperty("--gy",(H*.52)+"px");fig.style.setProperty("--gr",(Math.min(W,H)*.42)+"px")}
+  function size(){var r=fig.getBoundingClientRect();if(W&&Math.abs(r.width-W)<1&&Math.abs(r.height-H)<1)return;W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);fig.style.setProperty("--gx",(W*.55)+"px");fig.style.setProperty("--gy",(H*.52)+"px");fig.style.setProperty("--gr",(Math.min(W,H)*.42)+"px")}
   function mix(a,b,f){return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]}
   function zc(u){u=((u%1)+1)%1;var z=u*4,i=Math.floor(z)%4,f=z-Math.floor(z);return mix(Z[i],Z[(i+1)%4],f)}
   function proj(x,y,z,rot,R,ox,oy){var c=Math.cos(rot),s=Math.sin(rot),X=x*c-z*s,Z2=x*s+z*c,tl=-.22,ct=Math.cos(tl),st=Math.sin(tl),Y=y*ct-Z2*st,Zf=y*st+Z2*ct;return[ox+X*R,oy-Y*R,Zf]}
   function ll(lon,lat){return[Math.cos(lat)*Math.cos(lon),Math.sin(lat),Math.cos(lat)*Math.sin(lon)]}
-  function frame(now){var t=(now-t0)/1000;cx.clearRect(0,0,W,H);
+  function frame(now){var t=(now-t0)/1000*(still?1/3:1);   // Reduce Motion: the globe still turns, at a third of the speed (as the mini globe)
+    cx.clearRect(0,0,W,H);
     var R=Math.min(W,H)*.42,ox=W*.55,oy=H*.52,rot=t*.18,sweep=(t*.07)%1,K=Math.min(1,R/159);
     var g=cx.createRadialGradient(ox-R*.3,oy-R*.3,R*.1,ox,oy,R*1.15);g.addColorStop(0,"rgba(90,130,200,.16)");g.addColorStop(1,"rgba(10,14,24,0)");cx.fillStyle=g;cx.beginPath();cx.arc(ox,oy,R*1.15,0,6.283);cx.fill();
     var L=[];PTS.forEach(function(p){var q=proj(p[0],p[1],p[2],rot,R,ox,oy);if(q[2]<-.15)return;var lon=Math.atan2(p[2],p[0]),u=(lon/6.283+.5),cov=Math.max(0,1-Math.abs(((u-sweep+1.5)%1)-.5)*8);L.push([q,u,cov,p[3]])});
@@ -1503,14 +1507,15 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
     cx.font="500 10px 'IBM Plex Mono',monospace";cx.textAlign="center";cx.fillStyle="rgba(232,238,248,.75)";cx.fillText("AGENT COUNCIL"+(f<.6?" · "+A[2]:""),Q[0],Q[1]-14);
     // stage legend
     cx.textAlign="left";ZN.forEach(function(n,i){var x=W*.06,y=H*.2+i*16;cx.fillStyle="rgba("+Z[i].join(",")+",.95)";cx.beginPath();cx.moveTo(x,y-5);cx.lineTo(x+5,y+3);cx.lineTo(x-5,y+3);cx.closePath();cx.fill();cx.fillStyle="rgba(232,238,248,.7)";cx.fillText(n,x+10,y+3)});
-    if(!still&&vis)requestAnimationFrame(frame)}
-  size();addEventListener("resize",function(){size();if(still)frame(performance.now())});
-  if("IntersectionObserver" in window)new IntersectionObserver(function(e){var v=e[0].isIntersecting;if(v&&!vis&&!still){vis=true;requestAnimationFrame(frame)}vis=v}).observe(fig);
+    if(vis){if(document.hidden)paused=true;else setTimeout(function(){requestAnimationFrame(frame)},still?66:33)}}
+  size();addEventListener("resize",size);
+  if("IntersectionObserver" in window)new IntersectionObserver(function(e){var v=e[0].isIntersecting;if(v&&!vis){vis=true;requestAnimationFrame(frame)}vis=v}).observe(fig);
   requestAnimationFrame(frame);
+  document.addEventListener("visibilitychange",function(){if(paused&&!document.hidden){paused=false;requestAnimationFrame(frame)}});   // 30 fps, paused while hidden
 });</script>
 <script>document.addEventListener("DOMContentLoaded",function(){
   var fig=document.querySelector(".page-head .tri-sea"),sea=document.getElementById("oceans");if(!fig||!sea)return;
-  var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,tk=false,landed=false,t0=performance.now(),ux=0,uy=0,drag=null,run=false,SURF=90;
+  var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,touch=matchMedia("(pointer:coarse)").matches,tk=false,landed=false,t0=performance.now(),ux=0,uy=0,drag=null,run=false,SURF=90;
   var rp=document.createElement("div");rp.className="grip";rp.setAttribute("aria-hidden","true");sea.insertBefore(rp,sea.firstChild);
   function ripple(x,big){var r=document.createElement("i");r.style.left=(x+(big?0:(Math.random()-.5)*40))+"px";r.style.top=(SURF+(big?0:(Math.random()-.5)*6))+"px";if(big)r.className="big";rp.appendChild(r);setTimeout(function(){r.remove()},2600)}
   function geo(){var sv=fig.style.transform;fig.style.transform="none";var f=fig.getBoundingClientRect(),o=sea.getBoundingClientRect(),sy=scrollY;fig.style.transform=sv;
@@ -1519,16 +1524,16 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   var cy=null,cs=1;function place(now){var p=still?1:Math.max(0,Math.min(1,scrollY/G.end)),e=p<1?.5-.5*Math.cos(Math.PI*p):1;
     var bob=landed&&!still&&!drag?Math.sin((now-t0)/900)*4:0,k=landed?1:e;
     var dx=ux,ty=(G.oy+SURF-(G.fy+G.fh*.84))*e+uy*k+bob,ts=1-.1*e;
-    if(cy===null||still||drag){cy=ty;cs=ts}else{cy+=(ty-cy)*.14;cs+=(ts-cs)*.14}
+    if(cy===null||still||drag||touch){cy=ty;cs=ts}   // touch: follow the finger 1:1, easing reads as the globe stickingelse{cy+=(ty-cy)*.14;cs+=(ts-cs)*.14}
     fig.style.transform="translate("+dx.toFixed(1)+"px,"+cy.toFixed(1)+"px) scale("+cs.toFixed(4)+")";
     var gx=G.fx-G.ol+ux;sea.style.setProperty("--gx",gx+"px");
-    if(landed&&!drag&&now-lastR>420&&Math.abs(uy)<6){lastR=now;ripple(gx,false)}
+    if(landed&&!drag&&!touch&&now-lastR>420&&Math.abs(uy)<6){lastR=now;ripple(gx,false)}
     if(p>=1&&!landed){landed=true;fig.classList.add("landed");ripple(gx,true);setTimeout(function(){ripple(gx,true)},180);setTimeout(function(){ripple(gx,true)},360);loop()}
     else if(p<.95&&landed&&!drag){landed=false;fig.classList.remove("landed");ux=0;uy=0}}
-  var eF=0;function loop(){if(run)return;run=true;(function f(now){place(now);var moving=cy!==null&&Math.abs(cy-((G.oy+SURF-(G.fy+G.fh*.84))*(scrollY>=G.end?1:.5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,scrollY/G.end))))+uy*(landed?1:0)))>.4;if((landed||moving)&&!still)requestAnimationFrame(f);else run=false})(performance.now())}
+  var eF=0;function loop(){if(run)return;run=true;(function f(now){place(now);var moving=cy!==null&&Math.abs(cy-((G.oy+SURF-(G.fy+G.fh*.84))*(scrollY>=G.end?1:.5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,scrollY/G.end))))+uy*(landed?1:0)))>.4;if(((landed&&!touch)||moving)&&!still)requestAnimationFrame(f);else run=false})(performance.now())}
   function q(){loop()}
   addEventListener("scroll",q,{passive:true});addEventListener("resize",function(){G=geo();q()});setTimeout(function(){G=geo();q()},300);q();
-  fig.addEventListener("pointerdown",function(e){if(!landed)return;drag={x:e.clientX-ux,y:e.clientY-uy,id:e.pointerId};fig.setPointerCapture(e.pointerId);fig.classList.add("held");e.preventDefault()});
+  fig.addEventListener("pointerdown",function(e){if(!landed||e.pointerType==="touch")return;drag={x:e.clientX-ux,y:e.clientY-uy,id:e.pointerId};fig.setPointerCapture(e.pointerId);fig.classList.add("held");e.preventDefault()});
   fig.addEventListener("pointermove",function(e){if(!drag||e.pointerId!==drag.id)return;ux=Math.max(-(G.fx-140),Math.min(innerWidth-G.fx-140,e.clientX-drag.x));uy=Math.max(-260,Math.min(120,e.clientY-drag.y))});
   function rel(){if(!drag)return;drag=null;fig.classList.remove("held");var v=0,hit=false;
     (function sp(){var a=-uy*.08-v*.2;v+=a;uy+=v;if(!hit&&uy>-4&&v>0){hit=true;ripple(G.fx-G.ol+ux,true)}if(Math.abs(uy)>.4||Math.abs(v)>.4)requestAnimationFrame(sp);else uy=0})()}
@@ -1722,7 +1727,7 @@ if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)ret
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
 })();
 </script>
-});</script><style id="ph-space">
+<style id="ph-space">
 /* Stage-card spacing (2026-12-01): room around and inside each card; the text column and the code panel each get air.
    Kept at the end of the page and scoped to #oceans so the generated card CSS (home_calls.py) never overrides it. */
 #oceans .ph{padding:28px 32px 30px;column-gap:36px;gap:0}
@@ -1902,7 +1907,7 @@ section.osec#oceans{margin-bottom:0}
 #oceans .ph-link .bg{stroke:var(--rule);stroke-width:3;fill:none;stroke-linecap:round;opacity:.6}
 #oceans .ph-link .tr{stroke:#7FA6EA;stroke-width:3;fill:none;stroke-linecap:round}
 #oceans .ph-link .br{stroke:#7FA6EA;stroke-width:2;fill:none;stroke-linecap:round;opacity:.7}
-#oceans .ph-link .nd{fill:#0E131D;stroke:#7FA6EA;stroke-width:2;transition:transform .35s ease;transform-box:fill-box;transform-origin:center}
+#oceans .ph-link .nd{fill:none;stroke:#7FA6EA;stroke-width:2.4;transition:transform .35s ease;transform-box:fill-box;transform-origin:center}
 #oceans .ph-link .tip{fill:#7FA6EA;transition:opacity .3s}
 @media (max-width:760px){#oceans .ph-track{column-gap:44px!important}#oceans .ph-link{width:44px;top:40px}}
 @media (prefers-reduced-motion:reduce){#oceans .ph,#oceans .ph-link .nd{transition:none}}
@@ -1919,11 +1924,11 @@ section.osec#oceans{margin-bottom:0}
       var svg=el("svg",{viewBox:"0 0 72 40",preserveAspectRatio:"none"});
       svg.appendChild(el("path",{class:"bg",d:"M0 20 H64"}));
       var tr=el("path",{class:"tr",d:"M0 20 H64",pathLength:"100","stroke-dasharray":"100","stroke-dashoffset":"100"});
-      var br=el("path",{class:"br",d:"M22 20 C22 8 30 6 38 6",pathLength:"100","stroke-dasharray":"100","stroke-dashoffset":"100"});
-      var nd=el("circle",{class:"nd",cx:"38",cy:"6",r:"4.5"});
+      // the earlier design (2026-12-02, operator): a straight thread with a hollow ring on it, no branch curl
+      var nd=el("circle",{class:"nd",cx:"40",cy:"20",r:"5.5"});
       var tip=el("path",{class:"tip",d:"M63 15 L71 20 L63 25 Z",opacity:"0"});
-      svg.appendChild(tr);svg.appendChild(br);svg.appendChild(nd);svg.appendChild(tip);w.appendChild(svg);c.appendChild(w);
-      links.push({tr:tr,br:br,nd:nd,tip:tip,next:cards[i+1]});
+      svg.appendChild(tr);svg.appendChild(nd);svg.appendChild(tip);w.appendChild(svg);c.appendChild(w);
+      links.push({tr:tr,nd:nd,tip:tip,next:cards[i+1]});
     });
     function upd(){
       var tb=t.getBoundingClientRect();if(!tb.width)return;
@@ -1936,7 +1941,6 @@ section.osec#oceans{margin-bottom:0}
       });
       links.forEach(function(l){var f=l.next._f||0;
         l.tr.setAttribute("stroke-dashoffset",(100-100*f).toFixed(1));
-        l.br.setAttribute("stroke-dashoffset",(100-100*Math.max(0,Math.min(1,f*1.6-.3))).toFixed(1));
         l.nd.style.transform="scale("+(f>.45?1:.6)+")";l.tip.setAttribute("opacity",f>=.98?"1":"0")});
     }
     var q=0;function tick(){if(q)return;q=requestAnimationFrame(function(){q=0;upd()})}
@@ -2081,5 +2085,160 @@ section.osec#oceans{margin-bottom:0}
     var add=function(k){el.textContent=w.slice(0,k);if(k<w.length)t=setTimeout(function(){add(k+1)},58);else t=setTimeout(next,2200)};del()}
   function next(){i=(i+1)%WORDS.length;type(WORDS[i])}
   t=setTimeout(next,2400);
+})();</script>
+<style id="light-dusk">
+/* Light theme (2026-12-02): the ocean band is a lighter dusk (each industry tab's own --sea hue mixed toward a rose-violet
+   dusk) instead of near-black, and the moving water sits softer on it. Text on it stays light; contrast ≈ 6:1. */
+html:root[data-site="light"] section.osec::before{background-color:color-mix(in srgb,var(--sea) 38%,#A08A9C)!important;
+  background-image:linear-gradient(180deg,rgba(255,236,230,.16),rgba(255,255,255,0) 45%,rgba(60,40,70,.18))}
+html:root[data-site="light"] .osec>canvas{opacity:.55}
+</style>
+<style id="ph-runs-css">
+/* Run slits (2026-12-02, operator): each value bar on a stage-card graph is cut into thin segments that fill one after another,
+   so the bar reads as several runs adding up. The last segment still ends exactly at the value sent; nothing is re-scaled. */
+#oceans .ph-g .run-seg{transform-box:fill-box;transform-origin:left center}
+@media (prefers-reduced-motion:no-preference){
+  #oceans .ph-g.runs-go .run-seg{animation:runIn .38s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*85ms)}
+  #oceans .ph-g.runs-go .run-seg.shim{animation:runIn .38s cubic-bezier(.2,.8,.2,1) both,runShim 5.5s ease-in-out infinite;animation-delay:calc(var(--i)*85ms),calc(1.4s + var(--i)*110ms)}
+  @keyframes runIn{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1)}}
+  @keyframes runShim{0%,82%,100%{filter:none}88%{filter:brightness(1.45)}}
+}
+</style>
+<script id="ph-runs">(function(){
+  var NS="http://www.w3.org/2000/svg",BG=/rgba\(255,\s*255,\s*255/;
+  function slit(fig){
+    if(fig.dataset.runs)return;fig.dataset.runs="1";
+    [].forEach.call(fig.querySelectorAll("svg rect"),function(r){
+      var f=r.getAttribute("fill")||"";if(BG.test(f))return;
+      var x=+r.getAttribute("x"),y=+r.getAttribute("y"),w=+r.getAttribute("width"),h=+r.getAttribute("height");
+      if(!(w>=8)||!(h>0))return;
+      var n=Math.max(4,Math.min(14,Math.round(w/13))),gap=1.4,sw=(w-gap*(n-1))/n;if(sw<2){n=Math.max(2,Math.floor((w+gap)/(2+gap)));sw=(w-gap*(n-1))/n}
+      var g=document.createElementNS(NS,"g");
+      for(var i=0;i<n;i++){
+        var e=document.createElementNS(NS,"rect");
+        // the last segment ends exactly where the bar did
+        var sx=x+i*(sw+gap),ew=i===n-1?(x+w-sx):sw;
+        e.setAttribute("x",sx.toFixed(2));e.setAttribute("y",y);e.setAttribute("width",ew.toFixed(2));e.setAttribute("height",h);
+        e.setAttribute("rx",Math.min(1.5,+r.getAttribute("rx")||0));e.setAttribute("fill",f);
+        if(r.hasAttribute("opacity"))e.setAttribute("opacity",r.getAttribute("opacity"));
+        e.setAttribute("class","run-seg"+(i%3===0?" shim":""));e.style.setProperty("--i",i);g.appendChild(e);
+      }
+      r.replaceWith(g);
+    });
+  }
+  function run(){
+    var figs=document.querySelectorAll("#oceans .ph-g");[].forEach.call(figs,slit);
+    if(!("IntersectionObserver" in window)){[].forEach.call(figs,function(f){f.classList.add("runs-go")});return}
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("runs-go");io.unobserve(e.target)}})},{threshold:.35});
+    [].forEach.call(figs,function(f){io.observe(f)});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
+})();</script>
+<style id="rc-actions-css">
+/* ⋯ on each receipt (2026-12-02): the iolin terminal's receipt actions, in context. Hover or focus shows a small note at the
+   bottom right of the receipt: copy, export, recap, verify, open the terminal. Esc or leaving closes it. */
+#oceans .rc-s{position:relative}
+#oceans .rc-more{all:unset;cursor:pointer;margin-left:auto;color:#C9D9FF;letter-spacing:.1em;padding:0 4px;border-radius:5px}
+#oceans .rc-more:hover,#oceans .rc-more:focus-visible,#oceans .rc-s.act-open .rc-more{background:rgba(201,217,255,.14);color:#fff}
+#oceans .rc-more:focus-visible{outline:2px solid #F0A27E;outline-offset:1px}
+#oceans .rc-act{display:none;position:absolute;right:6px;bottom:calc(100% + 6px);z-index:9;width:min(270px,calc(100vw - 48px));padding:8px;border-radius:10px;
+  background:#0E131D;border:1px solid #2A3550;box-shadow:0 14px 36px rgba(0,0,0,.5);font:400 .66rem/1.45 var(--f-mono,ui-monospace,Menlo,monospace);color:#B7C2D6;text-transform:none;letter-spacing:0}
+#oceans .rc-s.act-open .rc-act{display:grid;gap:2px}
+#oceans .rc-act button,#oceans .rc-act a{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:62px 1fr;gap:8px;padding:6px 8px;border-radius:6px;color:#E7ECF5}
+#oceans .rc-act button:hover,#oceans .rc-act a:hover,#oceans .rc-act button:focus-visible,#oceans .rc-act a:focus-visible{background:rgba(201,217,255,.1);outline:none}
+#oceans .rc-act b{color:#7FD6A4;font-weight:600}
+#oceans .rc-act span{color:#B7C2D6}
+#oceans .rc-act .rc-out{padding:6px 8px;color:#E7ECF5;border-top:1px dashed #2A3550;margin-top:2px;overflow-wrap:anywhere}
+#oceans .rc-act .rc-out:empty{display:none}
+#oceans .rc-act .rc-fine{padding:4px 8px 2px;color:#8E99AE}
+</style>
+<script id="rc-actions">(function(){
+  function parse(pre){var t=pre?pre.textContent:"",a=t.indexOf("// live answer"),r=t.indexOf("// request"),strip=function(x){return x.replace(/\/\/[^\n]*/g,"").trim()};
+    try{return{req:JSON.parse(strip(t.slice(r<0?0:r,a))),ans:JSON.parse(strip(t.slice(a)))}}catch(e){return null}}
+  function mount(art){
+    var st=art.querySelector(".rc-s"),more=st&&st.querySelector(".rc-more");if(!st||!more||more.tagName==="BUTTON")return;
+    var d=parse(art.querySelector(".ph-code pre"))||{},bar=art.querySelector(".ph-code .pc-bar"),tail=((art.querySelector(".ph-code .pc-tail")||{}).textContent||"").trim();
+    var ep=bar?bar.textContent.replace(/\s*(PASS|FAIL|ABSTAIN)\s*$/,"").replace(/\s+/g," ").trim():"",rid=(tail.match(/request ([0-9a-f]{6,})/)||[])[1]||"";
+    var b=document.createElement("button");b.type="button";b.className="rc-more";b.textContent="⋯";b.setAttribute("aria-haspopup","true");b.setAttribute("aria-expanded","false");
+    b.setAttribute("aria-label","Receipt actions: copy, export, recap, verify, open the iolin terminal");more.replaceWith(b);
+    var box=document.createElement("div");box.className="rc-act";box.setAttribute("role","group");box.setAttribute("aria-label","Receipt actions");
+    var out=document.createElement("div");out.className="rc-out";out.setAttribute("aria-live","polite");
+    function row(k,txt,fn,href){var e=document.createElement(href?"a":"button");if(href){e.href=href}else{e.type="button";e.addEventListener("click",function(ev){ev.stopPropagation();fn()})}
+      var x=document.createElement("b");x.textContent=k;var y=document.createElement("span");y.textContent=txt;e.append(x,y);box.appendChild(e)}
+    function say(t){out.textContent=t}
+    function copy(text,what){var done=function(){say(what+" copied")};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,function(){say(text)});else say(text)}
+    var json=JSON.stringify({endpoint:ep,request:d.req||null,answer:d.ans||null,run:tail},null,2);
+    row("copy","the request, to send it yourself",function(){copy(JSON.stringify(d.req||{},null,2),"request")});
+    row("copy id","request "+(rid||"(none)"),function(){copy(rid,"request id")});
+    row("export","request, answer and run line as one JSON file",function(){
+      try{var u=URL.createObjectURL(new Blob([json],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="receipt-"+(rid||"card")+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);say("saved receipt-"+(rid||"card")+".json")}catch(e){say(json)}});
+    row("recap","what this receipt says, in one line",function(){var a=d.ans||{},v=a.verdict||"?";
+      var why=a.ci95?("95% interval "+a.ci95.map(function(x){return(Math.round(x*1000)/10)+"%"}).join("–")+(a.threshold!=null?" vs bar "+a.threshold:"")):a.value!=null?("value "+a.value+(a.threshold!=null?" vs bar "+a.threshold:"")):a.k!=null?(a.k+" of "+a.n):"";
+      say(v+" · "+ep+(why?" · "+why:"")+(rid?" · request "+rid:""))});
+    row("verify","check a full answer offline, without us",null,"verify/");
+    row("terminal","receipts · verify · tamper in the iolin terminal",null,"iolin/");
+    box.appendChild(out);
+    var fine=document.createElement("div");fine.className="rc-fine";fine.textContent="A receipt shows our key signed the record, not that the answer is right.";box.appendChild(fine);
+    st.appendChild(box);
+    var hideT=0;function open(){clearTimeout(hideT);st.classList.add("act-open");b.setAttribute("aria-expanded","true")}
+    function close(){st.classList.remove("act-open");b.setAttribute("aria-expanded","false");say("")}
+    function later(){hideT=setTimeout(close,220)}
+    b.addEventListener("mouseenter",open);box.addEventListener("mouseenter",open);b.addEventListener("mouseleave",later);box.addEventListener("mouseleave",later);
+    b.addEventListener("click",function(e){e.stopPropagation();st.classList.contains("act-open")?close():open()});
+    b.addEventListener("focus",open);st.addEventListener("focusout",function(e){if(!st.contains(e.relatedTarget))later()});
+    st.addEventListener("keydown",function(e){if(e.key==="Escape"){close();b.focus()}});
+    document.addEventListener("click",function(e){if(!st.contains(e.target))close()});
+  }
+  function run(){document.querySelectorAll("#oceans article.ph").forEach(mount)}
+  // after the receipt frames exist (they're added on DOMContentLoaded too)
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(run,0)});else setTimeout(run,0);
+})();</script>
+
+<style id="ph-widget-css">
+/* Widget focus (2026-12-02, operator): opening a card's summary (≡) or code ({ }) turns the card into a focused widget.
+   The card widens, the chart and the window sit side by side (no overlay), the other cards in the row dim, and the window
+   has its own controls: – collapses it to a bar under the chart (click the bar to bring it back), ⤢ gives it the room. */
+#oceans .ph{transition:flex-basis .35s cubic-bezier(.2,.8,.2,1),opacity .25s,filter .25s}
+#oceans .ph-track.ph-focusing>.ph:not(.ph-focus){opacity:.35;filter:blur(1.5px)}
+#oceans .wbtn{all:unset;box-sizing:border-box;display:none;place-items:center;position:absolute;top:6px;width:24px;height:24px;border-radius:6px;cursor:pointer;
+  font:500 13px/1 system-ui,sans-serif;color:#C9D9FF;background:rgba(255,255,255,.06);z-index:2}
+#oceans .wbtn:hover{background:rgba(255,255,255,.14);color:#fff}#oceans .wbtn:focus-visible{outline:2px solid #F0A27E;outline-offset:1px}
+#oceans .wbtn.w-min{right:34px}#oceans .wbtn.w-max{right:62px}
+#oceans .ph.ph-focus .wbtn{display:grid}
+#oceans .ph.ph-focus .ph-sum h3,#oceans .ph.ph-focus .ph-code .pc-bar{padding-right:96px}
+@media (min-width:761px){
+  #oceans .ph.ph-focus{flex-basis:min(1080px,94vw)!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important;column-gap:20px;align-items:start}
+  #oceans .ph.ph-focus>.ph-doc{grid-column:1;grid-row:1}
+  #oceans .ph.ph-focus.sum-open>.ph-sum,#oceans .ph.ph-focus.code-open>.ph-code{grid-column:2;grid-row:1;position:relative!important;top:auto!important;right:auto!important;left:auto!important;
+    width:auto!important;max-height:min(560px,70vh)!important;margin-top:14px;animation:phWin .3s cubic-bezier(.2,.8,.2,1) both}
+  #oceans .ph.ph-focus.ph-max{grid-template-columns:minmax(150px,.42fr) minmax(0,1.58fr)!important}
+  #oceans .ph.ph-focus.ph-min{grid-template-columns:minmax(0,1fr)!important}
+  #oceans .ph.ph-focus.ph-min>.ph-sum,#oceans .ph.ph-focus.ph-min>.ph-code{grid-column:1!important;grid-row:2!important;margin-top:8px;max-height:46px!important;overflow:hidden!important;cursor:pointer;
+    -webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+}
+@keyframes phWin{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#oceans .ph{transition:none}#oceans .ph.ph-focus>.ph-sum,#oceans .ph.ph-focus>.ph-code{animation:none!important}}
+</style>
+<script id="ph-widget">(function(){
+  function btn(cls,txt,label){var b=document.createElement("button");b.type="button";b.className="wbtn "+cls;b.textContent=txt;b.setAttribute("aria-label",label);b.title=label;return b}
+  function sync(card){var open=card.classList.contains("sum-open")||card.classList.contains("code-open"),tr=card.closest(".ph-track"),was=card.classList.contains("ph-focus");
+    card.classList.toggle("ph-focus",open);if(!open&&(card.classList.contains("ph-min")||card.classList.contains("ph-max")))card.classList.remove("ph-min","ph-max");   // remove() rewrites class even when absent, which re-fires the observer below: only call it when there is something to remove
+    card.querySelectorAll(".w-max").forEach(function(b){var on=card.classList.contains("ph-max");b.textContent=on?"⤡":"⤢";b.setAttribute("aria-label",on?"Give the chart its room back":"Give the window the room");b.setAttribute("aria-pressed",String(on))});
+    card.querySelectorAll(".w-min").forEach(function(b){var on=card.classList.contains("ph-min");b.textContent=on?"▢":"–";b.setAttribute("aria-label",on?"Open the window again":"Collapse the window");b.setAttribute("aria-pressed",String(on))});
+    if(tr)tr.classList.toggle("ph-focusing",!!tr.querySelector(".ph.ph-focus"));
+    if(open&&!was&&matchMedia("(min-width:761px)").matches)setTimeout(function(){var tb=tr&&tr.getBoundingClientRect(),cb=card.getBoundingClientRect();if(tr&&(cb.left<tb.left||cb.right>tb.right))tr.scrollBy({left:cb.left-tb.left-12,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})},360)}
+  function mount(card){if(card.dataset.w)return;card.dataset.w="1";
+    [card.querySelector(".ph-sum"),card.querySelector(".ph-code")].forEach(function(p){if(!p)return;
+      var mn=btn("w-min","–","Collapse the window"),mx=btn("w-max","⤢","Give the window the room");
+      mn.addEventListener("click",function(e){e.stopPropagation();card.classList.toggle("ph-min");card.classList.remove("ph-max");sync(card)});
+      mx.addEventListener("click",function(e){e.stopPropagation();card.classList.toggle("ph-max");card.classList.remove("ph-min");sync(card)});
+      p.addEventListener("click",function(){if(card.classList.contains("ph-min")){card.classList.remove("ph-min");sync(card)}});
+      p.appendChild(mx);p.appendChild(mn)});
+    new MutationObserver(function(){sync(card)}).observe(card,{attributes:true,attributeFilter:["class"]})}
+  function run(){document.querySelectorAll("#oceans article.ph").forEach(mount)}
+  // after the panels exist (ph-codenode mounts on DOMContentLoaded too)
+  function go(){setTimeout(run,0)}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
 })();</script>
 </body></html>

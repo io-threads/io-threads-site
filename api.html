@@ -151,7 +151,10 @@ html:root[data-site="dawn"] .fly .bead{fill:#8A4A26}
 @media (max-width:560px){.top .wrap{flex-wrap:nowrap!important;gap:8px!important}.top .nav{flex-wrap:nowrap!important;gap:0 clamp(6px,2.1vw,13px)!important;min-width:0;justify-content:flex-end}
 .top .nav a{font-size:clamp(12px,3.5vw,15px)!important;white-space:nowrap;flex:none}.top .nav a.login{padding:6px 8px!important}.top .nav a.login svg{display:none}.top .nav a.btn{padding:7px 10px!important}
 .top .mark.mark{flex:none}.top .mark.mark b{display:none}}
-@media (max-width:359px){.top .nav{gap:0 5px!important}.top .nav a{font-size:11px!important}.top .nav a.login{padding:5px 6px!important}.top .nav a.btn{padding:6px 8px!important}.top .mark.mark .mk{width:20px;height:20px}}</style><style id="iolin-head-type">
+@media (max-width:359px){.top .nav{gap:0 5px!important}.top .nav a{font-size:11px!important}.top .nav a.login{padding:5px 6px!important}.top .nav a.btn{padding:6px 8px!important}.top .mark.mark .mk{width:20px;height:20px}}
+/* 2026-12-04: the theme switch joined the nav after this block was tuned, so the nav ran 9-21px under the mark at 320-414px. Tighter below 431px. */
+@media (max-width:430px){.top .wrap{gap:6px!important}.top .nav{gap:0 clamp(7px,2vw,11px)!important}.top .nav .envtog{margin:0!important}.top .nav a.login{padding:6px 5px!important}.top .nav a.btn{padding:7px 8px!important}.top .nav a{font-size:clamp(11px,3.3vw,14px)!important}}
+@media (max-width:359px){.top .wrap{gap:4px!important}.top .nav{gap:0 4px!important}.top .nav a{font-size:10.5px!important}.top .nav a.login{padding:5px 4px!important}.top .nav a.btn{padding:6px 6px!important}}</style><style id="iolin-head-type">
 /* Header type (11-24): the same face as the iolin header on every page: the system UI font, regular weight. */
 header.top .nav a,header.top .nav .btn,header.top a.mark.mark b{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
 header.top .nav a{font-size:15px;font-weight:400;letter-spacing:normal}
@@ -164,7 +167,6 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   <div class="wrap">
     <a class="mark only" href="./" aria-label="io threads home"><svg class="mk or" viewBox="110 82 292 332" aria-hidden="true"><circle class="or-o" cx="256" cy="268" r="140" fill="none" stroke-width="7" pathLength="100"/><line class="or-i" x1="256" y1="88" x2="256" y2="122" stroke-width="7" stroke-linecap="round"/></svg><b>io</b></a>
     <nav class="nav" aria-label="Main">
-      <a href="iolin/" data-looop>iolin</a>
       <a href="sample-report.html">iostem API</a>
       <a href="industries.html">Enterprise</a>
       <a class="login" href="login.html"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="5.5" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 14c.8-2.8 3-4 5.5-4s4.7 1.2 5.5 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Log in</a>
@@ -177,6 +179,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   <p class="label">iostem API</p>
   <h1>API and MCP docs</h1>
   <p>Checks that return PASS, FAIL or ABSTAIN with the evidence behind them, a hosted MCP feed for agents and IDEs, and an open benchmarks feed. One key for all of it.</p>
+  <p class="api-ver"><span class="vb">/v1</span><span class="vr" id="apiRelease" title="The release answering now, read from GET /v1/health">release …</span><a href="#h-versions">Versions and changes</a></p>
 </div>
 
 <section aria-labelledby="h-start">
@@ -195,6 +198,22 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
       <tr><td>Scale</td><td>100,000 a day</td></tr>
     </tbody></table></div>
     <p class="fine">Without an API plan a key gets <code>402 no_plan</code>. MCP tool calls count as API calls. A verdict is a check of the evidence you send under the stated limits; it isn't a third-party approval.</p>
+  </div>
+</section>
+
+<section aria-labelledby="h-versions">
+  <p class="label">Versions</p>
+  <div class="stack docs">
+    <h2 id="h-versions" class="dh">Versions and changes</h2>
+    <p><code>/v1</code> is the contract. Within it, changes only add: new fields, endpoints or checks. A field you use keeps its name and meaning. A change that would break a client ships as <code>/v2</code>, announced here first, while <code>/v1</code> keeps answering.</p>
+    <p>Each release is a date. You'll find it in the <code>version</code> field of <code>GET /v1</code> and <code>/v1/health</code>, and in a signed receipt's <code>api_version</code>, so you can tell which release judged a run.</p>
+    <div class="dt"><table><thead><tr><th>Release</th><th>What changed</th></tr></thead><tbody>
+      <tr><td>Next (in testing, not live)</td><td>Free-account credits; a forecast of how many more items would decide an ABSTAIN; a per-address rate guard; the release in an <code>X-Iostem-Version</code> header on every answer.</td></tr>
+      <tr><td>2026-11-29</td><td>Signing keys can be rotated: <code>GET /v1/keys</code> lists retired keys, so older receipts still check.</td></tr>
+      <tr><td>2026-11-28</td><td>Answers signed with the production key <code>d1f8f0d08e9124a1</code>. A harm-rate gate can't PASS on a single number; send counts.</td></tr>
+      <tr><td>2026-11-21</td><td>Renamed iostem API. Keys, the base path and every endpoint are unchanged.</td></tr>
+      <tr><td>2026-11-16</td><td><code>/v1</code> live: pre-train, intra-train and forward-train checks, agent scores, <code>/v1/me</code>, the hosted MCP feed and the benchmarks feed.</td></tr>
+    </tbody></table></div>
   </div>
 </section>
 
@@ -286,6 +305,13 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
 <td><code>bench</code></td>
 </tr>
 <tr>
+<td>GET</td>
+<td><code>/v1/keys</code></td>
+<td>no</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
 <td>POST</td>
 <td><code>/v1/mcp</code></td>
 <td>per tool</td>
@@ -312,6 +338,13 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
 <td>yes</td>
 <td><code>iot_forwardtrain_gates</code></td>
 <td><code>call gates</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/v1/agents/scores</code></td>
+<td>yes</td>
+<td><code>iot_agent_scores</code></td>
+<td><code>call agents</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -414,7 +447,7 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
 </tr>
 </tbody>
 </table></div>
-<p>Local: models on your own machines (LM Studio or any OpenAI-compatible server, e.g. over Tailscale) listed next to matching leaderboards; runs in the CLI, the hosted API can't see your network: <code>iot_term.py bench --local http://&lt;tailnet-host&gt;:1234</code>.</p>
+<p>Local: models on your own machines (LM Studio or any OpenAI-compatible server, e.g. over Tailscale) listed next to matching leaderboards; runs in the CLI, the hosted API can't see your network: <code>iot_term.py bench --local=http://&lt;tailnet-host&gt;:1234</code>.</p>
 <p>A listing, not an endorsement: tier says who published it, not that its method is sound.</p>
 <h2 class="dh">Before training: <code>/v1/pretrain/checks</code></h2>
 <p>Leakage, duplicates, label quality, group coverage and personal data on rows sent inline.</p>
@@ -671,6 +704,81 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
 </tr>
 </tbody>
 </table></div>
+<h2 class="dh" id="agents">Agent setups: <code>/v1/agents/scores</code></h2>
+<p>Which agent setup (arm: role × model × policy × tools) is doing best on one task, from counts of finished runs you send: each arm's success rate gets an interval against a floor, a chance of being best and a suggested share of the next runs; a rule breach takes an arm out.</p>
+<p>People also say: agent fitness, which agent is best, arm scores, multi-agent eval, agent leaderboard, model routing, bandit arms, A/B agents.</p>
+<div class="dt"><table>
+<thead>
+<tr>
+<th>field</th>
+<th>type</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>arms</code> (required)</td>
+<td>array</td>
+<td>one per agent setup: {id, pass, fail} counts of finished runs, optional abstain, breaches, cost_usd (total), tokens (total), p95_ms; at most 50</td>
+</tr>
+<tr>
+<td><code>floor</code></td>
+<td>number</td>
+<td>success rate an arm has to clear, between 0 and 1; default 0.8</td>
+</tr>
+<tr>
+<td><code>cost_weight</code></td>
+<td>number</td>
+<td>0 to 1: how much cost per success lowers an arm's suggested share (needs cost_usd on every arm with passes); default 0</td>
+</tr>
+<tr>
+<td><code>task</code></td>
+<td>string</td>
+<td>task name, echoed back</td>
+</tr>
+</tbody>
+</table></div>
+<div class="dt"><table>
+<thead>
+<tr>
+<th>check</th>
+<th>what it tests</th>
+<th>people also say</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>floor</code></td>
+<td>the arm's whole 95% interval is at or above the floor (PASS), under it (FAIL), or straddles it (ABSTAIN)</td>
+<td>success rate, pass rate, threshold</td>
+</tr>
+<tr>
+<td><code>p_best</code></td>
+<td>chance the arm has the highest true success rate, from seeded Beta draws; the leader is decided at 95% or more</td>
+<td>probability best, Thompson, win rate</td>
+</tr>
+<tr>
+<td><code>breach_gate</code></td>
+<td>an arm with any rule breach (out-of-scope tool, act after stop, forged step) is FAIL and gets no share</td>
+<td>hard gate, policy violation, safety gate</td>
+</tr>
+<tr>
+<td><code>cost_weight</code></td>
+<td>suggested share = chance of being best minus cost_weight × cost per success (relative to the costliest arm)</td>
+<td>cost penalty, budget, price</td>
+</tr>
+</tbody>
+</table></div>
+<h2 class="dh" id="keys">Signed verdicts: <code>/v1/keys</code></h2>
+<p>When signing is on, every answer with a verdict (pretrain, intratrain, forwardtrain, agents) carries receipt: an iothreads.receipt/0.1 record of receipt_type iostem-api-verdict. Its signature checks with iolin's verifier too, but verify API receipts with engine/verify_receipt.py, which also checks the receipt_type and the answer and request hashes.</p>
+<p>People also say: receipt, signature, signed record, verify.</p>
+<p>Signed fields: <code>api_version</code>, <code>endpoint</code>, <code>request_sha256</code>, <code>answer_sha256</code>, <code>request_id</code>, <code>verdict</code>, <code>summary</code> (each check, gate or arm name with its verdict; for each gate also n, the effective min_n of an _all/_none gate, and a baseline's direction, margin_bp and baseline_n, as whole numbers), <code>host_id</code> (iostem-api:&lt;project ref&gt;, so staging and production differ), <code>schema</code>, <code>receipt_type</code> (iostem-api-verdict), <code>alg</code>, <code>limits</code>, <code>signed_at</code>, <code>key_id</code>.</p>
+<p>Ed25519 over the canonical JSON of the receipt without its signature field (keys sorted by code point, no spaces, UTF-8, non-ASCII not escaped); signature in base64; key_id is the first 16 hex of sha256 of the 32-byte raw public key, which GET /v1/keys publishes in base64.</p>
+<p><code>request_sha256</code> is the sha256 hex of the request body as canonical JSON, with numbers written as JavaScript writes them; answer_sha256 is the same hash of the whole answer as sent (every field, figures included) without its receipt field, so editing any k, n, interval, margin or min_n in a saved answer makes the check fail. If a receipt fails to sign while signing is on, the answer says why in receipt_error.</p>
+<p>With no signing key on a deployment, answers carry no receipt field and GET /v1/keys says signing is off.</p>
+<p>Check one offline: <code>python3 engine/verify_receipt.py answer.json --key &lt;public_key&gt; --request body.json</code>.</p>
+<p>A receipt shows only which key signed it: pin the production key_id (d1f8f0d08e9124a1 since 2026-11-28) and public_key from GET /v1/keys on the production API (https://api.io-threads.com/functions/v1/iot/v1/keys), and trust no other key, a staging key included. Without --request the verifier says "request not checked"; given the receipt alone it says "answer not checked"; verify_receipt.py prints VALID only for an io threads key_id (built in) or one you name with --trust-key-id; a correct signature from any other key prints SIGNATURE OK, KEY NOT RECOGNISED and exits 3.</p>
+<p>A receipt shows this API's key signed this record: the verdicts in its summary and the hashes of the request and of the whole answer; it doesn't show the counts or rows sent were real or complete, and doesn't identify who asked.</p>
 <h2 class="dh">Limits</h2>
 <p>Body at most 800 KB. rows 2000, evalRows 500, chars 2000, totalChars 750000, gates 50, history 200.</p>
 <p>Counting: a POST counts once its key and JSON body are accepted, including when a check then answers 400 for a missing field; /v1/me and refused calls don't count. Plan limits: <code>GET /v1/plans</code>.</p>
@@ -796,6 +904,15 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
   <nav aria-label="Footer"><a href="industries.html">Enterprise</a><a href="sample-report.html">iostem API</a><a href="api.html">API docs</a><a href="about.html">About</a><a href="services.html">Services</a><a href="stemthreads/harbor-dental.html">Worked example</a></nav>
   <div><a href="mailto:team@io-threads.com">team@io-threads.com</a><br><a href="privacy.html">Privacy</a> · <a href="security.html">Security</a> · <a href="status.html">Status</a><p>&copy; 2026 io threads</p></div>
 </footer>
+<style id="api-ver-css">
+.page-head .api-ver{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:var(--sp2);font:500 .78rem/1 var(--f-mono,ui-monospace,Menlo,monospace)}
+.page-head .api-ver .vb,.page-head .api-ver .vr{padding:5px 8px;border-radius:6px;border:1px solid var(--rule)}
+.page-head .api-ver .vb{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.page-head .api-ver a{color:var(--muted)}
+</style>
+<script id="api-ver">(function(){var e=document.getElementById("apiRelease");if(!e||!window.fetch)return;
+  fetch("https://api.io-threads.com/functions/v1/iot/v1/health",{cache:"no-store"}).then(function(r){return r.ok?r.json():null})
+    .then(function(d){e.textContent=d&&d.version?"release "+d.version:"release: unavailable"}).catch(function(){e.textContent="release: unavailable"})})();</script>
 </main>
 <script>(function(){
   // Industry filter (industries page)
