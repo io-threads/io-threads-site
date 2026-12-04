@@ -488,6 +488,27 @@ html[data-site="light"] .phead .plede{color:#17181C}
 .site>h1 b,.site>h1 strong,.app-sec>h2 b,.app-sec>h2 strong{font-weight:500}
 </style>
 <style id="ide-first">.phead{margin-top:var(--sp6,32px)}</style><style id="term-split">/* Terminal | chat split (2026-11-28): the demo agent's chat beside the terminal; one thread with Instruct. */.term.split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.term .ttabs{grid-column:1/-1}.term>.tbody{grid-column:1}.term .tchat{display:none}.term.split .tchat{display:grid;grid-column:2;grid-row:2;grid-template-rows:auto 1fr auto;min-height:0;border-left:1px solid #23262f;background:#0d0e12}.tchat .tc-h{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #23262f;font:12px/1.2 var(--mono);color:#8a90a0}.tchat .tc-h b{color:#dfe2e8;font-weight:600}.tchat .tc-h .dot{width:7px;height:7px;border-radius:50%;background:#34d399}.tchat .tc-log{overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font:13px/1.5 var(--sans,system-ui);color:#cfd3dc}.tchat .tc-log>*{max-width:100%;margin:0}.tchat .tc-log .tc-empty{color:#6f7686;font:12px/1.5 var(--mono)}.tchat .tc-in{display:flex;gap:6px;padding:8px;border-top:1px solid #23262f}.tchat .tc-in input{flex:1;min-width:0;background:#15171d;border:1px solid #2a2e38;border-radius:6px;color:#e8eaf0;padding:7px 9px;font:13px var(--mono)}.term .ttab.tsplit{margin-left:6px;border:1px solid #2a2e38}.term .ttab.tsplit:not(.on){opacity:.7}.tchat .bub{max-width:92%;padding:8px 10px;border-radius:10px;font:13px/1.5 var(--sans,system-ui);color:#e8eaf0!important}.tchat .bub.u{align-self:flex-end;background:#2b2f3a!important;border:0}.tchat .bub.a{align-self:flex-start;background:#181b22!important;border:1px solid #2a2e38!important}.tchat .bub *{color:inherit}.tchat .bub small{color:#8a90a0!important}@media (max-width:900px){.term.split{grid-template-columns:minmax(0,1fr)}.term.split .tchat{display:none}.term .ttab.tsplit{display:none}}</style><style id="term-toggles">
+/* threads strip on the roadmap (collapsible) + the arrow that ties the current thread to its stem (2026-12-04, operator) */
+#ithread .tk-strip{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-width:0;margin:-6px 0 6px}
+#ithread .tk-stog{all:unset;cursor:pointer;flex:none;font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.04em;color:var(--tk-muted);padding:3px 8px;border:1px solid var(--tk-edge);border-radius:99px}
+#ithread .tk-list{display:flex;gap:6px;overflow-x:auto;min-width:0;padding:2px 2px 4px;scrollbar-width:thin}
+#ithread .tk-strip.off .tk-list{display:none}
+#ithread .tk-th{all:unset;cursor:pointer;flex:none;display:flex;align-items:center;gap:6px;max-width:220px;padding:4px 10px;border-radius:99px;border:1px solid var(--tk-edge);background:var(--tk-panel);color:var(--tk-ink);font:500 12px -apple-system,system-ui,sans-serif;white-space:nowrap}
+#ithread .tk-th i{width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
+#ithread .tk-th.on{border-color:var(--tk-glow);box-shadow:0 0 0 1px var(--tk-glow)}#ithread .tk-th.dec{border-color:#F0B23A}
+#ithread .tk-th:focus-visible,#ithread .tk-stog:focus-visible{outline:2px solid var(--tk-glow);outline-offset:2px}
+#ithread .tk-arrowlink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#ithread .tk-arrowlink .al{fill:none;stroke:var(--tk-glow);stroke-width:1.6;stroke-dasharray:3 3}#ithread .tk-arrowlink .ah{fill:none;stroke:var(--tk-glow);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.ctxbar{border:1px solid var(--w-line);border-radius:12px;padding:10px 12px;margin-top:-6px!important;background:var(--w-panel)}
+.ctxbar .ctx-sum{flex:1 1 100%;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--w-quiet)}
+.ctxbar .ctx-sum b{color:var(--w-ink);font-weight:600;margin-right:4px}
+.ctxbar .ctx-chip{padding:1px 8px;border-radius:99px;border:1px solid var(--w-line);font:500 11px/1.6 ui-monospace,Menlo,monospace;color:var(--w-ink)}
+.ctxbar .ctx-chip.d{background:#F0B23A;border-color:#F0B23A;color:#1a1408}.ctxbar .ctx-chip.m{color:var(--w-dim)}.ctxbar .ctx-chip.r{border-color:var(--w-acc,#9DBBFF)}
+.ctxbar .ctx-acts{display:flex;flex-wrap:wrap;gap:6px;margin-right:auto}
+.ctxbar .ctx-a{all:unset;cursor:pointer;font-size:12.5px;padding:4px 11px;border-radius:99px;border:1px solid var(--w-line);color:var(--w-ink)}
+.ctxbar .ctx-a:hover{border-color:var(--w-quiet)}.ctxbar .ctx-a:focus-visible{outline:2px solid #9DBBFF;outline-offset:2px}
+
 /* Context bar + thread controls (2026-12-04, operator) */
 .ctxbar{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;max-width:980px;margin:0 auto 10px}
 .ctxbar .ctx-l{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--w-quiet)}
@@ -1225,10 +1246,12 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
         cur.s=m.length?(m.indexOf("FAIL")>=0?"FAIL":m.indexOf("ABSTAIN")>=0?"ABSTAIN":"PASS"):(b.classList.contains("typing")?"running":"answered");cur.r=/receipt|signed/i.test(b.textContent)?1:0}});
       return out.slice(-7)}
     function lanes(){var T=thread(),demo=!T.length,L=[];
-      L.push({k:"thread",n:demo?"Example run":"This thread",items:demo?DEMO.map(function(d){return {l:d[0],s:d[1]}}):T.map(function(t){return {l:short(t.t),s:t.s,full:t.t,r:t.r}})});
+      var selT=document.querySelector('#fdr [data-id][aria-selected="true"] b'),selN=selT?selT.textContent.trim():"";
+      L.push({k:"thread",n:demo?"Example run":"This thread"+(selN?" · "+(selN.length>34?selN.slice(0,33)+"…":selN):""),items:demo?DEMO.map(function(d){return {l:d[0],s:d[1]}}):T.map(function(t){return {l:short(t.t),s:t.s,full:t.t,r:t.r}})});
       L.push({k:"tasks",n:"Tasks",items:[].slice.call(document.querySelectorAll("#tasks>div")).slice(0,7).map(function(r){var c=r.children;return {l:txt(c[1]).replace(/^→\s*/,""),s:txt(c[2]),el:r}})});
       L.push({k:"models",n:"Models · releases",items:[].slice.call(document.querySelectorAll("#vers>div")).slice(0,7).reverse().map(function(r){var c=r.children;return {l:txt(c[0])+" · "+short(txt(c[1]).replace(/^you asked\s*/i,""),2),s:txt(c[2]),el:r}})});
       L.push({k:"ws",n:"Workspace",items:[].slice.call(document.querySelectorAll("#tree>.d1")).slice(0,7).map(function(r){var t=txt(r).replace(/^[▸▾]\s*/,"");return {l:t,s:/\/$/.test(t)?"folder":"file",el:r}})});
+      var R=window.__iolinRuns?window.__iolinRuns():[];if(R.length)L.splice(1,0,{k:"runs",n:"Variants · runs",items:R.slice(-7).map(function(r){return {l:r.l,s:new Date(r.at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}})});
       var C=window.__iolinCtl?window.__iolinCtl():[];if(C.length)L.splice(1,0,{k:"iostem",n:"iostem controls",items:C.map(function(c){return {l:c.n,s:"on",el:document.getElementById("thrCtl")}})});
       return {L:L.filter(function(l){return l.items.length}),demo:demo,T:T}}
     function draw(){q=false;var D=lanes(),L=D.L,demo=D.demo,n=L[0].items.length;REFS=[];
@@ -1248,17 +1271,31 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
         if(tg)o+='<path d="M'+a[0]+' '+(a[1]+7)+'C'+a[0]+' '+(a[1]+40)+' '+tg[0]+' '+(tg[1]-40)+' '+tg[0]+' '+(tg[1]-7)+'" class="tk-link"/>'});
       o+='</svg>';
       var done=D.T.filter(function(t){return t.s!=="running"}).length,rec=D.T.filter(function(t){return t.r}).length,nT=demo?7:D.T.length;
-      var rows=demo?[["frontier",4],["local models",2],["your machines",1]]:L.map(function(l){return [l.n,l.items.length]});
+      var rows=demo?[["frontier",4],["local models",2],["your machines",1]]:L.map(function(l){return [l.k==="thread"?"This thread":l.n,l.items.length]});
       var bar=function(lab,a,b,cls){var f=b?Math.min(1,a/b):0;return '<div class="tk-u"><p><b>'+lab+'</b><span>'+a+' / '+b+'</span></p><i><s class="'+cls+'" style="width:'+Math.round(f*100)+'%"></s></i></div>'};
       var eng=((document.getElementById("tModel")||{}).textContent||"this device").trim();
-      dst.innerHTML='<div class="tk-run"><p class="tk-h">'+(demo?"Example run":"This thread")+'</p><p class="tk-big">'+nT+' task'+(nT>1?"s":"")+'</p>'
+      var ids={},thr=[].slice.call(document.querySelectorAll("#fdr [data-id]")).filter(function(e){var k=e.getAttribute("data-id");if(ids[k])return false;ids[k]=1;return true});
+      var open=true;try{open=localStorage.getItem("iolin-thrstrip")!=="0"}catch(e){}
+      var strip='<div class="tk-strip'+(open?"":" off")+'"><button type="button" class="tk-stog" aria-expanded="'+open+'">Threads '+(open?"▾":"▸")+'</button><div class="tk-list" role="list">'
+        +thr.map(function(e){var b=e.querySelector("b"),t=(b?b.textContent:e.textContent).trim(),on=e.getAttribute("aria-selected")==="true",dc=e.classList.contains("dec");
+          return '<button type="button" role="listitem" class="tk-th'+(on?" on":"")+(dc?" dec":"")+'" data-id="'+esc(e.getAttribute("data-id"))+'" title="'+esc(t)+'"><i style="--c:'+esc(e.style.getPropertyValue("--c")||"#8E96A4")+'"></i>'+esc(t.length>30?t.slice(0,29)+"…":t)+'</button>'}).join("")+'</div></div>';
+      dst.innerHTML=strip+'<svg class="tk-arrowlink" aria-hidden="true"></svg><div class="tk-run"><p class="tk-h">'+(demo?"Example run":"This thread")+'</p><p class="tk-big">'+nT+' task'+(nT>1?"s":"")+'</p>'
         +rows.map(function(r){return '<p class="tk-r"><span>'+esc(r[0])+'</span><b>'+r[1]+'</b></p>'}).join("")+'</div><div class="tk-line">'+o+'</div>'
         +'<div class="tk-use"><p class="tk-h">Usage</p>'+bar("Task queue",demo?7:done,nT,"q")+bar("Receipts",demo?7:rec,nT,"h")+bar("Sections",L.length,L.length,"d")+'<p class="tk-f">'+esc(demo?"example · pre-recorded":eng)+'</p></div>';
-      dst.dataset.mode=demo?"demo":"thread";dst.hidden=false}
+      dst.dataset.mode=demo?"demo":"thread";dst.hidden=false;link()}
+    // the arrow from the current thread's chip to its stem, drawn after layout (and again when the strip scrolls)
+    function link(){var sv=dst.querySelector(".tk-arrowlink"),ch=dst.querySelector(".tk-th.on"),lb=dst.querySelector(".tk-lane");if(!sv)return;sv.innerHTML="";
+      if(!ch||!lb||dst.querySelector(".tk-strip.off"))return;var R=dst.getBoundingClientRect(),a=ch.getBoundingClientRect(),b=lb.getBoundingClientRect();
+      if(a.right<R.left||a.left>R.right)return;var x1=a.left+a.width/2-R.left,y1=a.bottom-R.top,x2=b.left-R.left+4,y2=b.top-R.top-2,my=(y1+y2)/2;
+      sv.setAttribute("viewBox","0 0 "+Math.round(R.width)+" "+Math.round(R.height));sv.innerHTML='<path d="M'+x1+' '+y1+'C'+x1+' '+my+' '+x2+' '+my+' '+x2+' '+(y2-6)+'" class="al"/><path d="M'+(x2-5)+' '+(y2-9)+'L'+x2+' '+(y2-1)+'L'+(x2+5)+' '+(y2-9)+'" class="ah"/>'}
+    dst.addEventListener("click",function(e){var t=e.target.closest(".tk-stog");if(t){var off=!dst.querySelector(".tk-strip").classList.toggle("off");try{localStorage.setItem("iolin-thrstrip",off?"1":"0")}catch(x){}t.setAttribute("aria-expanded",String(off));t.textContent="Threads "+(off?"▾":"▸");link();return}
+      var c=e.target.closest(".tk-th");if(c){var src=document.querySelector('#fdr [data-id="'+c.getAttribute("data-id")+'"]');if(src)src.click();req()}});
+    dst.addEventListener("scroll",function(e){if(e.target.classList&&e.target.classList.contains("tk-list"))link()},true);
     dst.addEventListener("click",function(e){var g=e.target.closest(".tk-node");if(!g)return;var it=REFS[+g.dataset.i];if(it&&it.el)it.el.click()});
     dst.addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;var g=e.target.closest(".tk-node");if(!g)return;e.preventDefault();var it=REFS[+g.dataset.i];if(it&&it.el)it.el.click()});
     var req=function(){if(!q){q=true;requestAnimationFrame(draw)}};
     new MutationObserver(req).observe(cht,{childList:true,subtree:true,characterData:true});
+    var fd0=document.getElementById("fdr");if(fd0)new MutationObserver(req).observe(fd0,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-selected","class"]});
     ["tasks","vers","tree"].forEach(function(id){var e=document.getElementById(id);if(e)new MutationObserver(req).observe(e,{childList:true,subtree:true,characterData:true})});
     addEventListener("resize",req);addEventListener("iolin-ctl",req);draw()}
   // Recommended: workflow chains as cards, under Recent. Each shows its steps and the engine it runs best on; the ones that
@@ -1304,7 +1341,7 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
                ["gather","Gather more context","Gather more context: list what is missing before we can decide, where each piece lives, and the tasks to get it."],
                ["use","Use what you have","Use only what this thread already has: make the decision tasks now, each with its evidence and what would change it."]];
     var bar=document.createElement("div");bar.className="ctxbar";
-    bar.innerHTML='<label class="ctx-l">Context <select id="ctxMode" aria-label="How iolin works the thread"></select></label><button type="button" class="ctx-go" id="ctxGo">Make decision tasks</button><button type="button" class="ctx-ctl" id="thrCtl" aria-haspopup="dialog" aria-expanded="false">⚙ Thread controls</button>'
+    bar.innerHTML='<p class="ctx-sum" id="ctxSum" aria-live="polite"></p><div class="ctx-acts"><button type="button" class="ctx-a" data-a="dup">⧉ Duplicate</button><button type="button" class="ctx-a" data-a="var">⑂ Variant</button><button type="button" class="ctx-a" data-a="run">▶ Run against thread</button></div><label class="ctx-l">Context <select id="ctxMode" aria-label="How iolin works the thread"></select></label><button type="button" class="ctx-go" id="ctxGo">Make decision tasks</button><button type="button" class="ctx-ctl" id="thrCtl" aria-haspopup="dialog" aria-expanded="false">⚙ Thread controls</button>'
       +'<div class="thrpop" id="thrPop" role="dialog" aria-label="Thread controls" hidden><p class="tp-h">iostem controls for this thread</p><div class="tp-list"></div><p class="tp-n">Recorded with the thread here; the iolin app runs them on every answer.</p><div class="tp-a"><button type="button" class="tp-ok">Apply</button><button type="button" class="tp-x">Close</button></div></div>';
     tp.parentNode.insertBefore(bar,tp);setTimeout(function(){var t=document.querySelector('.tpls-tog[aria-controls="tpls"]');if(t)t.parentNode.insertBefore(bar,t)},0);   // above Recent (its toggle is built after this)
     var sel=bar.querySelector("select");MODES.forEach(function(m){var o=document.createElement("option");o.value=m[0];o.textContent=m[1];sel.appendChild(o)});sel.value=LS("iolin-ctx-mode","funnel");sel.addEventListener("change",function(){SV("iolin-ctx-mode",sel.value)});
@@ -1324,6 +1361,23 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
     var dec=function(){return LS("iolin-decision-ids",[])};
     function paint(){var d=dec();[].forEach.call(document.querySelectorAll("#fdr [data-id]"),function(e){var on=d.indexOf(e.getAttribute("data-id"))>=0;e.classList.toggle("dec",on);if(on)e.style.setProperty("--c","#F0B23A")})}
     var fdr=document.getElementById("fdr");if(fdr){var pq=false;new MutationObserver(function(){if(!pq){pq=true;requestAnimationFrame(function(){pq=false;paint()})}}).observe(fdr,{childList:true,subtree:true});paint()}
+    // per-thread runs (variants, duplicates, runs against it): recorded per thread, drawn as the roadmap's "Variants · runs" stem
+    var runsOf=function(id){return (LS("iolin-thread-runs",{})[id]||[])};
+    var addRun=function(id,r){var m=LS("iolin-thread-runs",{});(m[id]=m[id]||[]).push(r);SV("iolin-thread-runs",m);dispatchEvent(new Event("iolin-ctl"))};
+    window.__iolinRuns=function(){return runsOf(curId())};
+    var lastAsk=function(){var u=[].slice.call(document.querySelectorAll("#chat .bub.u")).map(function(e){return e.textContent.trim()}).filter(function(t){return !/^(Run against this thread|Variant \(|Decision ·)/.test(t)});return u.length?u[u.length-1]:""};   // the thread's own task, not our runs
+    var send=function(text){var a=document.getElementById("ask"),sb=document.getElementById("sendBtn");if(!a||!sb)return;a.value=text;a.dispatchEvent(new Event("input",{bubbles:true}));sb.click()};
+    function summary(){var e=document.getElementById("ctxSum");if(!e)return;var c=window.__iolinCtl(),r=runsOf(curId()),t=topic();
+      e.textContent="";var b=document.createElement("b");b.textContent=t.length>48?t.slice(0,47)+"…":t;e.appendChild(b);
+      var chip=function(x,cls){var s=document.createElement("span");s.className="ctx-chip"+(cls?" "+cls:"");s.textContent=x;e.appendChild(s)};
+      if(dec().indexOf(curId())>=0)chip("decision","d");c.forEach(function(x){chip(x.n)});if(!c.length)chip("no iostem controls","m");if(r.length)chip(r.length+" run"+(r.length>1?"s":"")+" against it","r")}
+    [].forEach.call(bar.querySelectorAll(".ctx-a"),function(b){b.addEventListener("click",function(){var id=curId(),q=lastAsk(),m=MODES.filter(function(x){return x[0]===sel.value})[0]||MODES[0],c=window.__iolinCtl();
+      if(b.dataset.a==="run"){addRun(id,{k:"run",l:"recheck",at:Date.now()});send("Run against this thread: recheck every answer"+(c.length?" with "+c.map(function(x){return x.n.toLowerCase()}).join(", "):"")+", and list what changed since the first run.");return}
+      if(!q){summary();return}
+      addRun(id,{k:b.dataset.a,l:b.dataset.a==="dup"?"duplicate":"variant · "+m[1].split(" ")[0].toLowerCase(),at:Date.now()});
+      if(nb)nb.click();setTimeout(function(){close();send(b.dataset.a==="dup"?q:"Variant ("+m[1]+"): "+q);
+        setTimeout(function(){var nid=curId(),mp=map();if(nid!=="current"&&!mp[nid]&&c.length){mp[nid]=c.map(function(x){return x.k});SV("iolin-thread-ctl",mp)}dispatchEvent(new Event("iolin-ctl"))},600)},300)})});
+    addEventListener("iolin-ctl",summary);if(fdr){var sq=false;new MutationObserver(function(){if(!sq){sq=true;requestAnimationFrame(function(){sq=false;summary()})}}).observe(fdr,{subtree:true,childList:true,attributes:true,attributeFilter:["aria-selected"]})}setTimeout(summary,50);
     bar.querySelector("#ctxGo").addEventListener("click",function(){var m=MODES.filter(function(x){return x[0]===sel.value})[0]||MODES[0],t=topic(),c=window.__iolinCtl(),a=document.getElementById("ask"),sb=document.getElementById("sendBtn");if(!a||!sb)return;
       if(nb)nb.click();
       setTimeout(function(){close();a.value="Decision · "+m[1]+" — "+m[2]+" Topic: "+t+"."+(c.length?" Govern it with iostem: "+c.map(function(x){return x.n.toLowerCase()}).join(", ")+".":"");a.dispatchEvent(new Event("input",{bubbles:true}));sb.click();
@@ -1332,7 +1386,7 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
   // Instruct order (2026-12-04, operator): the roadmap tree on top, then Context, Recent and Recommended, and the Threads
   // bar with its views last, so they sit right above the chat at the bottom of the window. Runs after the rows are built.
   setTimeout(function(){var P=document.getElementById("p-instruct");if(!P)return;
-    var pick=function(q){return P.querySelector(q)},order=[pick("#ithread"),pick(".ctxbar"),pick('.tpls-tog[aria-controls="tpls"]'),pick("#tpls"),pick('.tpls-tog[aria-controls="recs"]'),pick("#recs"),pick(".fbar"),pick("#fdr")];
+    var pick=function(q){return P.querySelector(q)},order=[pick("#ithread"),pick(".fbar"),pick("#fdr"),pick(".ctxbar"),pick('.tpls-tog[aria-controls="tpls"]'),pick("#tpls"),pick('.tpls-tog[aria-controls="recs"]'),pick("#recs")];   // per-thread tools right under the Threads views
     var first=P.firstElementChild;order.filter(Boolean).forEach(function(el){P.insertBefore(el,null)});
     [].forEach.call(P.querySelectorAll(":scope>#chat,:scope>.compose"),function(el){P.appendChild(el)})},20);
   // Recent threads: collapsed behind one toggle, so the row doesn't add to the noise (remembered per browser)
