@@ -442,7 +442,14 @@ html.fly-js .hero .fly:not(.spire-on)::before{content:"";display:block;height:44
 /* The round fade on .hero .fly was for the old drawing; on the spire it cut the step labels off ("Diag…", "Eval a…"). */
 html:root .hero .fly.spire-on{-webkit-mask-image:none;mask-image:none}
 /* Phones and tablets: the spire stays where it is at the top instead of following the scroll (operator: it looked bad). */
-@media (max-width:860px){html:root .hero .fly{position:relative!important;top:auto!important}html:root .hero .fly.spire-on::before,html:root .hero .fly.spire-on::after{display:none!important}}</style>
+@media (max-width:860px){html:root .hero .fly{position:relative!important;top:auto!important}html:root .hero .fly.spire-on::before,html:root .hero .fly.spire-on::after{display:none!important}}
+/* Phones: the box takes the full width, the spire moves left and the step labels get their own column on the right with a solid
+   backing, so no label sits on the slices (operator 2026-12-04: the words to the right were unclear). */
+@media (max-width:860px){html:root .hero .fly.spire-on{width:100%!important;max-width:none!important}
+  html:root .spire .sp-rot{left:-20%}
+  html:root .spire-lab{right:3%!important;padding:4px 8px;border-radius:6px;background:rgba(12,16,24,.88);font-size:.72rem;opacity:1;visibility:visible}
+  html:root[data-theme="light"] .spire-lab,html:root[data-site="dawn"] .spire-lab{background:rgba(255,255,255,.9)}
+  html:root .spire-hint{display:none}}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
