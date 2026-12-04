@@ -145,7 +145,7 @@ body.full.stack .side .sh{padding:6px 0;margin:4px 0;border-bottom:1px solid var
 .pass{color:var(--green);font:12px var(--mono)}.abst{color:var(--amber);font:12px var(--mono)}.fail{color:var(--red);font:12px var(--mono)}
 .tasks div{display:grid;grid-template-columns:64px 1fr auto;gap:6px;font:13.5px var(--mono);padding:6px 4px}.tasks .k{color:#f2a07b}.tasks .v{color:var(--w-ink2,#c9ccd4);font-family:inherit}
 /* main */
-.main{display:grid;grid-template-rows:auto 1fr 300px;min-width:0;min-height:0}
+.main{display:grid;grid-template-rows:auto 1fr var(--term-h,300px);min-width:0;min-height:0}
 .proj{padding:12px 16px 10px;border-bottom:1px solid var(--w-line)}
 .proj .l1{display:flex;align-items:center;gap:10px}.proj .l1 b{font-size:18px;font-weight:500}.proj .l1 span{color:var(--w-quiet)}
 .tabs{display:flex;justify-content:flex-end;margin-top:8px}
@@ -229,7 +229,7 @@ body.full.stack .closefs{top:8px}
 body.full.stack .win{position:relative;transform:none!important;width:100%;height:auto;border-radius:0;grid-template-rows:auto auto auto}
 body.full.stack .body{grid-template-columns:minmax(0,1fr)}body.full.stack .win{grid-template-columns:minmax(0,1fr)}body.full.stack .main{grid-template-columns:minmax(0,1fr)}
 body.full.stack .side{order:2;border-right:none;border-top:1px solid var(--w-line)}
-body.full.stack .main{grid-template-rows:auto 420px 320px}
+body.full.stack .main{grid-template-rows:auto 420px var(--term-h,320px)}
 body.full.stack .stage{height:100%!important}
 body.full.stack .body>*,body.full.stack .main>*{min-width:0}
 body.full.stack .win{overflow-x:hidden}
@@ -498,21 +498,35 @@ html[data-site="light"] .phead .plede{color:#17181C}
 .site>h1 b,.site>h1 strong,.app-sec>h2 b,.app-sec>h2 strong{font-weight:500}
 </style>
 <style id="ide-first">.phead{margin-top:var(--sp6,32px)}</style><style id="term-split">/* Terminal | chat split (2026-11-28): the demo agent's chat beside the terminal; one thread with Instruct. */.term.split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.term .ttabs{grid-column:1/-1}.term>.tbody{grid-column:1}.term .tchat{display:none}.term.split .tchat{display:grid;grid-column:2;grid-row:2;grid-template-rows:auto 1fr auto;min-height:0;border-left:1px solid #23262f;background:#0d0e12}.tchat .tc-h{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #23262f;font:12px/1.2 var(--mono);color:#8a90a0}.tchat .tc-h b{color:#dfe2e8;font-weight:600}.tchat .tc-h .dot{width:7px;height:7px;border-radius:50%;background:#34d399}.tchat .tc-log{overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font:13px/1.5 var(--sans,system-ui);color:#cfd3dc}.tchat .tc-log>*{max-width:100%;margin:0}.tchat .tc-log .tc-empty{color:#6f7686;font:12px/1.5 var(--mono)}.tchat .tc-in{display:flex;gap:6px;padding:8px;border-top:1px solid #23262f}.tchat .tc-in input{flex:1;min-width:0;background:#15171d;border:1px solid #2a2e38;border-radius:6px;color:#e8eaf0;padding:7px 9px;font:13px var(--mono)}.term .ttab.tsplit{margin-left:6px;border:1px solid #2a2e38}.term .ttab.tsplit:not(.on){opacity:.7}.tchat .bub{max-width:92%;padding:8px 10px;border-radius:10px;font:13px/1.5 var(--sans,system-ui);color:#e8eaf0!important}.tchat .bub.u{align-self:flex-end;background:#2b2f3a!important;border:0}.tchat .bub.a{align-self:flex-start;background:#181b22!important;border:1px solid #2a2e38!important}.tchat .bub *{color:inherit}.tchat .bub small{color:#8a90a0!important}@media (max-width:900px){.term.split{grid-template-columns:minmax(0,1fr)}.term.split .tchat{display:none}.term .ttab.tsplit{display:none}}</style><style id="term-toggles">
+/* terminal + chat resize bar (2026-12-04, operator) */
+.term{position:relative}
+.term-grip{position:absolute;left:0;right:0;top:-5px;height:10px;z-index:8;cursor:ns-resize;touch-action:none;outline:none}
+.term-grip::after{content:"";position:absolute;left:50%;top:3px;width:44px;height:4px;margin-left:-22px;border-radius:2px;background:var(--w-line);transition:background .15s}
+.term-grip:hover::after,.term-grip.on::after,.term-grip:focus-visible::after{background:#9DBBFF}
+
+#ithread .tk-clocks{margin:2px 0 0;display:flex;gap:10px;font:500 11px ui-monospace,Menlo,monospace;color:var(--tk-muted)}#ithread .tk-clocks b{color:var(--tk-ink);font-weight:600;font-variant-numeric:tabular-nums}
+
 /* lifecycle groups (2026-12-04, operator) */
 #fdr .life{margin-top:10px}
 #fdr .life-mv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:12px;color:var(--w-quiet)}
 #fdr .life-mv button{all:unset;cursor:pointer;padding:2px 9px;border-radius:99px;border:1px solid var(--w-line);color:var(--w-ink);font-size:12px}
 #fdr .life-mv button:hover{border-color:var(--w-quiet)}#fdr .life-mv button:focus-visible{outline:2px solid #9DBBFF;outline-offset:2px}
 
-/* tuner: Context · Weight · Run (2026-12-04, operator) */
-#p-instruct .tuner{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;max-width:980px;margin:10px auto 0;padding:8px 12px;border:1px solid var(--w-line);border-radius:12px;background:var(--w-panel)}
-#p-instruct .tuner .tu-f{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--w-quiet)}
+/* tuner: Context · Weight · Budget · Run, and More (2026-12-04, operator) */
+#p-instruct .tuner{max-width:980px;margin:10px auto 0;padding:8px 12px;border:1px solid var(--w-line);border-radius:12px;background:var(--w-panel)}
+#p-instruct .tuner .tu-row,#p-instruct .tuner .tu-adv{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+#p-instruct .tuner .tu-adv{margin-top:10px;padding-top:10px;border-top:1px solid var(--w-line)}#p-instruct .tuner .tu-adv[hidden]{display:none}
+#p-instruct .tuner .tu-f,#p-instruct .tuner .tu-c,#p-instruct .tuner .tu-rules label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--w-quiet)}
+#p-instruct .tuner .tu-c,#p-instruct .tuner .tu-rules label{color:var(--w-ink);cursor:pointer}
 #p-instruct .tuner select{font:inherit;font-size:12.5px;color:var(--w-ink);background:var(--w-field,var(--w-bg));border:1px solid var(--w-line);border-radius:99px;padding:4px 10px}
-#p-instruct .tuner input[type=range]{width:120px;accent-color:var(--acc-btn,#5b3fb0)}
-#p-instruct .tuner .tu-w b{min-width:64px;color:var(--w-ink);font-weight:600}
-#p-instruct .tuner .tu-run{all:unset;cursor:pointer;margin-left:auto;padding:5px 14px;border-radius:99px;background:#22a861;color:#fff;font:600 12.5px -apple-system,system-ui,sans-serif}
-#p-instruct .tuner .tu-run:hover{background:#1e9656}
-#p-instruct .tuner select:focus-visible,#p-instruct .tuner input:focus-visible,#p-instruct .tuner .tu-run:focus-visible{outline:2px solid #9DBBFF;outline-offset:2px}
+#p-instruct .tuner input[type=range]{width:110px;accent-color:var(--acc-btn,#5b3fb0)}#p-instruct .tuner input[type=checkbox]{accent-color:#22a861}
+#p-instruct .tuner .tu-w b{min-width:64px;color:var(--w-ink);font-weight:600}#p-instruct .tuner em{font:500 11px ui-monospace,Menlo,monospace;color:var(--w-dim);font-style:normal}
+#p-instruct .tuner .tu-more,#p-instruct .tuner .tu-acts button{all:unset;cursor:pointer;padding:4px 11px;border-radius:99px;border:1px solid var(--w-line);color:var(--w-ink);font-size:12.5px}
+#p-instruct .tuner .tu-more{margin-left:auto}#p-instruct .tuner .tu-row{flex-wrap:nowrap}#p-instruct .tuner .tu-row .tu-f{flex:none}#p-instruct .tuner .tu-acts{display:flex;flex-wrap:wrap;gap:6px}
+#p-instruct .tuner .tu-run{all:unset;cursor:pointer;padding:5px 14px;border-radius:99px;background:#22a861;color:#fff;font:600 12.5px -apple-system,system-ui,sans-serif}
+#p-instruct .tuner .tu-run:hover{background:#1e9656}#p-instruct .tuner .tu-run:disabled{background:var(--w-raise);color:var(--w-quiet);cursor:default}
+#p-instruct .tuner .tu-msg{flex:1 1 100%;margin:0;font-size:12px;color:var(--w-quiet)}#p-instruct .tuner .tu-msg:empty{display:none}
+#p-instruct .tuner select:focus-visible,#p-instruct .tuner input:focus-visible,#p-instruct .tuner button:focus-visible{outline:2px solid #9DBBFF;outline-offset:2px}
 
 /* compact Ongoing card + stemthread timer (2026-12-04, operator) */
 #ithread .tk-sbar{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:4px 0 2px}
@@ -1342,7 +1356,7 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
       if(!v){try{v=+localStorage.getItem(k)||0}catch(x){}if(!v){v=Date.now();try{localStorage.setItem(k,String(v))}catch(x){}}}return v}
     function fmtT(ms){var s=Math.max(0,Math.floor(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60,ss=s%60,p=function(n){return (n<10?"0":"")+n};
       return d?d+"d "+h+"h":h?h+":"+p(m)+":"+p(ss):p(m)+":"+p(ss)}
-    setInterval(function(){if(document.hidden)return;var t=dst.querySelector(".tk-timer");if(t)t.textContent=fmtT(Date.now()- +t.getAttribute("data-t0"))},1000);
+    setInterval(function(){if(document.hidden)return;var t=dst.querySelector(".tk-timer");if(t)t.textContent=fmtT(Date.now()- +t.getAttribute("data-t0"));var wt=dst.querySelector(".tk-wait");if(wt)wt.textContent=fmtT(Math.max(0,Date.now()- +wt.getAttribute("data-t0")- +wt.getAttribute("data-ag")))},1000);
     function draw(){q=false;var D=lanes(),L=D.L,demo=D.demo,n=L[0].items.length;REFS=[];
       var W=Math.max(320,Math.round((dst.clientWidth||900)-(dst.clientWidth>760?380:0))),LH=74,top=30,H=top+L.length*LH+4,xT=14,x0=28,x1=W-22,pos={};
       var o='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet"><line x1="'+xT+'" y1="'+(top+LH/2-12)+'" x2="'+xT+'" y2="'+(top+(L.length-1)*LH+LH/2)+'" class="tk-main"/>';
@@ -1386,6 +1400,8 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
             return '<p class="tk-h">Ongoing</p><p class="tk-task">'+esc(D.selK.title)+'</p><div class="tk-sbar" role="img" aria-label="Stage '+esc(D.selK.stage)+' of Plan, Build, Check, Release, Recheck">'
               +st.map(function(x,i){return '<i class="'+(i<ci?"done":i===ci?"on":"")+'" title="'+x+'"></i>'}).join("")+'</div>'
               +'<p class="tk-meta"><span class="tk-v v-'+v+'">'+v+'</span><span class="tk-timer" data-t0="'+t0+'">'+fmtT(Date.now()-t0)+'</span><span>'+nT+' step'+(nT>1?"s":"")+'</span></p>'
+              +(function(){var ag=0;[].forEach.call(document.querySelectorAll("#chat .bub.a small"),function(x){var m=/(\d+)\s*ms/.exec(x.textContent);if(m)ag+=+m[1]});var tot=Date.now()-t0;
+                return '<p class="tk-clocks" title="Agent time is the time the model spent answering; waiting is the rest of the thread\'s time"><span>agent <b>'+fmtT(ag)+'</b></span><span>waiting <b class="tk-wait" data-t0="'+t0+'" data-ag="'+ag+'">'+fmtT(Math.max(0,tot-ag))+'</b></span></p>'})()
               +(nx?'<p class="tk-next">Next: <b>'+esc(nx[0])+'</b><button type="button" class="tk-go" data-next="'+esc(nx[0])+'" data-text="'+esc(nx[1])+'" title="'+esc(nx[1])+'" aria-label="Run the next step: '+esc(nx[0])+'">▶</button></p>':"")})())
         +rows.map(function(r){return '<p class="tk-r"><span>'+esc(r[0])+'</span><b>'+r[1]+'</b></p>'}).join("")+'</div><div class="tk-line">'+o+'</div>'
         +'<div class="tk-use"><p class="tk-h">Usage</p>'+bar("Task queue",demo?7:done,nT,"q")+bar("Receipts",demo?7:rec,nT,"h")+bar("Sections",L.length,L.length,"d")+'<p class="tk-f">'+esc(demo?"example · pre-recorded":eng)+'</p></div>';
@@ -1495,25 +1511,57 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
       setTimeout(function(){close();a.value="Decision · "+m[1]+" — "+m[2]+" Topic: "+t+"."+(c.length?" Govern it with iostem: "+c.map(function(x){return x.n.toLowerCase()}).join(", ")+".":"");a.dispatchEvent(new Event("input",{bubbles:true}));sb.click();
         setTimeout(function(){var id=curId();if(id!=="current"){var d=dec();if(d.indexOf(id)<0){d.push(id);SV("iolin-decision-ids",d)}var mp=map();if(!mp[id]&&c.length){mp[id]=c.map(function(x){return x.k});SV("iolin-thread-ctl",mp)}paint();dispatchEvent(new Event("iolin-ctl"))}},600)},300)});
   })();
-  // Tuner (2026-12-04, operator): Context · Weight · Run in one row under the Threads views; replaces the old per-thread bar.
-  // Context = how the run works the thread, Weight = how deep it goes, Run = do it against the current thread.
+  // Tuner (2026-12-04, operator; features from the thread-run-tuners teardown, content PR #57): Context · Weight · Budget · Run,
+  // and under "More": sign the plan first, check inputs first, compare with, rules in context, repeat, rewind, score weights,
+  // share for verify. Every option is written into the instruction and recorded on the run; in the iolin app iostem runs them.
   (function(){var P=document.getElementById("p-instruct");if(!P)return;
     var MODES=[["funnel","Funnel","Funnel this thread to the decisions it needs: each open decision, its options, and the one check that would settle it."],
                ["compact","Compact","Compact this thread: what we know, what is still open, and the next tasks."],
                ["gather","Gather more","Gather more context: what is missing, where each piece lives, and the tasks to get it."],
                ["use","Use what you have","Use only what this thread already has: answer now, with the evidence and what would change it."]];
     var W=[["Quick","one pass, no extra checks"],["Standard","check the answer and sign a receipt"],["Thorough","run the iostem checks on every step, sign each receipt, list what would change the verdict"]];
-    var LS=function(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},SV=function(k,v){try{localStorage.setItem(k,v)}catch(e){}};
+    var G=function(k,d){try{var v=localStorage.getItem("iolin-tu-"+k);return v===null?d:v}catch(e){return d}},PUT=function(k,v){try{localStorage.setItem("iolin-tu-"+k,v)}catch(e){}};
     var t=document.createElement("div");t.className="tuner";t.setAttribute("role","group");t.setAttribute("aria-label","Tune the next run");
-    t.innerHTML='<label class="tu-f"><span>Context</span><select id="tuCtx"></select></label><label class="tu-f tu-w"><span>Weight</span><input type="range" id="tuW" min="0" max="2" step="1"><b id="tuWl"></b></label><button type="button" class="tu-run" id="tuRun">▶ Run</button>';
-    var sel=t.querySelector("#tuCtx");MODES.forEach(function(m){var o=document.createElement("option");o.value=m[0];o.textContent=m[1];sel.appendChild(o)});
-    sel.value=LS("iolin-tu-ctx","compact");var w=t.querySelector("#tuW");w.value=LS("iolin-tu-w","1");
-    function lab(){var x=W[+w.value];t.querySelector("#tuWl").textContent=x[0];w.setAttribute("aria-valuetext",x[0]+": "+x[1]);w.title=x[1]}lab();
-    sel.addEventListener("change",function(){SV("iolin-tu-ctx",sel.value)});w.addEventListener("input",function(){lab();SV("iolin-tu-w",w.value)});
-    t.querySelector("#tuRun").addEventListener("click",function(){var m=MODES.filter(function(x){return x[0]===sel.value})[0]||MODES[1],x=W[+w.value],a=document.getElementById("ask"),sb=document.getElementById("sendBtn");if(!a||!sb)return;
-      var b=document.querySelector('#fdr [data-id][aria-selected="true"] b'),topic=b?(b.getAttribute("data-raw")||b.textContent).trim():"";
-      a.value=m[2]+" Weight: "+x[0].toLowerCase()+" ("+x[1]+")."+(topic?" Thread: "+topic+".":"");a.dispatchEvent(new Event("input",{bubbles:true}));sb.click();
-      if(window.__iolinAddRun)window.__iolinAddRun({k:"run",l:m[1].toLowerCase()+" · "+x[0].toLowerCase(),at:Date.now()})});
+    t.innerHTML='<div class="tu-row"><label class="tu-f"><span>Context</span><select id="tuCtx"></select></label>'
+      +'<label class="tu-f tu-w"><span>Weight</span><input type="range" id="tuW" min="0" max="2" step="1"><b id="tuWl"></b></label>'
+      +'<label class="tu-f" title="When the thread reaches this many runs it pauses as OPEN: a pause is never a pass"><span>Budget</span><select id="tuB"><option value="0">no limit</option><option>5</option><option>10</option><option>25</option><option>50</option></select><em id="tuBl"></em></label>'
+      +'<button type="button" class="tu-more" id="tuMore" aria-expanded="false" aria-controls="tuAdv">More ▸</button><button type="button" class="tu-run" id="tuRun">▶ Run</button></div>'
+      +'<div class="tu-adv" id="tuAdv" hidden>'
+      +'<label class="tu-c" title="Write the plan first and sign it; the build\'s receipt carries the plan, and steps not in it are listed"><input type="checkbox" id="tuPlan"> Sign the plan first</label>'
+      +'<label class="tu-c" title="Run the data checks (POST /v1/pretrain/checks) on the inputs before the run, instead of a confidence guess"><input type="checkbox" id="tuIn"> Check inputs first</label>'
+      +'<label class="tu-f"><span>Compare with</span><select id="tuCmp"><option value="">nothing</option><option value="last">the last run</option><option value="variant">a variant</option></select></label>'
+      +'<span class="tu-f tu-rules"><span>Rules</span><label><input type="checkbox" data-rule="Workspace"> Workspace</label><label><input type="checkbox" data-rule="Project"> Project</label><label><input type="checkbox" data-rule="Me"> Me</label></span>'
+      +'<label class="tu-f" title="Rerun on a schedule; a run that cannot happen is ABSTAIN, an old PASS is never carried forward"><span>Repeat</span><select id="tuRep"><option value="">off</option><option value="daily">daily</option><option value="weekly">weekly</option></select></label>'
+      +'<span class="tu-acts"><button type="button" data-act="rewind">↺ Rewind</button><button type="button" data-act="score">⚖ Score weights</button><button type="button" data-act="share">🔗 Share for verify</button></span><p class="tu-msg" id="tuMsg" aria-live="polite"></p></div>';
+    var $t=function(q){return t.querySelector(q)},sel=$t("#tuCtx");MODES.forEach(function(m){var o=document.createElement("option");o.value=m[0];o.textContent=m[1];sel.appendChild(o)});
+    sel.value=G("ctx","compact");var w=$t("#tuW");w.value=G("w","1");$t("#tuB").value=G("b","0");$t("#tuCmp").value=G("cmp","");$t("#tuRep").value=G("rep","");
+    $t("#tuPlan").checked=G("plan","0")==="1";$t("#tuIn").checked=G("in","0")==="1";var rules=(G("rules","Workspace")||"").split(",");[].forEach.call(t.querySelectorAll("[data-rule]"),function(c){c.checked=rules.indexOf(c.getAttribute("data-rule"))>=0});
+    function lab(){var x=W[+w.value];$t("#tuWl").textContent=x[0];w.setAttribute("aria-valuetext",x[0]+": "+x[1]);w.title=x[1]}lab();
+    var steps=function(){return document.querySelectorAll("#chat .bub.u").length};
+    function budget(){var b=+$t("#tuB").value,n=steps(),el=$t("#tuBl");el.textContent=b?n+" / "+b:"";var over=b&&n>=b;$t("#tuRun").disabled=!!over;$t("#tuRun").textContent=over?"Paused · OPEN":"▶ Run";$t("#tuRun").title=over?"Budget reached: the thread pauses as OPEN (not a pass). Raise the budget to go on.":""}
+    var save=function(){PUT("ctx",sel.value);PUT("w",w.value);PUT("b",$t("#tuB").value);PUT("cmp",$t("#tuCmp").value);PUT("rep",$t("#tuRep").value);PUT("plan",$t("#tuPlan").checked?"1":"0");PUT("in",$t("#tuIn").checked?"1":"0");
+      PUT("rules",[].filter.call(t.querySelectorAll("[data-rule]"),function(c){return c.checked}).map(function(c){return c.getAttribute("data-rule")}).join(","));budget()};
+    t.addEventListener("change",save);w.addEventListener("input",function(){lab();save()});
+    $t("#tuMore").addEventListener("click",function(){var a=$t("#tuAdv");a.hidden=!a.hidden;this.setAttribute("aria-expanded",String(!a.hidden));this.textContent=a.hidden?"More ▸":"More ▾";PUT("more",a.hidden?"0":"1")});
+    if(G("more","0")==="1")$t("#tuMore").click();
+    var topic=function(){var b=document.querySelector('#fdr [data-id][aria-selected="true"] b');return b?(b.getAttribute("data-raw")||b.textContent).trim():""};
+    function send(text,label){var a=document.getElementById("ask"),sb=document.getElementById("sendBtn");if(!a||!sb)return;a.value=text;a.dispatchEvent(new Event("input",{bubbles:true}));sb.click();if(window.__iolinAddRun)window.__iolinAddRun({k:"run",l:label,at:Date.now()})}
+    var msg=function(x){$t("#tuMsg").textContent=x};
+    $t("#tuRun").addEventListener("click",function(){var m=MODES.filter(function(x){return x[0]===sel.value})[0]||MODES[1],x=W[+w.value],parts=[m[2]," Weight: "+x[0].toLowerCase()+" ("+x[1]+")."];
+      if($t("#tuPlan").checked)parts.push(" Write the plan first and sign it; list any step not in the plan.");
+      if($t("#tuIn").checked)parts.push(" Check the inputs first with the data checks (pretrain) and stop with ABSTAIN if they fail.");
+      var c=$t("#tuCmp").value;if(c)parts.push(" Compare the result with "+(c==="last"?"the last run":"a variant")+": PASS, FAIL or ABSTAIN on the difference, with an interval.");
+      var r=[].filter.call(t.querySelectorAll("[data-rule]"),function(e){return e.checked}).map(function(e){return e.getAttribute("data-rule").toLowerCase()});if(r.length)parts.push(" Use the "+r.join(", ")+" rules and record which ones were in context.");
+      var rep=$t("#tuRep").value;if(rep)parts.push(" Repeat this "+rep+"; if a run can't happen, mark it ABSTAIN, never reuse an old PASS.");
+      var tp=topic();if(tp)parts.push(" Thread: "+tp+".");
+      send(parts.join(""),m[1].toLowerCase()+" · "+x[0].toLowerCase()+(c?" · vs "+c:"")+($t("#tuPlan").checked?" · plan":""));msg("")});
+    t.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b)return;var a=b.getAttribute("data-act"),n=steps();
+      if(a==="rewind"){if(!n){msg("Nothing to rewind yet.");return}send("Rewind this thread to step "+Math.max(1,n-1)+": say what is restored and what isn't (files, model state, outside effects), and sign that record.","rewind to step "+Math.max(1,n-1));return}
+      if(a==="score"){send("Score two weights on this thread's task: run it Quick and Thorough on the same items (agent scores), give each a score with a 95% interval, and say whether the difference is real or ABSTAIN.","score quick vs thorough");return}
+      if(a==="share"){var last=window.__iolin&&window.__iolin.last&&window.__iolin.last(),id=last&&(last.run_id||last.id)||"";
+        var txt="Check this iolin receipt yourself, offline: https://io-threads.com/verify/"+(id?" · receipt "+id:"");
+        (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){msg("Copied a verify note"+(id?" for receipt "+id:"")+". Whoever gets it can check the receipt offline; it shares no thread content.")},function(){msg(txt)})}});
+    new MutationObserver(budget).observe(document.getElementById("chat"),{childList:true});budget();
     var f=document.getElementById("fdr");if(f&&f.parentNode)f.parentNode.insertBefore(t,f.nextSibling)})();
   // Lifecycle groups in the Threads sidebar (2026-12-04, operator): Production · Development · Archived. A thread at Release or
   // Recheck counts as Production, the rest as Development, until you move it (buttons in its detail pane). Saved in this browser.
@@ -1536,6 +1584,21 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
     fdr.addEventListener("click",function(e){var lb=e.target.closest(".life .lf");if(lb){e.stopPropagation();pick=pick===lb.getAttribute("data-life")?"":lb.getAttribute("data-life");paint();return}
       var mv=e.target.closest(".life-mv [data-mv]");if(mv){var id=mv.parentNode.getAttribute("data-id"),m=LS();m[id]=mv.getAttribute("data-mv");SV(m);paint()}},true);
     new MutationObserver(function(){if(!busy&&!q){q=true;requestAnimationFrame(paint)}}).observe(fdr,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-selected"]});paint()})();
+  // Terminal + chat height (2026-12-04, operator): drag the bar on their top edge upward to make them taller, double-click to
+  // reset; remembered in this browser. Keyboard: focus the bar, ↑/↓.
+  (function(){var term=document.querySelector(".term"),main=term&&term.closest(".main");if(!term||!main)return;
+    var g=document.createElement("div");g.className="term-grip";g.setAttribute("role","separator");g.setAttribute("aria-orientation","horizontal");g.setAttribute("aria-label","Resize the terminal and chat");g.tabIndex=0;g.title="Drag to resize · double-click to reset";term.insertBefore(g,term.firstChild);
+    var MIN=160,max=function(){return Math.max(MIN,main.getBoundingClientRect().height-180)},set=function(h,keep){h=Math.round(Math.min(max(),Math.max(MIN,h)));main.style.setProperty("--term-h",h+"px");g.setAttribute("aria-valuenow",String(h));if(keep)try{localStorage.setItem("iolin-term-h",String(h))}catch(e){}};
+    var saved=0;try{saved=+localStorage.getItem("iolin-term-h")||0}catch(e){}if(saved)set(saved,false);
+    var d=null;g.addEventListener("pointerdown",function(e){d={y:e.clientY,h:term.getBoundingClientRect().height,id:e.pointerId};g.setPointerCapture(e.pointerId);g.classList.add("on");e.preventDefault()});
+    g.addEventListener("pointermove",function(e){if(!d||e.pointerId!==d.id)return;set(d.h+(d.y-e.clientY),false)});
+    // the empty part of the tab bar is a handle too: press and drag it up
+    var bar=term.querySelector(".ttabs");if(bar){bar.style.cursor="ns-resize";bar.addEventListener("pointerdown",function(e){if(e.target.closest("button,a,input,select"))return;d={y:e.clientY,h:term.getBoundingClientRect().height,id:e.pointerId};bar.setPointerCapture(e.pointerId);g.classList.add("on");e.preventDefault()});
+      bar.addEventListener("pointermove",function(e){if(!d||e.pointerId!==d.id)return;set(d.h+(d.y-e.clientY),false)});bar.addEventListener("pointerup",function(){end()});bar.addEventListener("pointercancel",function(){end()});bar.addEventListener("dblclick",function(e){if(!e.target.closest("button"))g.dispatchEvent(new Event("dblclick"))});
+      [].forEach.call(bar.querySelectorAll("button"),function(b){b.style.cursor="pointer"})}
+    var end=function(){if(!d)return;d=null;g.classList.remove("on");set(term.getBoundingClientRect().height,true)};g.addEventListener("pointerup",end);g.addEventListener("pointercancel",end);
+    g.addEventListener("dblclick",function(){main.style.removeProperty("--term-h");try{localStorage.removeItem("iolin-term-h")}catch(e){}});
+    g.addEventListener("keydown",function(e){var k=e.key==="ArrowUp"?40:e.key==="ArrowDown"?-40:0;if(!k)return;e.preventDefault();set(term.getBoundingClientRect().height+k,true)})})();
   // Instruct order (2026-12-04, operator): the roadmap tree on top, then Context, Recent and Recommended, and the Threads
   // bar with its views last, so they sit right above the chat at the bottom of the window. Runs after the rows are built.
   setTimeout(function(){var P=document.getElementById("p-instruct");if(!P)return;
