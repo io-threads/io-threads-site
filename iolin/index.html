@@ -498,6 +498,12 @@ html[data-site="light"] .phead .plede{color:#17181C}
 .site>h1 b,.site>h1 strong,.app-sec>h2 b,.app-sec>h2 strong{font-weight:500}
 </style>
 <style id="ide-first">.phead{margin-top:var(--sp6,32px)}</style><style id="term-split">/* Terminal | chat split (2026-11-28): the demo agent's chat beside the terminal; one thread with Instruct. */.term.split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.term .ttabs{grid-column:1/-1}.term>.tbody{grid-column:1}.term .tchat{display:none}.term.split .tchat{display:grid;grid-column:2;grid-row:2;grid-template-rows:auto 1fr auto;min-height:0;border-left:1px solid #23262f;background:#0d0e12}.tchat .tc-h{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #23262f;font:12px/1.2 var(--mono);color:#8a90a0}.tchat .tc-h b{color:#dfe2e8;font-weight:600}.tchat .tc-h .dot{width:7px;height:7px;border-radius:50%;background:#34d399}.tchat .tc-log{overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font:13px/1.5 var(--sans,system-ui);color:#cfd3dc}.tchat .tc-log>*{max-width:100%;margin:0}.tchat .tc-log .tc-empty{color:#6f7686;font:12px/1.5 var(--mono)}.tchat .tc-in{display:flex;gap:6px;padding:8px;border-top:1px solid #23262f}.tchat .tc-in input{flex:1;min-width:0;background:#15171d;border:1px solid #2a2e38;border-radius:6px;color:#e8eaf0;padding:7px 9px;font:13px var(--mono)}.term .ttab.tsplit{margin-left:6px;border:1px solid #2a2e38}.term .ttab.tsplit:not(.on){opacity:.7}.tchat .bub{max-width:92%;padding:8px 10px;border-radius:10px;font:13px/1.5 var(--sans,system-ui);color:#e8eaf0!important}.tchat .bub.u{align-self:flex-end;background:#2b2f3a!important;border:0}.tchat .bub.a{align-self:flex-start;background:#181b22!important;border:1px solid #2a2e38!important}.tchat .bub *{color:inherit}.tchat .bub small{color:#8a90a0!important}@media (max-width:900px){.term.split{grid-template-columns:minmax(0,1fr)}.term.split .tchat{display:none}.term .ttab.tsplit{display:none}}</style><style id="term-toggles">
+/* lifecycle groups (2026-12-04, operator) */
+#fdr .life{margin-top:10px}
+#fdr .life-mv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:12px;color:var(--w-quiet)}
+#fdr .life-mv button{all:unset;cursor:pointer;padding:2px 9px;border-radius:99px;border:1px solid var(--w-line);color:var(--w-ink);font-size:12px}
+#fdr .life-mv button:hover{border-color:var(--w-quiet)}#fdr .life-mv button:focus-visible{outline:2px solid #9DBBFF;outline-offset:2px}
+
 /* tuner: Context · Weight · Run (2026-12-04, operator) */
 #p-instruct .tuner{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;max-width:980px;margin:10px auto 0;padding:8px 12px;border:1px solid var(--w-line);border-radius:12px;background:var(--w-panel)}
 #p-instruct .tuner .tu-f{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--w-quiet)}
@@ -1509,6 +1515,27 @@ section.osec.dep .ftabs .dc[aria-selected="true"] .ft-live{background:var(--fc);
       a.value=m[2]+" Weight: "+x[0].toLowerCase()+" ("+x[1]+")."+(topic?" Thread: "+topic+".":"");a.dispatchEvent(new Event("input",{bubbles:true}));sb.click();
       if(window.__iolinAddRun)window.__iolinAddRun({k:"run",l:m[1].toLowerCase()+" · "+x[0].toLowerCase(),at:Date.now()})});
     var f=document.getElementById("fdr");if(f&&f.parentNode)f.parentNode.insertBefore(t,f.nextSibling)})();
+  // Lifecycle groups in the Threads sidebar (2026-12-04, operator): Production · Development · Archived. A thread at Release or
+  // Recheck counts as Production, the rest as Development, until you move it (buttons in its detail pane). Saved in this browser.
+  (function(){var fdr=document.getElementById("fdr");if(!fdr)return;
+    var LS=function(){try{return JSON.parse(localStorage.getItem("iolin-life"))||{}}catch(e){return {}}},SV=function(m){try{localStorage.setItem("iolin-life",JSON.stringify(m))}catch(e){}};
+    var LIFE=[["prod","Production","#7FC8A0"],["dev","Development","#9DBBFF"],["arch","Archived","#8E96A4"]],pick="",q=false,busy=false;
+    var lifeOf=function(el){var id=el.getAttribute("data-id"),m=LS();if(m[id])return m[id];var b=el.querySelector("b");var st=window.__iolinKind?window.__iolinKind(b?(b.getAttribute("data-raw")||b.textContent):"").stage:"Plan";return st==="Release"||st==="Recheck"?"prod":"dev"};
+    function paint(){q=false;busy=true;try{
+      var c1=fdr.querySelector(".c1"),items=[].slice.call(fdr.querySelectorAll(".c2 [data-id]")),seen={},cnt={prod:0,dev:0,arch:0};
+      [].slice.call(fdr.querySelectorAll("[data-id]")).forEach(function(e){var id=e.getAttribute("data-id");if(seen[id])return;seen[id]=1;cnt[lifeOf(e)]++});
+      if(c1){var box=c1.querySelector(".life");if(!box){box=document.createElement("div");box.className="life";c1.appendChild(box)}
+        var html='<p class="fh">Lifecycle</p>'+LIFE.map(function(l){return '<button class="fi lf" type="button" role="option" data-life="'+l[0]+'" aria-selected="'+(pick===l[0])+'" style="--c:'+l[2]+'"><span class="d"></span>'+l[1]+'<span class="n">'+cnt[l[0]]+'</span></button>'}).join("");if(box.innerHTML!==html)box.innerHTML=html}   // write only on change: our own writes must not re-trigger the watcher
+      // filter: a lifecycle pick shows only its threads; otherwise archived threads are tucked away
+      [].slice.call(fdr.querySelectorAll(".c2 [data-id],.fv [data-id]")).forEach(function(e){var lf=lifeOf(e);var d=pick?(lf===pick?"":"none"):(lf==="arch"?"none":"");if(e.style.display!==d)e.style.display=d});
+      // move buttons in the detail pane for the selected thread
+      var sel=fdr.querySelector('.c2 [data-id][aria-selected="true"]'),c3=fdr.querySelector(".c3");
+      if(sel&&c3){var row=c3.querySelector(".life-mv");if(!row){row=document.createElement("div");row.className="life-mv";c3.appendChild(row)}
+        var cur=lifeOf(sel),rh='<span>Move to</span>'+LIFE.filter(function(l){return l[0]!==cur}).map(function(l){return '<button type="button" data-mv="'+l[0]+'">'+l[1]+'</button>'}).join("");if(row.innerHTML!==rh)row.innerHTML=rh;if(row.getAttribute("data-id")!==sel.getAttribute("data-id"))row.setAttribute("data-id",sel.getAttribute("data-id"))}
+    }finally{busy=false}}
+    fdr.addEventListener("click",function(e){var lb=e.target.closest(".life .lf");if(lb){e.stopPropagation();pick=pick===lb.getAttribute("data-life")?"":lb.getAttribute("data-life");paint();return}
+      var mv=e.target.closest(".life-mv [data-mv]");if(mv){var id=mv.parentNode.getAttribute("data-id"),m=LS();m[id]=mv.getAttribute("data-mv");SV(m);paint()}},true);
+    new MutationObserver(function(){if(!busy&&!q){q=true;requestAnimationFrame(paint)}}).observe(fdr,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-selected"]});paint()})();
   // Instruct order (2026-12-04, operator): the roadmap tree on top, then Context, Recent and Recommended, and the Threads
   // bar with its views last, so they sit right above the chat at the bottom of the window. Runs after the rows are built.
   setTimeout(function(){var P=document.getElementById("p-instruct");if(!P)return;
