@@ -379,12 +379,12 @@ def main():
             before = text[max(0, m.start() - 80):m.start()]
             if not DENIAL.search(before):
                 fails.append(f"{n}: honesty word '{m.group(0)}' near: ...{before[-50:]}{m.group(0)}")
-        copy = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style|svg|code|pre)\b.*?</\1>", " ", src.split("</head>", 1)[-1])))
+        copy = re.sub(r"[ \t\r\f\v]+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?i)</(?:li|td|th|p|h[1-6]|dt|dd|div|summary|caption|figcaption|button|label)>", "\n", re.sub(r"(?is)<(script|style|svg|code|pre)\b.*?</\1>", " ", src.split("</head>", 1)[-1]))))
         copy = re.sub(r"People also say:[^<.]*", " ", html.unescape(copy))   # search-synonym lines keep their lower-case forms
         for rx, use in TERMS:
             for m in rx.finditer(copy):
                 fails.append(f"{n}: '{m.group(0)}': use {use} (.ci/STYLE.md)")
-        longs = [x for x in re.split(r"(?<=[.!?])\s+", copy) if len(x.split()) > LONG_WORDS]
+        longs = [x for x in re.split(r"(?<=[.!?])\s+|\n+", copy) if len(x.split()) > LONG_WORDS]
         if longs: notes.append(f"{n}: {len(longs)} sentences over {LONG_WORDS} words (.ci/STYLE.md)")
         for m in re.finditer(r"\$\s?\d[\d,]*|\d+\s?%\s+of the original|\bper month\b|/\s?month", text):
             if n == "join.html" or m.group(0) in SAMPLE_PRICES.get(n, ()): continue  # operator approved prices on the Join page (2026-11-13)

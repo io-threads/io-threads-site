@@ -178,7 +178,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 <div class="page-head">
   <p class="label">iostem API</p>
   <h1>API and MCP docs</h1>
-  <p>Checks that return PASS, FAIL or ABSTAIN with the evidence behind them, a hosted MCP feed for agents and IDEs, and an open benchmarks feed. One key for all of it.</p>
+  <p>Checks that return PASS, FAIL or ABSTAIN. Each comes with its evidence. An MCP feed for agents and IDEs, and an open Benchmarks feed. One key for all of it.</p>
   <p class="api-ver"><span class="vb">/v1</span><span class="vr" id="apiRelease" title="The release answering now, read from GET /v1/health">release …</span><a href="#h-versions">Versions and changes</a></p>
 </div>
 
@@ -187,7 +187,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   <div class="stack docs">
     <h2 id="h-start" class="dh">Get going in two minutes</h2>
     <ol>
-      <li>Try it with no key: the check list and the benchmarks feed are open.<pre><code>curl https://api.io-threads.com/functions/v1/iot/v1/checks
+      <li>No key needed: the check list and Benchmarks feed are open.<pre><code>curl https://api.io-threads.com/functions/v1/iot/v1/checks
 curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></pre></li>
       <li><a href="join.html#h-api">Choose an API plan</a> (monthly, cancel anytime), then make a key on <a href="app.html">your account page</a>. We keep only its fingerprint, so copy it when it's shown.</li>
       <li>Connect the MCP feed to Claude Code:<pre><code>claude mcp add --transport http iot https://api.io-threads.com/functions/v1/iot/v1/mcp --header "Authorization: Bearer $IOT_KEY"</code></pre></li>
@@ -197,7 +197,7 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
       <tr><td>Pro</td><td>10,000 a day</td></tr>
       <tr><td>Scale</td><td>100,000 a day</td></tr>
     </tbody></table></div>
-    <p class="fine">Without an API plan a key gets <code>402 no_plan</code>. MCP tool calls count as API calls. A verdict is a check of the evidence you send under the stated limits; it isn't a third-party approval.</p>
+    <p class="fine">Without an API plan a key gets <code>402 no_plan</code>. MCP tool calls count as API calls. A verdict checks the evidence you send under the stated limits. It isn't a third-party approval.</p>
   </div>
 </section>
 
@@ -208,11 +208,11 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
     <p><code>/v1</code> is the contract. Within it, changes only add: new fields, endpoints or checks. A field you use keeps its name and meaning. A change that would break a client ships as <code>/v2</code>, announced here first, while <code>/v1</code> keeps answering.</p>
     <p>Each release is a date. You'll find it in the <code>version</code> field of <code>GET /v1</code> and <code>/v1/health</code>, and in a signed receipt's <code>api_version</code>, so you can tell which release judged a run.</p>
     <div class="dt"><table><thead><tr><th>Release</th><th>What changed</th></tr></thead><tbody>
-      <tr><td>Next (in testing, not live)</td><td>Free-account credits; a forecast of how many more items would decide an ABSTAIN; a per-address rate guard; the release in an <code>X-Iostem-Version</code> header on every answer.</td></tr>
+      <tr><td>Next (in testing, not live)</td><td>Free-account credits. A forecast of how many more items would decide an ABSTAIN. A per-address rate guard. The release in an <code>X-Iostem-Version</code> header on every answer.</td></tr>
       <tr><td>2026-11-29</td><td>Signing keys can be rotated: <code>GET /v1/keys</code> lists retired keys, so older receipts still check.</td></tr>
       <tr><td>2026-11-28</td><td>Answers signed with the production key <code>d1f8f0d08e9124a1</code>. A harm-rate gate can't PASS on a single number; send counts.</td></tr>
       <tr><td>2026-11-21</td><td>Renamed iostem API. Keys, the base path and every endpoint are unchanged.</td></tr>
-      <tr><td>2026-11-16</td><td><code>/v1</code> live: Pre-train, Intra-train and Forward-train checks, agent scores, <code>/v1/me</code>, the hosted MCP feed and the benchmarks feed.</td></tr>
+      <tr><td>2026-11-16</td><td><code>/v1</code> live: Pre-train, Intra-train and Forward-train checks, agent scores, <code>/v1/me</code>, the MCP feed and the Benchmarks feed.</td></tr>
     </tbody></table></div>
   </div>
 </section>
@@ -243,12 +243,12 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
 </tr>
 <tr>
 <td><strong>ABSTAIN</strong></td>
-<td>the evidence can't decide (not sent, too few items, or an interval that straddles the limit); never read it as a pass</td>
+<td>the evidence can't decide (not sent, too few items, or an interval that straddles the limit). Never read it as a PASS.</td>
 <td>unknown, inconclusive, not enough data, skipped</td>
 </tr>
 </tbody>
 </table></div>
-<p>A call's verdict is fail if any check fails, else abstain if any abstains, else pass.</p>
+<p>A call's verdict is FAIL if any check fails, else ABSTAIN if any abstains, else PASS.</p>
 <p>Every verdict comes with a receipt signed by our production key. You can check one on your own machine, with no account and no call to us: <a href="verify/">check a receipt yourself</a>.</p>
 <h2 class="dh">Endpoints</h2>
 <div class="dt"><table>
@@ -349,8 +349,8 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
 </tbody>
 </table></div>
 <h2 class="dh" id="mcp">MCP feed: <code>/v1/mcp</code></h2>
-<p>The mcp feed served by the api (streamable http, json answers): listing tools is open, tool calls send your key and count like the rest call they make.</p>
-<p>The feed is a check server your agent calls, not a proxy in its traffic: it sees only the evidence you send with each call, and request bodies aren't stored. To control what an agent can reach while it runs, use the iolin host.</p>
+<p>The MCP feed runs on the API, over streamable HTTP with JSON answers. Listing tools is open. Tool calls send your key and count as the REST call they make.</p>
+<p>The feed is a check server your agent calls, not a proxy in its traffic. It sees only the evidence you send with each call. Request bodies aren't stored. To control what an agent can reach while it runs, use the iolin host.</p>
 <p>People also say: hosted mcp, remote mcp, mcp server, connector, mcp url.</p>
 <pre><code class="language-bash">claude mcp add --transport http iot https://api.io-threads.com/functions/v1/iot/v1/mcp --header &quot;Authorization: Bearer $IOT_KEY&quot;
 </code></pre>
@@ -432,12 +432,12 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
 <tbody>
 <tr>
 <td><code>lab</code></td>
-<td>published by a lab or research organization (a Kaggle organization, or a known Hugging Face lab account). A reasonable default when a rank will be quoted in a sale or a paper; still check that its setup (data split, prompt format, scoring) matches the one you claim.</td>
+<td>published by a lab or research organization (a Kaggle organization, or a known Hugging Face lab account). A reasonable default when a rank will be quoted in a sale or a paper. Still check that its setup (data split, prompt format, scoring) matches the one you claim.</td>
 <td>official, top labs</td>
 </tr>
 <tr>
 <td><code>community</code></td>
-<td>from an individual, with traction (Kaggle: 5+ votes or 1,000+ views; Hugging Face: 50+ likes). Useful for niche tasks the labs don't cover; read the method and the test data before quoting a rank, since traction is popularity, not review.</td>
+<td>from an individual, with traction (Kaggle: 5+ votes or 1,000+ views; Hugging Face: 50+ likes). Useful for niche tasks the labs don't cover. Traction is popularity, not review, so read the method and test data before quoting a rank.</td>
 <td>popular, vetted by use</td>
 </tr>
 <tr>
@@ -447,7 +447,7 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
 </tr>
 </tbody>
 </table></div>
-<p>Local: models on your own machines (LM Studio or any OpenAI-compatible server, e.g. over Tailscale) listed next to matching leaderboards; runs in the CLI, the hosted API can't see your network: <code>iot_term.py bench --local=http://&lt;tailnet-host&gt;:1234</code>.</p>
+<p>Local: models on your own machines (LM Studio or any OpenAI-compatible server, e.g. over Tailscale), listed next to matching leaderboards. It runs in the CLI, since the hosted API can't see your network: <code>iot_term.py bench --local=http://&lt;tailnet-host&gt;:1234</code>.</p>
 <p>A listing, not an endorsement: tier says who published it, not that its method is sound.</p>
 <h2 class="dh">Before training: <code>/v1/pretrain/checks</code></h2>
 <p>Leakage, duplicates, label quality, group coverage and personal data on rows sent inline.</p>
@@ -645,7 +645,7 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
 </tbody>
 </table></div>
 <h2 class="dh">Before release: <code>/v1/forwardtrain/gates</code></h2>
-<p>Go/no-go on a release candidate against written thresholds; proportions get an interval, so a borderline result abstains.</p>
+<p>Go/no-go on a release candidate against written thresholds. Proportions get an interval, so a borderline result returns ABSTAIN.</p>
 <p>People also say: forward-train, release gate, go/no-go, ship check, launch criteria, thresholds.</p>
 <div class="dt"><table>
 <thead>
@@ -705,7 +705,7 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
 </tbody>
 </table></div>
 <h2 class="dh" id="agents">Agent setups: <code>/v1/agents/scores</code></h2>
-<p>Which agent setup (arm: role × model × policy × tools) is doing best on one task, from counts of finished runs you send: each arm's success rate gets an interval against a floor, a chance of being best and a suggested share of the next runs; a rule breach takes an arm out.</p>
+<p>Which agent setup (arm: role × model × policy × tools) is doing best on one task, from counts of finished runs you send. Each arm's success rate gets an interval against a floor, a chance of being best and a suggested share of the next runs. A rule breach takes an arm out.</p>
 <p>People also say: agent fitness, which agent is best, arm scores, multi-agent eval, agent leaderboard, model routing, bandit arms, A/B agents.</p>
 <div class="dt"><table>
 <thead>
@@ -770,18 +770,18 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
 </tbody>
 </table></div>
 <h2 class="dh" id="keys">Signed verdicts: <code>/v1/keys</code></h2>
-<p>When signing is on, every answer with a verdict (pretrain, intratrain, forwardtrain, agents) carries receipt: an iothreads.receipt/0.1 record of receipt_type iostem-api-verdict. Its signature checks with iolin's verifier too, but verify API receipts with engine/verify_receipt.py, which also checks the receipt_type and the answer and request hashes.</p>
+<p>When signing is on, every answer with a verdict (pretrain, intratrain, forwardtrain, agents) carries a receipt: an iothreads.receipt/0.1 record of receipt_type iostem-api-verdict. iolin's verifier checks its signature too. For API receipts use engine/verify_receipt.py, which also checks the receipt_type and the answer and request hashes.</p>
 <p>People also say: receipt, signature, signed record, verify.</p>
 <p>Signed fields: <code>api_version</code>, <code>endpoint</code>, <code>request_sha256</code>, <code>answer_sha256</code>, <code>request_id</code>, <code>verdict</code>, <code>summary</code> (each check, gate or arm name with its verdict; for each gate also n, the effective min_n of an _all/_none gate, and a baseline's direction, margin_bp and baseline_n, as whole numbers), <code>host_id</code> (iostem-api:&lt;project ref&gt;, so staging and production differ), <code>schema</code>, <code>receipt_type</code> (iostem-api-verdict), <code>alg</code>, <code>limits</code>, <code>signed_at</code>, <code>key_id</code>.</p>
-<p>Ed25519 over the canonical JSON of the receipt without its signature field (keys sorted by code point, no spaces, UTF-8, non-ASCII not escaped); signature in base64; key_id is the first 16 hex of sha256 of the 32-byte raw public key, which GET /v1/keys publishes in base64.</p>
-<p><code>request_sha256</code> is the sha256 hex of the request body as canonical JSON, with numbers written as JavaScript writes them; answer_sha256 is the same hash of the whole answer as sent (every field, figures included) without its receipt field, so editing any k, n, interval, margin or min_n in a saved answer makes the check fail. If a receipt fails to sign while signing is on, the answer says why in receipt_error.</p>
+<p>Ed25519 over the canonical JSON of the receipt without its signature field (keys sorted by code point, no spaces, UTF-8, non-ASCII not escaped). The signature is base64. key_id is the first 16 hex of sha256 of the 32-byte raw public key. GET /v1/keys publishes that key in base64.</p>
+<p><code>request_sha256</code> is the sha256 hex of the request body as canonical JSON, with numbers written as JavaScript writes them. answer_sha256 is the same hash of the whole answer as sent (every field, figures included), without its receipt field. Editing any k, n, interval, margin or min_n in a saved answer makes the check fail. If a receipt fails to sign while signing is on, the answer says why in receipt_error.</p>
 <p>With no signing key on a deployment, answers carry no receipt field and GET /v1/keys says signing is off.</p>
 <p>Check one offline: <code>python3 engine/verify_receipt.py answer.json --key &lt;public_key&gt; --request body.json</code>.</p>
-<p>A receipt shows only which key signed it: pin the production key_id (d1f8f0d08e9124a1 since 2026-11-28) and public_key from GET /v1/keys on the production API (https://api.io-threads.com/functions/v1/iot/v1/keys), and trust no other key, a staging key included. Without --request the verifier says "request not checked"; given the receipt alone it says "answer not checked"; verify_receipt.py prints VALID only for an io threads key_id (built in) or one you name with --trust-key-id; a correct signature from any other key prints SIGNATURE OK, KEY NOT RECOGNISED and exits 3.</p>
-<p>A receipt shows this API's key signed this record: the verdicts in its summary and the hashes of the request and of the whole answer; it doesn't show the counts or rows sent were real or complete, and doesn't identify who asked.</p>
+<p>A receipt shows only which key signed it. Pin the production key_id (d1f8f0d08e9124a1 since 2026-11-28) and public_key from GET /v1/keys on the production API (https://api.io-threads.com/functions/v1/iot/v1/keys). Trust no other key, a staging key included. Without --request the verifier says "request not checked". Given the receipt alone, it says "answer not checked". verify_receipt.py prints VALID only for an io threads key_id (built in) or one you name with --trust-key-id. A correct signature from any other key prints SIGNATURE OK, KEY NOT RECOGNISED and exits 3.</p>
+<p>A receipt shows this API's key signed this record: the verdicts in its summary and the hashes of the request and the whole answer. It doesn't show the counts or rows sent were real or complete. It doesn't identify who asked.</p>
 <h2 class="dh">Limits</h2>
 <p>Body at most 800 KB. rows 2000, evalRows 500, chars 2000, totalChars 750000, gates 50, history 200.</p>
-<p>Counting: a POST counts once its key and JSON body are accepted, including when a check then answers 400 for a missing field; /v1/me and refused calls don't count. Plan limits: <code>GET /v1/plans</code>.</p>
+<p>Counting: a POST counts once its key and JSON body are accepted, even if a check then answers 400 for a missing field. /v1/me and refused calls don't count. Plan limits: <code>GET /v1/plans</code>.</p>
 <h2 class="dh">Errors</h2>
 <div class="dt"><table>
 <thead>
