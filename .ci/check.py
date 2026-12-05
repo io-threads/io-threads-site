@@ -414,6 +414,16 @@ def main():
             target = path or n
             if path and not (DIST / path).exists(): fails.append(f"{n}: broken link {h}")
             elif frag and target in parsed and frag not in parsed[target].ids: fails.append(f"{n}: missing anchor {h}")
+    # One theme for the whole site (operator 2026-12-05): every page paints with the same first-paint script as index.html
+    # (the visitor's saved choice, else Light) and no page forces its own theme.
+    tre = re.compile(r"<script>([^<]*iot-site-theme[^<]*)</script>")
+    canon = tre.search((DIST / "index.html").read_text())
+    for n, f in list(pages.items()) + [("iolin/index.html", DIST / "iolin" / "index.html")]:
+        if not f.exists(): continue
+        src = f.read_text(); m = tre.search(src)
+        if not m: fails.append(f"{n}: no first-paint theme script (copy index.html's)")
+        elif canon and m.group(1) != canon.group(1): fails.append(f"{n}: first-paint theme script differs from index.html's (themes must match across pages)")
+        if "data-page-theme=" in src: fails.append(f"{n}: data-page-theme forces a theme; pages follow the visitor's choice or Light")
     # Pages carry their own CSS; the src/ motion and token checks run in the local build (check.py), not here.
     css = ""
     depth, stack, i = 0, [], 0
