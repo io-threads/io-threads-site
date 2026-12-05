@@ -269,11 +269,12 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 
 
     <h1 id="h-api" class="as-h2">API plans</h1>
+    <p style="max-width:none">Anyone can check a receipt offline with our public key.</p>
     <p style="max-width:none">The iostem API, MCP feed and Benchmarks feed on one key. <a href="api.html">Read the API docs</a>.</p>
     <div class="ways ways3">
       <article class="way" data-plan="Builder" data-name="Starter">
         <span class="who">→ One product</span><h3>Starter</h3>
-        <ul class="opens"><li>iostem API · 1,000 calls/day (about 30,000 a month)</li><li>MCP feed</li><li>Benchmarks feed</li><li>iolin in your browser</li><li>Need more? Pro has 10× the calls</li></ul>
+        <ul class="opens"><li>iostem API · 1,000 calls/day (about 30,000 a month)</li><li>MCP feed</li><li>Benchmarks feed</li><li>iolin in your browser</li><li>Signed history: 30 days</li><li>Need more? Pro has 10× the calls</li></ul>
         <div class="price" data-m="$29.99"><b>$29.99</b><span>/ month</span></div>
         <p class="extra" aria-live="polite"></p>
         <a class="btn solid pay" data-plan="Builder" data-verb="Subscribe" href="#">Subscribe · $29.99/mo</a>
@@ -281,7 +282,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
       </article>
       <article class="way" data-plan="Buyer" data-name="Pro">
         <span class="who">→ A team shipping agents</span><h3>Pro</h3>
-        <ul class="opens"><li>iostem API · 10,000 calls/day (about 300,000 a month)</li><li>MCP feed</li><li>Benchmarks feed</li><li>iolin in your browser</li></ul>
+        <ul class="opens"><li>iostem API · 10,000 calls/day (about 300,000 a month)</li><li>MCP feed</li><li>Benchmarks feed</li><li>iolin in your browser</li><li>Signed history: 90 days</li></ul>
         <div class="price" data-m="$79.99"><b>$79.99</b><span>/ month</span></div>
         <p class="extra" aria-live="polite"></p>
         <a class="btn solid pay" data-plan="Buyer" data-verb="Subscribe" href="#">Subscribe · $79.99/mo</a>
@@ -289,7 +290,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
       </article>
       <article class="way" data-plan="Partner" data-name="Scale">
         <span class="who">→ High volume</span><h3>Scale</h3>
-        <ul class="opens"><li>iostem API · 100,000 calls/day (about 3 million a month)</li><li>MCP feed</li><li>Benchmarks feed</li><li>iolin in your browser</li></ul>
+        <ul class="opens"><li>iostem API · 100,000 calls/day (about 3 million a month)</li><li>MCP feed</li><li>Benchmarks feed</li><li>iolin in your browser</li><li>Signed history: 1 year</li></ul>
         <div class="price" data-m="$199"><b>$199</b><span>/ month</span></div>
         <p class="extra" aria-live="polite"></p>
         <a class="btn solid pay" data-plan="Partner" data-verb="Subscribe" href="#">Subscribe · $199/mo</a>
@@ -353,8 +354,8 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
       <article class="way lead">
         <span class="who">→ Start here</span><h3>Claim Diagnostic</h3>
         <ul class="opens"><li>One claim, one written report</li><li>Every check marked PASS, FAIL or ABSTAIN, with the reason</li><li>A walkthrough of the findings with you</li></ul>
-        <div class="price"><b>$2,500</b><span>one claim</span></div>
-        <p class="extra">Next: Reconstruction Diagnostic · $7,500</p>
+        <div class="price"><b>$4,000</b><span>one claim</span></div>
+        <p class="extra">Next: Reconstruction Diagnostic · $10,000</p>
         <a class="btn solid" href="mailto:team@io-threads.com?subject=Claim%20Diagnostic&amp;body=Company%3A%0A%0AThe%20claim%3A%0A%0AWho%20is%20asking%2C%20and%20by%20when%3A%0A">Book a Diagnostic</a>
       </article>
       <article class="way">
@@ -365,6 +366,12 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
         <a class="btn line" href="mailto:team@io-threads.com?subject=Team%20pilot&amp;body=Company%3A%0A%0AWorkflow%20or%20claim%3A%0A%0AWho%20is%20asking%2C%20and%20by%20when%3A%0A">Ask about a pilot</a>
       </article>
     </div>
+    <table class="utab rows2">
+      <tbody>
+        <tr><td><b>Enterprise</b></td><td>iolin on your own hardware, fleet seats, 3-year signed history, your own signing key</td><td><a href="mailto:team@io-threads.com?subject=Enterprise&amp;body=Company%3A%0A%0AHosts%20and%20where%20they%20run%3A%0A%0AWho%20is%20asking%2C%20and%20by%20when%3A%0A">Contact us</a></td></tr>
+      </tbody>
+    </table>
+    <style>.rows2{margin-top:var(--sp4)}.rows2 td:last-child{white-space:nowrap;text-align:right}@media (max-width:640px){.rows2 td:last-child{text-align:left}}</style>
     <script>(function(){
       /* Paste a hosted checkout link for each plan and period (for example a Stripe Payment Link with adjustable add-on quantities). Empty links fall back to an email that lists the extras. */
       var P=window.IOT_PAY||{},CHECKOUT=P.stripe||{},SQUARE=P.square||{};
