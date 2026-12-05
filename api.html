@@ -664,7 +664,7 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
 <tr>
 <td><code>metrics</code></td>
 <td>object</td>
-<td>metric to a number, or {k, n} (or {value, n}) for a proportion</td>
+<td>{k, n} (or {value, n}) for a proportion such as accuracy or pass rate. A single number is only for quantities like time, size or cost (latency_ms, tokens_per_s, cost_usd); a proportion sent as one number gets ABSTAIN.</td>
 </tr>
 <tr>
 <td><code>redteam</code></td>
