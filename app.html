@@ -315,8 +315,8 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   </section>
   <section class="ap-plus" aria-labelledby="ap-h-plus">
     <p class="ap-soon">iostem API · live now</p>
-    <h2 id="ap-h-plus">Connect an MCP server <span>Put the iostem API inside your agent.</span></h2>
-    <p class="deck">The API is also an MCP server. Add it to Claude Code, VS Code, Cursor, Gemini CLI, Windsurf, Codex, Grok or any MCP client with your key from this page; listing its tools is free, and each tool call counts like an API call.</p>
+    <h2 id="ap-h-plus">Connect the MCP feed <span>Put the iostem API inside your agent.</span></h2>
+    <p class="deck">The API is also an MCP feed. Add it to Claude Code, VS Code, Cursor, Gemini CLI, Windsurf, Codex, Grok or any MCP client with your key from this page; listing its tools is free, and each tool call counts like an API call.</p>
     <div class="mcp-c" role="tablist" aria-label="MCP client"><button type="button" role="tab" id="mcpt-claude" aria-controls="mcpp-claude" aria-selected="true">Claude Code</button><button type="button" role="tab" id="mcpt-vscode" aria-controls="mcpp-vscode" aria-selected="false" tabindex="-1">VS Code</button><button type="button" role="tab" id="mcpt-cursor" aria-controls="mcpp-cursor" aria-selected="false" tabindex="-1">Cursor</button><button type="button" role="tab" id="mcpt-gemini" aria-controls="mcpp-gemini" aria-selected="false" tabindex="-1">Gemini CLI</button><button type="button" role="tab" id="mcpt-windsurf" aria-controls="mcpp-windsurf" aria-selected="false" tabindex="-1">Windsurf</button><button type="button" role="tab" id="mcpt-codex" aria-controls="mcpp-codex" aria-selected="false" tabindex="-1">Codex</button><button type="button" role="tab" id="mcpt-grok" aria-controls="mcpp-grok" aria-selected="false" tabindex="-1">Grok</button></div>
     <div class="mcp-p" role="tabpanel" id="mcpp-claude" aria-labelledby="mcpt-claude"><p class="mcp-w">Terminal</p><pre class="ap-cmd"><code>claude mcp add --transport http iot https://tckvatqkjfrvavleunzk.supabase.co/functions/v1/iot/v1/mcp --header &quot;Authorization: Bearer $IOT_KEY&quot;</code></pre><button type="button" class="mcp-copy">Copy</button></div>
     <div class="mcp-p" role="tabpanel" id="mcpp-vscode" aria-labelledby="mcpt-vscode" hidden><p class="mcp-w">Terminal (GitHub Copilot agent mode)</p><pre class="ap-cmd"><code>code --add-mcp &#x27;{&quot;name&quot;:&quot;iot&quot;,&quot;type&quot;:&quot;http&quot;,&quot;url&quot;:&quot;https://tckvatqkjfrvavleunzk.supabase.co/functions/v1/iot/v1/mcp&quot;,&quot;headers&quot;:{&quot;Authorization&quot;:&quot;Bearer YOUR_IOT_KEY&quot;}}&#x27;</code></pre><button type="button" class="mcp-copy">Copy</button></div>
@@ -356,7 +356,7 @@ chat = Client().chat.create(model=&quot;grok-4&quot;, tools=[
         authorization=&quot;Bearer &quot; + os.environ[&quot;IOT_KEY&quot;]),
 ])</code></pre><button type="button" class="mcp-copy">Copy</button></div>
     <ul>
-      <li><b>Connect an MCP server</b><code>POST /iot/v1/mcp</code></li>
+      <li><b>Connect the MCP feed</b><code>POST /iot/v1/mcp</code></li>
       <li><b>Check data before training</b><code>POST /iot/v1/pretrain/checks</code></li>
       <li><b>Gate a release</b><code>POST /iot/v1/forwardtrain/gates</code></li>
       <li><b>Score agent setups</b><code>POST /iot/v1/agents/scores</code></li>
