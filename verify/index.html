@@ -210,6 +210,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
     <pre>python3 verify_receipt.py sample-answer.json --request sample-request.json
 python3 verify_receipt.py sample-answer.json --request sample-request.json --gatefile sample-gatefile.json</pre>
     <p>Exit 0 means valid. 1 means not valid. 3 means the signature is fine but the key isn't ours. With a gate file, 4 means the bar is right but the verdict is FAIL or ABSTAIN, and ABSTAIN is never a pass.</p>
+    <p class="note">If a gate was decided on a single number, the verifier prints <code>NOTE &lt;gate&gt;: decided on one number, no interval</code>. That gate had no item count, so its PASS rests on one figure the sender reported. Read it as weaker evidence than a gate with an interval.</p>
   </div>
 </section>
 
