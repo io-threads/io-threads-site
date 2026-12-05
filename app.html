@@ -225,6 +225,11 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 .ap-adm form{display:flex;flex-wrap:wrap;gap:var(--sp2);align-items:end}
 .ap-adm label{display:grid;gap:4px;font:400 .78rem/1 var(--f-mono);color:var(--muted)}
 .ap-adm input,.ap-adm select{font:inherit;font-size:.95rem;padding:8px 10px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--paper);color:var(--ink)}
+.ap-x-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;font:400 .85rem/1.4 var(--f-mono)}
+.ap-x-list li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;border-bottom:1px solid var(--rule);padding-bottom:6px;overflow-wrap:anywhere}
+.ap-x-list li span{color:var(--muted)}.ap-x-list li .btn{padding:6px 10px;font-size:.8rem}
+.ap-x-card{min-height:90px}.ap-x-msg{font:400 .8rem/1.4 var(--f-mono);overflow-wrap:anywhere}
+.ap-pwf select{font:inherit;font-size:1rem;padding:10px 12px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--paper);color:var(--ink)}
 .ap-adm .ap-scroll{overflow-x:auto}
 .ap-adm .ap-adm-chk{display:flex;flex-direction:row;gap:8px;align-items:center;color:var(--ink)}.ap-adm .ap-adm-chk input{width:18px;height:18px;padding:0}
 </style>
@@ -270,6 +275,29 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
       <div class="ap-row"><button class="btn solid" type="button" id="ap-key-make">Create key</button><button class="btn line" type="button" id="ap-key-copy" hidden>Copy</button><button class="btn line" type="button" id="ap-key-revoke" hidden>Revoke</button></div>
       <p class="fine">Send it as <code>Authorization: Bearer $IOT_KEY</code>. We keep only a fingerprint, so copy it when it's shown. It works on the iostem API and the MCP feed; see <a href="api.html">the API docs</a>.</p>
       <div id="ap-use" hidden><p id="ap-use-state" aria-live="polite"></p><div class="ap-row" id="packs"><a class="btn line" id="ap-packs-req" href="mailto:team@io-threads.com?subject=Usage%20packs" hidden>Request usage packs</a><button class="btn line" type="button" id="ap-over" hidden></button></div><p class="fine">Usage packs (Pro and Scale) add 100,000 calls a month each, invoiced; request them here and we add them within a business day. With all 10 in use you can switch on metered overage, billed per 1,000 calls past your daily limit and invoiced monthly. Prices are on <a href="join.html#h-api">the join page</a>.</p></div>
+    </section>
+    <section class="ap-card" aria-labelledby="ap-h-x" id="ap-x" hidden>
+      <p class="ap-k">iostem API extras</p>
+      <h2 id="ap-h-x">Call packs and fleet seats</h2>
+      <p id="ap-x-state" aria-live="polite">Checking…</p>
+      <ul class="ap-x-list" id="ap-x-packs" aria-label="Call packs"></ul>
+      <p id="ap-x-seats" hidden></p>
+      <ul class="ap-x-list" id="ap-x-hosts" aria-label="Registered iolin hosts"></ul>
+      <form class="ap-pwf" id="ap-x-reg" action="javascript:void 0" novalidate hidden>
+        <p class="fine">Add an iolin host: on the host, sign the text below with its Ed25519 key (put the host's key id in place of &lt;key_id&gt;), then paste its public key and the signature.</p>
+        <p class="ap-x-msg" id="ap-x-msg"></p>
+        <label for="ap-x-pub">Host public key (base64)<input id="ap-x-pub" type="text" autocomplete="off" spellcheck="false" maxlength="60"></label>
+        <label for="ap-x-proof">Signature (base64)<input id="ap-x-proof" type="text" autocomplete="off" spellcheck="false" maxlength="120"></label>
+        <label for="ap-x-label">Name (optional)<input id="ap-x-label" type="text" autocomplete="off" maxlength="64"></label>
+        <button class="btn line" type="submit">Add host</button>
+      </form>
+      <form class="ap-pwf" id="ap-x-buy" action="javascript:void 0" novalidate hidden>
+        <label for="ap-x-item">Buy<select id="ap-x-item"></select></label>
+        <div class="ap-x-card" id="ap-x-card"></div>
+        <button class="btn solid" type="submit" id="ap-x-pay">Pay</button>
+        <p class="fine" id="ap-x-buy-state" aria-live="polite"></p>
+      </form>
+      <p class="fine">Call packs are used once your plan's daily calls are gone, the one expiring first, and last 12 months. Fleet seats are for checks on receipts signed by your registered iolin hosts; a removed host keeps its seat for 24 hours. Your iolin hosts never call us to check a license. Prices are on <a href="join.html#h-api">the join page</a>.</p>
     </section>
     <section class="ap-card" aria-labelledby="ap-h-sub" id="ap-sub" hidden>
       <p class="ap-k">Plan</p>
@@ -450,6 +478,58 @@ function keyUi(){if(K===null)return;var k=K,paid=M&&(["Builder","Buyer","Partner
   $("ap-key-state").textContent=k?"Active key "+k.prefix+"… created "+new Date(k.created_at).toLocaleDateString()+"."+(ok?"":" It works again once you choose an API plan."):
     (!M?"Checking…":paid?"You don't have a key yet. Make one and copy it when it's shown.":"API keys come with an API plan: Starter, Pro or Scale, or an invite code.")}
 function call(action){$("ap-key-state").textContent="Working…";return iotAuth.session().then(function(s){if(!s){location.replace("login.html?next=app.html");throw 0}return fetch(iotAuth.fn+"/api-key",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+s.access_token},body:JSON.stringify({action:action})})}).then(function(r){return r.json()}).then(function(r){if(!r.ok){$("ap-key-state").textContent=r.error||"Something went wrong."}return r}).catch(function(){$("ap-key-state").textContent="Couldn't reach the key service. Try again."; return {}})}
+})();</script>
+<script>(function(){
+// Paid extras (server: extras function). Every value from the server goes in with textContent. Prices and items come
+// only from the catalog the operator sets on the server; the Buy box shows only when an item is on sale.
+var $=function(i){return document.getElementById(i)},PAID=["Builder","Buyer","Partner","Lifetime"],idem=null,card=null,cardFor=null,busy=false;
+if(!window.iotAuth)return;
+function x(body,auth){return (auth===false?Promise.resolve(null):iotAuth.session()).then(function(s){if(auth!==false&&!s)throw 0;var h={"Content-Type":"application/json"};if(s)h.Authorization="Bearer "+s.access_token;
+  return fetch(iotAuth.fn+"/extras",{method:"POST",headers:h,body:JSON.stringify(body)})}).then(function(r){return r.json()}).catch(function(e){return {ok:false,error:e===0?"":"Couldn't reach the server. Try again."}})}
+function day(t){var d=new Date(t);return isNaN(d)?"":d.toLocaleDateString()}
+function num(n){return Number(n||0).toLocaleString("en-US")}
+function money(c,cur){try{return new Intl.NumberFormat("en-US",{style:"currency",currency:cur||"USD"}).format(c/100)}catch(e){return ""}}
+function li(main,side,btn){var l=document.createElement("li"),a=document.createElement("b"),b=document.createElement("span");a.textContent=main;b.textContent=side;l.appendChild(a);l.appendChild(b);if(btn)l.appendChild(btn);return l}
+function show(st,msg){var packs=$("ap-x-packs"),hosts=$("ap-x-hosts");packs.textContent="";hosts.textContent="";
+  var live=(st.packs||[]).filter(function(p){return p.state==="live"});
+  (st.packs||[]).forEach(function(p){packs.appendChild(li(num(p.calls_left)+" of "+num(p.calls_granted)+" calls left",p.state==="live"?"expires "+day(p.expires_at):p.state==="used"?"used up":p.state==="expired"?"expired "+day(p.expires_at):"refunded"))});
+  var total=Number(st.seats_total||0),used=Number(st.seats_active||0)+Number(st.seats_cooling||0);
+  $("ap-x-seats").hidden=!(total||used);$("ap-x-seats").textContent="Fleet seats: "+used+" of "+total+" in use"+(Number(st.seats_cooling)?" ("+st.seats_cooling+" freeing within 24 hours)":"")+((st.seat_packs||[])[0]?". Next seats expire "+day(st.seat_packs[0].expires_at)+".":".");
+  (st.hosts||[]).forEach(function(h){var b=document.createElement("button");b.type="button";b.className="btn line";b.textContent="Remove";
+    b.onclick=function(){if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Tap again: seat frees in 24 h";return}b.disabled=true;
+      x({action:"remove_host",key_id:h.key_id}).then(function(r){load(r.ok?"Host removed. Its seat is free again in 24 hours.":(r.error||"Couldn't remove it."))})};
+    hosts.appendChild(li((h.label?h.label+" · ":"")+h.key_id,h.covered?"covered":"not covered: no free seat",b))});
+  $("ap-x-reg").hidden=!(total>used);$("ap-x-msg").textContent=st.register_message||"";
+  $("ap-x-state").textContent=(msg?msg+" ":"")+(live.length?num(st.pack_calls_left)+" prepaid calls left.":"No prepaid calls.")+(total?"":" No fleet seats.")}
+function sdk(co){return new Promise(function(res,rej){if(window.Square)return res(window.Square);var s=document.createElement("script");
+  s.src=/^sandbox-/.test(co.app_id)?"https://sandbox.web.squarecdn.com/v1/square.js":"https://web.squarecdn.com/v1/square.js";s.onload=function(){window.Square?res(window.Square):rej()};s.onerror=rej;document.head.appendChild(s)})}
+function buyBox(cat,plan){var items=(cat.items||[]).filter(function(i){return i&&i.item_id&&(i.kind==="calls"||i.kind==="seats")}),f=$("ap-x-buy");
+  f.hidden=!(items.length&&cat.checkout&&plan);if(f.hidden)return;var sel=$("ap-x-item");sel.textContent="";
+  items.forEach(function(i){var o=document.createElement("option");o.value=i.item_id;o.textContent=(i.kind==="calls"?num(i.quantity)+" calls":i.quantity+" fleet seat"+(i.quantity===1?"":"s"))+" · "+money(i.price_cents,i.currency)+" · 12 months";sel.appendChild(o)});
+  // The checkout key is kept per item in this tab (sessionStorage) until a final answer, so a reload after an
+  // unconfirmed payment resends the same checkout instead of starting a second charge.
+  var IK="iot-extras-idem:";function getK(){try{return sessionStorage.getItem(IK+sel.value)}catch(e){return null}}
+  function setK(v){try{if(v)sessionStorage.setItem(IK+sel.value,v);else sessionStorage.removeItem(IK+sel.value)}catch(e){}}
+  sel.onchange=function(){idem=getK()};idem=getK();
+  if(cardFor!==cat.checkout.app_id){cardFor=cat.checkout.app_id;sdk(cat.checkout).then(function(Sq){return Sq.payments(cat.checkout.app_id,cat.checkout.location_id).card()}).then(function(c){card=c;return c.attach("#ap-x-card")})
+    .catch(function(){$("ap-x-buy-state").textContent="The card form didn't load. Reload the page, or email team@io-threads.com."})}
+  f.onsubmit=function(){if(busy||!card)return;busy=true;$("ap-x-pay").disabled=true;var say=$("ap-x-buy-state");say.textContent="Paying…";
+    if(!idem){idem=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+"-"+Math.random().toString(36).slice(2,10);setK(idem)}
+    card.tokenize().then(function(t){if(t.status!=="OK")throw {msg:"Check your card details."};return x({action:"buy",item_id:sel.value,sourceId:t.token,idempotencyKey:idem})})
+      .then(function(r){if(r.ok){idem=null;setK(null);say.textContent=r.granted?"Paid. It's on your account.":r.already?"Already paid. It's on your account.":(r.message||"Payment received.");load();return}
+        if(!r.keepKey){idem=null;setK(null)}say.textContent=r.error||"The payment didn't go through."})
+      .catch(function(e){say.textContent=(e&&e.msg)||"The payment didn't go through."})
+      .then(function(){busy=false;$("ap-x-pay").disabled=false})}}
+function load(msg){Promise.all([iotAuth.sb.from("members").select("plan,status").maybeSingle(),x({action:"status"}),x({action:"catalog"},false)]).then(function(r){
+  var m=r[0]&&r[0].data,st=r[1],cat=r[2],plan=!!m&&PAID.indexOf(m.plan)>=0&&m.status==="active";
+  var has=st&&st.ok&&((st.packs||[]).length||Number(st.seats_total)||(st.hosts||[]).length),sale=cat&&cat.ok&&(cat.items||[]).length&&cat.checkout;
+  $("ap-x").hidden=!(has||(sale&&plan));if($("ap-x").hidden)return;
+  if(st&&st.ok)show(st,msg);else $("ap-x-state").textContent=(st&&st.error)||"Couldn't load your extras.";
+  buyBox(cat||{},plan)})}
+$("ap-x-reg").onsubmit=function(){var say=$("ap-x-state");say.textContent="Adding host…";
+  x({action:"register_host",public_key:$("ap-x-pub").value.trim(),proof:$("ap-x-proof").value.trim(),label:$("ap-x-label").value}).then(function(r){
+    if(r.ok){$("ap-x-pub").value="";$("ap-x-proof").value="";$("ap-x-label").value="";load(r.result==="reinstated"?"Host back on its seat.":"Host added.");return}say.textContent=r.error||"Couldn't add the host."})};
+iotAuth.session().then(function(s){if(s)load()});
 })();</script>
 <div class="band">
   <div><h2>Building agents, custom silicon, robotics or AI-native apps?</h2><p>Put a verdict on what your product says. Send its answers through the iostem API, the MCP feed or the agent skill and get PASS, FAIL or ABSTAIN back, with the evidence behind it.</p></div>
