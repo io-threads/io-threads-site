@@ -23,6 +23,8 @@ sent equal the file's: exactly with --request or the whole answer; the receipt a
 point. In this mode exit 0 means valid, bound exactly, PASS, every planted trap caught and signed by the production
 key (or a key you name); 4 bound but FAIL/ABSTAIN or a trap missed; 5 PASS but receipt alone (approximate);
 3 a key that can't meet a gate file (the staging key, or one you haven't named); 1 not this bar.
+A gate decided on a single number (summary evidence "point": a latency, a score) is printed with
+"NOTE <gate>: decided on one number, no interval"; it doesn't change the exit code.
 
 Signature rules are iolin's (iolin host/host/receipts.py verify_receipt verifies these records' signatures too):
 canonical JSON (keys sorted, no spaces, UTF-8), Ed25519 over the receipt without "signature", key_id = first 16 hex
@@ -318,6 +320,17 @@ def _skip(name):   # summary entries that aren't gates the caller set
     return name.endswith("_vs_baseline") or name == "redteam"
 
 
+def point_gates(receipt):
+    """Gates in the signed summary that were decided on a single number (evidence "point": no n, no interval), as
+    "gate" or "group: gate" for a traces answer's groups. A PASS on one of these rests on one figure the caller sent."""
+    summ = receipt.get("summary") if isinstance(receipt.get("summary"), dict) else {}
+    out = [k for k, g in (summ.get("gates") or {}).items() if isinstance(g, dict) and g.get("evidence") == "point"]
+    for grp, x in (summ.get("groups") or {}).items() if isinstance(summ.get("groups"), dict) else []:
+        if isinstance(x, dict) and isinstance(x.get("gates"), dict):
+            out += [f"{grp}: {k}" for k, g in x["gates"].items() if isinstance(g, dict) and g.get("evidence") == "point"]
+    return out
+
+
 def check_gatefile(gf, receipt, request=None, answer=None, expect_id=None, candidate=None):
     """(state, notes). state: "exact" (bound exactly), "approx" (receipt alone: bars to half a basis point),
     or "no" (not this bar). request: the body whose hash matched request_sha256; answer: the whole answer whose hash
@@ -511,6 +524,9 @@ def _main(a):
     for n in notes:
         if n: print(" -", n)
     if ok: print(f" - {receipt.get('endpoint')} {receipt.get('verdict')} at {receipt.get('signed_at')} by {receipt.get('host_id')} (key {receipt.get('key_id')}: {known})")
+    # A gate decided on one number has no interval behind it: say so next to the verdict, gate by gate (signed field).
+    if ok:
+        for g in point_gates(receipt): print(f" - NOTE {g}: decided on one number, no interval (evidence: point)")
     if ok and gf is not None:
         kok, why = gatefile_key_ok(receipt, named_keys(getattr(a, "trust_key_id", None)))
         print(f" - {why}")
@@ -524,7 +540,8 @@ def _main(a):
             print(f" - bar not met: {receipt.get('verdict')} on the gate file's bar (ABSTAIN means the evidence couldn't decide; it is not a pass)"); return 4
         if not tr_ok: print(" - bar not met: PASS, but the trap judge didn't catch every planted error"); return 4
         if gstate == "approx": print(" - not confirmed: PASS, but bound only to half a basis point (receipt alone)"); return 5
-        print(" - bar met: PASS on exactly the gate file's bar"); return 0
+        pts = point_gates(receipt)
+        print(" - bar met: PASS on exactly the gate file's bar" + (f" ({len(pts)} gate(s) decided on one number, no interval: see NOTE above)" if pts else "")); return 0
     return 0 if ok else 1
 
 
