@@ -1327,7 +1327,8 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 });</script>
 <script>document.addEventListener("DOMContentLoaded",function(){
   var sec=document.getElementById("oceans"),gl_c=sec&&sec.querySelector(".seagl"),fx_c=sec&&sec.querySelector(".seafx"),T=document.getElementById("otrack");if(!gl_c)return;
-  var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,DPR=Math.min(window.devicePixelRatio||1,1.5),visible=true,t0=performance.now();
+  var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,touch=window.matchMedia&&matchMedia("(pointer:coarse)").matches,DPR=Math.min(window.devicePixelRatio||1,touch?1:1.5),GLS=touch?.4:.6,SPD=still?.3:1,visible=true,running=false,lastW=0,last=0,t0=performance.now();
+  /* phones: water at lower resolution and 30 fps; reduced motion drifts slowly instead of freezing (as the globe does); the loop stops off screen */
   function hex(h){h=(h||"#0E2547").trim().replace("#","");if(h.length===3)h=h.split("").map(function(x){return x+x}).join("");var n=parseInt(h,16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}
   var cur=hex(getComputedStyle(sec).getPropertyValue("--sea"));
   /* water: caustics + frosted grain (WebGL) */
@@ -1349,25 +1350,29 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
     for(var i=0;i<nf;i++){var dir=Math.random()<.5?-1:1;fish.push({x:Math.random()*W,y:H*(.12+Math.random()*.76),s:.5+Math.random()*1.3,v:(.15+Math.random()*.45)*dir,ph:Math.random()*6.28,a:.18+Math.random()*.4,z:.3+Math.random()*.7})}
     for(var j=0;j<nb;j++){bits.push({x:Math.random()*W,y:Math.random()*H,r:.4+Math.random()*1.8,v:.05+Math.random()*.25,ph:Math.random()*6.28,a:.12+Math.random()*.4,glint:Math.random()<.08})}}
   function size(){var w=gl_c.clientWidth,h=gl_c.clientHeight;W=w;H=h;
-    gl_c.width=Math.round(w*DPR*.6);gl_c.height=Math.round(h*DPR*.6);fx_c.width=Math.round(w*DPR);fx_c.height=Math.round(h*DPR);cx.setTransform(DPR,0,0,DPR,0,0);seed()}
+    gl_c.width=Math.round(w*DPR*GLS);gl_c.height=Math.round(h*DPR*GLS);fx_c.width=Math.round(w*DPR);fx_c.height=Math.round(h*DPR);cx.setTransform(DPR,0,0,DPR,0,0);seed()}
   function drawFish(f,t,off){var x=((f.x+off*f.z)%(W+80)+W+80)%(W+80)-40,y=f.y+Math.sin(t*.9+f.ph)*6,s=f.s*f.z*1.4,d=f.v<0?-1:1;
     cx.save();cx.translate(x,y);cx.scale(d*s,s);cx.globalAlpha=f.a;cx.fillStyle="rgba(190,215,255,1)";
     var wag=Math.sin(t*6+f.ph)*2.2;cx.beginPath();cx.ellipse(0,0,11,4,0,0,6.283);cx.fill();
     cx.beginPath();cx.moveTo(-9,0);cx.lineTo(-17,-5+wag);cx.lineTo(-17,5+wag);cx.closePath();cx.fill();cx.restore()}
   function frame(now){
-    if(!visible&&!still){requestAnimationFrame(frame);return}
-    var t=(now-t0)/1000,target=hex(getComputedStyle(sec).getPropertyValue("--sea"));
+    if(!visible||document.hidden){running=false;return}
+    requestAnimationFrame(frame);
+    if((touch||still)&&now-last<(still?66:32))return;last=now;
+    var t=(now-t0)/1000*SPD,target=hex(getComputedStyle(sec).getPropertyValue("--sea"));
     for(var i=0;i<3;i++)cur[i]+=(target[i]-cur[i])*.05;
     if(gl){gl.viewport(0,0,gl_c.width,gl_c.height);gl.uniform2f(uR,gl_c.width,gl_c.height);gl.uniform1f(uT,t);gl.uniform3f(uC,cur[0],cur[1],cur[2]);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
     var off=T?-T.scrollLeft*.25:0;cx.clearRect(0,0,W,H);
-    bits.forEach(function(b){if(!still){b.y-=b.v;if(b.y<-4){b.y=H+4;b.x=Math.random()*W}}var x=((b.x+Math.sin(t*.6+b.ph)*8+off*.6)%W+W)%W;
+    bits.forEach(function(b){{b.y-=b.v*SPD;if(b.y<-4){b.y=H+4;b.x=Math.random()*W}}var x=((b.x+Math.sin(t*.6+b.ph)*8+off*.6)%W+W)%W;
       cx.globalAlpha=b.glint?(.35+Math.sin(t*3+b.ph)*.35):b.a;cx.fillStyle=b.glint?"#FFE7A8":"#CFE0FF";cx.beginPath();cx.arc(x,b.y,b.r,0,6.283);cx.fill()});
-    fish.forEach(function(f){if(!still)f.x+=f.v;drawFish(f,t,off)});
-    cx.globalAlpha=1;
-    if(!still)requestAnimationFrame(frame)}
-  size();addEventListener("resize",function(){size();if(still)requestAnimationFrame(frame)});
-  if("IntersectionObserver" in window){new IntersectionObserver(function(es){visible=es[0].isIntersecting},{rootMargin:"200px"}).observe(sec)}
-  requestAnimationFrame(frame);
+    fish.forEach(function(f){f.x+=f.v*SPD;drawFish(f,t,off)});
+    cx.globalAlpha=1}
+  function go(){if(!running&&visible&&!document.hidden){running=true;requestAnimationFrame(frame)}}
+  size();lastW=innerWidth;
+  addEventListener("resize",function(){if(touch&&innerWidth===lastW&&Math.abs(gl_c.clientHeight-H)<160)return;lastW=innerWidth;size();go()});   // phones: the address bar showing/hiding is not a resize
+  if("IntersectionObserver" in window){new IntersectionObserver(function(es){visible=es[0].isIntersecting;go()},{rootMargin:"200px"}).observe(sec)}
+  document.addEventListener("visibilitychange",go);
+  go();
 });</script>
 <script>document.addEventListener("DOMContentLoaded",function(){
   var sec=document.getElementById("oceans"),T=document.getElementById("otrack"),g=document.getElementById("ogl-glass"),bar=g&&g.parentNode;if(!sec||!T||!g)return;
