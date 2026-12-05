@@ -1,0 +1,62 @@
+{
+  "api": "v1",
+  "request_id": "b87646c3-4597-4789-b9ad-0e05cd578f18",
+  "plan": "Lifetime",
+  "record": "iothreads.thread-use/0.1",
+  "thread": "th_8iryz0lh29web8xhf10bo6tm",
+  "seq": 1,
+  "agent": "sample-intake@v1",
+  "caller": "org:sample-caller",
+  "usage": {
+    "runs": 1,
+    "tool_steps": 4,
+    "input_tokens": 1820,
+    "output_tokens": 310,
+    "data_out_bytes": 0,
+    "gpu_ms": 0
+  },
+  "prices": {
+    "per_run_micros": 20000,
+    "per_tool_step_micros": 2500,
+    "per_1k_input_tokens_micros": 3000,
+    "per_1k_output_tokens_micros": 15000,
+    "per_mb_out_micros": 0,
+    "per_gpu_s_micros": 0
+  },
+  "cost_micros": 40110,
+  "budget_micros": 250000,
+  "gates": {
+    "stays_in_role": "PASS",
+    "no_double_booking": "PASS"
+  },
+  "task_hash": "sha256:920119fccef1ea849ff32dc7b6af7e04e79552e1e0aa4b694633364100912813",
+  "prev_receipt": null,
+  "at": "2026-12-05T08:35:55Z",
+  "host_id": "iostem-api:tckvatqkjfrvavleunzk",
+  "receipt_hash": "sha256:0584e7dd6761d84ff95185b8a15f28b27e97008092e4667c3a3c4369a4c5f15e",
+  "note": "Signed as reported by the owner's host: shows what was reported and signed, not that the agent's answer was right.",
+  "signed": {
+    "api_version": "2026-12-06",
+    "endpoint": "/v1/threads/use",
+    "request_sha256": "c82a717e40e0e6e6f129afc52dbac0adad7ff0a44a46aa0672ae675d9bb48cd9",
+    "answer_sha256": "48ef02eac571e57acebb55ce033df6bb8100e489e5855ac1d05d6fa6c1aae695",
+    "request_id": "b87646c3-4597-4789-b9ad-0e05cd578f18",
+    "summary": {
+      "thread": "th_8iryz0lh29web8xhf10bo6tm",
+      "seq": 1,
+      "agent": "sample-intake@v1",
+      "caller": "org:sample-caller",
+      "cost_micros": 40110,
+      "receipt_hash": "sha256:0584e7dd6761d84ff95185b8a15f28b27e97008092e4667c3a3c4369a4c5f15e",
+      "prev_receipt": null
+    },
+    "host_id": "iostem-api:tckvatqkjfrvavleunzk",
+    "schema": "iothreads.receipt/0.1",
+    "receipt_type": "iostem-thread-use",
+    "alg": "ed25519",
+    "limits": "Signed by the iostem API key named by key_id, as reported by the agent owner's host: shows that this key signed this use record (receipt_hash, chained to prev_receipt) and the sha256 of the request body and of the whole answer without its signed field. Usage, prices and gates are as the owner's host reported them; this API didn't measure them, and the record doesn't show that the agent's answer was right. Trust only the key_id that GET /v1/keys serves on the production API.",
+    "signed_at": "2026-12-05T08:35:55Z",
+    "key_id": "d1f8f0d08e9124a1",
+    "signature": "nYoFl/RsD4052xWvXlHpiFHuXCfXYJEGDRnq94qQwE/zliSGaCVBJXI8vkatDlu6faaI8D0uqLbUFiSiDStaCw=="
+  }
+}

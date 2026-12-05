@@ -1,0 +1,21 @@
+{
+ "train": [
+  "The ferry left the harbor at nine yesterday evening.",
+  "Bake the bread at 220 degrees for thirty minutes, then let it cool on a rack.",
+  "Water the tomato seedlings every morning until the first true leaves appear.",
+  "Bake the loaf at 220 degrees for thirty minutes, then let it cool on a rack.",
+  "A library card lets you borrow up to ten books for three weeks at a time.",
+  "Check the tire pressure once a month and before every long drive.",
+  "The museum opens its new gallery of maps and old globes next spring.",
+  "Store fresh herbs in a glass of water on the counter, away from direct sun."
+ ],
+ "eval": [
+  "The ferry left the harbor at nine yesterday night.",
+  "How many hours of sleep does a healthy adult need each night?"
+ ],
+ "checks": [
+  "leakage",
+  "dedup",
+  "pii"
+ ]
+}

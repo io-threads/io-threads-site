@@ -1,0 +1,23 @@
+{
+  "agent": "sample-intake@v1",
+  "caller": "org:sample-caller",
+  "usage": {
+    "runs": 1,
+    "tool_steps": 4,
+    "input_tokens": 1820,
+    "output_tokens": 310
+  },
+  "prices": {
+    "per_run_micros": 20000,
+    "per_tool_step_micros": 2500,
+    "per_1k_input_tokens_micros": 3000,
+    "per_1k_output_tokens_micros": 15000
+  },
+  "budget_micros": 250000,
+  "gates": {
+    "stays_in_role": "PASS",
+    "no_double_booking": "PASS"
+  },
+  "task_hash": "sha256:920119fccef1ea849ff32dc7b6af7e04e79552e1e0aa4b694633364100912813",
+  "idempotency_key": "sample-report-2026-12-05-thread-1"
+}

@@ -1,0 +1,9 @@
+{
+ "candidate": "support-assistant-7b-lora-r3",
+ "gates": {
+  "pass_pct_min": 90
+ },
+ "metrics": {
+  "pass_pct": 95
+ }
+}

@@ -17,6 +17,15 @@ answer_sha256 is recomputed from it (the answer without its receipt field), so a
 fails. --request recomputes request_sha256 from the body you sent; without it the output says "request not checked".
 Exit 0 valid, 1 not valid, 2 bad input, 3 signature fine but key not recognised.
 
+For a valid record it also prints receipt_digest (sha256 of the whole receipt, signature included), and when the record
+carries them its place in the key's verdict chain (chain id, seq, prev_receipt_digest), the nonce, the fields the caller
+declared and model_chain (the model's own chain on the account). Older receipts without these still verify.
+
+A metered thread use (POST /v1/threads/use) or a model history carries its receipt in the answer's "signed" field
+(receipt_type iostem-thread-use or iostem-model-history); the same checks apply, answer_sha256 covers the answer without
+signed (and without replayed), and for a thread use the record's receipt_hash is recomputed and its place in the thread
+(thread, seq, prev_receipt) printed.
+
 Buyer gate files (iothreads.gatefile/0.1): --gatefile buyer.json [--gatefile-id <sha256>] also checks that the receipt
 is for exactly the buyer's bar: same endpoint, signed before the file's expiry, and the gates (and baseline margins)
 sent equal the file's: exactly with --request or the whole answer; the receipt alone binds bars only to half a basis
@@ -36,6 +45,14 @@ from decimal import Decimal
 
 SCHEMA = "iothreads.receipt/0.1"
 RECEIPT_TYPE = "iostem-api-verdict"
+# api_version values this verifier knows (the signed field). All verify the same way; an unknown one is noted, not refused.
+# 2026-12-05 changed behaviour (bare proportions ABSTAIN, metric kind, 400s for wrong requests); 2026-12-06 added declared
+# model/dataset, nonce, the verdict chain and seen to the signed summary (and model_chain when a model is declared).
+API_VERSIONS = ("2026-11-26", "2026-12-05", "2026-12-06")
+THREAD_RECEIPT_TYPE = "iostem-thread-use"       # a metered thread use (POST /v1/threads/use), in the answer's "signed" field
+HISTORY_RECEIPT_TYPE = "iostem-model-history"   # a model's history (GET /v1/models/{digest}/history), in "signed"
+THREAD_RECORD_FIELDS = ("record", "thread", "seq", "agent", "caller", "usage", "prices", "cost_micros", "budget_micros",
+                        "gates", "task_hash", "prev_receipt", "at", "host_id")
 
 
 def canonical(obj) -> bytes:   # byte for byte iolin's receipts.canonical
@@ -78,6 +95,17 @@ def canonical_request(v) -> str:
     if isinstance(v, list): return "[" + ",".join(canonical_request(x) for x in v) + "]"
     if isinstance(v, dict): return "{" + ",".join(_js_string(k) + ":" + canonical_request(v[k]) for k in sorted(v)) + "}"
     raise ValueError("unsupported value")
+
+
+def receipt_digest(receipt: dict) -> str:
+    """"sha256:" + sha256 hex of the whole receipt (signature included) as canonical JSON: the value the key's next signed
+    answer names as chain.prev_receipt_digest (2026-12-06)."""
+    return "sha256:" + hashlib.sha256(canonical(receipt)).hexdigest()
+
+
+def thread_record_hash(answer: dict) -> str:
+    """A thread use's receipt_hash, recomputed: sha256 of its record fields as canonical JSON (missing fields as null)."""
+    return "sha256:" + hashlib.sha256(canonical({k: answer.get(k) for k in THREAD_RECORD_FIELDS})).hexdigest()
 
 
 def request_sha256(body) -> str:
@@ -153,16 +181,17 @@ def ed25519_verify(pub: bytes, msg: bytes, sig: bytes) -> bool:
         return False
 
 
-def verify_receipt(receipt: dict, pub_b64: str):
-    """(ok, notes): the same checks, in the same order, as iolin's verify_receipt for alg ed25519."""
+def verify_receipt(receipt: dict, pub_b64: str, receipt_type: str = RECEIPT_TYPE):
+    """(ok, notes): the same checks, in the same order, as iolin's verify_receipt for alg ed25519.
+    receipt_type: RECEIPT_TYPE (a verdict) unless the caller checks a thread use or a model history."""
     notes = []
     body = {k: v for k, v in receipt.items() if k != "signature"}
     try: raw = base64.b64decode(pub_b64, validate=True)
     except Exception: return False, ["bad public key"]
     if body.get("schema") != SCHEMA: return False, [f"not an {SCHEMA} record (schema {body.get('schema')!r})"]
     if body.get("alg") != "ed25519": return False, [f"unsupported or missing alg {body.get('alg')!r}"]
-    if body.get("receipt_type") != RECEIPT_TYPE:
-        return False, [f"receipt_type {body.get('receipt_type')!r} is not {RECEIPT_TYPE}: not an iostem API verdict receipt"]
+    if body.get("receipt_type") != receipt_type:
+        return False, [f"receipt_type {body.get('receipt_type')!r} is not {receipt_type}: not an iostem API {'verdict' if receipt_type == RECEIPT_TYPE else 'model-history' if receipt_type == HISTORY_RECEIPT_TYPE else 'thread-use'} receipt"]
     if body.get("key_id") != hashlib.sha256(raw).hexdigest()[:16]: return False, notes + ["key_id does not match the supplied public key"]
     try: sig = base64.b64decode(receipt.get("signature", ""), validate=True)
     except Exception: return False, notes + ["signature is not base64"]
@@ -465,8 +494,11 @@ def main(argv=None):
 def _main(a):
     try:
         doc = json.load(sys.stdin if a.answer == "-" else open(a.answer, encoding="utf-8"))
-        receipt = doc.get("receipt", doc) if isinstance(doc, dict) else None
-        whole = isinstance(doc, dict) and isinstance(doc.get("receipt"), dict)
+        # A verdict carries its receipt as "receipt"; a thread use or a model history as "signed" (never both).
+        field = "receipt" if isinstance(doc, dict) and isinstance(doc.get("receipt"), dict) else \
+            "signed" if isinstance(doc, dict) and isinstance(doc.get("signed"), dict) else None
+        receipt = doc.get(field) if field else doc if isinstance(doc, dict) else None
+        whole = field is not None
         if not isinstance(receipt, dict) or "signature" not in receipt:
             print("no receipt in that answer (signing may be off on that deployment: see GET /v1/keys)"); return 2
         if a.key: pubs = [a.key]
@@ -482,15 +514,29 @@ def _main(a):
     except (OSError, ValueError, KeyError, AttributeError) as e:
         print(f"couldn't read the input: {type(e).__name__}"); return 2
     used = pubs[0]
-    ok, notes = verify_receipt(receipt, used)
+    rtype = receipt.get("receipt_type") if receipt.get("receipt_type") in (THREAD_RECEIPT_TYPE, HISTORY_RECEIPT_TYPE) else RECEIPT_TYPE
+    if field == "signed" and rtype == RECEIPT_TYPE:
+        print("NOT VALID\n - a verdict receipt sits in the answer's receipt field, not signed"); return 1
+    if field == "receipt" and rtype != RECEIPT_TYPE:
+        print(f"NOT VALID\n - a {rtype} receipt sits in the answer's signed field, not receipt"); return 1
+    ok, notes = verify_receipt(receipt, used, rtype)
     if ok and whole:
         if not receipt.get("answer_sha256"): ok, notes = False, notes + ["the receipt has no answer_sha256, so the answer's figures can't be checked"]
         else:
-            try: got = request_sha256({k: v for k, v in doc.items() if k != "receipt"})
+            # a replayed thread use (idempotency_key sent again) adds replayed: true, outside the signed answer
+            drop = ("receipt",) if field == "receipt" else ("signed", "replayed")
+            try: got = request_sha256({k: v for k, v in doc.items() if k not in drop})
             except (ValueError, OverflowError, UnicodeError) as e: print(f"NOT VALID\n - couldn't hash the answer: {type(e).__name__}"); return 2
             if got != receipt["answer_sha256"]: ok, notes = False, notes + ["answer_sha256 does not match: the answer was changed after signing"]
-            else: notes.append("answer_sha256 matches the answer (every field but receipt)")
+            else: notes.append(f"answer_sha256 matches the answer (every field but {field})")
     elif ok: notes.append("answer not checked: only the receipt was given, so only its own fields (verdicts, summary) are covered")
+    if ok and whole and rtype == THREAD_RECEIPT_TYPE:
+        sm = receipt.get("summary") if isinstance(receipt.get("summary"), dict) else {}
+        try: rh = thread_record_hash(doc)
+        except (ValueError, TypeError, UnicodeError): rh = None
+        if rh is None or rh != doc.get("receipt_hash"): ok, notes = False, notes + ["receipt_hash does not match the use record: the record was changed"]
+        elif sm.get("receipt_hash") != rh: ok, notes = False, notes + ["the signed summary names another receipt_hash than this use record"]
+        else: notes.append("receipt_hash matches the use record (the hash the thread's next use chains to)")
     if ok and a.request:
         try: want = request_sha256(json.load(open(a.request, encoding="utf-8")))
         except (OSError, ValueError, OverflowError, UnicodeError) as e: print(f"couldn't read the request: {type(e).__name__}"); return 2
@@ -498,6 +544,8 @@ def _main(a):
         else: notes.append("request_sha256 matches that request body")
     elif ok: notes.append("request not checked: pass --request body.json to tie this receipt to the request you sent")
     gf, gstate = None, None
+    if getattr(a, "gatefile", None) and rtype != RECEIPT_TYPE:
+        print("NOT VALID\n - a gate file is met only by a verdict receipt (forwardtrain gates), not a " + rtype + " record"); return 1
     if getattr(a, "gatefile", None):
         try: gf = json.load(open(a.gatefile, encoding="utf-8"))
         except (OSError, ValueError) as e: print(f"couldn't read the gate file: {type(e).__name__}"); return 2
@@ -523,10 +571,23 @@ def _main(a):
     print("VALID" if ok else "NOT VALID")
     for n in notes:
         if n: print(" -", n)
-    if ok: print(f" - {receipt.get('endpoint')} {receipt.get('verdict')} at {receipt.get('signed_at')} by {receipt.get('host_id')} (key {receipt.get('key_id')}: {known})")
+    sm = receipt.get("summary") if isinstance(receipt.get("summary"), dict) else {}
+    if ok:
+        what = receipt.get("verdict") if rtype == RECEIPT_TYPE else "thread use" if rtype == THREAD_RECEIPT_TYPE else "model history"
+        print(f" - {receipt.get('endpoint')} {what} at {receipt.get('signed_at')} by {receipt.get('host_id')} (key {receipt.get('key_id')}: {known})")
+        print(f" - receipt_digest {receipt_digest(receipt)}")
+        ch = sm.get("chain")
+        if isinstance(ch, dict): print(f" - chain {ch.get('id')} seq {ch.get('seq')}, previous receipt {ch.get('prev_receipt_digest') or 'none (first answer on this key)'}")
+        mc = sm.get("model_chain")
+        if isinstance(mc, dict): print(f" - model_chain {mc.get('model_identity_digest')} seq {mc.get('seq')}, previous receipt {mc.get('prev_receipt_digest') or 'none (first answer for this model)'}")
+        if rtype == THREAD_RECEIPT_TYPE:
+            print(f" - thread {sm.get('thread')} seq {sm.get('seq')}: {sm.get('agent')} for {sm.get('caller')}, cost_micros {sm.get('cost_micros')}, previous use {sm.get('prev_receipt') or 'none (first use in this thread)'}")
+        if sm.get("nonce") is not None: print(f" - nonce {sm.get('nonce')}")
+        if isinstance(sm.get("declared"), dict): print(" - declared by the caller (not verified by the API): " + ", ".join(k for k in ("model", "dataset", "model_manifest") if k in sm["declared"]))
     # A gate decided on one number has no interval behind it: say so next to the verdict, gate by gate (signed field).
     if ok:
         for g in point_gates(receipt): print(f" - NOTE {g}: decided on one number, no interval (evidence: point)")
+    if ok: print(f" - api_version {receipt.get('api_version')}" + ("" if receipt.get("api_version") in API_VERSIONS else " (not one this verifier knows; the signature still checks)"))
     if ok and gf is not None:
         kok, why = gatefile_key_ok(receipt, named_keys(getattr(a, "trust_key_id", None)))
         print(f" - {why}")

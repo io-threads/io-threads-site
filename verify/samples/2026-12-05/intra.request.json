@@ -1,0 +1,22 @@
+{
+ "run_id": "support-assistant-7b-lora-r3",
+ "suite": "heldout-support-v2",
+ "checkpoint": "step-48000",
+ "n": 2000,
+ "correct": 1748,
+ "gpu_hours": 312,
+ "history": [
+  {
+   "checkpoint": "step-40000",
+   "n": 2000,
+   "correct": 1690,
+   "gpu_hours": 260
+  },
+  {
+   "checkpoint": "step-44000",
+   "n": 2000,
+   "correct": 1731,
+   "gpu_hours": 286
+  }
+ ]
+}
