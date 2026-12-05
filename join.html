@@ -180,7 +180,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   <p class="label">Join</p>
   <div class="stack">
     <h1 id="h-proof" class="as-h2">Choose your plan.</h1>
-    <p>Accounts are free. iolin comes with every paid plan. API plans are monthly, by card; cancel anytime. The Claim Diagnostic and the Team pilot are invoiced by io threads.</p>
+    <p>iolin is a paid licence, included with every API plan. API plans are monthly, by card; cancel anytime. The Claim Diagnostic and the Team pilot are invoiced by io threads.</p>
     <style>
     .ways{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp4)}
     @media (max-width:980px){.ways{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -269,20 +269,13 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
     .way .pay,.way .join{width:100%}
     </style>
     <div class="ways ways3">
-      <article class="way" id="way-free">
-        <span class="who">→ start here</span><h3>Free account</h3>
-        <p class="for">Sign up free. No card.</p>
-        <ul class="opens"><li>A free io threads account</li><li>The io threads newsletter</li><li>Move to a plan whenever you need more</li></ul>
-        <div class="price"><b>Free</b></div>
-        <a class="btn line" href="login.html">Create a free account</a>
-      </article>
-      <article class="way" id="way-iolin" hidden>
-        <span class="who">→ yours as a member</span><h3>iolin</h3>
+      <article class="way" id="way-iolin">
+        <span class="who">→ paid licence</span><h3>iolin</h3>
         <p class="for">Live now. Nothing to install.</p>
         <ul class="opens"><li>A private model on your own device</li><li>A signed receipt for every run</li><li>Export your workspace and receipts</li></ul>
-        <div class="price"><b>Included</b><span>with Starter, Pro, Scale and Lifetime</span></div>
+        <div class="price"><b>Licence</b><span>included with Starter, Pro, Scale and Lifetime</span></div>
         <p class="extra">Runs in Chrome or Edge on a laptop, or Safari on iOS 26 / macOS 26; other browsers get the demo mode.</p>
-        <a class="btn line" href="iolin/">Open iolin (sign in)</a>
+        <a class="btn line" href="#h-api" data-iolin-cta>Get an iolin licence</a>
       </article>
       <article class="way lead">
         <span class="who">→ Start here</span><h3>Claim Diagnostic</h3>
@@ -480,10 +473,10 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 })();</script>
 <script src="theme.js" defer></script>
 <script src="nav-auth.js"></script>
-<script id="join-members">/* Signed in: the free sign-up card hides. Paid members and admins (nav-auth.js checks the plan, then sets
-   html[data-iolin] and fires iot:iolin) see the iolin card instead; free accounts see neither. */
-(function(){var f=document.getElementById("way-free"),i=document.getElementById("way-iolin"),h=document.documentElement;
-function sync(){if(h.hasAttribute("data-signedin")&&f)f.hidden=true;if(h.getAttribute("data-iolin")==="1"&&i)i.hidden=false}
+<script id="join-members">/* iolin is a paid licence. Paid members and admins (nav-auth.js checks the plan, then sets
+   html[data-iolin] and fires iot:iolin) get "Open iolin" instead of the plans link. */
+(function(){var h=document.documentElement;
+function sync(){var c=document.querySelector("[data-iolin-cta]");if(c&&h.getAttribute("data-iolin")==="1"){c.href="iolin/";c.textContent="Open iolin"}}
 sync();document.addEventListener("iot:iolin",sync);if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync)})();</script>
 </body>
 </html>
