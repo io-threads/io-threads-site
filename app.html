@@ -262,6 +262,11 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
       <p id="ap-key-state" aria-live="polite">Checking…</p>
       <div class="ap-key" id="ap-key-new" hidden></div>
       <p id="ap-key-plan" hidden><a class="btn solid" href="join.html#h-api">See API plans</a></p>
+      <form class="ap-pwf" id="ap-inv" action="javascript:void 0" novalidate hidden>
+        <label for="ap-inv-code">Have an invite code?<input id="ap-inv-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="IOT-XXXXX-XXXXX"></label>
+        <button class="btn line" type="submit">Redeem</button>
+      </form>
+      <p class="fine" id="ap-inv-state" aria-live="polite" hidden></p>
       <div class="ap-row"><button class="btn solid" type="button" id="ap-key-make">Create key</button><button class="btn line" type="button" id="ap-key-copy" hidden>Copy</button><button class="btn line" type="button" id="ap-key-revoke" hidden>Revoke</button></div>
       <p class="fine">Send it as <code>Authorization: Bearer $IOT_KEY</code>. We keep only a fingerprint, so copy it when it's shown. It works on the iostem API and the MCP feed; see <a href="api.html">the API docs</a>.</p>
       <div id="ap-use" hidden><p id="ap-use-state" aria-live="polite"></p><div class="ap-row" id="packs"><a class="btn line" id="ap-packs-req" href="mailto:team@io-threads.com?subject=Usage%20packs" hidden>Request usage packs</a><button class="btn line" type="button" id="ap-over" hidden></button></div><p class="fine">Usage packs (Pro and Scale) add 100,000 calls a month each, invoiced; request them here and we add them within a business day. With all 10 in use you can switch on metered overage, billed per 1,000 calls past your daily limit and invoiced monthly. Prices are on <a href="join.html#h-api">the join page</a>.</p></div>
@@ -377,7 +382,7 @@ iotAuth.gate("app.html").then(function(s){if(!s)return;
     $("ap-use-state").textContent=(d.usage_packs||0)+" of 10 usage packs in use. Metered overage is "+(d.overage?"on":"off")+".";
     var b=$("ap-over");b.hidden=!(d.usage_packs===10&&d.status==="active");b.textContent=d.overage?"Switch overage off":"Switch on metered overage";
     b.onclick=function(){b.disabled=true;iotAuth.sb.rpc("iot_set_overage",{p_on:!d.overage}).then(function(r){b.disabled=false;var x=r.data&&r.data[0];if(r.error||!x||!x.ok){$("ap-use-state").textContent=(x&&x.error)||"Couldn't change overage. Try again.";return}d.overage=x.overage;usage(d)})}}
-  iotAuth.sb.from("members").select("plan,status,role,usage_packs,overage").maybeSingle().then(function(r){return r.error?iotAuth.sb.from("members").select("plan,status,role").maybeSingle():r}).then(function(r){if(r.error){$("ap-plan").textContent="Plan unavailable"}if(r.data){M=r.data;keyUi();usage(r.data);$("ap-plan").textContent=(NAMES[r.data.plan]||r.data.plan)+(r.data.status!=="active"?" · "+r.data.status.replace("_"," "):"")+(r.data.role==="admin"?" · Admin":"");sub(r.data);if(r.data.role==="admin"){mfa();loadAdmin()}}});
+  iotAuth.sb.from("members").select("plan,status,role,usage_packs,overage").maybeSingle().then(function(r){return r.error?iotAuth.sb.from("members").select("plan,status,role").maybeSingle():r}).then(function(r){if(r.error){$("ap-plan").textContent="Plan unavailable"}if(!r.data&&!r.error){M={plan:"Reader",status:"active",role:null};keyUi()}if(r.data){M=r.data;keyUi();usage(r.data);$("ap-plan").textContent=(NAMES[r.data.plan]||r.data.plan)+(r.data.status!=="active"?" · "+r.data.status.replace("_"," "):"")+(r.data.role==="admin"?" · Admin":"");sub(r.data);if(r.data.role==="admin"){mfa();loadAdmin()}}});
   loadKey();
   $("ap-out").onclick=function(){iotAuth.signOut()};
   var WELCOME=!!new URLSearchParams(location.search).get("welcome");   // new sign-up: go to the iolin tour after the password
@@ -387,6 +392,11 @@ iotAuth.gate("app.html").then(function(s){if(!s)return;
       if(r.error){$("ap-pw-state").textContent=/reauth/i.test(r.error.message+(r.error.code||""))?"For your security, log out and log in again, then change your password.":/different|same/i.test(r.error.message)?"That's your current password. Pick a new one.":/least|short|weak/i.test(r.error.message)?"Use a longer password.":"Couldn't save it. Try again.";return}
       $("ap-pw").value="";$("ap-pw-card").classList.remove("ask");$("ap-pw-state").textContent="Password saved. Next time, log in with your email and this password."+(WELCOME?" Opening iolin…":"");if(WELCOME)setTimeout(function(){location.href="iolin/?welcome=1"},1200)}).catch(function(){$("ap-pw-state").textContent="Couldn't reach sign-in. Try again."})};
   $("ap-key-make").onclick=function(){call("create").then(function(r){if(r.key){key=r.key;$("ap-key-new").textContent=r.key;$("ap-key-new").hidden=false;$("ap-key-copy").hidden=false;$("ap-key-state").textContent="Here's your new key. It's shown once; any older key no longer works.";$("ap-key-revoke").hidden=false;$("ap-key-make").textContent="Replace key"}})};
+  $("ap-inv").onsubmit=function(){var c=$("ap-inv-code").value.trim(),st=$("ap-inv-state");st.hidden=false;if(!c){st.textContent="Enter the code from your invite.";return}
+    st.textContent="Checking…";iotAuth.session().then(function(s){if(!s){location.replace("login.html?next=app.html");throw 0}return fetch(iotAuth.fn+"/api-key",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+s.access_token},body:JSON.stringify({action:"redeem",code:c})})})
+      .then(function(r){return r.json()}).then(function(r){if(!r.ok){st.textContent=r.error||"That invite code isn't valid.";return}
+        var cr=r.credits||{};$("ap-inv-code").value="";st.textContent="Invite accepted: $"+(cr.granted_usd||5)+" of credits ("+(cr.calls||500)+" calls). Create your key below.";INV=true;keyUi()})
+      .catch(function(e){if(e!==0)st.textContent="Couldn't reach the key service. Try again."})};
   $("ap-key-copy").onclick=function(){navigator.clipboard.writeText(key).then(function(){$("ap-key-copy").textContent="Copied"})};
   $("ap-key-revoke").onclick=function(){call("revoke").then(function(){key=null;$("ap-key-new").hidden=true;$("ap-key-copy").hidden=true;loadKey()})};
 });
@@ -430,13 +440,15 @@ $("ap-mfa-form").onsubmit=function(){var c=$("ap-mfa-code").value.replace(/\s/g,
   mfaSay("Checking…");iotAuth.sb.auth.mfa.challengeAndVerify({factorId:mfaId,code:c}).then(function(r){$("ap-mfa-code").value="";
     if(r.error){mfaSay(/invalid|expired/i.test(r.error.message)?"That code didn't match. Wait for the next one and try again.":"Couldn't check the code. Try again.");return}
     mfa();loadAdmin("Two-step sign-in is on.")}).catch(function(){mfaSay("Couldn't reach sign-in. Try again.")})};
-function loadKey(){iotAuth.sb.from("api_keys").select("prefix,created_at").is("revoked_at",null).order("created_at",{ascending:false}).limit(1).then(function(r){if(r.error){$("ap-key-state").textContent="Couldn't load your key. Reload the page.";return}var k=r.data&&r.data[0];
+function loadKey(){iotAuth.sb.from("api_credits").select("granted_micros,spent_micros").maybeSingle().then(function(c){var d=c&&c.data;INV=!!d&&Number(d.granted_micros)>Number(d.spent_micros);keyUi()});iotAuth.sb.from("api_keys").select("prefix,created_at").is("revoked_at",null).order("created_at",{ascending:false}).limit(1).then(function(r){if(r.error){$("ap-key-state").textContent="Couldn't load your key. Reload the page.";return}var k=r.data&&r.data[0];
   K=k||0;$("ap-key-make").textContent=k?"Replace key":"Create key";$("ap-key-revoke").hidden=!k;keyUi()})}
-// Accounts are free; API keys come with Starter, Pro or Scale (admins and Lifetime too).
-function keyUi(){if(K===null)return;var k=K,paid=!M||["Builder","Buyer","Partner","Lifetime"].indexOf(M.plan)>=0||M.role==="admin";
-  $("ap-key-make").hidden=!paid;$("ap-key-plan").hidden=paid;
-  $("ap-key-state").textContent=k?"Active key "+k.prefix+"… created "+new Date(k.created_at).toLocaleDateString()+"."+(paid?"":" It works again once you choose an API plan."):
-    (!M?"Checking…":paid?"You don't have a key yet. Make one and copy it when it's shown.":"API keys come with an API plan: Starter, Pro or Scale. Cancel anytime.")}
+// API keys come with Starter, Pro, Scale or Lifetime (admins too), or with an invite code's credits (server: api-key redeem).
+var INV=false;
+function keyUi(){if(K===null)return;var k=K,paid=M&&(["Builder","Buyer","Partner","Lifetime"].indexOf(M.plan)>=0||M.role==="admin"),ok=paid||INV;
+  $("ap-key-make").hidden=!ok;$("ap-key-plan").hidden=!!paid;$("ap-inv").hidden=!M||ok;$("ap-inv-state").hidden=!M||(ok&&!$("ap-inv-state").textContent);
+  if(INV&&!paid&&!k){$("ap-key-state").textContent="Your invite credits are ready. Create your key and copy it when it's shown.";return}
+  $("ap-key-state").textContent=k?"Active key "+k.prefix+"… created "+new Date(k.created_at).toLocaleDateString()+"."+(ok?"":" It works again once you choose an API plan."):
+    (!M?"Checking…":paid?"You don't have a key yet. Make one and copy it when it's shown.":"API keys come with an API plan: Starter, Pro or Scale, or an invite code.")}
 function call(action){$("ap-key-state").textContent="Working…";return iotAuth.session().then(function(s){if(!s){location.replace("login.html?next=app.html");throw 0}return fetch(iotAuth.fn+"/api-key",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+s.access_token},body:JSON.stringify({action:action})})}).then(function(r){return r.json()}).then(function(r){if(!r.ok){$("ap-key-state").textContent=r.error||"Something went wrong."}return r}).catch(function(){$("ap-key-state").textContent="Couldn't reach the key service. Try again."; return {}})}
 })();</script>
 <div class="band">
