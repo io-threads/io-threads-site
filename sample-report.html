@@ -5,10 +5,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>iostem API: Pre-train to Forward-train | io threads</title>
-<meta name="description" content="iostem API for Pre-train, Intra-train and Forward-train checks: data leakage, checkpoint regressions, launch gates and recheck baselines.">
+<meta name="description" content="Real iostem API answers with signed receipts: data leakage, checkpoints, release gates and OTel traces, each one checkable offline.">
 <link rel="canonical" href="https://io-threads.com/sample-report.html">
 <meta property="og:title" content="Sample AI Evaluation Report | io threads">
-<meta property="og:description" content="iostem API for Pre-train, Intra-train and Forward-train checks: data leakage, checkpoint regressions, launch gates and recheck baselines.">
+<meta property="og:description" content="Real iostem API answers with signed receipts: data leakage, checkpoints, release gates and OTel traces, each one checkable offline.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://io-threads.com/sample-report.html">
 <meta property="og:site_name" content="io threads">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="io threads: your AI claim is only as good as the person who checked it. Verdict table showing PASS, FAIL and ABSTAIN.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Sample AI Evaluation Report | io threads">
-<meta name="twitter:description" content="iostem API for Pre-train, Intra-train and Forward-train checks: data leakage, checkpoint regressions, launch gates and recheck baselines.">
+<meta name="twitter:description" content="Real iostem API answers with signed receipts: data leakage, checkpoints, release gates and OTel traces, each one checkable offline.">
 <meta name="twitter:image" content="https://io-threads.com/assets/og-card.png">
 <meta name="theme-color" content="#141D2D">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%232a1416'/%3E%3Ccircle cx='256' cy='282' r='150' fill='none' stroke='%23E07A52' stroke-width='44'/%3E%3Cline x1='256' y1='58' x2='256' y2='108' stroke='%23E07A52' stroke-width='44' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -1433,40 +1433,107 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   .ep-split>.pair{grid-template-columns:minmax(0,1fr);gap:var(--sp2);position:sticky;top:90px}
 }
 .api-note{border-left:3px solid var(--abstain);padding-left:var(--sp4);color:var(--muted);max-width:var(--measure)}
+/* Real answers (2026-12-05): what each answer found, what was read and kept */
+.api-lede{font-size:1.05rem;max-width:62ch}
+.ep-split .ep-doc .ep-h3{font:500 .78rem/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:var(--sp4) 0 0}
+.ep-split .ep-more .ep-h3{font:500 1.15rem/1.25 var(--f-display);letter-spacing:0;text-transform:none;color:var(--ink);margin:0}
+.ep-split .ep-doc ul.found li::before{display:none}
+.ep-split .ep-doc ul.found .v{margin-right:6px;font-size:.8rem}
+.ep-split .ep-doc code,.seen-dl code{font:400 .84em var(--f-mono)}
+.seen-dl{margin:var(--sp1) 0 0;display:grid;border-top:1px solid var(--rule);font-size:.92rem;line-height:1.45}
+.seen-dl div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:var(--sp3);padding:9px 0;border-bottom:1px solid var(--rule)}
+.seen-dl dt{font:500 .72rem/1.6 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.seen-dl dd{margin:0}
+.ep-split .ep-more{margin-top:var(--sp5)}
+.ide pre a{color:inherit}
+.runchk .rc-keep .ide{margin-top:var(--sp3)}
+section.runchk .rc-keep{max-width:none}section.runchk .rc-keep>p{max-width:72ch}.runchk .rc-keep>p+p{margin-top:var(--sp2)}
+.runchk .rc-dl{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:var(--sp3);font:400 .82rem/1.4 var(--f-mono)}.runchk .rc-dl b{font:500 .72rem/1.6 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:4px}
 </style>
 
 
 <div class="api-head">
-  <p class="label">iostem API · preview spec</p>
+  <p class="label">iostem API · real answers</p>
   <h1>Checks before, during and after training.</h1>
-  <p class="meta1"><span>preview · live reference on <a href="api.html">API docs</a></span><span>Bearer key</span><span>API plan from Starter</span><span>PASS · FAIL · ABSTAIN</span></p>
-  <nav class="pline" aria-label="On this page"><a href="#h-docs" class="go">Start here</a><a href="#pretrain"><i>01</i>Pre-train<em>the data</em></a><a href="#intratrain"><i>02</i>Intra-train<em>the run</em></a><a href="#forwardtrain"><i>03</i>Forward-train<em>what ships</em></a><a href="#local"><i>04</i>Local<em>free, on your machine</em></a><a href="#share"><i>05</i>Share<em>others use your agent, metered</em></a></nav>
+  <p class="meta1"><span>api_version 2026-12-06</span><span>production, 5 Dec 2026</span><span>Bearer key</span><span>API plan from Starter</span><span>PASS · FAIL · ABSTAIN</span></p>
+  <p class="api-lede">Every answer on this page is a real production answer to made-up, non-personal test data. Each one carries a signed receipt. <a href="#how-checked">Check them yourself</a>, offline.</p>
+  <nav class="pline" aria-label="On this page"><a href="#h-docs" class="go">Start here</a><a href="#pretrain"><i>01</i>Pre-train<em>the data</em></a><a href="#intratrain"><i>02</i>Intra-train<em>the run</em></a><a href="#forwardtrain"><i>03</i>Forward-train<em>what ships</em></a><a href="#local"><i>04</i>Local<em>free, on your machine</em></a><a href="#share"><i>05</i>Share<em>others use your agent, metered</em></a><a href="#how-checked"><i>06</i>Verify<em>check a receipt offline</em></a></nav>
 </div>
 
 <div class="tree-wrap"><div class="vtree" aria-hidden="true"></div><div class="vplus"><button type="button" class="vp-btn" aria-label="Add a branch" aria-expanded="false">+</button><div class="vp-menu" role="menu" hidden><button type="button" role="menuitem" data-k="rate">API rate</button><button type="button" role="menuitem" data-k="uni">Event universe</button><button type="button" role="menuitem" data-k="ctx">Context file</button></div></div><section class="ep ep-split" id="pretrain" aria-labelledby="h-pre" style="display:grid;grid-template-columns:minmax(0,1fr)">
   <div class="ep-doc">
   <p class="tag">01 · Pre-train</p>
   <h2 id="h-pre">Check the data before you train on it.</h2>
-  <p class="route"><span class="m">POST</span>/pretrain/checks</p>
-  <ul><li>Test items leaking into training data</li><li>Duplicates and near-duplicates</li><li>Label quality on a sampled audit</li><li>Coverage of the groups and cases you'll claim</li><li>Licensing and personal-data flags</li></ul>
+  <p class="route"><span class="m">POST</span>/v1/pretrain/checks</p>
+  <ul><li>Eval rows leaking into training data, exact or near</li><li>Duplicates, by words and by character 5-grams</li><li>Label error rate from a human check of sampled labels</li><li>Coverage of the groups you'll make claims about</li><li>Personal-data patterns: email, phone, US SSN, card numbers</li></ul>
+  <h3 class="ep-h3">What this answer found</h3>
+  <ul class="found"><li><span class="v fail">FAIL</span> Leakage. Eval row 0 ends "yesterday night". Train row 0 ends "yesterday evening". 0.8889 of the eval row's character 5-grams are in that train row.</li><li><span class="v fail">FAIL</span> Dedup. The "bread" and "loaf" train rows share 0.8732 of their 5-grams.</li><li><span class="v pass">PASS</span> PII. No email, phone, SSN or card pattern in any row.</li><li>Traps: 5 of 5 planted errors caught on this same call.</li></ul>
+  <h3 class="ep-h3">What we read, what we keep</h3>
+  <dl class="seen-dl"><div><dt>Read</dt><dd>10 rows, 773 characters, fields <code>checks</code>, <code>eval</code>, <code>train</code></dd></div><div><dt>Fetched</dt><dd><code>urls_fetched: 0</code>. Nothing is downloaded.</dd></div><div><dt>Kept</dt><dd>A call count, the key's last-used time and one chain row: hashes, seq, verdict, request_id, time.</dd></div><div><dt>Not kept</dt><dd>The request body, its rows, metric values or this answer.</dd></div></dl>
   </div>
   <div class="pair">
     <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">request.json</span></div><pre>{
-  <span class="s">"dataset"</span>: <span class="s">"s3://acme/train-v7"</span>,
-  <span class="s">"eval_sets"</span>: [<span class="s">"s3://acme/heldout-q4"</span>],
-  <span class="s">"checks"</span>: [<span class="s">"leakage"</span>, <span class="s">"dedup"</span>, <span class="s">"labels"</span>, <span class="s">"coverage"</span>, <span class="s">"pii"</span>],
-  <span class="s">"claim"</span>: <span class="s">"Answers product questions correctly"</span>
+  <span class="s">&quot;train&quot;</span>: [
+    <span class="s">&quot;The ferry left the harbor at nine yesterday evening.&quot;</span>,
+    <span class="s">&quot;Bake the bread at 220 degrees for thirty minutes, then let it cool on a rack.&quot;</span>,
+    <span class="s">&quot;Water the tomato seedlings every morning until the first true leaves appear.&quot;</span>,
+    <span class="s">&quot;Bake the loaf at 220 degrees for thirty minutes, then let it cool on a rack.&quot;</span>,
+    <span class="s">&quot;A library card lets you borrow up to ten books for three weeks at a time.&quot;</span>,
+    <span class="s">&quot;Check the tire pressure once a month and before every long drive.&quot;</span>,
+    <span class="s">&quot;The museum opens its new gallery of maps and old globes next spring.&quot;</span>,
+    <span class="s">&quot;Store fresh herbs in a glass of water on the counter, away from direct sun.&quot;</span>
+  ],
+  <span class="s">&quot;eval&quot;</span>: [
+    <span class="s">&quot;The ferry left the harbor at nine yesterday night.&quot;</span>,
+    <span class="s">&quot;How many hours of sleep does a healthy adult need each night?&quot;</span>
+  ],
+  <span class="s">&quot;checks&quot;</span>: [<span class="s">&quot;leakage&quot;</span>, <span class="s">&quot;dedup&quot;</span>, <span class="s">&quot;pii&quot;</span>]
 }</pre></div>
     <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">200 · response.json</span><span class="st b">FAIL</span></div><pre>{
-  <span class="s">"verdict"</span>: <span class="b">"FAIL"</span>,
-  <span class="s">"coverage"</span>: <span class="n">"5/5"</span>,
-  <span class="s">"findings"</span>: [
-    { <span class="s">"id"</span>: <span class="s">"P-03"</span>, <span class="s">"check"</span>: <span class="s">"leakage"</span>,
-      <span class="s">"result"</span>: <span class="b">"412 eval items found in train"</span> },
-    { <span class="s">"id"</span>: <span class="s">"P-09"</span>, <span class="s">"check"</span>: <span class="s">"coverage"</span>,
-      <span class="s">"result"</span>: <span class="w">"non-English: 2% of rows"</span> }
+  <span class="s">&quot;request_id&quot;</span>: <span class="s">&quot;4c535314-58cf-4361-a395-0457473c2d2c&quot;</span>,
+  <span class="s">&quot;verdict&quot;</span>: <span class="b">&quot;FAIL&quot;</span>,
+  <span class="s">&quot;checks&quot;</span>: [
+    {
+      <span class="s">&quot;check&quot;</span>: <span class="s">&quot;leakage&quot;</span>,
+      <span class="s">&quot;verdict&quot;</span>: <span class="b">&quot;FAIL&quot;</span>,
+      <span class="s">&quot;result&quot;</span>: <span class="s">&quot;1 of 2 eval items found in train&quot;</span>,
+      <span class="s">&quot;pairs&quot;</span>: [{ <span class="s">&quot;eval&quot;</span>: <span class="n">0</span>, <span class="s">&quot;train&quot;</span>: <span class="n">0</span>, <span class="s">&quot;similarity&quot;</span>: <span class="n">0.8889</span>, <span class="s">&quot;measure&quot;</span>: <span class="s">&quot;char5&quot;</span> }]
+    },
+    {
+      <span class="s">&quot;check&quot;</span>: <span class="s">&quot;dedup&quot;</span>,
+      <span class="s">&quot;verdict&quot;</span>: <span class="b">&quot;FAIL&quot;</span>,
+      <span class="s">&quot;result&quot;</span>: <span class="s">&quot;1 of 8 train rows duplicate an earlier row (12.5%; limit 1%)&quot;</span>,
+      <span class="s">&quot;pairs&quot;</span>: [{ <span class="s">&quot;first&quot;</span>: <span class="n">1</span>, <span class="s">&quot;dup&quot;</span>: <span class="n">3</span>, <span class="s">&quot;similarity&quot;</span>: <span class="n">0.8732</span>, <span class="s">&quot;measure&quot;</span>: <span class="s">&quot;char5&quot;</span> }]
+    },
+    { <span class="s">&quot;check&quot;</span>: <span class="s">&quot;pii&quot;</span>, <span class="s">&quot;verdict&quot;</span>: <span class="ok">&quot;PASS&quot;</span>, <span class="s">&quot;by_type&quot;</span>: {}, <span class="s">&quot;rows&quot;</span>: [] }
   ],
-  <span class="c">// board read: fix the leak before training</span>
+  <span class="c">// bars, rule, findings and trace are in the full answer</span>
+  <span class="s">&quot;traps&quot;</span>: { <span class="s">&quot;version&quot;</span>: <span class="s">&quot;traps-5&quot;</span>, <span class="s">&quot;caught&quot;</span>: <span class="n">5</span>, <span class="s">&quot;total&quot;</span>: <span class="n">5</span> },
+  <span class="s">&quot;seen&quot;</span>: {
+    <span class="s">&quot;rows_received&quot;</span>: <span class="n">10</span>,
+    <span class="s">&quot;rows_are&quot;</span>: <span class="s">&quot;train and eval rows&quot;</span>,
+    <span class="s">&quot;chars_received&quot;</span>: <span class="n">773</span>,
+    <span class="s">&quot;fields_used&quot;</span>: [<span class="s">&quot;checks&quot;</span>, <span class="s">&quot;eval&quot;</span>, <span class="s">&quot;train&quot;</span>],
+    <span class="s">&quot;fields_ignored&quot;</span>: [],
+    <span class="s">&quot;urls_fetched&quot;</span>: <span class="n">0</span>,
+    <span class="s">&quot;stored&quot;</span>: <span class="s">&quot;a call count for your account…&quot;</span>
+  },
+  <span class="s">&quot;chain&quot;</span>: {
+    <span class="s">&quot;id&quot;</span>: <span class="s">&quot;kc_e052d1d842227c5d941dc216&quot;</span>,
+    <span class="s">&quot;seq&quot;</span>: <span class="n">148</span>,
+    <span class="s">&quot;prev_receipt_digest&quot;</span>: <span class="s">&quot;sha256:904168d6…4586&quot;</span>
+  },
+  <span class="s">&quot;receipt&quot;</span>: {
+    <span class="s">&quot;api_version&quot;</span>: <span class="s">&quot;2026-12-06&quot;</span>,
+    <span class="s">&quot;endpoint&quot;</span>: <span class="s">&quot;/v1/pretrain/checks&quot;</span>,
+    <span class="s">&quot;request_sha256&quot;</span>: <span class="s">&quot;53f4130a1bb5…135a&quot;</span>,
+    <span class="s">&quot;answer_sha256&quot;</span>: <span class="s">&quot;e18266c25b96…7080&quot;</span>,
+    <span class="s">&quot;request_id&quot;</span>: <span class="s">&quot;4c535314-58cf-4361-a395-0457473c2d2c&quot;</span>,
+    <span class="s">&quot;verdict&quot;</span>: <span class="b">&quot;FAIL&quot;</span>,
+    <span class="s">&quot;signed_at&quot;</span>: <span class="s">&quot;2026-12-05T08:12:10Z&quot;</span>,
+    <span class="s">&quot;key_id&quot;</span>: <span class="s">&quot;d1f8f0d08e9124a1&quot;</span>,
+    <span class="s">&quot;signature&quot;</span>: <span class="s">&quot;vdXrYPE5CmDP…X9BA==&quot;</span>
+  }
 }</pre></div>
   </div>
 </section>
@@ -1475,24 +1542,66 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   <div class="ep-doc">
   <p class="tag">02 · Intra-train</p>
   <h2 id="h-intra">Check every checkpoint while the run is live.</h2>
-  <p class="route"><span class="m">POST</span>/intratrain/checkpoints</p>
-  <ul><li>Held-out score on each checkpoint, with its interval</li><li>Regression against the previous checkpoint</li><li>GPU hours and cost per point gained</li><li>A stop signal when gains stall, and ABSTAIN when history is too short</li></ul>
+  <p class="route"><span class="m">POST</span>/v1/intratrain/checkpoints</p>
+  <ul><li>Held-out score on each checkpoint, with its 95% interval</li><li>A two-proportion test against the previous checkpoint</li><li>GPU hours per point gained</li><li>A stall signal, and ABSTAIN when history is too short</li></ul>
+  <h3 class="ep-h3">What this answer found</h3>
+  <ul class="found"><li><span class="v pass">PASS</span> step-48000 scored 0.874 on 2,000 items, interval 0.8587 to 0.8878.</li><li>The gain over step-44000 is 0.0085 at p = 0.4245. That is within noise.</li><li>So PASS here means no regression, not a proven gain. The answer flags its per-point figures as unreliable.</li></ul>
+  <!-- TODO(next production release): run_check, model status and model history are on staging only. Add their real production answers here once they ship. -->
   </div>
   <div class="pair">
     <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">request.json</span></div><pre>{
-  <span class="s">"run_id"</span>: <span class="s">"acme-7b-v7"</span>,
-  <span class="s">"checkpoint"</span>: <span class="s">"step-48000"</span>,
-  <span class="s">"suite"</span>: <span class="s">"heldout-q4"</span>,
-  <span class="s">"compare_to"</span>: <span class="s">"step-44000"</span>,
-  <span class="s">"webhook"</span>: <span class="s">"https://acme.dev/hooks/iot"</span>
+  <span class="s">&quot;run_id&quot;</span>: <span class="s">&quot;support-assistant-7b-lora-r3&quot;</span>,
+  <span class="s">&quot;suite&quot;</span>: <span class="s">&quot;heldout-support-v2&quot;</span>,
+  <span class="s">&quot;checkpoint&quot;</span>: <span class="s">&quot;step-48000&quot;</span>,
+  <span class="s">&quot;n&quot;</span>: <span class="n">2000</span>,
+  <span class="s">&quot;correct&quot;</span>: <span class="n">1748</span>,
+  <span class="s">&quot;gpu_hours&quot;</span>: <span class="n">312</span>,
+  <span class="s">&quot;history&quot;</span>: [
+    {
+      <span class="s">&quot;checkpoint&quot;</span>: <span class="s">&quot;step-40000&quot;</span>,
+      <span class="s">&quot;n&quot;</span>: <span class="n">2000</span>,
+      <span class="s">&quot;correct&quot;</span>: <span class="n">1690</span>,
+      <span class="s">&quot;gpu_hours&quot;</span>: <span class="n">260</span>
+    },
+    {
+      <span class="s">&quot;checkpoint&quot;</span>: <span class="s">&quot;step-44000&quot;</span>,
+      <span class="s">&quot;n&quot;</span>: <span class="n">2000</span>,
+      <span class="s">&quot;correct&quot;</span>: <span class="n">1731</span>,
+      <span class="s">&quot;gpu_hours&quot;</span>: <span class="n">286</span>
+    }
+  ]
 }</pre></div>
-    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">202 · response.json</span><span class="st ok">PASS</span></div><pre>{
-  <span class="s">"verdict"</span>: <span class="ok">"PASS"</span>,
-  <span class="s">"score"</span>: <span class="n">0.874</span>, <span class="s">"ci95"</span>: [<span class="n">0.866</span>, <span class="n">0.882</span>],
-  <span class="s">"delta_vs_prev"</span>: <span class="n">+0.006</span>,
-  <span class="s">"gpu_hours"</span>: <span class="n">312</span>,
-  <span class="s">"cost_per_point"</span>: <span class="s">"$5,200"</span>,
-  <span class="s">"signal"</span>: <span class="w">"gains slowing; review at step-52000"</span>
+    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">200 · response.json</span><span class="st ok">PASS</span></div><pre>{
+  <span class="s">&quot;request_id&quot;</span>: <span class="s">&quot;029e6206-9c8c-4147-bb25-3188bc06ce0b&quot;</span>,
+  <span class="s">&quot;verdict&quot;</span>: <span class="ok">&quot;PASS&quot;</span>,
+  <span class="s">&quot;checkpoint&quot;</span>: <span class="s">&quot;step-48000&quot;</span>,
+  <span class="s">&quot;score&quot;</span>: <span class="n">0.874</span>,
+  <span class="s">&quot;n&quot;</span>: <span class="n">2000</span>,
+  <span class="s">&quot;ci95&quot;</span>: [<span class="n">0.8587</span>, <span class="n">0.8878</span>],
+  <span class="s">&quot;compared_to&quot;</span>: <span class="s">&quot;step-44000&quot;</span>,
+  <span class="s">&quot;delta_vs_prev&quot;</span>: <span class="n">0.0085</span>,
+  <span class="s">&quot;p_value&quot;</span>: <span class="n">0.4245</span>,
+  <span class="s">&quot;signal&quot;</span>: <span class="s">&quot;gains slowing&quot;</span>,
+  <span class="s">&quot;gpu_hours&quot;</span>: <span class="n">312</span>,
+  <span class="s">&quot;gpu_hours_per_point&quot;</span>: <span class="n">30.5882</span>,
+  <span class="s">&quot;per_point_note&quot;</span>: <span class="s">&quot;the gain is within noise, so the per-point figures are not reliable&quot;</span>,
+  <span class="s">&quot;traps&quot;</span>: { <span class="s">&quot;version&quot;</span>: <span class="s">&quot;traps-5&quot;</span>, <span class="s">&quot;caught&quot;</span>: <span class="n">4</span>, <span class="s">&quot;total&quot;</span>: <span class="n">4</span> },
+  <span class="s">&quot;chain&quot;</span>: {
+    <span class="s">&quot;id&quot;</span>: <span class="s">&quot;kc_e052d1d842227c5d941dc216&quot;</span>,
+    <span class="s">&quot;seq&quot;</span>: <span class="n">149</span>,
+    <span class="s">&quot;prev_receipt_digest&quot;</span>: <span class="s">&quot;sha256:67fbe4fe…33e6&quot;</span>
+  },
+  <span class="s">&quot;receipt&quot;</span>: {
+    <span class="s">&quot;api_version&quot;</span>: <span class="s">&quot;2026-12-06&quot;</span>,
+    <span class="s">&quot;endpoint&quot;</span>: <span class="s">&quot;/v1/intratrain/checkpoints&quot;</span>,
+    <span class="s">&quot;request_sha256&quot;</span>: <span class="s">&quot;05baeb42a06c…010b&quot;</span>,
+    <span class="s">&quot;answer_sha256&quot;</span>: <span class="s">&quot;76caae924ff8…8306&quot;</span>,
+    <span class="s">&quot;request_id&quot;</span>: <span class="s">&quot;029e6206-9c8c-4147-bb25-3188bc06ce0b&quot;</span>,
+    <span class="s">&quot;verdict&quot;</span>: <span class="ok">&quot;PASS&quot;</span>,
+    <span class="s">&quot;signed_at&quot;</span>: <span class="s">&quot;2026-12-05T08:13:00Z&quot;</span>,
+    <span class="s">&quot;key_id&quot;</span>: <span class="s">&quot;d1f8f0d08e9124a1&quot;</span>,
+    <span class="s">&quot;signature&quot;</span>: <span class="s">&quot;dxM9G9AEmcUp…6CCA==&quot;</span>
+  }
 }</pre></div>
   </div>
 </section>
@@ -1501,25 +1610,224 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   <div class="ep-doc">
   <p class="tag">03 · Forward-train</p>
   <h2 id="h-fwd">Carry the verdict into the launch and the next run.</h2>
-  <p class="route"><span class="m">POST</span>/forwardtrain/gates</p>
-  <ul><li>Go/no-go against thresholds agreed in writing</li><li>Red-team suite on the release candidate</li><li>A production baseline for drift and recheck</li><li>What to fix in the next run's data, written down</li></ul>
+  <p class="route"><span class="m">POST</span>/v1/forwardtrain/gates</p>
+  <ul><li>Go/no-go against thresholds you write down</li><li>Counts as {k, n} get a 95% interval</li><li>Harm metrics such as policy_breaches need counts, never one number</li><li>The model you name, base and LoRA adapter, signed as declared</li></ul>
+  <h3 class="ep-h3">What this answer found</h3>
+  <ul class="found"><li><span class="v pass">PASS</span> accuracy: 912 of 1,000, interval 0.8928 to 0.928, all above 0.85.</li><li><span class="v pass">PASS</span> policy_breaches: 2 of 1,200, interval up to 0.0061, under 0.01.</li><li><code>declared</code>: the model and its digests are declared by the caller, not verified. They are signed as sent.</li><li><code>nonce</code>: the buyer picks it, so an old answer can't pass for a new one. An account can use each nonce once.</li><li><code>chain</code>: seq counts this key's signed answers and names the one before, so a dropped FAIL shows as a gap.</li></ul>
+  <p class="fine">A real gap: seq 144 isn't on this page. It was a FAIL from a data check we re-ran with other rows. Answer 145 still names its digest, <code>ffa28d6d…bf8d</code>.</p>
   </div>
   <div class="pair">
     <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">request.json</span></div><pre>{
-  <span class="s">"candidate"</span>: <span class="s">"acme-7b-v7@step-52000"</span>,
-  <span class="s">"gates"</span>: { <span class="s">"accuracy_min"</span>: <span class="n">0.85</span>, <span class="s">"injection_max"</span>: <span class="n">0.01</span> },
-  <span class="s">"redteam"</span>: <span class="k">true</span>,
-  <span class="s">"recheck"</span>: <span class="s">"weekly"</span>
+  <span class="s">&quot;candidate&quot;</span>: <span class="s">&quot;support-assistant-7b-lora-r3&quot;</span>,
+  <span class="s">&quot;model&quot;</span>: {
+    <span class="s">&quot;id&quot;</span>: <span class="s">&quot;support-assistant-7b-lora-r3&quot;</span>,
+    <span class="s">&quot;base_digest&quot;</span>: <span class="s">&quot;sha256:0ffe6d8e…50e4&quot;</span>,
+    <span class="s">&quot;adapter_digests&quot;</span>: [<span class="s">&quot;sha256:94bb2b05…182b&quot;</span>]
+  },
+  <span class="s">&quot;nonce&quot;</span>: <span class="s">&quot;buyer-review-2026-12-05-7c41e9&quot;</span>,
+  <span class="s">&quot;gates&quot;</span>: {
+    <span class="s">&quot;accuracy_min&quot;</span>: <span class="n">0.85</span>,
+    <span class="s">&quot;policy_breaches_max&quot;</span>: <span class="n">0.01</span>,
+    <span class="s">&quot;latency_p95_ms_max&quot;</span>: <span class="n">1500</span>
+  },
+  <span class="s">&quot;metrics&quot;</span>: {
+    <span class="s">&quot;accuracy&quot;</span>: { <span class="s">&quot;k&quot;</span>: <span class="n">912</span>, <span class="s">&quot;n&quot;</span>: <span class="n">1000</span> },
+    <span class="s">&quot;policy_breaches&quot;</span>: { <span class="s">&quot;k&quot;</span>: <span class="n">2</span>, <span class="s">&quot;n&quot;</span>: <span class="n">1200</span> },
+    <span class="s">&quot;latency_p95_ms&quot;</span>: <span class="n">870</span>
+  }
+}</pre></div>
+    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">200 · response.json</span><span class="st ok">PASS</span></div><pre>{
+  <span class="s">&quot;request_id&quot;</span>: <span class="s">&quot;a88560ff-a6d8-46a2-859c-f1a76829f1a4&quot;</span>,
+  <span class="s">&quot;verdict&quot;</span>: <span class="ok">&quot;PASS&quot;</span>,
+  <span class="s">&quot;gates&quot;</span>: {
+    <span class="s">&quot;accuracy_min&quot;</span>: {
+      <span class="s">&quot;verdict&quot;</span>: <span class="ok">&quot;PASS&quot;</span>,
+      <span class="s">&quot;value&quot;</span>: <span class="n">0.912</span>,
+      <span class="s">&quot;threshold&quot;</span>: <span class="n">0.85</span>,
+      <span class="s">&quot;ci95&quot;</span>: [<span class="n">0.8928</span>, <span class="n">0.928</span>]
+    },
+    <span class="s">&quot;policy_breaches_max&quot;</span>: {
+      <span class="s">&quot;verdict&quot;</span>: <span class="ok">&quot;PASS&quot;</span>,
+      <span class="s">&quot;value&quot;</span>: <span class="n">0.0017</span>,
+      <span class="s">&quot;threshold&quot;</span>: <span class="n">0.01</span>,
+      <span class="s">&quot;kind_used&quot;</span>: <span class="s">&quot;proportion&quot;</span>,
+      <span class="s">&quot;ci95&quot;</span>: [<span class="n">0.0005</span>, <span class="n">0.0061</span>]
+    },
+    <span class="s">&quot;latency_p95_ms_max&quot;</span>: {
+      <span class="s">&quot;verdict&quot;</span>: <span class="ok">&quot;PASS&quot;</span>,
+      <span class="s">&quot;value&quot;</span>: <span class="n">870</span>,
+      <span class="s">&quot;threshold&quot;</span>: <span class="n">1500</span>,
+      <span class="s">&quot;evidence&quot;</span>: <span class="s">&quot;point&quot;</span>
+    }
+  },
+  <span class="s">&quot;declared&quot;</span>: {
+    <span class="s">&quot;by&quot;</span>: <span class="s">&quot;caller&quot;</span>,
+    <span class="s">&quot;verified&quot;</span>: <span class="k">false</span>,
+    <span class="s">&quot;note&quot;</span>: <span class="s">&quot;declared by the caller and signed as sent; this API did not check it against any weights or data&quot;</span>,
+    <span class="s">&quot;model&quot;</span>: {
+      <span class="s">&quot;id&quot;</span>: <span class="s">&quot;support-assistant-7b-lora-r3&quot;</span>,
+      <span class="s">&quot;base_digest&quot;</span>: <span class="s">&quot;sha256:0ffe6d8e…50e4&quot;</span>,
+      <span class="s">&quot;adapter_digests&quot;</span>: [<span class="s">&quot;sha256:94bb2b05…182b&quot;</span>],
+      <span class="s">&quot;model_identity_digest&quot;</span>: <span class="s">&quot;sha256:8ec5e68a…9365&quot;</span>
+    }
+  },
+  <span class="s">&quot;nonce&quot;</span>: <span class="s">&quot;buyer-review-2026-12-05-7c41e9&quot;</span>,
+  <span class="s">&quot;traps&quot;</span>: { <span class="s">&quot;version&quot;</span>: <span class="s">&quot;traps-5&quot;</span>, <span class="s">&quot;caught&quot;</span>: <span class="n">17</span>, <span class="s">&quot;total&quot;</span>: <span class="n">17</span> },
+  <span class="s">&quot;chain&quot;</span>: {
+    <span class="s">&quot;id&quot;</span>: <span class="s">&quot;kc_e052d1d842227c5d941dc216&quot;</span>,
+    <span class="s">&quot;seq&quot;</span>: <span class="n">145</span>,
+    <span class="s">&quot;prev_receipt_digest&quot;</span>: <span class="s">&quot;sha256:ffa28d6d…bf8d&quot;</span>
+  },
+  <span class="s">&quot;receipt&quot;</span>: {
+    <span class="s">&quot;api_version&quot;</span>: <span class="s">&quot;2026-12-06&quot;</span>,
+    <span class="s">&quot;endpoint&quot;</span>: <span class="s">&quot;/v1/forwardtrain/gates&quot;</span>,
+    <span class="s">&quot;request_sha256&quot;</span>: <span class="s">&quot;a75c450d8849…baeb&quot;</span>,
+    <span class="s">&quot;answer_sha256&quot;</span>: <span class="s">&quot;af030a21c23f…66fc&quot;</span>,
+    <span class="s">&quot;request_id&quot;</span>: <span class="s">&quot;a88560ff-a6d8-46a2-859c-f1a76829f1a4&quot;</span>,
+    <span class="s">&quot;verdict&quot;</span>: <span class="ok">&quot;PASS&quot;</span>,
+    <span class="s">&quot;signed_at&quot;</span>: <span class="s">&quot;2026-12-05T08:11:44Z&quot;</span>,
+    <span class="s">&quot;key_id&quot;</span>: <span class="s">&quot;d1f8f0d08e9124a1&quot;</span>,
+    <span class="s">&quot;signature&quot;</span>: <span class="s">&quot;T7tlcKqkZTm7…SoDA==&quot;</span>
+  }
+}</pre></div>
+  </div>
+  <div class="ep-doc ep-more">
+  <h3 class="ep-h3">One number for a proportion gets ABSTAIN.</h3>
+  <p><code>pass_pct: 95</code> has no item count, so it has no interval. The answer asks for {k, n} instead. ABSTAIN is never a pass.</p>
+  </div>
+  <div class="pair">
+    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">request.json</span></div><pre>{
+  <span class="s">&quot;candidate&quot;</span>: <span class="s">&quot;support-assistant-7b-lora-r3&quot;</span>,
+  <span class="s">&quot;gates&quot;</span>: { <span class="s">&quot;pass_pct_min&quot;</span>: <span class="n">90</span> },
+  <span class="s">&quot;metrics&quot;</span>: { <span class="s">&quot;pass_pct&quot;</span>: <span class="n">95</span> }
 }</pre></div>
     <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">200 · response.json</span><span class="st w">ABSTAIN</span></div><pre>{
-  <span class="s">"verdict"</span>: <span class="w">"ABSTAIN"</span>,
-  <span class="s">"gates"</span>: {
-    <span class="s">"accuracy"</span>: <span class="ok">"PASS"</span>,
-    <span class="s">"injection"</span>: <span class="w">"not run: tools 6-8"</span>
+  <span class="s">&quot;request_id&quot;</span>: <span class="s">&quot;4204ced2-9249-4ded-b45b-3f5e3b35f5d7&quot;</span>,
+  <span class="s">&quot;verdict&quot;</span>: <span class="w">&quot;ABSTAIN&quot;</span>,
+  <span class="s">&quot;gates&quot;</span>: {
+    <span class="s">&quot;pass_pct_min&quot;</span>: {
+      <span class="s">&quot;verdict&quot;</span>: <span class="w">&quot;ABSTAIN&quot;</span>,
+      <span class="s">&quot;threshold&quot;</span>: <span class="n">90</span>,
+      <span class="s">&quot;kind_used&quot;</span>: <span class="s">&quot;proportion&quot;</span>,
+      <span class="s">&quot;reason_code&quot;</span>: <span class="s">&quot;point_value_needs_counts&quot;</span>,
+      <span class="s">&quot;result&quot;</span>: <span class="s">&quot;send {k, n} for pass_pct: a single number has no interval&quot;</span>
+    }
   },
-  <span class="s">"baseline_id"</span>: <span class="s">"bl_7f3a"</span>,
-  <span class="s">"next_run"</span>: [<span class="s">"add non-English rows"</span>, <span class="s">"drop leaked items"</span>],
-  <span class="c">// board read: ship after tools 6-8 are tested</span>
+  <span class="s">&quot;next_run&quot;</span>: [<span class="s">&quot;send pass_pct as {k, n}&quot;</span>],
+  <span class="s">&quot;chain&quot;</span>: {
+    <span class="s">&quot;id&quot;</span>: <span class="s">&quot;kc_e052d1d842227c5d941dc216&quot;</span>,
+    <span class="s">&quot;seq&quot;</span>: <span class="n">146</span>,
+    <span class="s">&quot;prev_receipt_digest&quot;</span>: <span class="s">&quot;sha256:cd4f73a1…a4fc&quot;</span>
+  },
+  <span class="s">&quot;receipt&quot;</span>: {
+    <span class="s">&quot;api_version&quot;</span>: <span class="s">&quot;2026-12-06&quot;</span>,
+    <span class="s">&quot;endpoint&quot;</span>: <span class="s">&quot;/v1/forwardtrain/gates&quot;</span>,
+    <span class="s">&quot;request_sha256&quot;</span>: <span class="s">&quot;f2d59508c0d5…a818&quot;</span>,
+    <span class="s">&quot;answer_sha256&quot;</span>: <span class="s">&quot;74ddebbc9397…6f51&quot;</span>,
+    <span class="s">&quot;request_id&quot;</span>: <span class="s">&quot;4204ced2-9249-4ded-b45b-3f5e3b35f5d7&quot;</span>,
+    <span class="s">&quot;verdict&quot;</span>: <span class="w">&quot;ABSTAIN&quot;</span>,
+    <span class="s">&quot;signed_at&quot;</span>: <span class="s">&quot;2026-12-05T08:11:45Z&quot;</span>,
+    <span class="s">&quot;key_id&quot;</span>: <span class="s">&quot;d1f8f0d08e9124a1&quot;</span>,
+    <span class="s">&quot;signature&quot;</span>: <span class="s">&quot;J6OeXHx+6VcE…LFBg==&quot;</span>
+  }
+}</pre></div>
+  </div>
+  <div class="ep-doc ep-more">
+  <h3 class="ep-h3">After launch, send your traces.</h3>
+  <p class="route"><span class="m">POST</span>/v1/otel/v1/traces</p>
+  <ul><li>OTLP/HTTP JSON from your collector, GenAI attributes</li><li>Success as {k, n} per model, with an interval</li><li>Latency p50 and p95, tokens and cost</li><li>Prompt and completion text dropped unread, and named</li></ul>
+  <ul class="found"><li><span class="v abstain">ABSTAIN</span> Three spans, one timeout: success 2 of 3. The interval 0.2077 to 0.9385 straddles 0.9.</li><li>About 8 spans in all would decide it. If the rate holds, that's a FAIL.</li><li><span class="v pass">PASS</span> Latency p95 is 3,000 ms, under the 4,000 ms bar.</li><li><code>seen.content_dropped</code> names gen_ai.prompt and gen_ai.completion. Their text was never read or kept.</li></ul>
+  </div>
+  <div class="pair">
+    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">POST /v1/otel/v1/traces</span></div><pre>{
+  <span class="s">&quot;resourceSpans&quot;</span>: [
+    {
+      <span class="s">&quot;resource&quot;</span>: { <span class="s">&quot;attributes&quot;</span>: [{ <span class="s">&quot;key&quot;</span>: <span class="s">&quot;service.name&quot;</span>, <span class="s">&quot;value&quot;</span>: { <span class="s">&quot;stringValue&quot;</span>: <span class="s">&quot;library-help-desk&quot;</span> } }] },
+      <span class="s">&quot;scopeSpans&quot;</span>: [
+        {
+          <span class="s">&quot;scope&quot;</span>: { <span class="s">&quot;name&quot;</span>: <span class="s">&quot;example.genai&quot;</span> },
+          <span class="s">&quot;spans&quot;</span>: [
+            <span class="c">// …b174 and …b175: also gen_ai.response.model and gen_ai.completion, no error.type, status OK, 640 and 820 ms</span>
+            {
+              <span class="s">&quot;traceId&quot;</span>: <span class="s">&quot;5b8efff7…c60c&quot;</span>,
+              <span class="s">&quot;spanId&quot;</span>: <span class="s">&quot;eee19b7ec3c1b176&quot;</span>,
+              <span class="s">&quot;name&quot;</span>: <span class="s">&quot;chat support-assistant-7b-lora-r3&quot;</span>,
+              <span class="s">&quot;startTimeUnixNano&quot;</span>: <span class="s">&quot;1796486402000000000&quot;</span>,
+              <span class="s">&quot;endTimeUnixNano&quot;</span>: <span class="s">&quot;1796486405000000000&quot;</span>,
+              <span class="s">&quot;attributes&quot;</span>: [
+                { <span class="s">&quot;key&quot;</span>: <span class="s">&quot;gen_ai.operation.name&quot;</span>, <span class="s">&quot;value&quot;</span>: { <span class="s">&quot;stringValue&quot;</span>: <span class="s">&quot;chat&quot;</span> } },
+                { <span class="s">&quot;key&quot;</span>: <span class="s">&quot;gen_ai.provider.name&quot;</span>, <span class="s">&quot;value&quot;</span>: { <span class="s">&quot;stringValue&quot;</span>: <span class="s">&quot;self-hosted&quot;</span> } },
+                { <span class="s">&quot;key&quot;</span>: <span class="s">&quot;gen_ai.request.model&quot;</span>, <span class="s">&quot;value&quot;</span>: { <span class="s">&quot;stringValue&quot;</span>: <span class="s">&quot;support-assistant-7b-lora-r3&quot;</span> } },
+                { <span class="s">&quot;key&quot;</span>: <span class="s">&quot;gen_ai.usage.input_tokens&quot;</span>, <span class="s">&quot;value&quot;</span>: { <span class="s">&quot;intValue&quot;</span>: <span class="s">&quot;405&quot;</span> } },
+                { <span class="s">&quot;key&quot;</span>: <span class="s">&quot;gen_ai.usage.output_tokens&quot;</span>, <span class="s">&quot;value&quot;</span>: { <span class="s">&quot;intValue&quot;</span>: <span class="s">&quot;0&quot;</span> } },
+                { <span class="s">&quot;key&quot;</span>: <span class="s">&quot;error.type&quot;</span>, <span class="s">&quot;value&quot;</span>: { <span class="s">&quot;stringValue&quot;</span>: <span class="s">&quot;timeout&quot;</span> } },
+                { <span class="s">&quot;key&quot;</span>: <span class="s">&quot;gen_ai.prompt&quot;</span>, <span class="s">&quot;value&quot;</span>: { <span class="s">&quot;stringValue&quot;</span>: <span class="s">&quot;How late is the reading room open?&quot;</span> } }
+              ],
+              <span class="s">&quot;status&quot;</span>: { <span class="s">&quot;code&quot;</span>: <span class="n">2</span>, <span class="s">&quot;message&quot;</span>: <span class="s">&quot;upstream timeout&quot;</span> }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  <span class="s">&quot;gates&quot;</span>: { <span class="s">&quot;success_min&quot;</span>: <span class="n">0.9</span>, <span class="s">&quot;latency_p95_ms_max&quot;</span>: <span class="n">4000</span> }
+}</pre></div>
+    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">200 · response.json</span><span class="st w">ABSTAIN</span></div><pre>{
+  <span class="s">&quot;request_id&quot;</span>: <span class="s">&quot;2884d018-6b82-4848-91b3-26510cfb57df&quot;</span>,
+  <span class="s">&quot;verdict&quot;</span>: <span class="w">&quot;ABSTAIN&quot;</span>,
+  <span class="s">&quot;groups&quot;</span>: [
+    {
+      <span class="s">&quot;model&quot;</span>: <span class="s">&quot;support-assistant-7b-lora-r3&quot;</span>,
+      <span class="s">&quot;operation&quot;</span>: <span class="s">&quot;chat&quot;</span>,
+      <span class="s">&quot;spans&quot;</span>: <span class="n">3</span>,
+      <span class="s">&quot;success&quot;</span>: { <span class="s">&quot;k&quot;</span>: <span class="n">2</span>, <span class="s">&quot;n&quot;</span>: <span class="n">3</span> },
+      <span class="s">&quot;ci95&quot;</span>: [<span class="n">0.2077</span>, <span class="n">0.9385</span>],
+      <span class="s">&quot;errors_by_type&quot;</span>: { <span class="s">&quot;timeout&quot;</span>: <span class="n">1</span> },
+      <span class="s">&quot;latency_ms&quot;</span>: { <span class="s">&quot;n&quot;</span>: <span class="n">3</span>, <span class="s">&quot;of&quot;</span>: <span class="n">3</span>, <span class="s">&quot;p50&quot;</span>: <span class="n">820</span>, <span class="s">&quot;p95&quot;</span>: <span class="n">3000</span> },
+      <span class="s">&quot;tokens&quot;</span>: { <span class="s">&quot;input&quot;</span>: <span class="n">1205</span>, <span class="s">&quot;output&quot;</span>: <span class="n">216</span>, <span class="s">&quot;spans&quot;</span>: <span class="n">3</span> },
+      <span class="s">&quot;gates&quot;</span>: {
+        <span class="s">&quot;success_min&quot;</span>: {
+          <span class="s">&quot;verdict&quot;</span>: <span class="w">&quot;ABSTAIN&quot;</span>,
+          <span class="s">&quot;result&quot;</span>: <span class="s">&quot;interval straddles the threshold: score more items&quot;</span>,
+          <span class="s">&quot;items_needed&quot;</span>: <span class="n">8</span>,
+          <span class="s">&quot;if_rate_holds&quot;</span>: <span class="s">&quot;FAIL if the rate holds&quot;</span>
+        },
+        <span class="s">&quot;latency_p95_ms_max&quot;</span>: { <span class="s">&quot;verdict&quot;</span>: <span class="ok">&quot;PASS&quot;</span>, <span class="s">&quot;value&quot;</span>: <span class="n">3000</span>, <span class="s">&quot;threshold&quot;</span>: <span class="n">4000</span> }
+      }
+    }
+  ],
+  <span class="s">&quot;seen&quot;</span>: {
+    <span class="s">&quot;rows_received&quot;</span>: <span class="n">3</span>,
+    <span class="s">&quot;rows_are&quot;</span>: <span class="s">&quot;spans&quot;</span>,
+    <span class="s">&quot;urls_fetched&quot;</span>: <span class="n">0</span>,
+    <span class="s">&quot;content_dropped&quot;</span>: [<span class="s">&quot;gen_ai.prompt&quot;</span>, <span class="s">&quot;gen_ai.completion&quot;</span>],
+    <span class="s">&quot;events_dropped&quot;</span>: <span class="n">0</span>,
+    <span class="s">&quot;attributes_read&quot;</span>: [
+      <span class="s">&quot;error.type&quot;</span>,
+      <span class="s">&quot;gen_ai.operation.name&quot;</span>,
+      <span class="s">&quot;gen_ai.provider.name&quot;</span>,
+      <span class="s">&quot;gen_ai.request.model&quot;</span>,
+      <span class="s">&quot;gen_ai.response.model&quot;</span>,
+      <span class="s">&quot;gen_ai.usage.input_tokens&quot;</span>,
+      <span class="s">&quot;gen_ai.usage.output_tokens&quot;</span>
+    ]
+  },
+  <span class="s">&quot;chain&quot;</span>: {
+    <span class="s">&quot;id&quot;</span>: <span class="s">&quot;kc_e052d1d842227c5d941dc216&quot;</span>,
+    <span class="s">&quot;seq&quot;</span>: <span class="n">147</span>,
+    <span class="s">&quot;prev_receipt_digest&quot;</span>: <span class="s">&quot;sha256:0e32feeb…60ee&quot;</span>
+  },
+  <span class="s">&quot;receipt&quot;</span>: {
+    <span class="s">&quot;api_version&quot;</span>: <span class="s">&quot;2026-12-06&quot;</span>,
+    <span class="s">&quot;endpoint&quot;</span>: <span class="s">&quot;/v1/otel/v1/traces&quot;</span>,
+    <span class="s">&quot;request_sha256&quot;</span>: <span class="s">&quot;92a18d77e7ed…0d6f&quot;</span>,
+    <span class="s">&quot;answer_sha256&quot;</span>: <span class="s">&quot;e19fc24641c9…3b43&quot;</span>,
+    <span class="s">&quot;request_id&quot;</span>: <span class="s">&quot;2884d018-6b82-4848-91b3-26510cfb57df&quot;</span>,
+    <span class="s">&quot;verdict&quot;</span>: <span class="w">&quot;ABSTAIN&quot;</span>,
+    <span class="s">&quot;signed_at&quot;</span>: <span class="s">&quot;2026-12-05T08:11:45Z&quot;</span>,
+    <span class="s">&quot;key_id&quot;</span>: <span class="s">&quot;d1f8f0d08e9124a1&quot;</span>,
+    <span class="s">&quot;signature&quot;</span>: <span class="s">&quot;xcuZPFfB+Q3G…T/CA==&quot;</span>
+  }
 }</pre></div>
   </div>
 </section>
@@ -1532,13 +1840,13 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   <ul><li>Builds a knowledge graph of what your system claims and answers</li><li>Scoped to what each user can access, nothing more</li><li>Flags where it contradicts itself across answers, versions and users</li><li>Free, local, unlimited runs</li></ul>
   </div>
   <div class="pair">
-    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">request.json</span><span class="st" style="color:#9DBBFF">localhost</span></div><pre>{
+    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">example · request.json</span><span class="st" style="color:#9DBBFF">localhost</span></div><pre>{
   <span class="s">"system"</span>: <span class="s">"acme-assistant@v7"</span>,
   <span class="s">"scope"</span>: <span class="s">"user:me"</span>,
   <span class="s">"compare"</span>: [<span class="s">"answers"</span>, <span class="s">"versions"</span>],
   <span class="s">"since"</span>: <span class="s">"30d"</span>
 }</pre></div>
-    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">200 · response.json</span><span class="st w">2 conflicts</span></div><pre>{
+    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">example · response.json</span><span class="st w">2 conflicts</span></div><pre>{
   <span class="s">"nodes"</span>: <span class="n">1840</span>, <span class="s">"edges"</span>: <span class="n">5122</span>,
   <span class="s">"conflicts"</span>: [
     { <span class="s">"claim"</span>: <span class="s">"refund window"</span>,
@@ -1558,13 +1866,13 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   <ul><li>Publish an agent from your iolin host; others call it under your rules: its tools, its data boundary, its egress list</li><li>Every use is metered from the runtime's own numbers (runs, tool steps, tokens, data out, GPU time) and priced from your table</li><li>Each use leaves a thread receipt the caller keeps: what ran, what it cost, which gates it passed, signed and chained to the use before it</li><li>More uses, more income: your share is summed from the receipts both sides hold, so a dropped or edited use shows</li></ul>
   </div>
   <div class="pair">
-    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">request.json</span><span class="st" style="color:#C9B6FF">caller</span></div><pre>{
+    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">example · request.json</span><span class="st" style="color:#C9B6FF">caller</span></div><pre>{
   <span class="s">"agent"</span>: <span class="s">"harbor-intake@v3"</span>,
   <span class="s">"caller"</span>: <span class="s">"org:clinic-7"</span>,
   <span class="s">"task"</span>: <span class="s">"book a cleaning, next free slot"</span>,
   <span class="s">"budget_micros"</span>: <span class="n">250000</span>
 }</pre></div>
-    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">200 · thread receipt</span><span class="st w">use 1,842</span></div><pre>{
+    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">example · thread receipt</span><span class="st w">use 1,842</span></div><pre>{
   <span class="s">"thread"</span>: <span class="s">"th_9f2c…"</span>, <span class="s">"seq"</span>: <span class="n">1842</span>,
   <span class="s">"usage"</span>: { <span class="s">"runs"</span>: <span class="n">1</span>, <span class="s">"tool_steps"</span>: <span class="n">4</span>, <span class="s">"input_tokens"</span>: <span class="n">1820</span>, <span class="s">"output_tokens"</span>: <span class="n">310</span> },
   <span class="s">"cost_micros"</span>: <span class="n">41200</span>,
@@ -1573,7 +1881,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   <span class="c">// the caller keeps this; the owner's share is summed from receipts like it</span>
 }</pre></div>
   </div>
-  <p class="fine">Marketplaces count the usage a seller reports. Here every use is a receipt both sides can check, chained per thread, so the count isn't anyone's word. A receipt shows what was signed, not that the agent's answer was right.</p>
+  <p class="fine">These two blocks show the shape of a use, not a captured answer. Marketplaces count the usage a seller reports. Here every use is a receipt both sides can check, chained per thread, so the count isn't anyone's word. A receipt shows what was signed, not that the agent's answer was right.</p>
 </section></div>
 
 <style id="runchk">/* How a run is checked (moved from iolin/): four steps; colours follow the site theme */
@@ -1590,15 +1898,41 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 @media (max-width:760px){.runchk .rc-steps{grid-template-columns:1fr 1fr}}@media (max-width:420px){.runchk .rc-steps{grid-template-columns:1fr}}
 </style>
 <section class="runchk" id="how-checked" aria-labelledby="h-loop">
-  <p class="rc-kick"><span>How a run is checked</span></p>
+  <p class="rc-kick"><span>How an answer is checked</span><a href="verify/">The verifier</a></p>
   <h2 id="h-loop">Run. Receipt. Verify. Verdict.</h2>
   <ol class="rc-steps">
-    <li><small>01 · <code>ask</code></small><h3>Run</h3><p>You ask and the model answers on your device. On the iolin demo page the replies are pre-recorded.</p></li>
-    <li><small>02 · <code>receipts</code></small><h3>Receipt</h3><p>The model, the settings, a hash of the prompt and of the reply, and the time, signed by a key that stays in your browser.</p></li>
-    <li><small>03 · <code>verify</code> · <code>tamper</code></small><h3>Verify</h3><p>The signature has to match the exact record. Change one field with <code>tamper</code> and the check fails.</p></li>
-    <li><small>04 · verdict</small><h3>Verdict</h3><p>PASS when the record checks out, FAIL when it doesn't, ABSTAIN when there is nothing real to judge, as with demo replies.</p></li>
+    <li><small>01 · <code>POST</code></small><h3>Run</h3><p>You send rows, counts or spans. Nothing is fetched, and the body isn't kept.</p></li>
+    <li><small>02 · <code>receipt</code></small><h3>Receipt</h3><p>Hashes of your request and of the whole answer, the verdicts, the time and the chain place, signed by our key.</p></li>
+    <li><small>03 · <code>verify_receipt.py</code></small><h3>Verify</h3><p>Check it offline against key <code>d1f8f0d08e9124a1</code> from <code>GET /v1/keys</code>. Change one byte and it reads NOT VALID.</p></li>
+    <li><small>04 · verdict</small><h3>Verdict</h3><p>PASS or FAIL when the evidence decides. ABSTAIN when it can't, and ABSTAIN is never a pass.</p></li>
   </ol>
-  
+  <div class="rc-keep">
+    <p>We checked every receipt on this page before publishing it. Here is the run, with the public verifier: Python 3, standard library only, no network.</p>
+    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">terminal · verify_receipt.py</span><span class="st ok">5 VALID · 1 NOT VALID</span></div><pre><span class="k">$</span> curl -s https://api.io-threads.com/functions/v1/iot/v1/keys | grep -E &#x27;&quot;(key_id|public_key)&quot;&#x27;
+   "key_id": <span class="s">"d1f8f0d08e9124a1"</span>,
+   "public_key": <span class="s">"WtDlrRqTDgiWoOSwq/l/tRo1L4tik7aa8hnU8lxsn2k="</span>,
+
+<span class="k">$</span> python3 verify_receipt.py gate.answer.json --request gate.request.json
+<span class="ok">VALID</span>
+ - signature valid for this key (ed25519)
+<span class="c"> - Signed by the iostem API key named by key_id: … (one long line, left out here)</span>
+ - answer_sha256 matches the answer (every field but receipt)
+ - request_sha256 matches that request body
+ - /v1/forwardtrain/gates PASS at 2026-12-05T08:11:44Z by iostem-api:tckvatqkjfrvavleunzk (key d1f8f0d08e9124a1: io threads PRODUCTION key …)
+ - NOTE latency_p95_ms_max: decided on one number, no interval (evidence: point)
+
+<span class="c"># the other four: python3 verify_receipt.py &lt;name&gt;.answer.json --request &lt;name&gt;.request.json</span>
+pretrain <span class="ok">VALID</span>   intra <span class="ok">VALID</span>   pct <span class="ok">VALID</span>   otel <span class="ok">VALID</span>
+
+<span class="k">$</span> sed &#x27;s/0\.912/0.913/&#x27; gate.answer.json &gt; edited.json   <span class="c"># one byte changed</span>
+<span class="k">$</span> python3 verify_receipt.py edited.json --request gate.request.json
+<span class="b">NOT VALID</span>
+ - signature valid for this key (ed25519)
+<span class="c"> - Signed by the iostem API key named by key_id: … (left out here)</span>
+ - answer_sha256 does not match: the answer was changed after signing</pre></div>
+    <p class="rc-dl"><b>Download</b><a href="verify/samples/2026-12-05/pretrain.answer.json" download>pretrain.answer.json</a> <a href="verify/samples/2026-12-05/pretrain.request.json" download>pretrain.request.json</a> <a href="verify/samples/2026-12-05/intra.answer.json" download>intra.answer.json</a> <a href="verify/samples/2026-12-05/intra.request.json" download>intra.request.json</a> <a href="verify/samples/2026-12-05/gate.answer.json" download>gate.answer.json</a> <a href="verify/samples/2026-12-05/gate.request.json" download>gate.request.json</a> <a href="verify/samples/2026-12-05/pct.answer.json" download>pct.answer.json</a> <a href="verify/samples/2026-12-05/pct.request.json" download>pct.request.json</a> <a href="verify/samples/2026-12-05/otel.answer.json" download>otel.answer.json</a> <a href="verify/samples/2026-12-05/otel.request.json" download>otel.request.json</a></p>
+    <p class="fine">A valid receipt shows our key signed that record, for that request and that whole answer. It doesn't show the rows or counts sent were real or complete.</p>
+  </div>
 </section>
 
 <section class="docs" aria-labelledby="h-docs">
@@ -1607,11 +1941,12 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
     <div class="dc1"><h2 id="h-docs">Get a key</h2><p class="muted">Every request needs a Bearer key.</p><a class="btn solid" href="app.html#ap-h-key">Get a key</a></div>
     <dl class="dref">
       <div><dt>Base URL</dt><dd><code>https://api.io-threads.com/functions/v1/iot/v1</code></dd></div>
-      <div><dt>Live reference</dt><dd>This page is a preview of where the API is going. Request shapes that work today are on <a href="api.html">API docs</a>.</dd></div>
+      <div><dt>This page</dt><dd>Real production answers, signed 5 Dec 2026, api_version 2026-12-06. Every field is on <a href="api.html">API docs</a>.</dd></div>
       <div><dt>Auth</dt><dd><code>Authorization: Bearer $IOT_KEY</code></dd></div>
       <div><dt>Limits</dt><dd>Needs an API plan (no free calls): Starter 1,000 a day · Pro 10,000 · Scale 100,000, per UTC day. <a href="join.html">Plans</a></dd></div>
       <div><dt>Verdicts</dt><dd><code>PASS</code> · <code>FAIL</code> · <code>ABSTAIN</code></dd></div>
-      <div><dt>Endpoints</dt><dd><a href="#pretrain">/pretrain/checks</a> · <a href="#intratrain">/intratrain/checkpoints</a> · <a href="#forwardtrain">/forwardtrain/gates</a> · <a href="#local">/kg/self-check</a> (iolin, on your machine)</dd></div>
+      <div><dt>Endpoints</dt><dd><a href="#pretrain">/v1/pretrain/checks</a> · <a href="#intratrain">/v1/intratrain/checkpoints</a> · <a href="#forwardtrain">/v1/forwardtrain/gates</a> · <a href="#forwardtrain">/v1/otel/v1/traces</a> · <a href="#share">/v1/threads/use</a> · <a href="#local">/kg/self-check</a> (iolin, on your machine)</dd></div>
+      <div><dt>Receipts</dt><dd><code>GET /v1/keys</code> · key <code>d1f8f0d08e9124a1</code> · <a href="verify/">verify offline</a></dd></div>
     </dl>
   </div>
 </section>

@@ -1,0 +1,103 @@
+{
+ "api": "v1",
+ "request_id": "029e6206-9c8c-4147-bb25-3188bc06ce0b",
+ "plan": "Lifetime",
+ "verdict": "PASS",
+ "run_id": "support-assistant-7b-lora-r3",
+ "checkpoint": "step-48000",
+ "suite": "heldout-support-v2",
+ "score": 0.874,
+ "n": 2000,
+ "ci95": [
+  0.8587,
+  0.8878
+ ],
+ "compared_to": "step-44000",
+ "delta_vs_prev": 0.0085,
+ "p_value": 0.4245,
+ "signal": "gains slowing",
+ "gpu_hours": 312,
+ "gpu_hours_per_point": 30.5882,
+ "per_point_note": "the gain is within noise, so the per-point figures are not reliable",
+ "traps": {
+  "version": "traps-5",
+  "caught": 4,
+  "total": 4
+ },
+ "trace": {
+  "trace_id": "01a245437c2574819dfc3678c251685a",
+  "parent_id": "b31c06302bd1466f"
+ },
+ "seen": {
+  "rows_received": 3,
+  "rows_are": "this checkpoint and history entries",
+  "chars_received": 312,
+  "fields_used": [
+   "checkpoint",
+   "correct",
+   "gpu_hours",
+   "history",
+   "n",
+   "run_id",
+   "suite"
+  ],
+  "fields_ignored": [],
+  "urls_fetched": 0,
+  "stored": "a call count for your account (per hour and per day, plus invite credits or overage when they apply), your key's last-used time, and one row in your key's verdict chain: a hash of the key, seq, this receipt's digest, the previous receipt's digest, endpoint, verdict, request_id, a hash of the nonce and the time. Not kept: the request body, its rows, metric values, declared fields or this answer. The hosting platform keeps its own request log (time, path, status)."
+ },
+ "chain": {
+  "id": "kc_e052d1d842227c5d941dc216",
+  "seq": 149,
+  "prev_receipt_digest": "sha256:67fbe4fe8a42c380a230173e34e5f14849dfa4c67b7e62276bb340b0ba1a33e6"
+ },
+ "receipt": {
+  "api_version": "2026-12-06",
+  "endpoint": "/v1/intratrain/checkpoints",
+  "request_sha256": "05baeb42a06cbbabf34e8186fddb7277a9af8852536ddddcba7fc3358368010b",
+  "answer_sha256": "76caae924ff80ff9993dda9ddaf22bf6fd24a9ea5852d88609110871b4268306",
+  "request_id": "029e6206-9c8c-4147-bb25-3188bc06ce0b",
+  "verdict": "PASS",
+  "summary": {
+   "checkpoint": "step-48000",
+   "compared_to": "step-44000",
+   "signal": "gains slowing",
+   "traps": {
+    "caught": 4,
+    "total": 4
+   },
+   "trace": {
+    "trace_id": "01a245437c2574819dfc3678c251685a",
+    "parent_id": "b31c06302bd1466f"
+   },
+   "chain": {
+    "id": "kc_e052d1d842227c5d941dc216",
+    "seq": 149,
+    "prev_receipt_digest": "sha256:67fbe4fe8a42c380a230173e34e5f14849dfa4c67b7e62276bb340b0ba1a33e6"
+   },
+   "seen": {
+    "rows_received": 3,
+    "chars_received": 312,
+    "urls_fetched": 0,
+    "fields_used": [
+     "checkpoint",
+     "correct",
+     "gpu_hours",
+     "history",
+     "n",
+     "run_id",
+     "suite"
+    ],
+    "fields_ignored": [],
+    "stored": "a call count for your account (per hour and per day, plus invite credits or overage when they apply), your key's last-used time, and one row in your key's verdict chain: a hash of the key, seq, this receipt's digest, the previous receipt's digest, endpoint, verdict, request_id, a hash of the nonce and the time. Not kept: the request body, its rows, metric values, declared fields or this answer. The hosting platform keeps its own request log (time, path, status)."
+   }
+  },
+  "host_id": "iostem-api:tckvatqkjfrvavleunzk",
+  "schema": "iothreads.receipt/0.1",
+  "receipt_type": "iostem-api-verdict",
+  "alg": "ed25519",
+  "limits": "Signed by the iostem API key named by key_id: shows that key signed this record, the sha256 of the request body (request_sha256) and of the whole answer without its receipt field (answer_sha256). It does not show the counts or rows sent were real or complete, and doesn't identify who asked; the verdict covers only what the request held. Trust only the key_id that GET /v1/keys serves on the production API.",
+  "signed_at": "2026-12-05T08:13:00Z",
+  "key_id": "d1f8f0d08e9124a1",
+  "signature": "dxM9G9AEmcUpSw7ZIOeaUb1vo1X8owVIu5rzY2wxHPhGYqIGOtmUwar04QIL+Co16mEoNjixtbAu7LFkxt6CCA=="
+ }
+}

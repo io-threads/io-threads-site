@@ -1,0 +1,196 @@
+{
+ "api": "v1",
+ "request_id": "2884d018-6b82-4848-91b3-26510cfb57df",
+ "plan": "Lifetime",
+ "verdict": "ABSTAIN",
+ "groups": [
+  {
+   "model": "support-assistant-7b-lora-r3",
+   "operation": "chat",
+   "response_models": [
+    "support-assistant-7b-lora-r3"
+   ],
+   "spans": 3,
+   "success": {
+    "k": 2,
+    "n": 3
+   },
+   "success_rate": 0.6667,
+   "ci95": [
+    0.2077,
+    0.9385
+   ],
+   "errors": 1,
+   "errors_by_type": {
+    "timeout": 1
+   },
+   "latency_ms": {
+    "n": 3,
+    "of": 3,
+    "p50": 820,
+    "p95": 3000
+   },
+   "tokens": {
+    "input": 1205,
+    "output": 216,
+    "spans": 3
+   },
+   "verdict": "ABSTAIN",
+   "gates": {
+    "success_min": {
+     "verdict": "ABSTAIN",
+     "metric": "success",
+     "value": 0.6667,
+     "threshold": 0.9,
+     "rule": "at least",
+     "kind_used": "proportion",
+     "kind_inferred": true,
+     "ci95": [
+      0.2077,
+      0.9385
+     ],
+     "result": "interval straddles the threshold: score more items",
+     "items_needed": 8,
+     "more_items": 5,
+     "if_rate_holds": "FAIL if the rate holds"
+    },
+    "latency_p95_ms_max": {
+     "verdict": "PASS",
+     "metric": "latency_p95_ms",
+     "value": 3000,
+     "threshold": 4000,
+     "rule": "at most",
+     "kind_used": "quantity",
+     "kind_inferred": true,
+     "basis": "point value, no interval (quantity): send {k, n} for a proportion",
+     "evidence": "point"
+    }
+   }
+  }
+ ],
+ "next_run": [
+  "support-assistant-7b-lora-r3 / chat: score 5 more items for success (8 in all; FAIL if the rate holds)"
+ ],
+ "traps": {
+  "version": "traps-5",
+  "caught": 4,
+  "total": 4
+ },
+ "trace": {
+  "trace_id": "01a2454256f37b87b16f4f930c558c03",
+  "parent_id": "80ef9d800924bee2"
+ },
+ "seen": {
+  "rows_received": 3,
+  "rows_are": "spans",
+  "chars_received": 2859,
+  "fields_used": [
+   "gates",
+   "resourceSpans"
+  ],
+  "fields_ignored": [],
+  "urls_fetched": 0,
+  "stored": "a call count for your account (per hour and per day, plus invite credits or overage when they apply), your key's last-used time, and one row in your key's verdict chain: a hash of the key, seq, this receipt's digest, the previous receipt's digest, endpoint, verdict, request_id, a hash of the nonce and the time. Not kept: the request body, its rows, metric values, declared fields or this answer. The hosting platform keeps its own request log (time, path, status).",
+  "duplicate_spans": 0,
+  "events_dropped": 0,
+  "content_dropped": [
+   "gen_ai.prompt",
+   "gen_ai.completion"
+  ],
+  "attributes_read": [
+   "error.type",
+   "gen_ai.operation.name",
+   "gen_ai.provider.name",
+   "gen_ai.request.model",
+   "gen_ai.response.model",
+   "gen_ai.usage.input_tokens",
+   "gen_ai.usage.output_tokens"
+  ],
+  "attributes_ignored": []
+ },
+ "chain": {
+  "id": "kc_e052d1d842227c5d941dc216",
+  "seq": 147,
+  "prev_receipt_digest": "sha256:0e32feebcf3aa839e0c0f28d6127495fe957bd7dc0c8d43329bbd9b4d06160ee"
+ },
+ "receipt": {
+  "api_version": "2026-12-06",
+  "endpoint": "/v1/otel/v1/traces",
+  "request_sha256": "92a18d77e7eda769af185d6e075e0640abc7ec81890f8ef57106115d27500d6f",
+  "answer_sha256": "e19fc24641c97885b21cd8ca7c310d3cc4280fe25be475354588753ebd123b43",
+  "request_id": "2884d018-6b82-4848-91b3-26510cfb57df",
+  "verdict": "ABSTAIN",
+  "summary": {
+   "groups": {
+    "support-assistant-7b-lora-r3 / chat": {
+     "spans": 3,
+     "k": 2,
+     "n": 3,
+     "latency_p95_ms": 3000,
+     "latency_n": 3,
+     "tokens_spans": 3,
+     "input_tokens": 1205,
+     "output_tokens": 216,
+     "verdict": "ABSTAIN",
+     "gates": {
+      "success_min": {
+       "verdict": "ABSTAIN",
+       "n": 3,
+       "k": 2,
+       "kind_used": "proportion",
+       "kind_inferred": true,
+       "rule": "at least",
+       "threshold_bp": 9000,
+       "items_needed": 8
+      },
+      "latency_p95_ms_max": {
+       "verdict": "PASS",
+       "evidence": "point",
+       "kind_used": "quantity",
+       "kind_inferred": true,
+       "rule": "at most",
+       "threshold_bp": 40000000
+      }
+     }
+    }
+   },
+   "traps": {
+    "caught": 4,
+    "total": 4
+   },
+   "trace": {
+    "trace_id": "01a2454256f37b87b16f4f930c558c03",
+    "parent_id": "80ef9d800924bee2"
+   },
+   "chain": {
+    "id": "kc_e052d1d842227c5d941dc216",
+    "seq": 147,
+    "prev_receipt_digest": "sha256:0e32feebcf3aa839e0c0f28d6127495fe957bd7dc0c8d43329bbd9b4d06160ee"
+   },
+   "seen": {
+    "rows_received": 3,
+    "chars_received": 2859,
+    "urls_fetched": 0,
+    "fields_used": [
+     "gates",
+     "resourceSpans"
+    ],
+    "fields_ignored": [],
+    "content_dropped": [
+     "gen_ai.prompt",
+     "gen_ai.completion"
+    ],
+    "events_dropped": 0,
+    "stored": "a call count for your account (per hour and per day, plus invite credits or overage when they apply), your key's last-used time, and one row in your key's verdict chain: a hash of the key, seq, this receipt's digest, the previous receipt's digest, endpoint, verdict, request_id, a hash of the nonce and the time. Not kept: the request body, its rows, metric values, declared fields or this answer. The hosting platform keeps its own request log (time, path, status)."
+   }
+  },
+  "host_id": "iostem-api:tckvatqkjfrvavleunzk",
+  "schema": "iothreads.receipt/0.1",
+  "receipt_type": "iostem-api-verdict",
+  "alg": "ed25519",
+  "limits": "Signed by the iostem API key named by key_id: shows that key signed this record, the sha256 of the request body (request_sha256) and of the whole answer without its receipt field (answer_sha256). It does not show the counts or rows sent were real or complete, and doesn't identify who asked; the verdict covers only what the request held. Trust only the key_id that GET /v1/keys serves on the production API.",
+  "signed_at": "2026-12-05T08:11:45Z",
+  "key_id": "d1f8f0d08e9124a1",
+  "signature": "xcuZPFfB+Q3G3TDxjGXUkkvsR5XCqBBIf2rrbVgiIdDIJPrMODY4opdFEGdtnjB4yorwl52die+d5gpvT+T/CA=="
+ }
+}

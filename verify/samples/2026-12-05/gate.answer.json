@@ -1,0 +1,178 @@
+{
+ "api": "v1",
+ "request_id": "a88560ff-a6d8-46a2-859c-f1a76829f1a4",
+ "plan": "Lifetime",
+ "verdict": "PASS",
+ "candidate": "support-assistant-7b-lora-r3",
+ "gates": {
+  "accuracy_min": {
+   "verdict": "PASS",
+   "metric": "accuracy",
+   "value": 0.912,
+   "threshold": 0.85,
+   "rule": "at least",
+   "kind_used": "proportion",
+   "kind_inferred": true,
+   "ci95": [
+    0.8928,
+    0.928
+   ]
+  },
+  "policy_breaches_max": {
+   "verdict": "PASS",
+   "metric": "policy_breaches",
+   "value": 0.0017,
+   "threshold": 0.01,
+   "rule": "at most",
+   "kind_used": "proportion",
+   "kind_inferred": true,
+   "ci95": [
+    0.0005,
+    0.0061
+   ]
+  },
+  "latency_p95_ms_max": {
+   "verdict": "PASS",
+   "metric": "latency_p95_ms",
+   "value": 870,
+   "threshold": 1500,
+   "rule": "at most",
+   "kind_used": "quantity",
+   "kind_inferred": true,
+   "basis": "point value, no interval (quantity): send {k, n} for a proportion",
+   "evidence": "point"
+  }
+ },
+ "next_run": [],
+ "traps": {
+  "version": "traps-5",
+  "caught": 17,
+  "total": 17
+ },
+ "declared": {
+  "by": "caller",
+  "verified": false,
+  "note": "declared by the caller and signed as sent; this API did not check it against any weights or data",
+  "model": {
+   "id": "support-assistant-7b-lora-r3",
+   "base_digest": "sha256:0ffe6d8ea72829c7143b8c1a41d62c2132cdb4b939186fcb4464e097c55750e4",
+   "adapter_digests": [
+    "sha256:94bb2b05d2665dd739d13f30af58f7319d745b56e28cd4468581161e5da4182b"
+   ],
+   "model_identity_digest": "sha256:8ec5e68a0940789eb770e4bc50f9a02511a49b7173aae9dd46c0732eec079365"
+  }
+ },
+ "nonce": "buyer-review-2026-12-05-7c41e9",
+ "trace": {
+  "trace_id": "01a2454252f97bf0a0f1f95e7dcf10ae",
+  "parent_id": "7566f9b42b138b9c"
+ },
+ "seen": {
+  "rows_received": 3,
+  "rows_are": "metrics",
+  "chars_received": 524,
+  "fields_used": [
+   "candidate",
+   "gates",
+   "metrics",
+   "model",
+   "nonce"
+  ],
+  "fields_ignored": [],
+  "urls_fetched": 0,
+  "stored": "a call count for your account (per hour and per day, plus invite credits or overage when they apply), your key's last-used time, and one row in your key's verdict chain: a hash of the key, seq, this receipt's digest, the previous receipt's digest, endpoint, verdict, request_id, a hash of the nonce and the time. Not kept: the request body, its rows, metric values, declared fields or this answer. The hosting platform keeps its own request log (time, path, status)."
+ },
+ "chain": {
+  "id": "kc_e052d1d842227c5d941dc216",
+  "seq": 145,
+  "prev_receipt_digest": "sha256:ffa28d6de82274fe560293c288cf6c8131932af0f823642924b3ed39646ebf8d"
+ },
+ "receipt": {
+  "api_version": "2026-12-06",
+  "endpoint": "/v1/forwardtrain/gates",
+  "request_sha256": "a75c450d88498349175b46b0099c4c825027f531b1a4a03b317e2deba082baeb",
+  "answer_sha256": "af030a21c23ff75994132f23a6676ffdd83a066899516bee2b809b29d82f66fc",
+  "request_id": "a88560ff-a6d8-46a2-859c-f1a76829f1a4",
+  "verdict": "PASS",
+  "summary": {
+   "candidate": "support-assistant-7b-lora-r3",
+   "gates": {
+    "accuracy_min": {
+     "verdict": "PASS",
+     "n": 1000,
+     "k": 912,
+     "kind_used": "proportion",
+     "kind_inferred": true,
+     "rule": "at least",
+     "threshold_bp": 8500
+    },
+    "policy_breaches_max": {
+     "verdict": "PASS",
+     "n": 1200,
+     "k": 2,
+     "kind_used": "proportion",
+     "kind_inferred": true,
+     "rule": "at most",
+     "threshold_bp": 100
+    },
+    "latency_p95_ms_max": {
+     "verdict": "PASS",
+     "evidence": "point",
+     "kind_used": "quantity",
+     "kind_inferred": true,
+     "rule": "at most",
+     "threshold_bp": 15000000
+    }
+   },
+   "traps": {
+    "caught": 17,
+    "total": 17
+   },
+   "declared": {
+    "by": "caller",
+    "verified": false,
+    "note": "declared by the caller and signed as sent; this API did not check it against any weights or data",
+    "model": {
+     "id": "support-assistant-7b-lora-r3",
+     "base_digest": "sha256:0ffe6d8ea72829c7143b8c1a41d62c2132cdb4b939186fcb4464e097c55750e4",
+     "adapter_digests": [
+      "sha256:94bb2b05d2665dd739d13f30af58f7319d745b56e28cd4468581161e5da4182b"
+     ],
+     "model_identity_digest": "sha256:8ec5e68a0940789eb770e4bc50f9a02511a49b7173aae9dd46c0732eec079365"
+    }
+   },
+   "nonce": "buyer-review-2026-12-05-7c41e9",
+   "trace": {
+    "trace_id": "01a2454252f97bf0a0f1f95e7dcf10ae",
+    "parent_id": "7566f9b42b138b9c"
+   },
+   "chain": {
+    "id": "kc_e052d1d842227c5d941dc216",
+    "seq": 145,
+    "prev_receipt_digest": "sha256:ffa28d6de82274fe560293c288cf6c8131932af0f823642924b3ed39646ebf8d"
+   },
+   "seen": {
+    "rows_received": 3,
+    "chars_received": 524,
+    "urls_fetched": 0,
+    "fields_used": [
+     "candidate",
+     "gates",
+     "metrics",
+     "model",
+     "nonce"
+    ],
+    "fields_ignored": [],
+    "stored": "a call count for your account (per hour and per day, plus invite credits or overage when they apply), your key's last-used time, and one row in your key's verdict chain: a hash of the key, seq, this receipt's digest, the previous receipt's digest, endpoint, verdict, request_id, a hash of the nonce and the time. Not kept: the request body, its rows, metric values, declared fields or this answer. The hosting platform keeps its own request log (time, path, status)."
+   }
+  },
+  "host_id": "iostem-api:tckvatqkjfrvavleunzk",
+  "schema": "iothreads.receipt/0.1",
+  "receipt_type": "iostem-api-verdict",
+  "alg": "ed25519",
+  "limits": "Signed by the iostem API key named by key_id: shows that key signed this record, the sha256 of the request body (request_sha256) and of the whole answer without its receipt field (answer_sha256). It does not show the counts or rows sent were real or complete, and doesn't identify who asked; the verdict covers only what the request held. Trust only the key_id that GET /v1/keys serves on the production API.",
+  "signed_at": "2026-12-05T08:11:44Z",
+  "key_id": "d1f8f0d08e9124a1",
+  "signature": "T7tlcKqkZTm7Xol/agu85JSPZCw9Kh0xnWSDKt6KAGDzqyL6UsBZjFPDnmGO19FQgBUkLsvmCTXW3i/p7XSoDA=="
+ }
+}

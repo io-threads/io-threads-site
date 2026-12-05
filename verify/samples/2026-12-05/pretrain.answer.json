@@ -1,0 +1,153 @@
+{
+ "api": "v1",
+ "request_id": "4c535314-58cf-4361-a395-0457473c2d2c",
+ "plan": "Lifetime",
+ "verdict": "FAIL",
+ "coverage": "3/3",
+ "bars": {
+  "near_dup": 0.8,
+  "near_dup_char_leakage": 0.6,
+  "near_dup_char_dedup": 0.8,
+  "dup_max": 0.01
+ },
+ "checks": [
+  {
+   "check": "leakage",
+   "verdict": "FAIL",
+   "result": "1 of 2 eval items found in train",
+   "eval_rows": [
+    0
+   ],
+   "exact": 0,
+   "near": 1,
+   "pairs": [
+    {
+     "eval": 0,
+     "train": 0,
+     "similarity": 0.8889,
+     "measure": "char5"
+    }
+   ],
+   "rule": "exact match after normalising; or word 5-gram Jaccard >= 0.8; or character 5-gram containment of the eval row in a train row (template grams in more than 32 train rows discounted) >= 0.6 (rows of 16+ distinct 5-grams)"
+  },
+  {
+   "check": "dedup",
+   "verdict": "FAIL",
+   "result": "1 of 8 train rows duplicate an earlier row (12.5%; limit 1%)",
+   "rows": [
+    3
+   ],
+   "pairs": [
+    {
+     "first": 1,
+     "dup": 3,
+     "similarity": 0.8732,
+     "measure": "char5"
+    }
+   ],
+   "rule": "exact match after normalising; or word 5-gram Jaccard >= 0.8; or character 5-gram overlap |A ∩ B| / max(|A|, |B|) (template grams in more than 32 train rows discounted) >= 0.8 (rows of 16+ distinct 5-grams)"
+  },
+  {
+   "check": "pii",
+   "verdict": "PASS",
+   "result": "no matches for email, phone (North American format), US SSN or Luhn-valid card patterns",
+   "by_type": {},
+   "rows": [],
+   "note": "pattern match only (names, addresses and non-US formats aren't detected); licensing is not checked by this call"
+  }
+ ],
+ "findings": [
+  {
+   "id": "P-01",
+   "check": "leakage",
+   "result": "1 of 2 eval items found in train"
+  },
+  {
+   "id": "P-02",
+   "check": "dedup",
+   "result": "1 of 8 train rows duplicate an earlier row (12.5%; limit 1%)"
+  }
+ ],
+ "traps": {
+  "version": "traps-5",
+  "caught": 5,
+  "total": 5
+ },
+ "trace": {
+  "trace_id": "01a24542b51377038b5b64b986b3a3ec",
+  "parent_id": "4dc9f27547e26354"
+ },
+ "seen": {
+  "rows_received": 10,
+  "rows_are": "train and eval rows",
+  "chars_received": 773,
+  "fields_used": [
+   "checks",
+   "eval",
+   "train"
+  ],
+  "fields_ignored": [],
+  "urls_fetched": 0,
+  "stored": "a call count for your account (per hour and per day, plus invite credits or overage when they apply), your key's last-used time, and one row in your key's verdict chain: a hash of the key, seq, this receipt's digest, the previous receipt's digest, endpoint, verdict, request_id, a hash of the nonce and the time. Not kept: the request body, its rows, metric values, declared fields or this answer. The hosting platform keeps its own request log (time, path, status)."
+ },
+ "chain": {
+  "id": "kc_e052d1d842227c5d941dc216",
+  "seq": 148,
+  "prev_receipt_digest": "sha256:904168d638148c4766c1060ba934fb603d5867efc9b7aa59ab685dd8a3014586"
+ },
+ "receipt": {
+  "api_version": "2026-12-06",
+  "endpoint": "/v1/pretrain/checks",
+  "request_sha256": "53f4130a1bb5f5b97c8e810aa9519a9bcca63adc4235c2a2a5e8037c74d9135a",
+  "answer_sha256": "e18266c25b96c400cc70a08f60c280d698d51e9c7d4c7aa58c19f4fa241b7080",
+  "request_id": "4c535314-58cf-4361-a395-0457473c2d2c",
+  "verdict": "FAIL",
+  "summary": {
+   "checks": {
+    "leakage": "FAIL",
+    "dedup": "FAIL",
+    "pii": "PASS"
+   },
+   "coverage": "3/3",
+   "bars_bp": {
+    "near_dup": 8000,
+    "near_dup_char_leakage": 6000,
+    "near_dup_char_dedup": 8000,
+    "dup_max": 100
+   },
+   "traps": {
+    "caught": 5,
+    "total": 5
+   },
+   "trace": {
+    "trace_id": "01a24542b51377038b5b64b986b3a3ec",
+    "parent_id": "4dc9f27547e26354"
+   },
+   "chain": {
+    "id": "kc_e052d1d842227c5d941dc216",
+    "seq": 148,
+    "prev_receipt_digest": "sha256:904168d638148c4766c1060ba934fb603d5867efc9b7aa59ab685dd8a3014586"
+   },
+   "seen": {
+    "rows_received": 10,
+    "chars_received": 773,
+    "urls_fetched": 0,
+    "fields_used": [
+     "checks",
+     "eval",
+     "train"
+    ],
+    "fields_ignored": [],
+    "stored": "a call count for your account (per hour and per day, plus invite credits or overage when they apply), your key's last-used time, and one row in your key's verdict chain: a hash of the key, seq, this receipt's digest, the previous receipt's digest, endpoint, verdict, request_id, a hash of the nonce and the time. Not kept: the request body, its rows, metric values, declared fields or this answer. The hosting platform keeps its own request log (time, path, status)."
+   }
+  },
+  "host_id": "iostem-api:tckvatqkjfrvavleunzk",
+  "schema": "iothreads.receipt/0.1",
+  "receipt_type": "iostem-api-verdict",
+  "alg": "ed25519",
+  "limits": "Signed by the iostem API key named by key_id: shows that key signed this record, the sha256 of the request body (request_sha256) and of the whole answer without its receipt field (answer_sha256). It does not show the counts or rows sent were real or complete, and doesn't identify who asked; the verdict covers only what the request held. Trust only the key_id that GET /v1/keys serves on the production API.",
+  "signed_at": "2026-12-05T08:12:10Z",
+  "key_id": "d1f8f0d08e9124a1",
+  "signature": "vdXrYPE5CmDPGINkWrwjwSGe5ZW1nYgf+MgC/o1tGoqYpER9kadnsCymXmfVFF/Q486qWjJrCOo7LRRD/OX9BA=="
+ }
+}
