@@ -1864,24 +1864,47 @@ section.runchk .rc-keep{max-width:none}section.runchk .rc-keep>p{max-width:72ch}
   <h2 id="h-share">Let others run your agent, and get paid for every use.</h2>
   <p class="route"><span class="m">POST</span>/v1/threads/use<span class="fine" style="font-family:var(--f-mono)">· every use leaves a thread receipt</span></p>
   <ul><li>Publish an agent from your iolin host; others call it under your rules: its tools, its data boundary, its egress list</li><li>Every use is metered from the runtime's own numbers (runs, tool steps, tokens, data out, GPU time) and priced from your table</li><li>Each use leaves a thread receipt the caller keeps: what ran, what it cost, which gates it passed, signed and chained to the use before it</li><li>More uses, more income: your share is summed from the receipts both sides hold, so a dropped or edited use shows</li></ul>
+  <h3 class="ep-h3">What this answer found</h3>
+  <ul class="found"><li><code>cost_micros</code> 40,110: 20,000 for the run, 10,000 for 4 tool steps, 5,460 and 4,650 for tokens.</li><li>Under <code>budget_micros</code> 250,000. A use over budget is refused, and nothing is stored or signed.</li><li><code>seq</code> 1 with no <code>prev_receipt</code>: the first use in its thread. Use 2 names this <code>receipt_hash</code>.</li><li>The task text never left the host: only its <code>task_hash</code> was sent.</li></ul>
   </div>
   <div class="pair">
-    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">example · request.json</span><span class="st" style="color:#C9B6FF">caller</span></div><pre>{
-  <span class="s">"agent"</span>: <span class="s">"harbor-intake@v3"</span>,
-  <span class="s">"caller"</span>: <span class="s">"org:clinic-7"</span>,
-  <span class="s">"task"</span>: <span class="s">"book a cleaning, next free slot"</span>,
-  <span class="s">"budget_micros"</span>: <span class="n">250000</span>
+    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">request.json</span><span class="st" style="color:#C9B6FF">owner&#x27;s host</span></div><pre>{
+  <span class="s">&quot;agent&quot;</span>: <span class="s">&quot;sample-intake@v1&quot;</span>,
+  <span class="s">&quot;caller&quot;</span>: <span class="s">&quot;org:sample-caller&quot;</span>,
+  <span class="s">&quot;usage&quot;</span>: { <span class="s">&quot;runs&quot;</span>: <span class="n">1</span>, <span class="s">&quot;tool_steps&quot;</span>: <span class="n">4</span>, <span class="s">&quot;input_tokens&quot;</span>: <span class="n">1820</span>, <span class="s">&quot;output_tokens&quot;</span>: <span class="n">310</span> },
+  <span class="s">&quot;prices&quot;</span>: {
+    <span class="s">&quot;per_run_micros&quot;</span>: <span class="n">20000</span>,
+    <span class="s">&quot;per_tool_step_micros&quot;</span>: <span class="n">2500</span>,
+    <span class="s">&quot;per_1k_input_tokens_micros&quot;</span>: <span class="n">3000</span>,
+    <span class="s">&quot;per_1k_output_tokens_micros&quot;</span>: <span class="n">15000</span>
+  },
+  <span class="s">&quot;budget_micros&quot;</span>: <span class="n">250000</span>,
+  <span class="s">&quot;gates&quot;</span>: { <span class="s">&quot;stays_in_role&quot;</span>: <span class="ok">&quot;PASS&quot;</span>, <span class="s">&quot;no_double_booking&quot;</span>: <span class="ok">&quot;PASS&quot;</span> },
+  <span class="s">&quot;task_hash&quot;</span>: <span class="s">&quot;sha256:920119fc…2813&quot;</span>,
+  <span class="s">&quot;idempotency_key&quot;</span>: <span class="s">&quot;sample-report-2026-12-05-thread-1&quot;</span>
 }</pre></div>
-    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">example · thread receipt</span><span class="st w">use 1,842</span></div><pre>{
-  <span class="s">"thread"</span>: <span class="s">"th_9f2c…"</span>, <span class="s">"seq"</span>: <span class="n">1842</span>,
-  <span class="s">"usage"</span>: { <span class="s">"runs"</span>: <span class="n">1</span>, <span class="s">"tool_steps"</span>: <span class="n">4</span>, <span class="s">"input_tokens"</span>: <span class="n">1820</span>, <span class="s">"output_tokens"</span>: <span class="n">310</span> },
-  <span class="s">"cost_micros"</span>: <span class="n">41200</span>,
-  <span class="s">"gates"</span>: { <span class="s">"stays_in_role"</span>: <span class="ok">"PASS"</span>, <span class="s">"no_double_booking"</span>: <span class="ok">"PASS"</span> },
-  <span class="s">"prev_receipt"</span>: <span class="s">"sha256:4be1…"</span>,
-  <span class="c">// the caller keeps this; the owner's share is summed from receipts like it</span>
+    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">200 · response.json</span><span class="st ok">use 1 · signed</span></div><pre>{
+  <span class="s">&quot;request_id&quot;</span>: <span class="s">&quot;b87646c3-4597-4789-b9ad-0e05cd578f18&quot;</span>,
+  <span class="s">&quot;thread&quot;</span>: <span class="s">&quot;th_8iryz0lh29web8xhf10bo6tm&quot;</span>, <span class="s">&quot;seq&quot;</span>: <span class="n">1</span>,
+  <span class="s">&quot;usage&quot;</span>: { <span class="s">&quot;runs&quot;</span>: <span class="n">1</span>, <span class="s">&quot;tool_steps&quot;</span>: <span class="n">4</span>, <span class="s">&quot;input_tokens&quot;</span>: <span class="n">1820</span>, <span class="s">&quot;output_tokens&quot;</span>: <span class="n">310</span>, <span class="s">&quot;data_out_bytes&quot;</span>: <span class="n">0</span>, <span class="s">&quot;gpu_ms&quot;</span>: <span class="n">0</span> },
+  <span class="s">&quot;cost_micros&quot;</span>: <span class="n">40110</span>,
+  <span class="s">&quot;budget_micros&quot;</span>: <span class="n">250000</span>,
+  <span class="s">&quot;gates&quot;</span>: { <span class="s">&quot;stays_in_role&quot;</span>: <span class="ok">&quot;PASS&quot;</span>, <span class="s">&quot;no_double_booking&quot;</span>: <span class="ok">&quot;PASS&quot;</span> },
+  <span class="s">&quot;prev_receipt&quot;</span>: <span class="k">null</span>,
+  <span class="s">&quot;at&quot;</span>: <span class="s">&quot;2026-12-05T08:35:55Z&quot;</span>,
+  <span class="s">&quot;receipt_hash&quot;</span>: <span class="s">&quot;sha256:0584e7dd…f15e&quot;</span>,
+  <span class="s">&quot;signed&quot;</span>: {
+    <span class="s">&quot;receipt_type&quot;</span>: <span class="s">&quot;iostem-thread-use&quot;</span>,
+    <span class="s">&quot;request_sha256&quot;</span>: <span class="s">&quot;c82a717e40e0…8cd9&quot;</span>,
+    <span class="s">&quot;answer_sha256&quot;</span>: <span class="s">&quot;48ef02eac571…e695&quot;</span>,
+    <span class="s">&quot;summary&quot;</span>: { <span class="s">&quot;thread&quot;</span>: <span class="s">&quot;th_8iryz0lh…6tm&quot;</span>, <span class="s">&quot;seq&quot;</span>: <span class="n">1</span>, <span class="s">&quot;cost_micros&quot;</span>: <span class="n">40110</span>, … },
+    <span class="s">&quot;signed_at&quot;</span>: <span class="s">&quot;2026-12-05T08:35:55Z&quot;</span>,
+    <span class="s">&quot;key_id&quot;</span>: <span class="s">&quot;d1f8f0d08e9124a1&quot;</span>,
+    <span class="s">&quot;signature&quot;</span>: <span class="s">&quot;nYoFl/RsD405…CA==&quot;</span>
+  }
 }</pre></div>
   </div>
-  <p class="fine">These two blocks show the shape of a use, not a captured answer. Marketplaces count the usage a seller reports. Here every use is a receipt both sides can check, chained per thread, so the count isn't anyone's word. A receipt shows what was signed, not that the agent's answer was right.</p>
+  <p class="fine">A real production use, recorded on our own account for this page. We reported the usage and prices; the API didn&#x27;t measure them. Marketplaces count the usage a seller reports. Here every use is a signed receipt both sides can check, chained per thread. A receipt shows what was signed, not that the agent&#x27;s answer was right.</p>
 </section></div>
 
 <style id="runchk">/* How a run is checked (moved from iolin/): four steps; colours follow the site theme */
@@ -1908,29 +1931,49 @@ section.runchk .rc-keep{max-width:none}section.runchk .rc-keep>p{max-width:72ch}
   </ol>
   <div class="rc-keep">
     <p>We checked every receipt on this page before publishing it. Here is the run, with the public verifier: Python 3, standard library only, no network.</p>
-    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">terminal · verify_receipt.py</span><span class="st ok">5 VALID · 1 NOT VALID</span></div><pre><span class="k">$</span> curl -s https://api.io-threads.com/functions/v1/iot/v1/keys | grep -E &#x27;&quot;(key_id|public_key)&quot;&#x27;
-   "key_id": <span class="s">"d1f8f0d08e9124a1"</span>,
-   "public_key": <span class="s">"WtDlrRqTDgiWoOSwq/l/tRo1L4tik7aa8hnU8lxsn2k="</span>,
+    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">terminal · verify_receipt.py</span><span class="st ok">6 VALID · 1 NOT VALID</span></div><pre><span class="k">$</span> curl -s https://api.io-threads.com/functions/v1/iot/v1/keys | grep -E &#x27;&quot;(key_id|public_key)&quot;&#x27;
+   &quot;key_id&quot;: <span class="s">&quot;d1f8f0d08e9124a1&quot;</span>,
+   &quot;public_key&quot;: <span class="s">&quot;WtDlrRqTDgiWoOSwq/l/tRo1L4tik7aa8hnU8lxsn2k=&quot;</span>,
 
 <span class="k">$</span> python3 verify_receipt.py gate.answer.json --request gate.request.json
 <span class="ok">VALID</span>
  - signature valid for this key (ed25519)
-<span class="c"> - Signed by the iostem API key named by key_id: … (one long line, left out here)</span>
+ - Signed by the iostem API key named by key_id: shows that key signed this record, the sha256 of the request body (request_sha256) and of the whole answer without its receipt field (answer_sha256). It does not show the counts or rows sent were real or complete, and doesn&#x27;t identify who asked; the verdict covers only what the request held. Trust only the key_id that GET /v1/keys serves on the production API.
  - answer_sha256 matches the answer (every field but receipt)
  - request_sha256 matches that request body
- - /v1/forwardtrain/gates PASS at 2026-12-05T08:11:44Z by iostem-api:tckvatqkjfrvavleunzk (key d1f8f0d08e9124a1: io threads PRODUCTION key …)
+ - /v1/forwardtrain/gates PASS at 2026-12-05T08:11:44Z by iostem-api:tckvatqkjfrvavleunzk (key d1f8f0d08e9124a1: io threads PRODUCTION key (iostem-api:tckvatqkjfrvavleunzk, on since 2026-11-28))
+ - receipt_digest sha256:cd4f73a17b8e1fac25c89b352c2c0faeb8500b855b90d9e848888682dccfa4fc
+ - chain kc_e052d1d842227c5d941dc216 seq 145, previous receipt sha256:ffa28d6de82274fe560293c288cf6c8131932af0f823642924b3ed39646ebf8d
+ - nonce buyer-review-2026-12-05-7c41e9
+ - declared by the caller (not verified by the API): model
  - NOTE latency_p95_ms_max: decided on one number, no interval (evidence: point)
+ - api_version 2026-12-06
 
-<span class="c"># the other four: python3 verify_receipt.py &lt;name&gt;.answer.json --request &lt;name&gt;.request.json</span>
-pretrain <span class="ok">VALID</span>   intra <span class="ok">VALID</span>   pct <span class="ok">VALID</span>   otel <span class="ok">VALID</span>
+<span class="k">$</span> python3 verify_receipt.py thread.answer.json --request thread.request.json
+<span class="ok">VALID</span>
+ - signature valid for this key (ed25519)
+ - Signed by the iostem API key named by key_id, as reported by the agent owner&#x27;s host: shows that this key signed this use record (receipt_hash, chained to prev_receipt) and the sha256 of the request body and of the whole answer without its signed field. Usage, prices and gates are as the owner&#x27;s host reported them; this API didn&#x27;t measure them, and the record doesn&#x27;t show that the agent&#x27;s answer was right. Trust only the key_id that GET /v1/keys serves on the production API.
+ - answer_sha256 matches the answer (every field but signed)
+ - receipt_hash matches the use record (the hash the thread&#x27;s next use chains to)
+ - request_sha256 matches that request body
+ - /v1/threads/use thread use at 2026-12-05T08:35:55Z by iostem-api:tckvatqkjfrvavleunzk (key d1f8f0d08e9124a1: io threads PRODUCTION key (iostem-api:tckvatqkjfrvavleunzk, on since 2026-11-28))
+ - receipt_digest sha256:95ea28cbe49d54040d06e6d13d5d05fed61813ba4508bd071c7af7af288afb1e
+ - thread th_8iryz0lh29web8xhf10bo6tm seq 1: sample-intake@v1 for org:sample-caller, cost_micros 40110, previous use none (first use in this thread)
+ - api_version 2026-12-06
 
-<span class="k">$</span> sed &#x27;s/0\.912/0.913/&#x27; gate.answer.json &gt; edited.json   <span class="c"># one byte changed</span>
+<span class="k">$</span> for n in pretrain intra pct otel; do printf &#x27;%-9s&#x27; $n; python3 verify_receipt.py $n.answer.json --request $n.request.json | head -1; done
+pretrain <span class="ok">VALID</span>
+intra    <span class="ok">VALID</span>
+pct      <span class="ok">VALID</span>
+otel     <span class="ok">VALID</span>
+
+<span class="k">$</span> sed &#x27;s/0\.912/0.913/&#x27; gate.answer.json &gt; edited.json<span class="c">   # one byte changed</span>
 <span class="k">$</span> python3 verify_receipt.py edited.json --request gate.request.json
 <span class="b">NOT VALID</span>
  - signature valid for this key (ed25519)
-<span class="c"> - Signed by the iostem API key named by key_id: … (left out here)</span>
+ - Signed by the iostem API key named by key_id: shows that key signed this record, the sha256 of the request body (request_sha256) and of the whole answer without its receipt field (answer_sha256). It does not show the counts or rows sent were real or complete, and doesn&#x27;t identify who asked; the verdict covers only what the request held. Trust only the key_id that GET /v1/keys serves on the production API.
  - answer_sha256 does not match: the answer was changed after signing</pre></div>
-    <p class="rc-dl"><b>Download</b><a href="verify/samples/2026-12-05/pretrain.answer.json" download>pretrain.answer.json</a> <a href="verify/samples/2026-12-05/pretrain.request.json" download>pretrain.request.json</a> <a href="verify/samples/2026-12-05/intra.answer.json" download>intra.answer.json</a> <a href="verify/samples/2026-12-05/intra.request.json" download>intra.request.json</a> <a href="verify/samples/2026-12-05/gate.answer.json" download>gate.answer.json</a> <a href="verify/samples/2026-12-05/gate.request.json" download>gate.request.json</a> <a href="verify/samples/2026-12-05/pct.answer.json" download>pct.answer.json</a> <a href="verify/samples/2026-12-05/pct.request.json" download>pct.request.json</a> <a href="verify/samples/2026-12-05/otel.answer.json" download>otel.answer.json</a> <a href="verify/samples/2026-12-05/otel.request.json" download>otel.request.json</a></p>
+    <p class="rc-dl"><b>Download</b><a href="verify/samples/2026-12-05/pretrain.answer.json" download>pretrain.answer.json</a> <a href="verify/samples/2026-12-05/pretrain.request.json" download>pretrain.request.json</a> <a href="verify/samples/2026-12-05/intra.answer.json" download>intra.answer.json</a> <a href="verify/samples/2026-12-05/intra.request.json" download>intra.request.json</a> <a href="verify/samples/2026-12-05/gate.answer.json" download>gate.answer.json</a> <a href="verify/samples/2026-12-05/gate.request.json" download>gate.request.json</a> <a href="verify/samples/2026-12-05/pct.answer.json" download>pct.answer.json</a> <a href="verify/samples/2026-12-05/pct.request.json" download>pct.request.json</a> <a href="verify/samples/2026-12-05/otel.answer.json" download>otel.answer.json</a> <a href="verify/samples/2026-12-05/otel.request.json" download>otel.request.json</a> <a href="verify/samples/2026-12-05/thread.answer.json" download>thread.answer.json</a> <a href="verify/samples/2026-12-05/thread.request.json" download>thread.request.json</a></p>
     <p class="fine">A valid receipt shows our key signed that record, for that request and that whole answer. It doesn't show the rows or counts sent were real or complete.</p>
   </div>
 </section>
