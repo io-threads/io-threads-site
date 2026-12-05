@@ -228,7 +228,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 .ap-x-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;font:400 .85rem/1.4 var(--f-mono)}
 .ap-x-list li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;border-bottom:1px solid var(--rule);padding-bottom:6px;overflow-wrap:anywhere}
 .ap-x-list li span{color:var(--muted)}.ap-x-list li .btn{padding:6px 10px;font-size:.8rem}
-.ap-x-card{min-height:90px}.ap-x-msg{font:400 .8rem/1.4 var(--f-mono);overflow-wrap:anywhere}
+.ap-card,.ap-pwf,.ap-pwf label{min-width:0}.ap-pwf select{width:100%;min-width:0;text-overflow:ellipsis}.ap-x-card{min-height:90px}.ap-x-msg{font:400 .8rem/1.4 var(--f-mono);overflow-wrap:anywhere}
 .ap-pwf select{font:inherit;font-size:1rem;padding:10px 12px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--paper);color:var(--ink)}
 .ap-adm .ap-scroll{overflow-x:auto}
 .ap-adm .ap-adm-chk{display:flex;flex-direction:row;gap:8px;align-items:center;color:var(--ink)}.ap-adm .ap-adm-chk input{width:18px;height:18px;padding:0}
@@ -275,7 +275,9 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
       <p class="fine" id="ap-inv-state" aria-live="polite" hidden></p>
       <div class="ap-row"><button class="btn solid" type="button" id="ap-key-make">Create key</button><button class="btn line" type="button" id="ap-key-copy" hidden>Copy</button><button class="btn line" type="button" id="ap-key-revoke" hidden>Revoke</button></div>
       <p class="fine">Send it as <code>Authorization: Bearer $IOT_KEY</code>. We keep only a fingerprint, so copy it when it's shown. It works on the iostem API and the MCP feed; see <a href="api.html">the API docs</a>.</p>
-      <div id="ap-use" hidden><p id="ap-use-state" aria-live="polite"></p><div class="ap-row" id="packs"><a class="btn line" id="ap-packs-req" href="mailto:team@io-threads.com?subject=Usage%20packs" hidden>Request usage packs</a><button class="btn line" type="button" id="ap-over" hidden></button></div><p class="fine">Usage packs (Pro and Scale) add 100,000 calls a month each, invoiced; request them here and we add them within a business day. With all 10 in use you can switch on metered overage, billed per 1,000 calls past your daily limit and invoiced monthly. Prices are on <a href="join.html#h-api">the join page</a>.</p></div>
+      <p class="fine">What counts as a call: 1 per check · 1 per run checked · 1 per OTel batch.</p>
+      <p class="fine" id="ap-use-x" hidden>Need more calls? <a href="#ap-x-buy">Buy a prepaid call pack</a>.</p>
+      <div id="ap-use" hidden><p id="ap-use-state" aria-live="polite"></p><div class="ap-row" id="packs"><a class="btn line" id="ap-packs-req" href="mailto:team@io-threads.com?subject=Usage%20packs" hidden>Request usage packs</a><button class="btn line" type="button" id="ap-over" hidden></button></div></div>
     </section>
     <section class="ap-card" aria-labelledby="ap-h-x" id="ap-x" hidden>
       <p class="ap-k">iostem API extras</p>
@@ -302,9 +304,13 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
     </section>
     <section class="ap-card" aria-labelledby="ap-h-sub" id="ap-sub" hidden>
       <p class="ap-k">Plan</p>
-      <h2 id="ap-h-sub">Your subscription</h2>
-      <p id="ap-sub-state" aria-live="polite">It renews monthly. Cancel any time: you keep your plan until the end of the paid month, and nothing renews after that.</p>
-      <div class="ap-row"><button class="btn line" type="button" id="ap-sub-cancel">Cancel subscription</button></div>
+      <h2 id="ap-h-sub">Your plan</h2>
+      <p id="ap-hist" aria-live="polite"></p>
+      <ul class="ap-x-list" id="ap-hist-up" aria-label="Upgrade history" hidden></ul>
+      <div id="ap-sub-renew" hidden>
+        <p id="ap-sub-state" aria-live="polite">It renews monthly. Cancel any time: you keep your plan until the end of the paid month, and nothing renews after that.</p>
+        <div class="ap-row"><button class="btn line" type="button" id="ap-sub-cancel">Cancel subscription</button></div>
+      </div>
     </section>
     <section class="ap-card" aria-labelledby="ap-h-pw" id="ap-pw-card">
       <p class="ap-k">Sign-in</p>
@@ -439,7 +445,7 @@ function loadAdmin(msg){adm({action:"overview"}).then(function(r){if(!r.ok){if(r
 $("ap-adm-form").onsubmit=function(){$("ap-adm-state").textContent="Saving…";adm({action:"set_plan",email:$("ap-adm-email").value,plan:$("ap-adm-plan").value,status:$("ap-adm-status").value,verified:$("ap-adm-verified").checked}).then(function(r){if(!r.ok){$("ap-adm-state").textContent=r.error||"Something went wrong.";return}loadAdmin(r.member.email+" is now "+(NAMES[r.member.plan]||r.member.plan)+" ("+r.member.status.replace("_"," ")+").")})};
 $("ap-adm-packs").onsubmit=function(){$("ap-adm-state").textContent="Saving…";adm({action:"set_packs",email:$("ap-adm-email").value,packs:parseInt($("ap-adm-npacks").value,10)}).then(function(r){if(!r.ok){$("ap-adm-state").textContent=r.error||"Something went wrong.";return}loadAdmin(r.member.email+" now has "+r.member.usage_packs+" usage pack"+(r.member.usage_packs===1?"":"s")+".")})};
 // Self-serve cancel (cancel-plan function): ends renewal at the close of the paid period. Two taps, no browser dialog.
-function sub(d){var paid=["Builder","Buyer","Partner"].indexOf(d.plan)>=0&&d.status==="active",b=$("ap-sub-cancel"),armed=false;$("ap-sub").hidden=!paid;if(!paid)return;
+function sub(d){var paid=["Builder","Buyer","Partner"].indexOf(d.plan)>=0&&d.status==="active",b=$("ap-sub-cancel"),armed=false;$("ap-sub").hidden=false;$("ap-sub-renew").hidden=!paid;if(!paid)return;
   b.onclick=function(){if(!armed){armed=true;b.textContent="Tap again to cancel";$("ap-sub-state").textContent="Cancel your "+(NAMES[d.plan]||d.plan)+" plan? You keep it until the end of the paid month.";return}
     b.disabled=true;$("ap-sub-state").textContent="Cancelling…";
     iotAuth.session().then(function(s){if(!s){location.replace("login.html?next=app.html");throw 0}return fetch(iotAuth.fn+"/cancel-plan",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+s.access_token},body:"{}"})}).then(function(r){return r.json()}).then(function(r){
@@ -504,9 +510,25 @@ function show(st,msg){var packs=$("ap-x-packs"),hosts=$("ap-x-hosts");packs.text
   $("ap-x-state").textContent=(msg?msg+" ":"")+(live.length?num(st.pack_calls_left)+" prepaid calls left.":"No prepaid calls.")+(total?"":" No fleet seats.")}
 function sdk(co){return new Promise(function(res,rej){if(window.Square)return res(window.Square);var s=document.createElement("script");
   s.src=/^sandbox-/.test(co.app_id)?"https://sandbox.web.squarecdn.com/v1/square.js":"https://web.squarecdn.com/v1/square.js";s.onload=function(){window.Square?res(window.Square):rej()};s.onerror=rej;document.head.appendChild(s)})}
-function buyBox(cat,plan){var items=(cat.items||[]).filter(function(i){return i&&i.item_id&&(i.kind==="calls"||i.kind==="seats")}),f=$("ap-x-buy");
-  f.hidden=!(items.length&&cat.checkout&&plan);if(f.hidden)return;var sel=$("ap-x-item");sel.textContent="";
-  items.forEach(function(i){var o=document.createElement("option");o.value=i.item_id;o.textContent=(i.kind==="calls"?num(i.quantity)+" calls":i.quantity+" fleet seat"+(i.quantity===1?"":"s"))+" · "+money(i.price_cents,i.currency)+" · 12 months";sel.appendChild(o)});
+// Signed history on the Plan card. Longer history is sold only when the server catalog lists a history item
+// (kind "history", item history_1y / history_3y); its price comes from the catalog, never from this page.
+var DAYS={Builder:"30 days",Buyer:"90 days",Partner:"1 year",Lifetime:"1 year"},PN={Reader:"Free",Builder:"Starter",Buyer:"Pro",Partner:"Scale",Lifetime:"Lifetime"};
+function histYears(id){return /3y$/.test(id)?"3 years":"1 year"}
+function isHist(i){return !!i&&i.kind==="history"&&/^history[_-](1y|3y)$/.test(String(i.item_id))}
+function askUs(){var a=document.createElement("a");a.className="btn line";a.href="mailto:team@io-threads.com?subject=Longer%20signed%20history";a.textContent="Ask us";return a}
+function hist(m,cat,plan){var p=(m&&m.plan)||"Reader",ul=$("ap-hist-up"),items=(cat&&cat.ok&&cat.items)||[],buyable=!!(plan&&cat&&cat.checkout);
+  $("ap-sub").hidden=false;$("ap-hist").textContent="Signed history: "+(DAYS[p]||"30 days")+" on "+(PN[p]||p)+".";ul.textContent="";
+  var opts=["1y","3y"].filter(function(o){return !(o==="1y"&&DAYS[p]==="1 year")}),
+    found=opts.map(function(o){return items.filter(function(i){return isHist(i)&&new RegExp(o+"$").test(i.item_id)})[0]||null});
+  if(!found.some(Boolean))ul.appendChild(li("Upgrade history",opts.map(histYears).join(" or "),askUs()));
+  else found.forEach(function(i,n){if(!i){ul.appendChild(li("Upgrade history: "+histYears(opts[n]),"",askUs()));return}
+    var b=null;if(buyable){b=document.createElement("button");b.type="button";b.className="btn line";b.textContent="Buy";
+      b.onclick=function(){var s=$("ap-x-item");s.value=i.item_id;if(s.onchange)s.onchange();$("ap-x-buy").scrollIntoView({block:"center"});s.focus()}}
+    ul.appendChild(li("Upgrade history: "+histYears(i.item_id),money(i.price_cents,i.currency),b||askUs()))});
+  ul.hidden=false}
+function buyBox(cat,plan){var items=(cat.items||[]).filter(function(i){return i&&i.item_id&&(i.kind==="calls"||i.kind==="seats"||isHist(i))}),f=$("ap-x-buy");
+  f.hidden=!(items.length&&cat.checkout&&plan);$("ap-use-x").hidden=f.hidden||!items.some(function(i){return i.kind==="calls"});if(f.hidden)return;var sel=$("ap-x-item");sel.textContent="";
+  items.forEach(function(i){var o=document.createElement("option");o.value=i.item_id;o.textContent=isHist(i)?"Signed history: "+histYears(i.item_id)+" · "+money(i.price_cents,i.currency):(i.kind==="calls"?num(i.quantity)+" calls":i.quantity+" fleet seat"+(i.quantity===1?"":"s"))+" · "+money(i.price_cents,i.currency)+" · 12 months";sel.appendChild(o)});
   // The checkout key is kept per item in this tab (sessionStorage) until a final answer, so a reload after an
   // unconfirmed payment resends the same checkout instead of starting a second charge.
   var IK="iot-extras-idem:";function getK(){try{return sessionStorage.getItem(IK+sel.value)}catch(e){return null}}
@@ -523,6 +545,7 @@ function buyBox(cat,plan){var items=(cat.items||[]).filter(function(i){return i&
       .then(function(){busy=false;$("ap-x-pay").disabled=false})}}
 function load(msg){Promise.all([iotAuth.sb.from("members").select("plan,status").maybeSingle(),x({action:"status"}),x({action:"catalog"},false)]).then(function(r){
   var m=r[0]&&r[0].data,st=r[1],cat=r[2],plan=!!m&&PAID.indexOf(m.plan)>=0&&m.status==="active";
+  hist(m,cat,plan);
   var has=st&&st.ok&&((st.packs||[]).length||Number(st.seats_total)||(st.hosts||[]).length),sale=cat&&cat.ok&&(cat.items||[]).length&&cat.checkout;
   $("ap-x").hidden=!(has||(sale&&plan));if($("ap-x").hidden)return;
   if(st&&st.ok)show(st,msg);else $("ap-x-state").textContent=(st&&st.error)||"Couldn't load your extras.";
