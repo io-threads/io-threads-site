@@ -19,7 +19,7 @@ HONESTY = re.compile(r"coming soon|coming to testflight|in-app purchase|trusted 
                      r"seamless|revolution|cutting-edge|unlock|leverage|most clients|we've helped|our clients|attestation|public data|deterministic|filing-grade|regulatory-grade|certificate|"
                      r"free (?:api|tier|keys?|plan)\b", re.I)   # no free API plan since 2026-11-18 (accounts are free)
 # House terms (.ci/STYLE.md): a wrong term fails; the message names the right one.
-TERMS = [(re.compile(r"\bHosted MCP feed\b|\bMCP server\b"), "MCP feed"), (re.compile(r"\biot (?:API|checks)\b"), "iostem API / iostem checks"),
+TERMS = [(re.compile(r"\b[Hh]osted MCP feed\b|\bMCP server\b"), "MCP feed"), (re.compile(r"\biot (?:API|checks)\b"), "iostem API / iostem checks"),
          (re.compile(r"\bI/O Threads\b|\bIO Threads\b"), "io threads"), (re.compile(r"\biomio"), "iolin"),
          (re.compile(r"\b(?:licence|organisation|centre|colour|behaviour)s?\b", re.I), "US spelling (license, organization, center, color, behavior)"),
          (re.compile(r"\b(?:Pass|Fail|Abstain)\b(?= (?:verdict|or|,))"), "PASS / FAIL / ABSTAIN in capitals")]
