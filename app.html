@@ -297,7 +297,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
         <button class="btn solid" type="submit" id="ap-x-pay">Pay</button>
         <p class="fine" id="ap-x-buy-state" aria-live="polite"></p>
       </form>
-      <p class="fine">Call packs are used once your plan's daily calls are gone, the one expiring first, and last 12 months. Fleet seats cover checks on receipts signed by your registered iolin hosts; a removed host keeps its seat for 24 hours. Your iolin hosts never call us to check a license. Prices are on <a href="join.html#h-api">the join page</a>.</p>
+      <p class="fine">Call packs are used once your plan's daily calls are gone, the one expiring first, and last 12 months. Fleet seats are for checks on receipts signed by your registered iolin hosts; a removed host keeps its seat for 24 hours. Your iolin hosts never call us to check a license. Prices are on <a href="join.html#h-api">the join page</a>.</p>
     </section>
     <section class="ap-card" aria-labelledby="ap-h-sub" id="ap-sub" hidden>
       <p class="ap-k">Plan</p>
@@ -506,14 +506,18 @@ function sdk(co){return new Promise(function(res,rej){if(window.Square)return re
 function buyBox(cat,plan){var items=(cat.items||[]).filter(function(i){return i&&i.item_id&&(i.kind==="calls"||i.kind==="seats")}),f=$("ap-x-buy");
   f.hidden=!(items.length&&cat.checkout&&plan);if(f.hidden)return;var sel=$("ap-x-item");sel.textContent="";
   items.forEach(function(i){var o=document.createElement("option");o.value=i.item_id;o.textContent=(i.kind==="calls"?num(i.quantity)+" calls":i.quantity+" fleet seat"+(i.quantity===1?"":"s"))+" · "+money(i.price_cents,i.currency)+" · 12 months";sel.appendChild(o)});
-  sel.onchange=function(){idem=null};
+  // The checkout key is kept per item in this tab (sessionStorage) until a final answer, so a reload after an
+  // unconfirmed payment resends the same checkout instead of starting a second charge.
+  var IK="iot-extras-idem:";function getK(){try{return sessionStorage.getItem(IK+sel.value)}catch(e){return null}}
+  function setK(v){try{if(v)sessionStorage.setItem(IK+sel.value,v);else sessionStorage.removeItem(IK+sel.value)}catch(e){}}
+  sel.onchange=function(){idem=getK()};idem=getK();
   if(cardFor!==cat.checkout.app_id){cardFor=cat.checkout.app_id;sdk(cat.checkout).then(function(Sq){return Sq.payments(cat.checkout.app_id,cat.checkout.location_id).card()}).then(function(c){card=c;return c.attach("#ap-x-card")})
     .catch(function(){$("ap-x-buy-state").textContent="The card form didn't load. Reload the page, or email team@io-threads.com."})}
   f.onsubmit=function(){if(busy||!card)return;busy=true;$("ap-x-pay").disabled=true;var say=$("ap-x-buy-state");say.textContent="Paying…";
-    if(!idem)idem=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+"-"+Math.random().toString(36).slice(2,10);
+    if(!idem){idem=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+"-"+Math.random().toString(36).slice(2,10);setK(idem)}
     card.tokenize().then(function(t){if(t.status!=="OK")throw {msg:"Check your card details."};return x({action:"buy",item_id:sel.value,sourceId:t.token,idempotencyKey:idem})})
-      .then(function(r){if(r.ok){idem=null;say.textContent=r.granted?"Paid. It's on your account.":r.already?"Already paid. It's on your account.":(r.message||"Payment received.");load();return}
-        if(!r.keepKey)idem=null;say.textContent=r.error||"The payment didn't go through."})
+      .then(function(r){if(r.ok){idem=null;setK(null);say.textContent=r.granted?"Paid. It's on your account.":r.already?"Already paid. It's on your account.":(r.message||"Payment received.");load();return}
+        if(!r.keepKey){idem=null;setK(null)}say.textContent=r.error||"The payment didn't go through."})
       .catch(function(e){say.textContent=(e&&e.msg)||"The payment didn't go through."})
       .then(function(){busy=false;$("ap-x-pay").disabled=false})}}
 function load(msg){Promise.all([iotAuth.sb.from("members").select("plan,status").maybeSingle(),x({action:"status"}),x({action:"catalog"},false)]).then(function(r){
