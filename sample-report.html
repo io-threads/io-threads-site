@@ -1934,6 +1934,11 @@ section.runchk .rc-keep{max-width:none}section.runchk .rc-keep>p{max-width:72ch}
 .runchk h3{font-weight:400;font-size:20px;margin:4px 0}.runchk .rc-steps p,.runchk .rc-keep p{margin:0;color:var(--muted)}
 .runchk code{font:12.5px var(--f-mono,ui-monospace,Menlo,monospace)}
 .runchk .rc-keep{margin-top:22px;max-width:72ch}
+/* Verifier run beside its meaning (2026-12-05): the terminal sits in the right code column, its plain-language
+   summary in the left, top-aligned on wide screens and stacked above it at phone width (same as .ep-split). */
+.runchk .rc-split{display:grid;gap:var(--sp4);align-items:start;margin-bottom:var(--sp4)}
+.runchk .rc-split .rc-sum{font-size:1rem;line-height:1.55;margin:0;color:var(--ink);max-width:62ch}
+@media (min-width:1000px){.runchk .rc-split{grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:var(--sp6)}}
 @media (max-width:760px){.runchk .rc-steps{grid-template-columns:1fr 1fr}}@media (max-width:420px){.runchk .rc-steps{grid-template-columns:1fr}}
 </style>
 <section class="runchk" id="how-checked" aria-labelledby="h-loop">
@@ -1946,7 +1951,8 @@ section.runchk .rc-keep{max-width:none}section.runchk .rc-keep>p{max-width:72ch}
     <li><small>04 · verdict</small><h3>Verdict</h3><p>PASS or FAIL when the evidence decides. ABSTAIN when it can't, and ABSTAIN is never a pass.</p></li>
   </ol>
   <div class="rc-keep">
-    <p>We checked every receipt on this page before publishing it. Here is the run, with the public verifier: Python 3, standard library only, no network.</p>
+    <div class="rc-split">
+    <p class="rc-sum">Every receipt on this page was checked before publishing. This is that run: the public verifier is Python 3, standard library only, with no network, so anyone can re-run it offline.</p>
     <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">terminal · verify_receipt.py</span><span class="st ok">6 VALID · 1 NOT VALID</span></div><pre><span class="k">$</span> curl -s https://api.io-threads.com/functions/v1/iot/v1/keys | grep -E &#x27;&quot;(key_id|public_key)&quot;&#x27;
    &quot;key_id&quot;: <span class="s">&quot;d1f8f0d08e9124a1&quot;</span>,
    &quot;public_key&quot;: <span class="s">&quot;WtDlrRqTDgiWoOSwq/l/tRo1L4tik7aa8hnU8lxsn2k=&quot;</span>,
@@ -1989,6 +1995,7 @@ otel     <span class="ok">VALID</span>
  - signature valid for this key (ed25519)
  - Signed by the iostem API key named by key_id: shows that key signed this record, the sha256 of the request body (request_sha256) and of the whole answer without its receipt field (answer_sha256). It does not show the counts or rows sent were real or complete, and doesn&#x27;t identify who asked; the verdict covers only what the request held. Trust only the key_id that GET /v1/keys serves on the production API.
  - answer_sha256 does not match: the answer was changed after signing</pre></div>
+    </div>
     <p class="rc-dl"><b>Download</b><a href="verify/samples/2026-12-05/pretrain.answer.json" download>pretrain.answer.json</a> <a href="verify/samples/2026-12-05/pretrain.request.json" download>pretrain.request.json</a> <a href="verify/samples/2026-12-05/intra.answer.json" download>intra.answer.json</a> <a href="verify/samples/2026-12-05/intra.request.json" download>intra.request.json</a> <a href="verify/samples/2026-12-05/gate.answer.json" download>gate.answer.json</a> <a href="verify/samples/2026-12-05/gate.request.json" download>gate.request.json</a> <a href="verify/samples/2026-12-05/pct.answer.json" download>pct.answer.json</a> <a href="verify/samples/2026-12-05/pct.request.json" download>pct.request.json</a> <a href="verify/samples/2026-12-05/otel.answer.json" download>otel.answer.json</a> <a href="verify/samples/2026-12-05/otel.request.json" download>otel.request.json</a> <a href="verify/samples/2026-12-05/thread.answer.json" download>thread.answer.json</a> <a href="verify/samples/2026-12-05/thread.request.json" download>thread.request.json</a></p>
     <p class="fine">A valid receipt shows our key signed that record, for that request and that whole answer. It doesn't show the rows or counts sent were real or complete.</p>
   </div>
@@ -2000,7 +2007,6 @@ otel     <span class="ok">VALID</span>
     <div class="dc1"><h2 id="h-docs">Get a key</h2><p class="muted">Every request needs a Bearer key.</p><a class="btn solid" href="app.html#ap-h-key">Get a key</a></div>
     <dl class="dref">
       <div><dt>Base URL</dt><dd><code>https://api.io-threads.com/functions/v1/iot/v1</code></dd></div>
-      <div><dt>This page</dt><dd>Real production answers, signed 5 Dec 2026, api_version 2026-12-06. Every field is on <a href="api.html">API docs</a>.</dd></div>
       <div><dt>Auth</dt><dd><code>Authorization: Bearer $IOT_KEY</code></dd></div>
       <div><dt>Limits</dt><dd>Needs an API plan (no free calls): Starter 1,000 a day · Pro 10,000 · Scale 100,000, per UTC day. <a href="join.html">Plans</a></dd></div>
       <div><dt>Verdicts</dt><dd><code>PASS</code> · <code>FAIL</code> · <code>ABSTAIN</code></dd></div>
