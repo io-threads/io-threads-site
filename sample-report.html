@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<script>/* site theme before first paint (switch at the bottom right); Light is the default */try{var t=null;try{t=localStorage.getItem("iot-site-theme")}catch(x){}if(t!=="dawn"&&t!=="twilight"&&t!=="dusk")t="light";var e=document.documentElement;if(t==="dusk")e.setAttribute("data-theme","dark");else{e.setAttribute("data-site",t);e.setAttribute("data-theme",t==="twilight"?"dark":"light")}}catch(x){}</script>
+<script>/* site theme before first paint; with no choice saved it follows the device (dark = Dusk), like the iolin app */try{var t=null;try{t=localStorage.getItem("iot-site-theme")}catch(x){}var e=document.documentElement;if(t!=="light"&&t!=="dawn"&&t!=="twilight"&&t!=="dusk"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dusk":"light";e.setAttribute("data-page-theme",t)}if(t==="dusk")e.setAttribute("data-theme","dark");else{e.setAttribute("data-site",t);e.setAttribute("data-theme",t==="twilight"?"dark":"light")}}catch(x){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>iostem API: Pre-train to Forward-train | io threads</title>
