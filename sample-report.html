@@ -1427,11 +1427,16 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 .smp-pair .smp-doc li{padding:9px 0;border-top:1px solid var(--rule)}
 .smp-pair .smp-doc li:last-child{border-bottom:1px solid var(--rule)}
 .smp-pair .smp-code{display:grid;gap:var(--sp2);min-width:0}
-@media (min-width:1000px){.smp-pair{grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:var(--sp6)}.smp-pair .smp-code{position:sticky;top:90px}}
+@media (min-width:1000px){.smp-pair{grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:var(--sp6)}}
 @media (min-width:1000px){
   .ep-split{grid-template-columns:minmax(0,5fr) minmax(0,7fr)!important;column-gap:var(--sp6);align-items:start;padding-block:var(--sp6)}
-  .ep-split>.pair{grid-template-columns:minmax(0,1fr);gap:var(--sp2);position:sticky;top:90px}
+  .ep-split>.pair{grid-template-columns:minmax(0,1fr);gap:var(--sp2)}
 }
+/* Scroll fix (2026-12-05): the code column used to be position:sticky at top:90px. Every .pair in a section shared
+   the section as its sticky container, so a tall response stayed pinned and the next pair slid over it. Pairs now
+   scroll with their step; long JSON scrolls inside its own window, capped near 70% of the screen. */
+.ide{display:flex;flex-direction:column;max-height:70vh;max-height:70svh}.ide-bar{flex:none}
+.ide pre{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#3A4458 transparent}
 .api-note{border-left:3px solid var(--abstain);padding-left:var(--sp4);color:var(--muted);max-width:var(--measure)}
 /* Real answers (2026-12-05): what each answer found, what was read and kept */
 .api-lede{font-size:1.05rem;max-width:62ch}
@@ -1445,6 +1450,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 .seen-dl dt{font:500 .72rem/1.6 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .seen-dl dd{margin:0}
 .ep-split .ep-more{margin-top:var(--sp5)}
+@media (min-width:1000px){.ep-split>.ep-more+.pair{margin-top:var(--sp5)}}
 .ide pre a{color:inherit}
 .runchk .rc-keep .ide{margin-top:var(--sp3)}
 section.runchk .rc-keep{max-width:none}section.runchk .rc-keep>p{max-width:72ch}.runchk .rc-keep>p+p{margin-top:var(--sp2)}
