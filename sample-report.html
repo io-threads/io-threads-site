@@ -1440,6 +1440,10 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 .api-note{border-left:3px solid var(--abstain);padding-left:var(--sp4);color:var(--muted);max-width:var(--measure)}
 /* Real answers (2026-12-05): what each answer found, what was read and kept */
 .api-lede{font-size:1.05rem;max-width:62ch}
+/* Plain-language summary beside each code block (2026-12-05): the left column explains the call in words so a
+   request/response pair never reads as a wall of JSON. It sits at the top of the block, aligned with the code. */
+.ep-split .ep-doc .ep-sum{font-size:1rem;line-height:1.55;margin:var(--sp2) 0 0;color:var(--ink);max-width:62ch}
+.ep-split .ep-doc .ep-sum+.ep-h3{margin-top:var(--sp4)}
 .ep-split .ep-doc .ep-h3{font:500 .78rem/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:var(--sp4) 0 0}
 .ep-split .ep-more .ep-h3{font:500 1.15rem/1.25 var(--f-display);letter-spacing:0;text-transform:none;color:var(--ink);margin:0}
 .ep-split .ep-doc ul.found li::before{display:none}
@@ -1471,6 +1475,7 @@ section.runchk .rc-keep{max-width:none}section.runchk .rc-keep>p{max-width:72ch}
   <p class="tag">01 · Pre-train</p>
   <h2 id="h-pre">Check the data before you train on it.</h2>
   <p class="route"><span class="m">POST</span>/v1/pretrain/checks</p>
+  <p class="ep-sum">This asks the Pre-train check to read 10 made-up rows before a run and look for leakage, duplicates and personal data. The response is FAIL. Eval row 0 matches train row 0 at 0.8889, and two train rows share 0.8732; PII passed, with nothing found. All 5 planted traps were caught, and the answer is signed so you can check it offline.</p>
   <ul><li>Eval rows leaking into training data, exact or near</li><li>Duplicates, by words and by character 5-grams</li><li>Label error rate from a human check of sampled labels</li><li>Coverage of the groups you'll make claims about</li><li>Personal-data patterns: email, phone, US SSN, card numbers</li></ul>
   <h3 class="ep-h3">What this answer found</h3>
   <ul class="found"><li><span class="v fail">FAIL</span> Leakage. Eval row 0 ends "yesterday night". Train row 0 ends "yesterday evening". 0.8889 of the eval row's character 5-grams are in that train row.</li><li><span class="v fail">FAIL</span> Dedup. The "bread" and "loaf" train rows share 0.8732 of their 5-grams.</li><li><span class="v pass">PASS</span> PII. No email, phone, SSN or card pattern in any row.</li><li>Traps: 5 of 5 planted errors caught on this same call.</li></ul>
@@ -1549,6 +1554,7 @@ section.runchk .rc-keep{max-width:none}section.runchk .rc-keep>p{max-width:72ch}
   <p class="tag">02 · Intra-train</p>
   <h2 id="h-intra">Check every checkpoint while the run is live.</h2>
   <p class="route"><span class="m">POST</span>/v1/intratrain/checkpoints</p>
+  <p class="ep-sum">This asks whether checkpoint step-48000 still holds up mid-run, scored on 2,000 held-out items. The response is PASS: 0.874, interval 0.8587 to 0.8878. The 0.0085 gain over step-44000 sits at p = 0.4245, within noise. So PASS means no regression here, not a proven gain, and the answer flags its per-point figures as unreliable.</p>
   <ul><li>Held-out score on each checkpoint, with its 95% interval</li><li>A two-proportion test against the previous checkpoint</li><li>GPU hours per point gained</li><li>A stall signal, and ABSTAIN when history is too short</li></ul>
   <h3 class="ep-h3">What this answer found</h3>
   <ul class="found"><li><span class="v pass">PASS</span> step-48000 scored 0.874 on 2,000 items, interval 0.8587 to 0.8878.</li><li>The gain over step-44000 is 0.0085 at p = 0.4245. That is within noise.</li><li>So PASS here means no regression, not a proven gain. The answer flags its per-point figures as unreliable.</li></ul>
@@ -1617,6 +1623,7 @@ section.runchk .rc-keep{max-width:none}section.runchk .rc-keep>p{max-width:72ch}
   <p class="tag">03 · Forward-train</p>
   <h2 id="h-fwd">Carry the verdict into the launch and the next run.</h2>
   <p class="route"><span class="m">POST</span>/v1/forwardtrain/gates</p>
+  <p class="ep-sum">This asks the Forward-train gate whether the candidate clears the accuracy and policy bars. The response returns PASS, with each measured value, its threshold and a 95% interval, and a signed receipt you can check offline. Accuracy is 912 of 1,000, above 0.85; policy_breaches are 2 of 1,200, under 0.01.</p>
   <ul><li>Go/no-go against thresholds you write down</li><li>Counts as {k, n} get a 95% interval</li><li>Harm metrics such as policy_breaches need counts, never one number</li><li>The model you name, base and LoRA adapter, signed as declared</li></ul>
   <h3 class="ep-h3">What this answer found</h3>
   <ul class="found"><li><span class="v pass">PASS</span> accuracy: 912 of 1,000, interval 0.8928 to 0.928, all above 0.85.</li><li><span class="v pass">PASS</span> policy_breaches: 2 of 1,200, interval up to 0.0061, under 0.01.</li><li><code>declared</code>: the model and its digests are declared by the caller, not verified. They are signed as sent.</li><li><code>nonce</code>: the buyer picks it, so an old answer can't pass for a new one. An account can use each nonce once.</li><li><code>chain</code>: seq counts this key's signed answers and names the one before, so a dropped FAIL shows as a gap.</li></ul>
@@ -1699,7 +1706,7 @@ section.runchk .rc-keep{max-width:none}section.runchk .rc-keep>p{max-width:72ch}
   </div>
   <div class="ep-doc ep-more">
   <h3 class="ep-h3">One number for a proportion gets ABSTAIN.</h3>
-  <p><code>pass_pct: 95</code> has no item count, so it has no interval. The answer asks for {k, n} instead. ABSTAIN is never a pass.</p>
+  <p class="ep-sum">This gate is handed <code>pass_pct: 95</code> as one number, with no item count. With no count there is no interval, so the gate returns ABSTAIN and asks for {k, n} instead. ABSTAIN is never read as a pass.</p>
   </div>
   <div class="pair">
     <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">request.json</span></div><pre>{
@@ -1741,6 +1748,7 @@ section.runchk .rc-keep{max-width:none}section.runchk .rc-keep>p{max-width:72ch}
   <div class="ep-doc ep-more">
   <h3 class="ep-h3">After launch, send your traces.</h3>
   <p class="route"><span class="m">POST</span>/v1/otel/v1/traces</p>
+  <p class="ep-sum">This sends three live spans from your collector and asks for the success rate and p95 latency per model. The response is ABSTAIN: success is 2 of 3. The interval 0.2077 to 0.9385 straddles the 0.9 bar, so it does not read as a pass. About 8 spans would decide it, and the prompt and completion text were dropped unread.</p>
   <ul><li>OTLP/HTTP JSON from your collector, GenAI attributes</li><li>Success as {k, n} per model, with an interval</li><li>Latency p50 and p95, tokens and cost</li><li>Prompt and completion text dropped unread, and named</li></ul>
   <ul class="found"><li><span class="v abstain">ABSTAIN</span> Three spans, one timeout: success 2 of 3. The interval 0.2077 to 0.9385 straddles 0.9.</li><li>About 8 spans in all would decide it. If the rate holds, that's a FAIL.</li><li><span class="v pass">PASS</span> Latency p95 is 3,000 ms, under the 4,000 ms bar.</li><li><code>seen.content_dropped</code> names gen_ai.prompt and gen_ai.completion. Their text was never read or kept.</li></ul>
   </div>
@@ -1843,6 +1851,7 @@ section.runchk .rc-keep{max-width:none}section.runchk .rc-keep>p{max-width:72ch}
   <p class="tag">04 · Local · free</p>
   <h2 id="h-local">Check the system against itself.</h2>
   <p class="route"><span class="m">POST</span>/kg/self-check<span class="fine" style="font-family:var(--f-mono)">· runs on your machine</span></p>
+  <p class="ep-sum">This runs free on your own machine. It builds a knowledge graph of what your system claims, scoped to one user, and looks for where it contradicts itself. The response found 2 conflicts across 1,840 nodes and 5,122 edges. The refund window reads as both 30 and 14 days, and "EU data stays in EU" is answered both yes and routes via us-east.</p>
   <ul><li>Builds a knowledge graph of what your system claims and answers</li><li>Scoped to what each user can access, nothing more</li><li>Flags where it contradicts itself across answers, versions and users</li><li>Free, local, unlimited runs</li></ul>
   </div>
   <div class="pair">
@@ -1869,6 +1878,7 @@ section.runchk .rc-keep{max-width:none}section.runchk .rc-keep>p{max-width:72ch}
   <p class="tag">05 · Share · metered</p>
   <h2 id="h-share">Let others run your agent, and get paid for every use.</h2>
   <p class="route"><span class="m">POST</span>/v1/threads/use<span class="fine" style="font-family:var(--f-mono)">· every use leaves a thread receipt</span></p>
+  <p class="ep-sum">This meters one use of an agent you published: the usage its runtime reported, your price table and a budget cap. The response prices the use at 40,110 micros, under the 250,000 cap, and both role gates pass. It is seq 1, the first use in its thread, returned as a signed receipt chained to the next one. The task text never left the host; only its task_hash was sent.</p>
   <ul><li>Publish an agent from your iolin host; others call it under your rules: its tools, its data boundary, its egress list</li><li>Every use is metered from the runtime's own numbers (runs, tool steps, tokens, data out, GPU time) and priced from your table</li><li>Each use leaves a thread receipt the caller keeps: what ran, what it cost, which gates it passed, signed and chained to the use before it</li><li>More uses, more income: your share is summed from the receipts both sides hold, so a dropped or edited use shows</li></ul>
   <h3 class="ep-h3">What this answer found</h3>
   <ul class="found"><li><code>cost_micros</code> 40,110: 20,000 for the run, 10,000 for 4 tool steps, 5,460 and 4,650 for tokens.</li><li>Under <code>budget_micros</code> 250,000. A use over budget is refused, and nothing is stored or signed.</li><li><code>seq</code> 1 with no <code>prev_receipt</code>: the first use in its thread. Use 2 names this <code>receipt_hash</code>.</li><li>The task text never left the host: only its <code>task_hash</code> was sent.</li></ul>
