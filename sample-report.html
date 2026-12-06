@@ -1939,6 +1939,17 @@ section.runchk .rc-keep{max-width:none}section.runchk .rc-keep>p{max-width:72ch}
 .runchk .rc-split{display:grid;gap:var(--sp4);align-items:start;margin-bottom:var(--sp4)}
 .runchk .rc-split .rc-sum{font-size:1rem;line-height:1.55;margin:0;color:var(--ink);max-width:62ch}
 @media (min-width:1000px){.runchk .rc-split{grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:var(--sp6)}}
+/* Verification panel (2026-12-05): the left column reads as UI — a lead, property chips and the receipt tally —
+   reusing the site tokens (sheet/rule/accent-soft) and the .v pass/.v fail verdict colors so it matches every theme. */
+.runchk .vpanel{display:grid;gap:var(--sp3);align-content:start;max-width:none;padding:var(--sp4) var(--sp5);background:var(--sheet);border:1px solid var(--rule);border-radius:var(--radius);box-shadow:0 1px 2px color-mix(in oklch,var(--ink) 5%,transparent)}
+.runchk .vp-lead{margin:0;max-width:none;font:600 .74rem/1.3 var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.runchk .vp-sub{margin:0;max-width:none;font-size:.98rem;line-height:1.5;color:var(--muted)}
+.runchk .vp-chips{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:var(--sp2)}
+.runchk .vp-chips li{display:inline-flex;align-items:center;gap:6px;font:500 .8rem/1 var(--f-display);padding:6px 11px;border:1px solid var(--rule);border-radius:999px;background:var(--accent-soft);color:var(--ink)}
+.runchk .vp-chips li::before{content:"\2713";font-size:.74rem;line-height:1;color:var(--accent)}
+.runchk .vp-result{margin:var(--sp1) 0 0;max-width:none;display:flex;flex-wrap:wrap;gap:6px var(--sp4);border-top:1px solid var(--rule);padding-top:var(--sp3)}
+.runchk .vp-result .v{font-size:.95rem}
+.runchk .vp-result .v b{font-weight:700}
 @media (max-width:760px){.runchk .rc-steps{grid-template-columns:1fr 1fr}}@media (max-width:420px){.runchk .rc-steps{grid-template-columns:1fr}}
 </style>
 <section class="runchk" id="how-checked" aria-labelledby="h-loop">
@@ -1952,7 +1963,12 @@ section.runchk .rc-keep{max-width:none}section.runchk .rc-keep>p{max-width:72ch}
   </ol>
   <div class="rc-keep">
     <div class="rc-split">
-    <p class="rc-sum">Every receipt on this page was checked before publishing. This is that run: the public verifier is Python 3, standard library only, with no network, so anyone can re-run it offline.</p>
+    <div class="rc-sum vpanel">
+      <p class="vp-lead">Checked before publishing</p>
+      <p class="vp-sub">This is that run — re-run it yourself offline.</p>
+      <ul class="vp-chips"><li>Python 3</li><li>standard library only</li><li>no network</li><li>offline</li></ul>
+      <p class="vp-result"><span class="v pass">6 <b>receipts</b> VALID</span><span class="v fail">1 NOT VALID</span></p>
+    </div>
     <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">terminal · verify_receipt.py</span><span class="st ok">6 VALID · 1 NOT VALID</span></div><pre><span class="k">$</span> curl -s https://api.io-threads.com/functions/v1/iot/v1/keys | grep -E &#x27;&quot;(key_id|public_key)&quot;&#x27;
    &quot;key_id&quot;: <span class="s">&quot;d1f8f0d08e9124a1&quot;</span>,
    &quot;public_key&quot;: <span class="s">&quot;WtDlrRqTDgiWoOSwq/l/tRo1L4tik7aa8hnU8lxsn2k=&quot;</span>,
