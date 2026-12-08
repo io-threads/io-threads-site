@@ -2191,11 +2191,15 @@ html:root[data-site="light"] .osec>canvas{opacity:.55}
     var hideT=0;function open(){clearTimeout(hideT);st.classList.add("act-open");b.setAttribute("aria-expanded","true")}
     function close(){st.classList.remove("act-open");b.setAttribute("aria-expanded","false");say("")}
     function later(){hideT=setTimeout(close,220)}
-    b.addEventListener("mouseenter",open);box.addEventListener("mouseenter",open);b.addEventListener("mouseleave",later);box.addEventListener("mouseleave",later);
-    b.addEventListener("click",function(e){e.stopPropagation();st.classList.contains("act-open")?close():open()});
-    b.addEventListener("focus",open);st.addEventListener("focusout",function(e){if(!st.contains(e.relatedTarget))later()});
-    st.addEventListener("keydown",function(e){if(e.key==="Escape"){close();b.focus()}});
-    document.addEventListener("click",function(e){if(!st.contains(e.target))close()});
+    // the ⋯ opens and closes on its own press only: hover/focus no longer open it (a tap fired mouseenter+focus
+    // first, so the click that followed closed the menu it had just opened). Pressing anywhere else, or Escape,
+    // closes it; opening one row's menu closes any other.
+    b.addEventListener("click",function(e){e.stopPropagation();if(st.classList.contains("act-open")){close();return}
+      document.querySelectorAll("#oceans .rc-s.act-open").forEach(function(o){if(o!==st)o.dispatchEvent(new Event("rc-close"))});open()});
+    st.addEventListener("rc-close",close);
+    st.addEventListener("focusout",function(e){if(e.relatedTarget&&!st.contains(e.relatedTarget))later()});
+    document.addEventListener("keydown",function(e){if(e.key==="Escape"&&st.classList.contains("act-open")){close();b.focus()}});
+    document.addEventListener("pointerdown",function(e){if(!st.contains(e.target))close()});
   }
   function run(){document.querySelectorAll("#oceans article.ph").forEach(mount)}
   // after the receipt frames exist (they're added on DOMContentLoaded too)
