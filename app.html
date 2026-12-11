@@ -232,6 +232,18 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 .ap-pwf select{font:inherit;font-size:1rem;padding:10px 12px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--paper);color:var(--ink)}
 .ap-adm .ap-scroll{overflow-x:auto}
 .ap-adm .ap-adm-chk{display:flex;flex-direction:row;gap:8px;align-items:center;color:var(--ink)}.ap-adm .ap-adm-chk input{width:18px;height:18px;padding:0}
+/* API meter (2026-12-10): a plain terminal-style readout — calls today vs the plan's daily limit, UTC — real numbers from api_usage / api_credits, no estimates. */
+.ap-meter{border:1px solid var(--rule);border-radius:10px;padding:var(--sp4);display:grid;gap:12px;background:var(--paper);font-family:var(--f-mono)}
+.apm-hd{display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp3);font:400 .7rem/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.apm-hd b{font-weight:500;color:var(--ink);font-size:1.15rem;letter-spacing:.02em}
+.apm-bar{position:relative;height:9px;border-radius:3px;background:color-mix(in oklch,var(--muted) 20%,transparent);overflow:hidden}
+.apm-bar i{position:absolute;inset:0 auto 0 0;width:0;border-radius:3px;background:var(--pass);transition:width .5s var(--ease-out),background-color .3s}
+.apm-bar.warn i{background:var(--abstain)}.apm-bar.crit i{background:var(--fail)}
+/* wrap by CONTAINER width (the meter lives in a narrow card), not viewport: auto-fit drops 4 cols -> 2 when tight so the mono numbers never collide */
+.apm-read{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:12px var(--sp3);margin:0}
+.apm-read>div{display:grid;gap:4px;border-top:1px solid var(--rule);padding-top:8px;min-width:0}
+.apm-read dt{margin:0;font:400 .64rem/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.apm-read dd{margin:0;font:500 1rem/1.05 var(--f-mono);color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
 </style>
 <noscript><p style="max-width:440px;margin:96px auto">Your account needs JavaScript. Email <a href="mailto:team@io-threads.com">team@io-threads.com</a> for help.</p></noscript>
 <div class="ap">
@@ -256,10 +268,10 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 </style>
   <div class="ap-grid">
     <section class="ap-card" aria-labelledby="ap-h-iolin">
-      <p class="ap-k">Included with every plan</p>
+      <p class="ap-k" id="ap-iolin-k">After a Diagnostic</p>
       <h2 id="ap-h-iolin">iolin</h2>
-      <p>Your loop, the council and your credits, in one place.</p>
-      <a class="btn solid" href="iolin/">Open iolin</a> <a class="btn line" href="looop.html">Your loop</a>
+      <p id="ap-iolin-desc">Your loop, the council and your credits, in one place. The iolin license is available after a Diagnostic.</p>
+      <p id="ap-iolin-cta"><a class="btn solid" href="join.html#way-iolin">Get an iolin license</a></p>
     </section>
     <section class="ap-card" aria-labelledby="ap-h-key">
       <p class="ap-k">iostem API</p>
@@ -277,6 +289,16 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
       <p class="fine">Send it as <code>Authorization: Bearer $IOT_KEY</code>. We keep only a fingerprint, so copy it when it's shown. It works on the iostem API and the MCP feed; see <a href="api.html">the API docs</a>.</p>
       <p class="fine">What counts as a call: 1 per check · 1 per run checked · 1 per OTel batch.</p>
       <p class="fine" id="ap-use-x" hidden>Need more calls? <a href="#ap-x-buy">Buy a prepaid call pack</a>.</p>
+      <div id="ap-meter" class="ap-meter" hidden>
+        <div class="apm-hd"><b id="apm-title">API usage · today</b><span id="apm-pct">—</span></div>
+        <div class="apm-bar" id="apm-bar"><i id="apm-fill"></i></div>
+        <dl class="apm-read">
+          <div><dt>Used</dt><dd id="apm-used">—</dd></div>
+          <div><dt id="apm-cap-k">Limit / day</dt><dd id="apm-limit">—</dd></div>
+          <div><dt>Left</dt><dd id="apm-left">—</dd></div>
+          <div><dt id="apm-reset-k">Resets</dt><dd id="apm-reset">—</dd></div>
+        </dl>
+      </div>
       <div id="ap-use" hidden><p id="ap-use-state" aria-live="polite"></p><div class="ap-row" id="packs"><a class="btn line" id="ap-packs-req" href="mailto:team@io-threads.com?subject=Usage%20packs" hidden>Request usage packs</a><button class="btn line" type="button" id="ap-over" hidden></button></div></div>
     </section>
     <section class="ap-card" aria-labelledby="ap-h-x" id="ap-x" hidden>
@@ -417,7 +439,7 @@ iotAuth.gate("app.html").then(function(s){if(!s)return;
     $("ap-use-state").textContent=(d.usage_packs||0)+" of 10 usage packs in use. Metered overage is "+(d.overage?"on":"off")+".";
     var b=$("ap-over");b.hidden=!(d.usage_packs===10&&d.status==="active");b.textContent=d.overage?"Switch overage off":"Switch on metered overage";
     b.onclick=function(){b.disabled=true;iotAuth.sb.rpc("iot_set_overage",{p_on:!d.overage}).then(function(r){b.disabled=false;var x=r.data&&r.data[0];if(r.error||!x||!x.ok){$("ap-use-state").textContent=(x&&x.error)||"Couldn't change overage. Try again.";return}d.overage=x.overage;usage(d)})}}
-  iotAuth.sb.from("members").select("plan,status,role,usage_packs,overage").maybeSingle().then(function(r){return r.error?iotAuth.sb.from("members").select("plan,status,role").maybeSingle():r}).then(function(r){if(r.error){$("ap-plan").textContent="Plan unavailable"}if(!r.data&&!r.error){M={plan:"Reader",status:"active",role:null};keyUi()}if(r.data){M=r.data;keyUi();usage(r.data);$("ap-plan").textContent=(NAMES[r.data.plan]||r.data.plan)+(r.data.status!=="active"?" · "+r.data.status.replace("_"," "):"")+(r.data.role==="admin"?" · Admin":"");sub(r.data);if(r.data.role==="admin"){mfa();loadAdmin()}}});
+  iotAuth.sb.from("members").select("plan,status,role,usage_packs,overage,iolin_licensed").maybeSingle().then(function(r){return r.error?iotAuth.sb.from("members").select("plan,status,role,usage_packs,overage").maybeSingle():r}).then(function(r){return r.error?iotAuth.sb.from("members").select("plan,status,role").maybeSingle():r}).then(function(r){if(r.error){$("ap-plan").textContent="Plan unavailable"}if(!r.data&&!r.error){M={plan:"Reader",status:"active",role:null};keyUi();iolinCard(M)}if(r.data){M=r.data;keyUi();iolinCard(r.data);usage(r.data);meter();$("ap-plan").textContent=(NAMES[r.data.plan]||r.data.plan)+(r.data.status!=="active"?" · "+r.data.status.replace("_"," "):"")+(r.data.role==="admin"?" · Admin":"");sub(r.data);if(r.data.role==="admin"){mfa();loadAdmin()}}});
   loadKey();
   $("ap-out").onclick=function(){iotAuth.signOut()};
   var WELCOME=!!new URLSearchParams(location.search).get("welcome");   // new sign-up: go to the iolin tour after the password
@@ -436,6 +458,34 @@ iotAuth.gate("app.html").then(function(s){if(!s)return;
   $("ap-key-revoke").onclick=function(){call("revoke").then(function(){key=null;$("ap-key-new").hidden=true;$("ap-key-copy").hidden=true;loadKey()})};
 });
 var NAMES={Reader:"No API plan",Builder:"Starter",Buyer:"Pro",Partner:"Scale",Lifetime:"Lifetime"};
+// API meter data (matches _shared/iot_checks.ts LIMITS/USAGE): daily call limit per plan, a usage pack adds 3,334/day (Pro/Scale), credits are $0.01 a call.
+var CR=null,PLAN_DAY={Reader:0,Builder:1000,Buyer:10000,Partner:100000,Lifetime:10000},PACK_DAY=3334,CREDIT_MICROS=10000;
+// iolin is a paid license, NOT included with any plan: it's granted after a Diagnostic (members.iolin_licensed, set by ops/SQL).
+// Show "Open iolin" only to holders (admins, or iolin_licensed === true); everyone else gets the Diagnostic/license path. Fail-closed.
+function iolinCard(m){var lic=!!m&&(m.role==="admin"||m.iolin_licensed===true);
+  if(lic){$("ap-iolin-k").textContent="Your license";$("ap-iolin-desc").textContent="Your loop, the council and your credits, in one place.";
+    $("ap-iolin-cta").innerHTML='<a class="btn solid" href="iolin/">Open iolin</a> <a class="btn line" href="looop.html">Your loop</a>';}
+  else{$("ap-iolin-k").textContent="After a Diagnostic";$("ap-iolin-desc").textContent="iolin is a licensed product — the license is available after a Diagnostic.";
+    $("ap-iolin-cta").innerHTML='<a class="btn solid" href="join.html#way-iolin">Get an iolin license</a>';}}
+function fmt(n){return Math.round(n).toLocaleString("en-US")}
+function drawMeter(used,lim,capLabel,resetLabel,resetVal){
+  var pct=lim>0?Math.min(1,used/lim):0,bar=$("apm-bar");
+  bar.className="apm-bar"+(pct>=.9?" crit":pct>=.7?" warn":"");
+  $("apm-fill").style.width=(pct*100).toFixed(1)+"%";
+  $("apm-pct").textContent=lim>0?Math.round(pct*100)+"%":"—";
+  $("apm-used").textContent=fmt(used);$("apm-limit").textContent=fmt(lim);$("apm-left").textContent=fmt(Math.max(0,lim-used));
+  $("apm-cap-k").textContent=capLabel;$("apm-reset-k").textContent=resetLabel;$("apm-reset").textContent=resetVal;
+  $("ap-meter").hidden=false;
+}
+// Real usage only. Paid plan -> calls today (api_usage, UTC day bucket) / daily limit. Invite credits -> spent / grant. Otherwise hidden.
+function meter(){if(!M)return;var plan=M.plan,paid=["Builder","Buyer","Partner","Lifetime"].indexOf(plan)>=0;
+  if(paid){var lim=(PLAN_DAY[plan]||0)+(["Buyer","Partner"].indexOf(plan)>=0?(M.usage_packs||0)*PACK_DAY:0);
+    var n=new Date(),day="d:"+n.toISOString().slice(0,10),ms=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1)-n.getTime(),h=Math.floor(ms/3.6e6),m=Math.floor(ms%3.6e6/6e4);
+    $("apm-title").textContent="API usage · today";
+    iotAuth.sb.from("api_usage").select("calls").eq("bucket",day).maybeSingle().then(function(r){var used=r&&r.data?Number(r.data.calls):0;drawMeter(used,lim,"Limit / day","Resets (UTC)",(h?h+"h ":"")+m+"m")});
+    return}
+  if(CR&&CR.granted>0){$("apm-title").textContent="Invite credits";drawMeter(CR.spent/CREDIT_MICROS,CR.granted/CREDIT_MICROS,"Grant (calls)","Per call","$0.01");return}
+  $("ap-meter").hidden=true;}
 // Admin card: the role shown here only decides whether to try; the admin function re-checks it on every call.
 function adm(body){return iotAuth.session().then(function(s){if(!s){location.replace("login.html?next=app.html");throw 0}return fetch(iotAuth.fn+"/admin",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+s.access_token},body:JSON.stringify(body)})}).then(function(r){return r.json()}).catch(function(){return {ok:false,error:"Couldn't reach the admin service. Try again."}})}
 function loadAdmin(msg){adm({action:"overview"}).then(function(r){if(!r.ok){if(r.error==="Admins only.")return;if(r.code==="aal2_required"){$("ap-admin").hidden=true;mfa();return}$("ap-admin").hidden=false;$("ap-adm-state").textContent=r.error;return}
@@ -475,7 +525,7 @@ $("ap-mfa-form").onsubmit=function(){var c=$("ap-mfa-code").value.replace(/\s/g,
   mfaSay("Checking…");iotAuth.sb.auth.mfa.challengeAndVerify({factorId:mfaId,code:c}).then(function(r){$("ap-mfa-code").value="";
     if(r.error){mfaSay(/invalid|expired/i.test(r.error.message)?"That code didn't match. Wait for the next one and try again.":"Couldn't check the code. Try again.");return}
     mfa();loadAdmin("Two-step sign-in is on.")}).catch(function(){mfaSay("Couldn't reach sign-in. Try again.")})};
-function loadKey(){iotAuth.sb.from("api_credits").select("granted_micros,spent_micros").maybeSingle().then(function(c){var d=c&&c.data;INV=!!d&&Number(d.granted_micros)>Number(d.spent_micros);keyUi()});iotAuth.sb.from("api_keys").select("prefix,created_at").is("revoked_at",null).order("created_at",{ascending:false}).limit(1).then(function(r){if(r.error){$("ap-key-state").textContent="Couldn't load your key. Reload the page.";return}var k=r.data&&r.data[0];
+function loadKey(){iotAuth.sb.from("api_credits").select("granted_micros,spent_micros").maybeSingle().then(function(c){var d=c&&c.data;INV=!!d&&Number(d.granted_micros)>Number(d.spent_micros);if(d){CR={granted:Number(d.granted_micros)||0,spent:Number(d.spent_micros)||0}}keyUi();meter()});iotAuth.sb.from("api_keys").select("prefix,created_at").is("revoked_at",null).order("created_at",{ascending:false}).limit(1).then(function(r){if(r.error){$("ap-key-state").textContent="Couldn't load your key. Reload the page.";return}var k=r.data&&r.data[0];
   K=k||0;$("ap-key-make").textContent=k?"Replace key":"Create key";$("ap-key-revoke").hidden=!k;keyUi()})}
 // API keys come with Starter, Pro, Scale or Lifetime (admins too), or with an invite code's credits (server: api-key redeem).
 var INV=false;
