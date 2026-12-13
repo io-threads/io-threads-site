@@ -17,7 +17,7 @@ ALLOWED_SLOTS = {"[YOUR TWO-LINE BACKGROUND]"}
 SAMPLE_PRICES = {"sample-report.html": {"$5,200", "$28", "$64", "$32", "$1"}}
 HONESTY = re.compile(r"coming soon|coming to testflight|in-app purchase|trusted by|clients? (say|love|trust)|guarantee|certified|compliant with|world-class|best-in-class|"
                      r"seamless|revolution|cutting-edge|unlock|leverage|most clients|we've helped|our clients|attestation|public data|deterministic|filing-grade|regulatory-grade|certificate|"
-                     r"free (?:api|tier|keys?|plan)\b", re.I)   # no free API plan since 2026-11-18 (accounts are free)
+                     r"free (?:api|tier|keys?|plan)\b", re.I)   # no LIVE free API plan/tier (since 2026-11-18); still banned — see GATED_FREE_TRIAL note below
 # House terms (.ci/STYLE.md): a wrong term fails; the message names the right one.
 TERMS = [(re.compile(r"\b[Hh]osted MCP feed\b|\bMCP server\b"), "MCP feed"), (re.compile(r"\biot (?:API|checks)\b"), "iostem API / iostem checks"),
          (re.compile(r"\bI/O Threads\b|\bIO Threads\b"), "io threads"), (re.compile(r"\biomio"), "iolin"),
@@ -27,6 +27,17 @@ LONG_WORDS = 25   # STYLE.md: one idea per sentence, under 25 words (NOTE only)
 
 # Allowed only inside an explicit denial (e.g. "doesn't certify compliance").
 DENIAL = re.compile(r"(isn't|aren't|doesn't|not|no)\b[^.]{0,60}$", re.I)
+
+# 2026-12-13 operator decision: the site may show a GATED, not-yet-available free trial (trial-key issuance isn't wired
+# yet), but it must NOT claim a LIVE free API plan/tier. We cannot semantically tell a "live free plan" claim from a
+# "coming-soon trial" claim, so (being conservative) we keep BOTH bans intact and carve out ONLY the exact gated phrasing
+# the Free card uses:
+#   - "free (?:api|tier|keys?|plan)" stays banned above  -> a live free plan/tier claim still FAILS the build.
+#   - "coming soon" stays banned as vaporware marketing everywhere, EXCEPT the one label "Free trial — coming soon",
+#     which is allowed so the Free card can honestly say the trial is on the way (not startable yet).
+# Any other "coming soon", and any "free api/tier/keys/plan", still fails. Widen this carve-out only if the operator
+# approves new gated wording in the same commit.
+GATED_FREE_TRIAL = re.compile(r"free trial\s*[—–-]\s*coming soon$", re.I)
 
 
 # Payment destinations (purple-team M5). pay-links.js decides where money goes: the hosted square.link checkouts, and
@@ -377,6 +388,9 @@ def main():
         text = " ".join(p.text)
         for m in HONESTY.finditer(text):
             before = text[max(0, m.start() - 80):m.start()]
+            # 2026-12-13: allow "coming soon" ONLY as the gated "Free trial — coming soon" label (see GATED_FREE_TRIAL).
+            if m.group(0).lower() == "coming soon" and GATED_FREE_TRIAL.search(text[:m.end()]):
+                continue
             if not DENIAL.search(before):
                 fails.append(f"{n}: honesty word '{m.group(0)}' near: ...{before[-50:]}{m.group(0)}")
         copy = re.sub(r"[ \t\r\f\v]+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?i)</(?:li|td|th|p|h[1-6]|dt|dd|div|summary|caption|figcaption|button|label)>", "\n", re.sub(r"(?is)<(script|style|svg|code|pre)\b.*?</\1>", " ", src.split("</head>", 1)[-1]))))
