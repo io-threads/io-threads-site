@@ -223,6 +223,32 @@ python3 verify_receipt.py sample-answer.json --request sample-request.json --gat
   </div>
 </section>
 
+<section class="vf" aria-labelledby="h-agents">
+  <p class="label">Agent receipts</p>
+  <div class="stack">
+    <h2 id="h-agents" class="label">Check agent receipts</h2>
+    <p>An agent receipt is a small signed record of one decision about one tool call. It names who acted and which tool. It holds a hash of the arguments, what the policy decided and why, and the hash of the receipt before it. A log of them forms a chain.</p>
+    <p>One Python file checks a whole log on your machine. It needs the log and the signer's public key, nothing else. No account, no network, and it can't sign anything.</p>
+    <pre>python3 verify_agent_receipts.py receipts.jsonl --key signer.pub.json</pre>
+    <ul class="dl">
+      <li><a href="verify_agent_receipts.py" download>verify_agent_receipts.py</a>: Python 3.9 or newer, standard library only (it uses the <code>cryptography</code> package if you have it).</li>
+      <li><a href="agent-sample/receipts.jsonl" download>receipts.jsonl</a>: a sample log of four receipts from a demo agent session: a command allowed, its result, a remote write denied, a push sent to a person.</li>
+      <li><a href="agent-sample/signer.pub.json" download>signer.pub.json</a>: the demo signer's public key. It's a throwaway key; its private half was deleted after signing.</li>
+      <li>The evidence map for reviewers: coming with the AIUC-1 / SOC 2 map.</li>
+    </ul>
+    <p>A reviewer's check, in five steps:</p>
+    <ol>
+      <li>Get the public key from the signer through a channel you trust, not inside the log.</li>
+      <li>Run the command above. Every line should say PASS and the chain should say PASS.</li>
+      <li>Write down the head and count it prints. Keep them somewhere the log's writer can't change.</li>
+      <li>Next time, add <code>--expect-head</code> with the saved head and <code>--min-count</code> with the saved count. A log that was cut or replaced fails.</li>
+      <li>Read each policy line. A changed policy hash shows where the rules changed partway through the log.</li>
+    </ol>
+    <p>Exit 0 means everything passed. 1 means a receipt failed, the chain is broken, or the saved head or count didn't hold. 2 means bad input.</p>
+    <p>A passing log shows that the key's holder signed each record, that none was changed since, and that none was removed, inserted or reordered. It doesn't show that an action was right or safe, or that the call happened as described. It doesn't show that the log is complete or who controls the key. The times come from the signer's clock.</p>
+  </div>
+</section>
+
 
 <footer class="site">
   <div><a class="mark" href="../"><svg class="mk or" viewBox="110 82 292 332" aria-hidden="true"><circle class="or-o" cx="256" cy="268" r="140" fill="none" stroke-width="7" pathLength="100"/><line class="or-i" x1="256" y1="88" x2="256" y2="122" stroke-width="7" stroke-linecap="round"/></svg><b>io</b></a></div>
