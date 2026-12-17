@@ -22,7 +22,7 @@
 
   var sandbox = /^sandbox-/.test(cfg.appId);
   var SDK = sandbox ? "https://sandbox.web.squarecdn.com/v1/square.js" : "https://web.squarecdn.com/v1/square.js";
-  var PRICES = { Builder: "29.99", Buyer: "79.99", Partner: "199.00" };
+  var PRICES = { Builder: "49.00", Buyer: "149.00", Partner: "399.00" };
   var payments = null, ready = null;
   var TS_KEY = cfg.turnstileSiteKey || "", TS_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit", tsReady = null;
 
