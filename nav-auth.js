@@ -64,11 +64,11 @@
   });
   document.querySelectorAll('header a.btn.solid[href="join.html"]').forEach(function (a) { a.style.display = "none"; });
   document.documentElement.setAttribute("data-signedin", "1");
-  // iolin shows only for paid members and admins (2026-12-02, operator: free accounts don't see it). Same rule as the
-  // iolin-app function: Builder/Buyer/Partner/Lifetime, active or past_due, or role admin. One read of the member's own row
+  // iolin web shows only for admins (2026-12-16, operator: iolin web is set up after a Claim Diagnostic, admin-provisioned;
+  // was Builder/Buyer/Partner/Lifetime since 12-02). The iolin-app function still allows paid plans until its own release. One read of the member's own row
   // (RLS), cached 10 minutes for this tab; any failure (expired sign-in, offline) leaves iolin hidden.
   var URL = "https://tckvatqkjfrvavleunzk.supabase.co", PUB = "sb_publishable_q1qGRS3znQOnod-6whZONg_OrhNQVwJ";
-  var PAID = ["Builder", "Buyer", "Partner", "Lifetime"], CK = "iot-iolin-ok", uid = (s.user && s.user.id) || "";
+  var PAID = [], CK = "iot-iolin-ok", uid = (s.user && s.user.id) || "";
   function show(ok) {
     if (!ok) return;
     document.documentElement.setAttribute("data-iolin", "1");
