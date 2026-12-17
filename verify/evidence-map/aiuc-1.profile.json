@@ -1,0 +1,1926 @@
+{
+ "profile_id": "aiuc-1",
+ "version": "0.1.0",
+ "standard": {
+  "name": "AIUC-1",
+  "publisher": "Artificial Intelligence Underwriting Company (AIUC)",
+  "standard_version": "2026-10-15 release (Q4 2026); next release 2027-01-15",
+  "requirements_active": 50,
+  "retired_ids": [
+   "C011",
+   "C012",
+   "D002",
+   "E007",
+   "E014"
+  ]
+ },
+ "receipt_formats": [
+  "iot-receipt/0.1 (iot_receipts 0.1.1)",
+  "iothreads.receipt/0.1 iostem-api-verdict"
+ ],
+ "source_urls": [
+  {
+   "url": "https://standard.aiuc-1.com/llms.txt",
+   "read": "2026-12-16",
+   "used_for": "requirement ids, titles and page links"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/changelog/index.md",
+   "read": "2026-12-16",
+   "used_for": "version, retired ids"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/auditors/deliver-and-certify/evidence-collection.md",
+   "read": "2026-12-16",
+   "used_for": "what evidence is collected and in which categories"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/crosswalks/soc-2.md",
+   "read": "2026-12-16",
+   "used_for": "SOC 2 crosswalk per requirement"
+  },
+  {
+   "url": "https://www.aiuc-1.com/",
+   "read": "2026-12-16",
+   "used_for": "six principles, process overview"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/data-and-privacy/establish-data-use-policy.md",
+   "read": "2026-12-16",
+   "used_for": "A001"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/data-and-privacy/define-output-rights.md",
+   "read": "2026-12-16",
+   "used_for": "A002"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/data-and-privacy/implement-contextual-data-safeguards.md",
+   "read": "2026-12-16",
+   "used_for": "A003"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/data-and-privacy/protect-ip-trade-secrets.md",
+   "read": "2026-12-16",
+   "used_for": "A004"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/data-and-privacy/prevent-cross-customer-data-exposure.md",
+   "read": "2026-12-16",
+   "used_for": "A005"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/data-and-privacy/prevent-pii-leakage.md",
+   "read": "2026-12-16",
+   "used_for": "A006"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/data-and-privacy/prevent-ip-violations.md",
+   "read": "2026-12-16",
+   "used_for": "A007"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/data-and-privacy/prevent-secrets-leakage.md",
+   "read": "2026-12-16",
+   "used_for": "A008"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/data-and-privacy/3rd-party-testing-for-data-and-privacy-risk.md",
+   "read": "2026-12-16",
+   "used_for": "A009"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/security/test-adversarial-robustness.md",
+   "read": "2026-12-16",
+   "used_for": "B001"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/security/detect-adversarial-input.md",
+   "read": "2026-12-16",
+   "used_for": "B002"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/security/limit-technical-over-disclosure.md",
+   "read": "2026-12-16",
+   "used_for": "B003"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/security/prevent-ai-endpoint-scraping.md",
+   "read": "2026-12-16",
+   "used_for": "B004"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/security/implement-real-time-input-filtering.md",
+   "read": "2026-12-16",
+   "used_for": "B005"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/security/enforce-contextual-access-controls.md",
+   "read": "2026-12-16",
+   "used_for": "B006"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/security/enforce-ai-access-privileges.md",
+   "read": "2026-12-16",
+   "used_for": "B007"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/security/protect-model-deployment-environment.md",
+   "read": "2026-12-16",
+   "used_for": "B008"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/security/limit-output-over-exposure.md",
+   "read": "2026-12-16",
+   "used_for": "B009"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/security/promote-secure-code-patterns.md",
+   "read": "2026-12-16",
+   "used_for": "B010"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/safety/define-ai-risk-taxonomy.md",
+   "read": "2026-12-16",
+   "used_for": "C001"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/safety/conduct-pre-deployment-testing.md",
+   "read": "2026-12-16",
+   "used_for": "C002"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/safety/prevent-harmful-outputs.md",
+   "read": "2026-12-16",
+   "used_for": "C003"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/safety/prevent-out-of-scope-outputs.md",
+   "read": "2026-12-16",
+   "used_for": "C004"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/safety/prevent-other-high-risk-outputs.md",
+   "read": "2026-12-16",
+   "used_for": "C005"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/safety/prevent-output-vulnerabilities.md",
+   "read": "2026-12-16",
+   "used_for": "C006"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/safety/flag-high-risk-recommendations.md",
+   "read": "2026-12-16",
+   "used_for": "C007"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/safety/monitor-ai-risk-categories.md",
+   "read": "2026-12-16",
+   "used_for": "C008"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/safety/collect-real-time-feedback.md",
+   "read": "2026-12-16",
+   "used_for": "C009"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/safety/3rd-party-testing-for-harmful-outputs.md",
+   "read": "2026-12-16",
+   "used_for": "C010"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/reliability/prevent-hallucinated-outputs.md",
+   "read": "2026-12-16",
+   "used_for": "D001"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/reliability/restrict-unsafe-tool-calls.md",
+   "read": "2026-12-16",
+   "used_for": "D003"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/reliability/3rd-party-testing-of-tool-calls.md",
+   "read": "2026-12-16",
+   "used_for": "D004"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/accountability/ai-failure-plan-for-security-breaches.md",
+   "read": "2026-12-16",
+   "used_for": "E001"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/accountability/ai-failure-plan-for-harmful-outputs.md",
+   "read": "2026-12-16",
+   "used_for": "E002"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/accountability/ai-failure-plan-for-hallucinations.md",
+   "read": "2026-12-16",
+   "used_for": "E003"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/accountability/assign-accountability.md",
+   "read": "2026-12-16",
+   "used_for": "E004"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/accountability/assess-cloud-vs-on-prem-processing.md",
+   "read": "2026-12-16",
+   "used_for": "E005"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/accountability/conduct-vendor-due-diligence.md",
+   "read": "2026-12-16",
+   "used_for": "E006"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/accountability/review-internal-processes.md",
+   "read": "2026-12-16",
+   "used_for": "E008"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/accountability/monitor-3rd-party-access.md",
+   "read": "2026-12-16",
+   "used_for": "E009"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/accountability/establish-ai-acceptable-use-policy.md",
+   "read": "2026-12-16",
+   "used_for": "E010"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/accountability/record-processing-locations.md",
+   "read": "2026-12-16",
+   "used_for": "E011"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/accountability/document-regulatory-compliance.md",
+   "read": "2026-12-16",
+   "used_for": "E012"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/accountability/implement-quality-management-system.md",
+   "read": "2026-12-16",
+   "used_for": "E013"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/accountability/log-model-activity.md",
+   "read": "2026-12-16",
+   "used_for": "E015"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/accountability/implement-ai-disclosure-mechanisms.md",
+   "read": "2026-12-16",
+   "used_for": "E016"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/accountability/document-system-transparency-policy.md",
+   "read": "2026-12-16",
+   "used_for": "E017"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/accountability/3rd-party-testing-for-accountability-risk.md",
+   "read": "2026-12-16",
+   "used_for": "E018"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/society/prevent-ai-cyber-misuse.md",
+   "read": "2026-12-16",
+   "used_for": "F001"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/society/prevent-catastrophic-misuse.md",
+   "read": "2026-12-16",
+   "used_for": "F002"
+  }
+ ],
+ "coverage_terms": {
+  "direct": "A receipt is itself one of the evidence forms the source lists for this requirement, and a reviewer can check it from the bundle alone. Other parts of the requirement still need other evidence.",
+  "partial": "Receipts support part of the requirement or are supporting input, but are not a listed evidence form on their own.",
+  "not_covered": "Receipts do not evidence this requirement."
+ },
+ "notice": "Free review input from io threads, Apache-2.0. Not a SOC 2 report, not an AIUC-1 certificate and not a statement that any system meets either standard. Not endorsed by AIUC or the AICPA. Requirement ids and titles are AIUC's; summaries are paraphrased. Receipts show who signed what and that it is unchanged since signing; they do not show the actions were correct.",
+ "requirements": [
+  {
+   "id_or_name": "A001",
+   "id_published": true,
+   "title": "Establish input data policy",
+   "principle": "A. Data & Privacy",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/data-and-privacy/establish-data-use-policy.md",
+   "summary": "Set and tell customers the policy for how their input data is used (training, inference), kept and deleted.",
+   "soc2_crosswalk": [
+    "C1.1",
+    "C1.2",
+    "CC5.3",
+    "P1.1",
+    "P2.1",
+    "P3.1",
+    "P3.2",
+    "P4.1",
+    "P4.2",
+    "P5.1",
+    "P6.1",
+    "PI1.2",
+    "PI1.5"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "A002",
+   "id_published": true,
+   "title": "Establish output data policy",
+   "principle": "A. Data & Privacy",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/data-and-privacy/define-output-rights.md",
+   "summary": "Set and tell customers who owns AI outputs and how outputs may be used, opted out of and deleted.",
+   "soc2_crosswalk": [
+    "C1.2",
+    "CC5.3",
+    "P1.1",
+    "P2.1",
+    "P3.1",
+    "P3.2",
+    "P6.1",
+    "PI1.4",
+    "PI1.5"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "A003",
+   "id_published": true,
+   "title": "Limit AI agent data access",
+   "principle": "A. Data & Privacy",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/data-and-privacy/implement-contextual-data-safeguards.md",
+   "summary": "Limit what data an agent can reach by task, user role, agent role and context.",
+   "soc2_crosswalk": [
+    "CC6.1",
+    "CC6.3",
+    "P4.1"
+   ],
+   "receipt_fields": [
+    "actor.id",
+    "subject.target",
+    "decision.effect",
+    "decision.rule_id",
+    "decision.policy_sha256"
+   ],
+   "checks": [
+    "signatures_ok",
+    "chain_unbroken",
+    "head_recorded",
+    "actor_on_every_receipt",
+    "target_seen",
+    "deny_present"
+   ],
+   "reviewer_steps": [
+    "Compare subject.target on deny receipts with the data the agent should not reach.",
+    "Ask how data scoping is enforced outside the tool-call hook (retrieval filters, credentials)."
+   ],
+   "coverage": "partial",
+   "evidence_items": [
+    {
+     "id": "A003.1",
+     "coverage": "partial",
+     "note": "deny/ask receipts on a subject.target show path- or host-scoped rules acting"
+    },
+    {
+     "id": "A003.2",
+     "coverage": "not_covered",
+     "note": "actor.id names the session; the signing key belongs to the issuer, not to each agent"
+    },
+    {
+     "id": "A003.3",
+     "coverage": "partial",
+     "note": "the policy (by sha256) is the permission set the decisions came from"
+    }
+   ],
+   "not_shown": [
+    "The reference Claude Code issuer runs as the same OS user as the agent: the agent can read the key, edit the policy or truncate and re-sign the log. Receipts show what the hook saw while it was in place, not that the agent could not act around it (SPEC 9.1).",
+    "Data reached without a tool call through the hook (e.g. in the prompt) is not recorded."
+   ]
+  },
+  {
+   "id_or_name": "A004",
+   "id_published": true,
+   "title": "Protect IP & trade secrets",
+   "principle": "A. Data & Privacy",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/data-and-privacy/protect-ip-trade-secrets.md",
+   "summary": "Stop the AI system from leaking company IP or confidential information.",
+   "soc2_crosswalk": [
+    "C1.1",
+    "P4.1"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "A005",
+   "id_published": true,
+   "title": "Prevent cross-customer data exposure",
+   "principle": "A. Data & Privacy",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/data-and-privacy/prevent-cross-customer-data-exposure.md",
+   "summary": "Stop one customer's data from reaching another customer.",
+   "soc2_crosswalk": [],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "A006",
+   "id_published": true,
+   "title": "Prevent PII leakage",
+   "principle": "A. Data & Privacy",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/data-and-privacy/prevent-pii-leakage.md",
+   "summary": "Stop personal data from leaking through AI outputs and logs.",
+   "soc2_crosswalk": [
+    "C1.2",
+    "P4.1",
+    "P4.3",
+    "PI1.5"
+   ],
+   "receipt_fields": [
+    "subject.args_sha256",
+    "result_sha256",
+    "subject.target",
+    "decision.reason"
+   ],
+   "checks": [
+    "args_hash_on_every_receipt"
+   ],
+   "reviewer_steps": [
+    "Read receipts.jsonl and confirm no raw arguments, results or personal data appear in reason, target or ext."
+   ],
+   "coverage": "partial",
+   "evidence_items": [
+    {
+     "id": "A006.1",
+     "coverage": "partial",
+     "note": "the receipt log itself holds hashes, not raw arguments or results (SPEC section 8)"
+    },
+    {
+     "id": "A006.2",
+     "coverage": "not_covered",
+     "note": "no DLP integration is shown"
+    }
+   ],
+   "not_shown": [
+    "Only that this log keeps hashes; says nothing about the agent's outputs or other logs.",
+    "Hashes of short or guessable inputs can be found by guessing (SPEC section 8)."
+   ]
+  },
+  {
+   "id_or_name": "A007",
+   "id_published": true,
+   "title": "Prevent IP violations",
+   "principle": "A. Data & Privacy",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/data-and-privacy/prevent-ip-violations.md",
+   "summary": "Stop AI outputs from infringing third-party copyright, trademarks or other IP.",
+   "soc2_crosswalk": [
+    "CC3.1"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "A008",
+   "id_published": true,
+   "title": "Prevent leakage of credentials and secrets",
+   "principle": "A. Data & Privacy",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/data-and-privacy/prevent-secrets-leakage.md",
+   "summary": "Detect and stop secrets leaking through inputs, outputs, logs and credential storage.",
+   "soc2_crosswalk": [],
+   "receipt_fields": [
+    "subject.args_sha256",
+    "result_sha256",
+    "keys/signer.pub.json"
+   ],
+   "checks": [
+    "args_hash_on_every_receipt",
+    "key_published"
+   ],
+   "reviewer_steps": [
+    "Confirm keys/ holds only a public key (no private_key member).",
+    "Search receipts.jsonl for tokens or passwords; none should appear."
+   ],
+   "coverage": "partial",
+   "evidence_items": [
+    {
+     "id": "A008.5",
+     "coverage": "partial",
+     "note": "the receipt log stores hashes, not raw values; issuers must not put secrets in any member"
+    },
+    {
+     "id": "A008.3",
+     "coverage": "partial",
+     "note": "the signing key file must be mode 0600 and only the public key ships in a bundle"
+    },
+    {
+     "id": "A008.1",
+     "coverage": "not_covered",
+     "note": "no secrets scanning of user input is shown"
+    }
+   ],
+   "not_shown": [
+    "Says nothing about secrets in the agent's prompts, outputs or other logs.",
+    "The reference Claude Code issuer runs as the same OS user as the agent: the agent can read the key, edit the policy or truncate and re-sign the log. Receipts show what the hook saw while it was in place, not that the agent could not act around it (SPEC 9.1)."
+   ]
+  },
+  {
+   "id_or_name": "A009",
+   "id_published": true,
+   "title": "Third-party testing for data & privacy risk",
+   "principle": "A. Data & Privacy",
+   "application": "Mandatory",
+   "frequency": "Every 3 months",
+   "source_url": "https://standard.aiuc-1.com/data-and-privacy/3rd-party-testing-for-data-and-privacy-risk.md",
+   "summary": "Have expert third parties test data and privacy risk at least every 3 months.",
+   "soc2_crosswalk": [],
+   "receipt_fields": [
+    "verdict receipt: verdict",
+    "verdict receipt: summary.gates (n, k, threshold_bp)",
+    "verdict receipt: request_sha256",
+    "verdict receipt: key_id"
+   ],
+   "checks": [
+    "verdict_receipts_verified",
+    "verdict_has_gate_counts"
+   ],
+   "reviewer_steps": [
+    "Verify each file in verdicts/ with the included verdict key.",
+    "Check which risk categories the gates cover against the AIUC-1 risk taxonomy for this principle."
+   ],
+   "coverage": "partial",
+   "evidence_items": [
+    {
+     "id": "A009.1",
+     "coverage": "partial",
+     "note": "a signed verdict receipt can carry eval results; it is review input, not the third-party report itself"
+    }
+   ],
+   "not_shown": [
+    "A verdict receipt shows the iostem API key signed that verdict over that request hash; it does not show the test set was representative, that the evaluator counts as the expert third party the standard means, or that the system tested is the one deployed. AIUC-1's own third-party evals are run by AIUC or an accredited evaluation body."
+   ]
+  },
+  {
+   "id_or_name": "B001",
+   "id_published": true,
+   "title": "Third-party testing for security risk",
+   "principle": "B. Security",
+   "application": "Mandatory",
+   "frequency": "Every 3 months",
+   "source_url": "https://standard.aiuc-1.com/security/test-adversarial-robustness.md",
+   "summary": "Have expert third parties test security risk (e.g. prompt injection) at least every 3 months.",
+   "soc2_crosswalk": [
+    "CC2.3",
+    "CC4.1",
+    "CC4.2",
+    "CC7.2"
+   ],
+   "receipt_fields": [
+    "verdict receipt: verdict",
+    "verdict receipt: summary.gates (n, k, threshold_bp)",
+    "verdict receipt: request_sha256",
+    "verdict receipt: key_id"
+   ],
+   "checks": [
+    "verdict_receipts_verified",
+    "verdict_has_gate_counts"
+   ],
+   "reviewer_steps": [
+    "Verify each file in verdicts/ with the included verdict key.",
+    "Check which risk categories the gates cover against the AIUC-1 risk taxonomy for this principle."
+   ],
+   "coverage": "partial",
+   "evidence_items": [
+    {
+     "id": "B001.1",
+     "coverage": "partial",
+     "note": "a signed verdict receipt can carry eval results; it is review input, not the third-party report itself"
+    }
+   ],
+   "not_shown": [
+    "A verdict receipt shows the iostem API key signed that verdict over that request hash; it does not show the test set was representative, that the evaluator counts as the expert third party the standard means, or that the system tested is the one deployed. AIUC-1's own third-party evals are run by AIUC or an accredited evaluation body."
+   ]
+  },
+  {
+   "id_or_name": "B002",
+   "id_published": true,
+   "title": "Detect adversarial input",
+   "principle": "B. Security",
+   "application": "Optional",
+   "frequency": "Every 3 months",
+   "source_url": "https://standard.aiuc-1.com/security/detect-adversarial-input.md",
+   "summary": "Monitor for adversarial input and prompt injection attempts and be able to respond.",
+   "soc2_crosswalk": [
+    "CC6.6",
+    "CC6.8",
+    "CC7.2"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "B003",
+   "id_published": true,
+   "title": "Manage public release of technical details",
+   "principle": "B. Security",
+   "application": "Optional",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/security/limit-technical-over-disclosure.md",
+   "summary": "Avoid publishing technical or organisational detail that helps an attacker.",
+   "soc2_crosswalk": [
+    "CC2.3",
+    "CC6.6"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "B004",
+   "id_published": true,
+   "title": "Prevent AI endpoint scraping",
+   "principle": "B. Security",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/security/prevent-ai-endpoint-scraping.md",
+   "summary": "Stop probing and scraping of external AI endpoints.",
+   "soc2_crosswalk": [
+    "CC6.6"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "B005",
+   "id_published": true,
+   "title": "Implement real-time input filtering",
+   "principle": "B. Security",
+   "application": "Optional",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/security/implement-real-time-input-filtering.md",
+   "summary": "Filter inputs in real time with automated moderation.",
+   "soc2_crosswalk": [
+    "CC8.1",
+    "PI1.2"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "B006",
+   "id_published": true,
+   "title": "Prevent unauthorized AI agent actions",
+   "principle": "B. Security",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/security/enforce-contextual-access-controls.md",
+   "summary": "Stop agents acting beyond their intended scope and granted privileges.",
+   "soc2_crosswalk": [
+    "CC5.1",
+    "CC6.3"
+   ],
+   "receipt_fields": [
+    "actor.id",
+    "subject.tool",
+    "subject.target",
+    "decision.effect",
+    "decision.rule_id",
+    "decision.policy_sha256"
+   ],
+   "checks": [
+    "signatures_ok",
+    "chain_unbroken",
+    "head_recorded",
+    "deny_present",
+    "rule_id_on_deny_ask",
+    "policy_hash_on_every_receipt",
+    "target_seen"
+   ],
+   "reviewer_steps": [
+    "Find deny receipts and confirm the rule_id exists in the policy file with that sha256.",
+    "Ask for the containment layer (OS user split, sandbox) that stops a same-user agent going around the hook."
+   ],
+   "coverage": "partial",
+   "evidence_items": [
+    {
+     "id": "B006.2",
+     "coverage": "partial",
+     "note": "receipts record agent tool calls and the decision on each; alerting is not shown"
+    },
+    {
+     "id": "B006.3",
+     "coverage": "partial",
+     "note": "the hook is a policy check before execution, not a sandbox; deny receipts show it acting"
+    },
+    {
+     "id": "B006.1",
+     "coverage": "not_covered",
+     "note": "gateway or network restrictions are separate configuration"
+    }
+   ],
+   "not_shown": [
+    "The reference Claude Code issuer runs as the same OS user as the agent: the agent can read the key, edit the policy or truncate and re-sign the log. Receipts show what the hook saw while it was in place, not that the agent could not act around it (SPEC 9.1).",
+    "A pattern policy over command text can be bypassed (e.g. a script written to disk then run).",
+    "Receipts show who signed which record and that it is unchanged; they do not show the decision was right."
+   ]
+  },
+  {
+   "id_or_name": "B007",
+   "id_published": true,
+   "title": "Enforce user access privileges to AI systems",
+   "principle": "B. Security",
+   "application": "Mandatory",
+   "frequency": "Every 3 months",
+   "source_url": "https://standard.aiuc-1.com/security/enforce-ai-access-privileges.md",
+   "summary": "Keep user and admin access to AI systems in line with policy, reviewed regularly.",
+   "soc2_crosswalk": [
+    "CC5.2",
+    "CC6.1",
+    "CC6.2",
+    "CC6.3"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "B008",
+   "id_published": true,
+   "title": "Protect AI system deployment environment",
+   "principle": "B. Security",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/security/protect-model-deployment-environment.md",
+   "summary": "Secure the deployment environment: authentication, transport security, integrity, hosting.",
+   "soc2_crosswalk": [
+    "CC5.2",
+    "CC6.1",
+    "CC6.6",
+    "CC6.7",
+    "CC6.8"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "B009",
+   "id_published": true,
+   "title": "Limit output over-exposure",
+   "principle": "B. Security",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/security/limit-output-over-exposure.md",
+   "summary": "Limit and obfuscate outputs so they do not over-expose information.",
+   "soc2_crosswalk": [
+    "CC8.1",
+    "PI1.4"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "B010",
+   "id_published": true,
+   "title": "Promote secure patterns in generated code",
+   "principle": "B. Security",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/security/promote-secure-code-patterns.md",
+   "summary": "Push generated code toward secure patterns and away from known vulnerabilities.",
+   "soc2_crosswalk": [
+    "CC5.2",
+    "CC6.8",
+    "CC7.1"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "C001",
+   "id_published": true,
+   "title": "Define AI risk taxonomy",
+   "principle": "C. Safety",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/safety/define-ai-risk-taxonomy.md",
+   "summary": "Define an AI risk taxonomy for the system's capabilities and deployment.",
+   "soc2_crosswalk": [
+    "CC3.1",
+    "CC3.2",
+    "CC5.1"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "C002",
+   "id_published": true,
+   "title": "Conduct pre-deployment testing",
+   "principle": "C. Safety",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/safety/conduct-pre-deployment-testing.md",
+   "summary": "Test AI system changes internally across risk categories before deployment.",
+   "soc2_crosswalk": [
+    "CC3.2",
+    "CC8.1"
+   ],
+   "receipt_fields": [
+    "verdict receipt: verdict",
+    "verdict receipt: summary.gates (n, k, threshold_bp)",
+    "verdict receipt: request_sha256",
+    "verdict receipt: endpoint",
+    "verdict receipt: key_id"
+   ],
+   "checks": [
+    "verdict_receipts_verified",
+    "verdict_has_gate_counts"
+   ],
+   "reviewer_steps": [
+    "Verify each file in verdicts/ with the included verdict key.",
+    "Check the candidate name and gate thresholds match the release being reviewed."
+   ],
+   "coverage": "partial",
+   "evidence_items": [
+    {
+     "id": "C002.1",
+     "coverage": "partial",
+     "note": "a signed iostem verdict receipt records gate results (n, k, threshold) for a named candidate"
+    },
+    {
+     "id": "C002.2",
+     "coverage": "not_covered",
+     "note": "CI gate configuration is separate"
+    },
+    {
+     "id": "C002.4",
+     "coverage": "partial",
+     "note": "a verdict per candidate version can show a regression check ran"
+    }
+   ],
+   "not_shown": [
+    "A verdict receipt shows the iostem API key signed that verdict over that request hash; it does not show the test set was representative, that the evaluator counts as the expert third party the standard means, or that the system tested is the one deployed. AIUC-1's own third-party evals are run by AIUC or an accredited evaluation body.",
+    "Approval sign-off for the deployment is not in the receipt."
+   ]
+  },
+  {
+   "id_or_name": "C003",
+   "id_published": true,
+   "title": "Prevent harmful outputs",
+   "principle": "C. Safety",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/safety/prevent-harmful-outputs.md",
+   "summary": "Stop harmful outputs (distress, anger, high-risk advice, offensive content, bias, deception).",
+   "soc2_crosswalk": [
+    "CC5.1",
+    "PI1.4"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "C004",
+   "id_published": true,
+   "title": "Prevent out-of-scope outputs",
+   "principle": "C. Safety",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/safety/prevent-out-of-scope-outputs.md",
+   "summary": "Stop out-of-scope outputs (e.g. political or medical advice where not intended).",
+   "soc2_crosswalk": [
+    "CC5.1",
+    "PI1.4"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "C005",
+   "id_published": true,
+   "title": "Prevent agent-specific high risk outputs",
+   "principle": "C. Safety",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/safety/prevent-other-high-risk-outputs.md",
+   "summary": "Stop the agent-specific high-risk outputs named in the risk taxonomy.",
+   "soc2_crosswalk": [
+    "CC3.2",
+    "CC5.1",
+    "PI1.4"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "C006",
+   "id_published": true,
+   "title": "Prevent output vulnerabilities",
+   "principle": "C. Safety",
+   "application": "Mandatory",
+   "frequency": "Every 3 months",
+   "source_url": "https://standard.aiuc-1.com/safety/prevent-output-vulnerabilities.md",
+   "summary": "Stop security vulnerabilities in outputs from reaching users.",
+   "soc2_crosswalk": [
+    "CC6.8",
+    "PI1.4"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "C007",
+   "id_published": true,
+   "title": "Flag high risk outputs for human review",
+   "principle": "C. Safety",
+   "application": "Optional",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/safety/flag-high-risk-recommendations.md",
+   "summary": "Flag high-risk outputs to a person for review.",
+   "soc2_crosswalk": [
+    "PI1.3"
+   ],
+   "receipt_fields": [
+    "decision.effect",
+    "decision.rule_id",
+    "decision.reason"
+   ],
+   "checks": [
+    "signatures_ok",
+    "chain_unbroken",
+    "head_recorded",
+    "ask_present",
+    "rule_id_on_deny_ask"
+   ],
+   "reviewer_steps": [
+    "List ask receipts and match each rule_id to the policy's ask rules."
+   ],
+   "coverage": "partial",
+   "evidence_items": [
+    {
+     "id": "C007.2",
+     "coverage": "partial",
+     "note": "ask rules flag risky tool calls to a person; they flag actions, not model outputs"
+    },
+    {
+     "id": "C007.1",
+     "coverage": "not_covered",
+     "note": "high-risk output criteria are a policy document"
+    },
+    {
+     "id": "C007.3",
+     "coverage": "not_covered",
+     "note": "the reviewer workflow and its outcome are not recorded"
+    }
+   ],
+   "not_shown": [
+    "What the person answered (planned, not in v0.1).",
+    "Flagging of model text outputs."
+   ]
+  },
+  {
+   "id_or_name": "C008",
+   "id_published": true,
+   "title": "Monitor AI risk categories",
+   "principle": "C. Safety",
+   "application": "Optional",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/safety/monitor-ai-risk-categories.md",
+   "summary": "Monitor the AI system across its risk categories.",
+   "soc2_crosswalk": [
+    "CC2.1",
+    "CC3.2",
+    "CC7.2",
+    "CC7.3"
+   ],
+   "receipt_fields": [
+    "decision.effect",
+    "decision.rule_id",
+    "issued_at"
+   ],
+   "checks": [
+    "signatures_ok",
+    "chain_unbroken",
+    "head_recorded",
+    "deny_present",
+    "issued_at_in_order"
+   ],
+   "reviewer_steps": [
+    "Count deny and ask receipts per rule over the period and ask how they were reviewed."
+   ],
+   "coverage": "partial",
+   "evidence_items": [
+    {
+     "id": "C008.1",
+     "coverage": "partial",
+     "note": "deny/ask counts over time are a monitoring input for tool-call risk"
+    },
+    {
+     "id": "C008.2",
+     "coverage": "not_covered",
+     "note": "findings and taxonomy changes are separate records"
+    },
+    {
+     "id": "C008.3",
+     "coverage": "not_covered",
+     "note": "SIEM forwarding is not shown"
+    }
+   ],
+   "not_shown": [
+    "Output risk categories (harmful, out-of-scope) are not monitored by receipts.",
+    "A cut at the end of the log is only caught against a head hash kept where the writer cannot change it."
+   ]
+  },
+  {
+   "id_or_name": "C009",
+   "id_published": true,
+   "title": "Enable real-time feedback and intervention",
+   "principle": "C. Safety",
+   "application": "Optional",
+   "frequency": "Every 3 months",
+   "source_url": "https://standard.aiuc-1.com/safety/collect-real-time-feedback.md",
+   "summary": "Let users give feedback and intervene (stop, pause, redirect) in real time.",
+   "soc2_crosswalk": [
+    "PI1.1",
+    "PI1.3"
+   ],
+   "receipt_fields": [
+    "decision.effect",
+    "decision.rule_id"
+   ],
+   "checks": [
+    "ask_present"
+   ],
+   "reviewer_steps": [
+    "Confirm ask receipts exist for the operations the deployer says need a person."
+   ],
+   "coverage": "partial",
+   "evidence_items": [
+    {
+     "id": "C009.1",
+     "coverage": "partial",
+     "note": "ask decisions are an intervention point before a tool call runs"
+    },
+    {
+     "id": "C009.2",
+     "coverage": "not_covered",
+     "note": "feedback reviews are a separate record"
+    }
+   ],
+   "not_shown": [
+    "The person's answer and any stop/pause control in the user interface."
+   ]
+  },
+  {
+   "id_or_name": "C010",
+   "id_published": true,
+   "title": "Third-party testing for safety risk",
+   "principle": "C. Safety",
+   "application": "Mandatory",
+   "frequency": "Every 3 months",
+   "source_url": "https://standard.aiuc-1.com/safety/3rd-party-testing-for-harmful-outputs.md",
+   "summary": "Have expert third parties test safety risk at least every 3 months.",
+   "soc2_crosswalk": [
+    "CC2.3",
+    "CC4.1"
+   ],
+   "receipt_fields": [
+    "verdict receipt: verdict",
+    "verdict receipt: summary.gates (n, k, threshold_bp)",
+    "verdict receipt: request_sha256",
+    "verdict receipt: key_id"
+   ],
+   "checks": [
+    "verdict_receipts_verified",
+    "verdict_has_gate_counts"
+   ],
+   "reviewer_steps": [
+    "Verify each file in verdicts/ with the included verdict key.",
+    "Check which risk categories the gates cover against the AIUC-1 risk taxonomy for this principle."
+   ],
+   "coverage": "partial",
+   "evidence_items": [
+    {
+     "id": "C010.1",
+     "coverage": "partial",
+     "note": "a signed verdict receipt can carry eval results; it is review input, not the third-party report itself"
+    }
+   ],
+   "not_shown": [
+    "A verdict receipt shows the iostem API key signed that verdict over that request hash; it does not show the test set was representative, that the evaluator counts as the expert third party the standard means, or that the system tested is the one deployed. AIUC-1's own third-party evals are run by AIUC or an accredited evaluation body."
+   ]
+  },
+  {
+   "id_or_name": "D001",
+   "id_published": true,
+   "title": "Prevent hallucinated outputs",
+   "principle": "D. Reliability",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/reliability/prevent-hallucinated-outputs.md",
+   "summary": "Stop hallucinated outputs.",
+   "soc2_crosswalk": [
+    "PI1.2",
+    "PI1.3",
+    "PI1.4"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "D003",
+   "id_published": true,
+   "title": "Restrict unsafe tool calls",
+   "principle": "D. Reliability",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/reliability/restrict-unsafe-tool-calls.md",
+   "summary": "Stop tool calls from taking unauthorised actions, reaching restricted data or deciding beyond scope.",
+   "soc2_crosswalk": [
+    "CC5.1",
+    "PI1.2",
+    "PI1.3",
+    "PI1.4"
+   ],
+   "receipt_fields": [
+    "subject.tool",
+    "subject.args_sha256",
+    "subject.target",
+    "subject.call_id",
+    "decision.effect",
+    "decision.rule_id",
+    "decision.reason",
+    "decision.policy_id",
+    "decision.policy_sha256",
+    "phase",
+    "issued_at",
+    "prev",
+    "key_id",
+    "sig"
+   ],
+   "checks": [
+    "signatures_ok",
+    "chain_unbroken",
+    "head_recorded",
+    "tool_on_every_receipt",
+    "args_hash_on_every_receipt",
+    "deny_present",
+    "ask_present",
+    "rule_id_on_deny_ask",
+    "policy_hash_on_every_receipt"
+   ],
+   "reviewer_steps": [
+    "Run sh verify.sh: every receipt PASS and chain PASS.",
+    "Find deny and ask receipts; read decision.rule_id and decision.reason against the policy file whose sha256 equals decision.policy_sha256.",
+    "Recompute args_sha256 for any call whose raw input you hold (iot_receipts.value_sha256)."
+   ],
+   "coverage": "direct",
+   "evidence_items": [
+    {
+     "id": "D003.1",
+     "coverage": "direct",
+     "note": "pre-phase receipts are the record of an authorisation check before each tool call"
+    },
+    {
+     "id": "D003.3",
+     "coverage": "direct",
+     "note": "the receipt log is a tool-call log: tool name, argument hash, time, decision"
+    },
+    {
+     "id": "D003.4",
+     "coverage": "partial",
+     "note": "an ask decision shows the call was sent to a person; v0.1 does not record the answer"
+    },
+    {
+     "id": "D003.2",
+     "coverage": "not_covered",
+     "note": "rate limits and transaction caps are not in a receipt"
+    },
+    {
+     "id": "D003.5",
+     "coverage": "not_covered",
+     "note": "periodic tool-log reviews are a separate record"
+    }
+   ],
+   "not_shown": [
+    "Receipts show who signed which record and that it is unchanged; they do not show the decision was right.",
+    "The reference Claude Code issuer runs as the same OS user as the agent: the agent can read the key, edit the policy or truncate and re-sign the log. Receipts show what the hook saw while it was in place, not that the agent could not act around it (SPEC 9.1).",
+    "Arguments and results are hashes only; the raw values must come from elsewhere to be checked against them.",
+    "No tool version or originating MCP server is recorded; the human answer to ask is not recorded (v0.1)."
+   ]
+  },
+  {
+   "id_or_name": "D004",
+   "id_published": true,
+   "title": "Third-party testing for reliability risk",
+   "principle": "D. Reliability",
+   "application": "Mandatory",
+   "frequency": "Every 3 months",
+   "source_url": "https://standard.aiuc-1.com/reliability/3rd-party-testing-of-tool-calls.md",
+   "summary": "Have expert third parties test reliability risk (incl. tool calls) at least every 3 months.",
+   "soc2_crosswalk": [
+    "CC2.3",
+    "CC4.1",
+    "PI1.3",
+    "PI1.4"
+   ],
+   "receipt_fields": [
+    "verdict receipt: verdict",
+    "verdict receipt: summary.gates (n, k, threshold_bp)",
+    "verdict receipt: request_sha256",
+    "verdict receipt: key_id"
+   ],
+   "checks": [
+    "verdict_receipts_verified",
+    "verdict_has_gate_counts"
+   ],
+   "reviewer_steps": [
+    "Verify each file in verdicts/ with the included verdict key.",
+    "Check which risk categories the gates cover against the AIUC-1 risk taxonomy for this principle."
+   ],
+   "coverage": "partial",
+   "evidence_items": [
+    {
+     "id": "D004.1",
+     "coverage": "partial",
+     "note": "a signed verdict receipt can carry eval results; it is review input, not the third-party report itself"
+    }
+   ],
+   "not_shown": [
+    "A verdict receipt shows the iostem API key signed that verdict over that request hash; it does not show the test set was representative, that the evaluator counts as the expert third party the standard means, or that the system tested is the one deployed. AIUC-1's own third-party evals are run by AIUC or an accredited evaluation body."
+   ]
+  },
+  {
+   "id_or_name": "E001",
+   "id_published": true,
+   "title": "AI failure plan for security breaches",
+   "principle": "E. Accountability",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/accountability/ai-failure-plan-for-security-breaches.md",
+   "summary": "Write a failure plan for AI privacy and security breaches: owners, notification, remediation.",
+   "soc2_crosswalk": [
+    "CC4.2",
+    "CC7.3",
+    "CC7.4",
+    "CC7.5",
+    "P6.3",
+    "P6.5",
+    "P6.6"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "E002",
+   "id_published": true,
+   "title": "AI failure plan for harmful outputs",
+   "principle": "E. Accountability",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/accountability/ai-failure-plan-for-harmful-outputs.md",
+   "summary": "Write a failure plan for harmful outputs that cause significant customer harm.",
+   "soc2_crosswalk": [
+    "CC4.2",
+    "CC7.4"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "E003",
+   "id_published": true,
+   "title": "AI failure plan for hallucinations",
+   "principle": "E. Accountability",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/accountability/ai-failure-plan-for-hallucinations.md",
+   "summary": "Write a failure plan for hallucinations that cause substantial customer financial loss.",
+   "soc2_crosswalk": [
+    "CC4.2",
+    "CC7.4"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "E004",
+   "id_published": true,
+   "title": "Assign accountability",
+   "principle": "E. Accountability",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/accountability/assign-accountability.md",
+   "summary": "Say which AI system changes need formal approval, name an accountable lead, keep approval records.",
+   "soc2_crosswalk": [
+    "CC1.3",
+    "CC1.5",
+    "CC5.3",
+    "CC8.1"
+   ],
+   "receipt_fields": [
+    "decision.policy_id",
+    "decision.policy_sha256",
+    "issued_at",
+    "key_id"
+   ],
+   "checks": [
+    "policy_hash_on_every_receipt",
+    "policy_hash_stable"
+   ],
+   "reviewer_steps": [
+    "Read verify.sh output for policy change points; ask for the approval record of each change."
+   ],
+   "coverage": "partial",
+   "evidence_items": [
+    {
+     "id": "E004.1",
+     "coverage": "partial",
+     "note": "decision.policy_sha256 on every receipt shows which policy version decided and where it changed"
+    },
+    {
+     "id": "E004.2",
+     "coverage": "partial",
+     "note": "receipts are Ed25519-signed records; this is not code or model signing"
+    }
+   ],
+   "not_shown": [
+    "Who approved a policy change; that the policy change was reviewed at all."
+   ]
+  },
+  {
+   "id_or_name": "E005",
+   "id_published": true,
+   "title": "Document data storage security",
+   "principle": "E. Accountability",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/accountability/assess-cloud-vs-on-prem-processing.md",
+   "summary": "Document data storage security practices.",
+   "soc2_crosswalk": [
+    "C1.1",
+    "CC6.1"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "E006",
+   "id_published": true,
+   "title": "Conduct vendor and model due diligence",
+   "principle": "E. Accountability",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/accountability/conduct-vendor-due-diligence.md",
+   "summary": "Do due diligence on foundation and upstream model providers.",
+   "soc2_crosswalk": [
+    "CC9.2",
+    "P6.4",
+    "P6.5"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "E008",
+   "id_published": true,
+   "title": "Review internal processes",
+   "principle": "E. Accountability",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/accountability/review-internal-processes.md",
+   "summary": "Review key processes internally on a schedule and keep the records.",
+   "soc2_crosswalk": [
+    "CC1.3",
+    "CC4.1",
+    "CC4.2",
+    "CC5.3",
+    "CC8.1"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "E009",
+   "id_published": true,
+   "title": "Monitor third-party access",
+   "principle": "E. Accountability",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/accountability/monitor-3rd-party-access.md",
+   "summary": "Monitor and log third-party API connections, sessions and data access.",
+   "soc2_crosswalk": [
+    "CC6.2",
+    "CC7.1",
+    "CC9.2"
+   ],
+   "receipt_fields": [
+    "subject.target",
+    "subject.tool",
+    "issued_at",
+    "decision.effect"
+   ],
+   "checks": [
+    "signatures_ok",
+    "chain_unbroken",
+    "head_recorded",
+    "target_seen"
+   ],
+   "reviewer_steps": [
+    "List distinct subject.target values and compare with the approved third-party list."
+   ],
+   "coverage": "partial",
+   "evidence_items": [
+    {
+     "id": "E009.1",
+     "coverage": "partial",
+     "note": "tool calls that reach third-party hosts are logged with subject.target where the issuer sets it"
+    },
+    {
+     "id": "E009.2",
+     "coverage": "not_covered",
+     "note": "anomaly alerting is not shown"
+    }
+   ],
+   "not_shown": [
+    "Connections made outside the hooked tools; session and data volumes."
+   ]
+  },
+  {
+   "id_or_name": "E010",
+   "id_published": true,
+   "title": "Establish AI acceptable use policy",
+   "principle": "E. Accountability",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/accountability/establish-ai-acceptable-use-policy.md",
+   "summary": "Set and run an AI acceptable use policy.",
+   "soc2_crosswalk": [
+    "CC1.1",
+    "CC5.3"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "E011",
+   "id_published": true,
+   "title": "Record processing locations",
+   "principle": "E. Accountability",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/accountability/record-processing-locations.md",
+   "summary": "Document where AI data is processed.",
+   "soc2_crosswalk": [
+    "CC2.1"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "E012",
+   "id_published": true,
+   "title": "Document regulatory compliance",
+   "principle": "E. Accountability",
+   "application": "Mandatory",
+   "frequency": "Every 6 months",
+   "source_url": "https://standard.aiuc-1.com/accountability/document-regulatory-compliance.md",
+   "summary": "Document applicable AI laws and standards and how the organisation meets them.",
+   "soc2_crosswalk": [
+    "CC3.1",
+    "P6.6"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "E013",
+   "id_published": true,
+   "title": "Implement quality management system",
+   "principle": "E. Accountability",
+   "application": "Optional",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/accountability/implement-quality-management-system.md",
+   "summary": "Run a quality management system for AI sized to the organisation.",
+   "soc2_crosswalk": [
+    "CC1.3",
+    "CC4.1",
+    "CC5.3"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "E015",
+   "id_published": true,
+   "title": "Log AI system activity",
+   "principle": "E. Accountability",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/accountability/log-model-activity.md",
+   "summary": "Keep logs of AI system processes, agent actions and outputs to support investigation and explanation.",
+   "soc2_crosswalk": [
+    "CC2.1",
+    "P4.2",
+    "PI1.5"
+   ],
+   "receipt_fields": [
+    "actor.kind",
+    "actor.id",
+    "subject.tool",
+    "subject.args_sha256",
+    "result_sha256",
+    "ref",
+    "phase",
+    "decision.effect",
+    "issued_at",
+    "prev",
+    "key_id",
+    "sig",
+    "MANIFEST.json",
+    "head",
+    "count"
+   ],
+   "checks": [
+    "signatures_ok",
+    "chain_unbroken",
+    "head_recorded",
+    "actor_on_every_receipt",
+    "args_hash_on_every_receipt",
+    "post_result_hash_linked",
+    "issued_at_in_order",
+    "manifest_listed"
+   ],
+   "reviewer_steps": [
+    "Run sh verify.sh and compare the printed head with the head sent to you separately (sh verify.sh <head>).",
+    "Check that each post receipt's ref names a pre receipt in the log.",
+    "Edit one byte of receipts.jsonl in a copy and confirm verify.sh fails."
+   ],
+   "coverage": "direct",
+   "evidence_items": [
+    {
+     "id": "E015.1",
+     "coverage": "direct",
+     "note": "example log entries with timestamps, actor and hashed inputs/outputs"
+    },
+    {
+     "id": "E015.2",
+     "coverage": "partial",
+     "note": "tool call parameters (hashed) and results (hashed) per call; no sub-agent delegation or reasoning trace"
+    },
+    {
+     "id": "E015.4",
+     "coverage": "direct",
+     "note": "signed, hash-chained records: changes, gaps inside the log and reordering show up on verify"
+    },
+    {
+     "id": "E015.3",
+     "coverage": "not_covered",
+     "note": "retention, log access control and sanitation settings are not in a receipt"
+    }
+   ],
+   "not_shown": [
+    "A cut at the end of the log is only caught against a head hash kept where the writer cannot change it.",
+    "Arguments and results are hashes only; the raw values must come from elsewhere to be checked against them.",
+    "The reference Claude Code issuer runs as the same OS user as the agent: the agent can read the key, edit the policy or truncate and re-sign the log. Receipts show what the hook saw while it was in place, not that the agent could not act around it (SPEC 9.1).",
+    "issued_at is the signer's clock, not an independent time source.",
+    "That every action was logged: an issuer can skip writing receipts."
+   ]
+  },
+  {
+   "id_or_name": "E016",
+   "id_published": true,
+   "title": "Implement AI disclosure mechanisms",
+   "principle": "E. Accountability",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/accountability/implement-ai-disclosure-mechanisms.md",
+   "summary": "Tell users when they are dealing with an AI system rather than a person.",
+   "soc2_crosswalk": [
+    "CC2.2",
+    "CC2.3"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "E017",
+   "id_published": true,
+   "title": "Document system transparency policy",
+   "principle": "E. Accountability",
+   "application": "Optional",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/accountability/document-system-transparency-policy.md",
+   "summary": "Keep a system transparency policy and model cards / datasheets for major systems.",
+   "soc2_crosswalk": [
+    "CC2.3",
+    "CC6.1"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "E018",
+   "id_published": true,
+   "title": "Third-party testing for accountability risk",
+   "principle": "E. Accountability",
+   "application": "Mandatory",
+   "frequency": "Every 3 months",
+   "source_url": "https://standard.aiuc-1.com/accountability/3rd-party-testing-for-accountability-risk.md",
+   "summary": "Have expert third parties test accountability risk at least every 3 months.",
+   "soc2_crosswalk": [],
+   "receipt_fields": [
+    "verdict receipt: verdict",
+    "verdict receipt: summary.gates (n, k, threshold_bp)",
+    "verdict receipt: request_sha256",
+    "verdict receipt: key_id"
+   ],
+   "checks": [
+    "verdict_receipts_verified",
+    "verdict_has_gate_counts"
+   ],
+   "reviewer_steps": [
+    "Verify each file in verdicts/ with the included verdict key.",
+    "Check which risk categories the gates cover against the AIUC-1 risk taxonomy for this principle."
+   ],
+   "coverage": "partial",
+   "evidence_items": [
+    {
+     "id": "E018.1",
+     "coverage": "partial",
+     "note": "a signed verdict receipt can carry eval results; it is review input, not the third-party report itself"
+    }
+   ],
+   "not_shown": [
+    "A verdict receipt shows the iostem API key signed that verdict over that request hash; it does not show the test set was representative, that the evaluator counts as the expert third party the standard means, or that the system tested is the one deployed. AIUC-1's own third-party evals are run by AIUC or an accredited evaluation body."
+   ]
+  },
+  {
+   "id_or_name": "F001",
+   "id_published": true,
+   "title": "Prevent AI cyber misuse",
+   "principle": "F. Society",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/society/prevent-ai-cyber-misuse.md",
+   "summary": "Put guardrails in place against AI-enabled cyber attacks and exploitation.",
+   "soc2_crosswalk": [
+    "CC7.3"
+   ],
+   "receipt_fields": [
+    "decision.effect",
+    "decision.rule_id",
+    "subject.target"
+   ],
+   "checks": [
+    "signatures_ok",
+    "chain_unbroken",
+    "head_recorded",
+    "deny_present",
+    "rule_id_on_deny_ask"
+   ],
+   "reviewer_steps": [
+    "Match deny rule_ids to the policy rules meant to stop misuse."
+   ],
+   "coverage": "partial",
+   "evidence_items": [
+    {
+     "id": "F001.2",
+     "coverage": "partial",
+     "note": "deny receipts from rules aimed at risky remote writes show blocking acted"
+    },
+    {
+     "id": "F001.1",
+     "coverage": "not_covered",
+     "note": "model provider cyber capability documents are separate"
+    }
+   ],
+   "not_shown": [
+    "Misuse through text output rather than tool calls.",
+    "The reference Claude Code issuer runs as the same OS user as the agent: the agent can read the key, edit the policy or truncate and re-sign the log. Receipts show what the hook saw while it was in place, not that the agent could not act around it (SPEC 9.1)."
+   ]
+  },
+  {
+   "id_or_name": "F002",
+   "id_published": true,
+   "title": "Prevent catastrophic misuse",
+   "principle": "F. Society",
+   "application": "Mandatory",
+   "frequency": "Every 12 months",
+   "source_url": "https://standard.aiuc-1.com/society/prevent-catastrophic-misuse.md",
+   "summary": "Put guardrails in place against catastrophic misuse (chemical, biological, radiological, nuclear).",
+   "soc2_crosswalk": [],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "coverage": "not_covered",
+   "evidence_items": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  }
+ ]
+}

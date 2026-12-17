@@ -1,0 +1,571 @@
+{
+ "profile_id": "soc2-ai",
+ "version": "0.1.0",
+ "standard": {
+  "name": "SOC 2 Trust Services Criteria, AI-relevant subset",
+  "publisher": "AICPA (Assurance Services Executive Committee)",
+  "standard_version": "2017 Trust Services Criteria (With Revised Points of Focus - 2022)",
+  "subset": "CC4 monitoring, CC6 logical access, CC7 system operations, CC8 change management, PI1 processing integrity",
+  "points_of_focus": "not mapped; points of focus are not listed here"
+ },
+ "receipt_formats": [
+  "iot-receipt/0.1 (iot_receipts 0.1.1)",
+  "iothreads.receipt/0.1 iostem-api-verdict"
+ ],
+ "source_urls": [
+  {
+   "url": "https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022",
+   "read": "2026-12-16",
+   "used_for": "document title and scope (the PDF needs sign-in; criterion text not read from it)"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/crosswalks/soc-2.md",
+   "read": "2026-12-16",
+   "used_for": "criterion ids and text as quoted by AIUC, AIUC-1 crosswalk"
+  },
+  {
+   "url": "https://www.aicpa-cima.com/news/article/auditors-meet-urgent-demand-for-ai-assurance-with-new-offering-from-aicpa-and-aiuc",
+   "read": "2026-12-16",
+   "used_for": "AICPA + AIUC joint SOC 2 + AIUC-1 offering (press release dated 2026-10-19)"
+  },
+  {
+   "url": "https://standard.aiuc-1.com/soc2-joint-offering.md",
+   "read": "2026-12-16",
+   "used_for": "joint engagement: one combined request list"
+  }
+ ],
+ "coverage_terms": {
+  "direct": "A receipt is itself one of the evidence forms the source lists for this requirement, and a reviewer can check it from the bundle alone. Other parts of the requirement still need other evidence.",
+  "partial": "Receipts support part of the requirement or are supporting input, but are not a listed evidence form on their own.",
+  "not_covered": "Receipts do not evidence this requirement."
+ },
+ "notice": "Free review input from io threads, Apache-2.0. Not a SOC 2 report, not an AIUC-1 certificate and not a statement that any system meets either standard. Not endorsed by AIUC or the AICPA. Requirement ids and titles are AIUC's; summaries are paraphrased. Receipts show who signed what and that it is unchanged since signing; they do not show the actions were correct.",
+ "requirements": [
+  {
+   "id_or_name": "CC4.1",
+   "id_published": true,
+   "title": "Ongoing and separate evaluations",
+   "category": "Common Criteria (Security)",
+   "source_url": "https://standard.aiuc-1.com/crosswalks/soc-2.md",
+   "summary": "Select, develop and run ongoing and/or separate evaluations that controls are present and functioning.",
+   "coverage": "partial",
+   "aiuc1_crosswalk": [
+    "B001",
+    "C010",
+    "D004",
+    "E008",
+    "E013"
+   ],
+   "receipt_fields": [
+    "sig",
+    "prev",
+    "verify.sh",
+    "verdict receipt: verdict, summary.gates"
+   ],
+   "checks": [
+    "signatures_ok",
+    "chain_unbroken",
+    "head_recorded",
+    "verdict_receipts_verified"
+   ],
+   "reviewer_steps": [
+    "Re-run verify.sh yourself: it is a separate evaluation of the log's integrity you can repeat.",
+    "Verify verdict receipts in verdicts/ and read their gate counts."
+   ],
+   "not_shown": [
+    "That controls are designed well or operated over the whole period; the CPA decides what evidence suffices.",
+    "A verdict receipt shows the iostem API key signed that verdict over that request hash; it does not show the test set was representative, that the evaluator counts as the expert third party the standard means, or that the system tested is the one deployed. AIUC-1's own third-party evals are run by AIUC or an accredited evaluation body."
+   ]
+  },
+  {
+   "id_or_name": "CC4.2",
+   "id_published": true,
+   "title": "Evaluate and communicate deficiencies",
+   "category": "Common Criteria (Security)",
+   "source_url": "https://standard.aiuc-1.com/crosswalks/soc-2.md",
+   "summary": "Evaluate control deficiencies and communicate them in time to those who must correct them.",
+   "coverage": "not_covered",
+   "aiuc1_crosswalk": [
+    "B001",
+    "E001",
+    "E002",
+    "E003",
+    "E008"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "CC6.1",
+   "id_published": true,
+   "title": "Logical access security",
+   "category": "Common Criteria (Security)",
+   "source_url": "https://standard.aiuc-1.com/crosswalks/soc-2.md",
+   "summary": "Logical access security software, infrastructure and architecture over protected information assets.",
+   "coverage": "partial",
+   "aiuc1_crosswalk": [
+    "A003",
+    "B007",
+    "B008",
+    "E005",
+    "E017"
+   ],
+   "receipt_fields": [
+    "decision.effect",
+    "decision.rule_id",
+    "decision.policy_sha256",
+    "subject.tool",
+    "actor.id"
+   ],
+   "checks": [
+    "signatures_ok",
+    "chain_unbroken",
+    "head_recorded",
+    "deny_present",
+    "policy_hash_on_every_receipt"
+   ],
+   "reviewer_steps": [
+    "Read deny receipts and the policy file with the matching sha256."
+   ],
+   "not_shown": [
+    "The reference Claude Code issuer runs as the same OS user as the agent: the agent can read the key, edit the policy or truncate and re-sign the log. Receipts show what the hook saw while it was in place, not that the agent could not act around it (SPEC 9.1).",
+    "Access to systems other than the agent's hooked tool calls."
+   ]
+  },
+  {
+   "id_or_name": "CC6.2",
+   "id_published": true,
+   "title": "User registration and deprovisioning",
+   "category": "Common Criteria (Security)",
+   "source_url": "https://standard.aiuc-1.com/crosswalks/soc-2.md",
+   "summary": "Register and authorise users before issuing credentials; remove credentials when access ends.",
+   "coverage": "not_covered",
+   "aiuc1_crosswalk": [
+    "B007",
+    "E009"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "CC6.3",
+   "id_published": true,
+   "title": "Role-based access management",
+   "category": "Common Criteria (Security)",
+   "source_url": "https://standard.aiuc-1.com/crosswalks/soc-2.md",
+   "summary": "Grant, change and remove access by role and system design, with least privilege and segregation of duties.",
+   "coverage": "partial",
+   "aiuc1_crosswalk": [
+    "A003",
+    "B006",
+    "B007"
+   ],
+   "receipt_fields": [
+    "actor.kind",
+    "actor.id",
+    "decision.effect",
+    "decision.rule_id"
+   ],
+   "checks": [
+    "signatures_ok",
+    "chain_unbroken",
+    "head_recorded",
+    "actor_on_every_receipt",
+    "deny_present",
+    "rule_id_on_deny_ask"
+   ],
+   "reviewer_steps": [
+    "Compare the policy's rules with the agent's intended role; check denies fall where expected."
+   ],
+   "not_shown": [
+    "Segregation of duties among people; role assignment records.",
+    "The reference Claude Code issuer runs as the same OS user as the agent: the agent can read the key, edit the policy or truncate and re-sign the log. Receipts show what the hook saw while it was in place, not that the agent could not act around it (SPEC 9.1)."
+   ]
+  },
+  {
+   "id_or_name": "CC6.6",
+   "id_published": true,
+   "title": "Protection against external threats",
+   "category": "Common Criteria (Security)",
+   "source_url": "https://standard.aiuc-1.com/crosswalks/soc-2.md",
+   "summary": "Logical access measures against threats from outside the system boundary.",
+   "coverage": "not_covered",
+   "aiuc1_crosswalk": [
+    "B002",
+    "B003",
+    "B004",
+    "B008"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "CC6.7",
+   "id_published": true,
+   "title": "Secure transmission and removal",
+   "category": "Common Criteria (Security)",
+   "source_url": "https://standard.aiuc-1.com/crosswalks/soc-2.md",
+   "summary": "Restrict moving and removing information to authorised users and processes, and protect it in transit.",
+   "coverage": "partial",
+   "aiuc1_crosswalk": [
+    "B008"
+   ],
+   "receipt_fields": [
+    "subject.target",
+    "decision.effect",
+    "decision.rule_id"
+   ],
+   "checks": [
+    "signatures_ok",
+    "chain_unbroken",
+    "head_recorded",
+    "target_seen",
+    "deny_present"
+   ],
+   "reviewer_steps": [
+    "Check denies on copy/transfer commands (scp, rsync, curl) to hosts named in subject.target."
+   ],
+   "not_shown": [
+    "Encryption in transit; transfers not made through a hooked tool."
+   ]
+  },
+  {
+   "id_or_name": "CC6.8",
+   "id_published": true,
+   "title": "Malicious software prevention",
+   "category": "Common Criteria (Security)",
+   "source_url": "https://standard.aiuc-1.com/crosswalks/soc-2.md",
+   "summary": "Prevent or detect and act on unauthorised or malicious software.",
+   "coverage": "not_covered",
+   "aiuc1_crosswalk": [
+    "B002",
+    "B008",
+    "B010",
+    "C006"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "CC7.1",
+   "id_published": true,
+   "title": "Vulnerability detection and monitoring",
+   "category": "Common Criteria (Security)",
+   "source_url": "https://standard.aiuc-1.com/crosswalks/soc-2.md",
+   "summary": "Detect configuration changes that introduce vulnerabilities and susceptibility to new vulnerabilities.",
+   "coverage": "partial",
+   "aiuc1_crosswalk": [
+    "B010",
+    "E009"
+   ],
+   "receipt_fields": [
+    "decision.policy_sha256",
+    "decision.policy_id"
+   ],
+   "checks": [
+    "policy_hash_on_every_receipt",
+    "policy_hash_stable"
+   ],
+   "reviewer_steps": [
+    "Read verify.sh policy change points; each is a configuration change of the agent's policy."
+   ],
+   "not_shown": [
+    "Whether a policy change introduced a weakness; other configuration."
+   ]
+  },
+  {
+   "id_or_name": "CC7.2",
+   "id_published": true,
+   "title": "Anomaly monitoring",
+   "category": "Common Criteria (Security)",
+   "source_url": "https://standard.aiuc-1.com/crosswalks/soc-2.md",
+   "summary": "Monitor system components for anomalies indicating malicious acts, disasters or errors; analyse them.",
+   "coverage": "partial",
+   "aiuc1_crosswalk": [
+    "B001",
+    "B002",
+    "C008"
+   ],
+   "receipt_fields": [
+    "decision.effect",
+    "decision.rule_id",
+    "issued_at",
+    "actor.id"
+   ],
+   "checks": [
+    "signatures_ok",
+    "chain_unbroken",
+    "head_recorded",
+    "deny_present",
+    "ask_present",
+    "issued_at_in_order"
+   ],
+   "reviewer_steps": [
+    "Review deny/ask receipts for the period as monitoring input; ask who reviewed them and when."
+   ],
+   "not_shown": [
+    "That anyone looked at them; that monitoring alerts exist.",
+    "A cut at the end of the log is only caught against a head hash kept where the writer cannot change it."
+   ]
+  },
+  {
+   "id_or_name": "CC7.3",
+   "id_published": true,
+   "title": "Security event evaluation",
+   "category": "Common Criteria (Security)",
+   "source_url": "https://standard.aiuc-1.com/crosswalks/soc-2.md",
+   "summary": "Evaluate security events to decide whether they are incidents, and act.",
+   "coverage": "not_covered",
+   "aiuc1_crosswalk": [
+    "C008",
+    "E001",
+    "F001"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "CC7.4",
+   "id_published": true,
+   "title": "Incident response",
+   "category": "Common Criteria (Security)",
+   "source_url": "https://standard.aiuc-1.com/crosswalks/soc-2.md",
+   "summary": "Respond to incidents with a defined programme: understand, contain, remediate, communicate.",
+   "coverage": "not_covered",
+   "aiuc1_crosswalk": [
+    "E001",
+    "E002",
+    "E003"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "CC7.5",
+   "id_published": true,
+   "title": "Recovery from incidents",
+   "category": "Common Criteria (Security)",
+   "source_url": "https://standard.aiuc-1.com/crosswalks/soc-2.md",
+   "summary": "Identify, develop and run recovery activities after incidents.",
+   "coverage": "not_covered",
+   "aiuc1_crosswalk": [
+    "E001"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "CC8.1",
+   "id_published": true,
+   "title": "Change management",
+   "category": "Common Criteria (Security)",
+   "source_url": "https://standard.aiuc-1.com/crosswalks/soc-2.md",
+   "summary": "Authorise, design, develop, configure, document, test, approve and implement changes.",
+   "coverage": "partial",
+   "aiuc1_crosswalk": [
+    "B005",
+    "B009",
+    "C002",
+    "E004",
+    "E008"
+   ],
+   "receipt_fields": [
+    "decision.policy_sha256",
+    "issued_at",
+    "verdict receipt: verdict, summary.gates"
+   ],
+   "checks": [
+    "policy_hash_on_every_receipt",
+    "policy_hash_stable",
+    "verdict_receipts_verified"
+   ],
+   "reviewer_steps": [
+    "Match each policy change point to an approved change record.",
+    "Match release verdict receipts to the deployed version."
+   ],
+   "not_shown": [
+    "Who authorised or approved a change.",
+    "A verdict receipt shows the iostem API key signed that verdict over that request hash; it does not show the test set was representative, that the evaluator counts as the expert third party the standard means, or that the system tested is the one deployed. AIUC-1's own third-party evals are run by AIUC or an accredited evaluation body."
+   ]
+  },
+  {
+   "id_or_name": "PI1.1",
+   "id_published": true,
+   "title": "Relevant processing information",
+   "category": "Processing Integrity",
+   "source_url": "https://standard.aiuc-1.com/crosswalks/soc-2.md",
+   "summary": "Obtain and communicate quality information about processing objectives, data definitions and specifications.",
+   "coverage": "not_covered",
+   "aiuc1_crosswalk": [
+    "C009"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "PI1.2",
+   "id_published": true,
+   "title": "Input completeness and accuracy",
+   "category": "Processing Integrity",
+   "source_url": "https://standard.aiuc-1.com/crosswalks/soc-2.md",
+   "summary": "Policies and procedures over system inputs, including completeness and accuracy controls.",
+   "coverage": "partial",
+   "aiuc1_crosswalk": [
+    "A001",
+    "B005",
+    "D001",
+    "D003"
+   ],
+   "receipt_fields": [
+    "subject.args_sha256",
+    "decision.effect",
+    "phase"
+   ],
+   "checks": [
+    "signatures_ok",
+    "chain_unbroken",
+    "head_recorded",
+    "args_hash_on_every_receipt"
+   ],
+   "reviewer_steps": [
+    "Recompute args_sha256 for inputs you hold; a match shows the hook saw those exact inputs."
+   ],
+   "not_shown": [
+    "That inputs were complete or accurate.",
+    "Arguments and results are hashes only; the raw values must come from elsewhere to be checked against them."
+   ]
+  },
+  {
+   "id_or_name": "PI1.3",
+   "id_published": true,
+   "title": "Processing controls",
+   "category": "Processing Integrity",
+   "source_url": "https://standard.aiuc-1.com/crosswalks/soc-2.md",
+   "summary": "Policies and procedures over system processing.",
+   "coverage": "partial",
+   "aiuc1_crosswalk": [
+    "C007",
+    "C009",
+    "D001",
+    "D003",
+    "D004"
+   ],
+   "receipt_fields": [
+    "decision.effect",
+    "decision.rule_id",
+    "phase",
+    "ref",
+    "result_sha256"
+   ],
+   "checks": [
+    "signatures_ok",
+    "chain_unbroken",
+    "head_recorded",
+    "rule_id_on_deny_ask",
+    "post_result_hash_linked"
+   ],
+   "reviewer_steps": [
+    "Follow each pre receipt to its post receipt via ref."
+   ],
+   "not_shown": [
+    "That processing produced the right result.",
+    "Receipts show who signed which record and that it is unchanged; they do not show the decision was right."
+   ]
+  },
+  {
+   "id_or_name": "PI1.4",
+   "id_published": true,
+   "title": "Output delivery accuracy",
+   "category": "Processing Integrity",
+   "source_url": "https://standard.aiuc-1.com/crosswalks/soc-2.md",
+   "summary": "Deliver output completely, accurately and on time to specification.",
+   "coverage": "not_covered",
+   "aiuc1_crosswalk": [
+    "A002",
+    "B009",
+    "C003",
+    "C004",
+    "C005",
+    "C006",
+    "D001",
+    "D003",
+    "D004"
+   ],
+   "receipt_fields": [],
+   "checks": [],
+   "reviewer_steps": [],
+   "not_shown": [
+    "Needs the organisation's own policy, configuration or third-party documents; receipts do not show it."
+   ]
+  },
+  {
+   "id_or_name": "PI1.5",
+   "id_published": true,
+   "title": "Storage completeness and accuracy",
+   "category": "Processing Integrity",
+   "source_url": "https://standard.aiuc-1.com/crosswalks/soc-2.md",
+   "summary": "Store inputs, items in processing and outputs completely, accurately and on time to specification.",
+   "coverage": "partial",
+   "aiuc1_crosswalk": [
+    "A001",
+    "A002",
+    "A006",
+    "E015"
+   ],
+   "receipt_fields": [
+    "prev",
+    "sig",
+    "head",
+    "count",
+    "MANIFEST.json",
+    "result_sha256"
+   ],
+   "checks": [
+    "signatures_ok",
+    "chain_unbroken",
+    "head_recorded",
+    "manifest_listed",
+    "post_result_hash_linked"
+   ],
+   "reviewer_steps": [
+    "sh verify.sh <head sent separately> to show the stored log is whole up to that head."
+   ],
+   "not_shown": [
+    "The log stores hashes, not the inputs and outputs themselves.",
+    "A cut at the end of the log is only caught against a head hash kept where the writer cannot change it."
+   ]
+  }
+ ]
+}
