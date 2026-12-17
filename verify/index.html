@@ -234,7 +234,7 @@ python3 verify_receipt.py sample-answer.json --request sample-request.json --gat
       <li><a href="verify_agent_receipts.py" download>verify_agent_receipts.py</a>: Python 3.9 or newer, standard library only (it uses the <code>cryptography</code> package if you have it).</li>
       <li><a href="agent-sample/receipts.jsonl" download>receipts.jsonl</a>: a sample log of four receipts from a demo agent session: a command allowed, its result, a remote write denied, a push sent to a person.</li>
       <li><a href="agent-sample/signer.pub.json" download>signer.pub.json</a>: the demo signer's public key. It's a throwaway key; its private half was deleted after signing.</li>
-      <li>The evidence map for reviewers: coming with the AIUC-1 / SOC 2 map.</li>
+      <li>The evidence map for reviewers: <a href="evidence-map/EVIDENCE-MAP.md">AIUC-1 and SOC 2 evidence map</a> (which receipt fields evidence which requirement, what to check, and what receipts don’t show), with machine-readable profiles <a href="evidence-map/aiuc-1.profile.json">aiuc-1.profile.json</a> and <a href="evidence-map/soc2-ai.profile.json">soc2-ai.profile.json</a>. Free under Apache-2.0. Review input, not a certification.</li>
     </ul>
     <p>A reviewer's check, in five steps:</p>
     <ol>
