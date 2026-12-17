@@ -4,8 +4,8 @@
 <script>/* site theme before first paint; with no choice saved it follows the device (dark = Dusk), like the iolin app */try{var t=null;try{t=localStorage.getItem("iot-site-theme")}catch(x){}var e=document.documentElement;if(t!=="light"&&t!=="dawn"&&t!=="twilight"&&t!=="dusk"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dusk":"light";e.setAttribute("data-page-theme",t)}if(t==="dusk")e.setAttribute("data-theme","dark");else{e.setAttribute("data-site",t);e.setAttribute("data-theme",t==="twilight"?"dark":"light")}}catch(x){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>iolin · io threads</title>
-<meta name="description" content="iolin by io threads: private AI in your browser that leaves a signed receipt for every run. Included with Starter, Pro, Scale and Lifetime.">
+<title>iolin web · io threads</title>
+<meta name="description" content="iolin web by io threads: private AI in your browser that leaves a signed receipt for every run. Included with Starter, Pro, Scale and Lifetime.">
 <link rel="canonical" href="https://io-threads.com/iolin/">
 <meta property="og:title" content="iolin · io threads">
 <meta property="og:description" content="Private AI in your browser with a signed receipt for every run. Included with every paid io threads plan.">
@@ -168,9 +168,10 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 </header>
 <main class="wrap" id="main">
 <section class="iolin-shell" id="iolin-shell" aria-live="polite">
-  <p class="kicker">iolin</p>
-  <h1>Private AI in your browser, with a receipt for every run.</h1>
+  <p class="kicker">iolin web</p>
+  <h1>iolin web: private AI in your browser, with a receipt for every run.</h1>
   <p class="lede">iolin runs a model on your own device and signs a record of each run that you keep and can check yourself. It comes with every paid plan: Starter, Pro, Scale and Lifetime.</p>
+  <p class="lede">iolin for teams, with your policy and a signed receipt for every agent action, is in design-partner preview. <a href="../join.html#way-iolin-teams">Join the preview</a>.</p>
   <div class="is-state" data-s="loading"><p class="is-msg">Checking your sign-in…</p></div>
   <div class="is-state" data-s="signin" hidden><p class="is-msg">Sign in to open iolin.</p><p class="is-cta"><a class="btn solid" href="../login.html?next=iolin/">Sign in</a><a class="btn line" href="../join.html#h-api">See plans</a></p></div>
   <div class="is-state" data-s="plan" hidden><p class="is-msg">Your account is signed in, but iolin comes with a paid plan: Starter, Pro, Scale or Lifetime.</p><p class="is-cta"><a class="btn solid" href="../join.html#h-api">Choose a plan</a><a class="btn line" href="../app.html">Your account</a></p></div>
