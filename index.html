@@ -544,6 +544,17 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 @media (max-width:900px){.ph-gets ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:460px){.ph-gets ol{grid-template-columns:minmax(0,1fr)}}</style>
 <style id="demo-pill">/* operator 2026-12-18: Book a demo buttons are rounded, like the industry-card demo links */a.btn[href="contact.html"]{border-radius:999px}</style>
+<style id="pg-rc-rows">/* operator 2026-12-18: the receipt pop-up rows are plain lines; the #oceans card styles must not reach them */
+#oceans .ph-gets .pg-rc li{all:unset;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;margin:0;border:0;border-top:1px solid rgba(255,255,255,.08);border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;min-height:0;color:#D6DCE8}
+#oceans .ph-gets .pg-rc li:first-child{border-top:0}
+#oceans .ph-gets .pg-rc li span{font:400 .8rem/1.35 var(--f-body);color:#D6DCE8;padding:0;margin:0}
+#oceans .ph-gets .pg-rc li code{font:400 .72rem/1.3 var(--f-mono);color:#B7C3DA;text-align:right}
+#oceans .ph-gets .pg-rc li::before,#oceans .ph-gets .pg-rc li::after{content:none}
+#oceans .ph-gets .pg-rc .rh b,#oceans .ph-gets .pg-rc .lim b{font:600 .64rem/1 var(--f-mono);margin:0 6px 0 0;padding:0;letter-spacing:.1em;color:#C9D9FF}
+#oceans .ph-gets .pg-rc h4{margin:2px 0 10px}
+#oceans .ph-gets .pg-rc .v{font:700 .6rem/1 var(--f-mono);letter-spacing:.08em;margin:0;padding:4px 7px}
+#oceans .ph-gets .pg-rc .lim{margin:10px 0 0;padding-top:9px}
+</style>
 </head><body>
 <title>io threads: Signed Receipts for AI Agents</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -567,7 +578,6 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   
   <div class="ph-copy">
     <h1 class="ph-big"><span class="ph-k1">Your agents. Your rules.</span> Your receipts.</h1>
-    <p class="ph-sub">Every run is signed where it runs, and you can check it yourself.</p>
     <p class="try-iolin"><a class="btn solid" href="contact.html">Book a demo</a></p>
   </div>
 <figure class="tri-sea" aria-label="Coverage from data to people, with the agent council checking every stage"><canvas></canvas></figure>
