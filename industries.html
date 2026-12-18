@@ -451,6 +451,9 @@ html:root .hero .fly.spire-on{-webkit-mask-image:none;mask-image:none}
   html:root[data-theme="light"] .spire-lab,html:root[data-site="dawn"] .spire-lab{background:rgba(255,255,255,.9)}
   html:root .spire-hint{display:none}}</style>
 <style id="demo-pill">/* operator 2026-12-18: Book a demo buttons are rounded, like the industry-card demo links */a.btn[href="contact.html"]{border-radius:999px}</style>
+<style id="peek-fade">/* operator 2026-12-18: the next step peeks in with no hard edge: it fades on every side into the page and drops its border, panel and glow until it becomes the current step */
+html:root .hero .stp:not(.on){border-left-color:transparent!important;background-color:transparent!important;box-shadow:none!important;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12%,rgba(0,0,0,.45) 42%,transparent 78%),linear-gradient(180deg,transparent 0,#000 16%,#000 84%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 12%,rgba(0,0,0,.45) 42%,transparent 78%),linear-gradient(180deg,transparent 0,#000 16%,#000 84%,transparent 100%);mask-composite:intersect}
+html:root .hero .stp:not(.on) .ide,html:root .hero .stp:not(.on) .vcard{box-shadow:none!important}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
