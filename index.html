@@ -2269,6 +2269,18 @@ html:root[data-site="light"] .osec>canvas{opacity:.55}
 #oceans .ph-g.rcpt>.ph-gd>summary{margin-left:14px}
 #oceans .ph-gd>summary:hover{color:#fff}
 #oceans .ph-gd:not([open])>summary{margin-bottom:8px}
+
+/* Closed card = one receipt line (operator 12-17 "even smaller"): number + stage, then "receipt v03 route signed ✓" with the
+   verdict chip on the same row. Opening the fold brings back every receipt line: metric, graph, x/y/z key, run/request/key stub. */
+#oceans .ph:has(.ph-gd:not([open])){padding:10px 14px 8px!important}
+#oceans .ph:has(.ph-gd:not([open])) .ph-k{margin-bottom:6px}
+#oceans .ph:has(.ph-gd:not([open])) .ph-k span{font-size:1.15rem}
+#oceans .ph-g.rcpt:has(>.ph-gd:not([open])){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+#oceans .ph-g.rcpt:has(>.ph-gd:not([open]))>.rc-h{grid-column:1;grid-row:1;border-bottom:0}
+#oceans .ph-g.rcpt:has(>.ph-gd:not([open]))>figcaption{grid-column:2;grid-row:1;margin:0;padding:0 26px 0 8px}
+#oceans .ph-g.rcpt:has(>.ph-gd:not([open]))>figcaption>span{display:none}
+#oceans .ph-g.rcpt:has(>.ph-gd:not([open]))>.ph-gd{grid-column:1/-1;grid-row:2}
+#oceans .ph-gd:not([open])>summary{margin-bottom:6px}
 </style>
 <script id="ph-widget">(function(){
   function btn(cls,txt,label){var b=document.createElement("button");b.type="button";b.className="wbtn "+cls;b.textContent=txt;b.setAttribute("aria-label",label);b.title=label;return b}
