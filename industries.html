@@ -1581,5 +1581,66 @@ html:root .spire .spire-lab.on i{box-shadow:0 0 0 3px color-mix(in srgb,var(--lc
 html:root .spire .spire-hint{bottom:-14px;white-space:nowrap}
 @media (max-width:860px){html:root .spire{--sp-shift:0}html:root .spire .spire-lab{font-size:.68rem}}
 </style>
+<style id="stp-button">
+/* 2026-12-18 (operator): the step cards the spire connects to read as buttons: a soft glowing edge in the step's verdict colour
+   (--vc: pass / fail / abstain), brighter and lifted on hover or focus. The peek fade (#peek-fade) still owns the cards that are
+   not current, so the next step keeps fading in with no edge. Theme tokens only. */
+html:root .hero .stp{border:1px solid transparent;border-left-width:3px;border-radius:12px;
+  transition:border-color .3s,opacity .35s,background-color .35s,box-shadow .3s,filter .35s,transform .2s}
+html:root .hero .stp.on{border-color:color-mix(in srgb,var(--vc) 55%,var(--rule));border-left-color:var(--vc);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--vc) 22%,transparent),0 0 26px -6px color-mix(in srgb,var(--vc) 45%,transparent),28px 0 60px -18px color-mix(in srgb,var(--vc) 40%,transparent),0 18px 40px -24px rgba(0,0,0,.5)}
+html:root .hero .stp.on h3{text-shadow:0 0 26px color-mix(in srgb,var(--vc) 50%,transparent)}
+html:root .hero .stp.on .sn{color:var(--vc)}
+html:root .hero .stp.is-btn{cursor:pointer}
+html:root .hero .stp.on.is-btn:hover,html:root .hero .stp.on:focus-visible{border-color:color-mix(in srgb,var(--vc) 80%,var(--rule));
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--vc) 40%,transparent),0 0 34px -4px color-mix(in srgb,var(--vc) 62%,transparent),28px 0 70px -14px color-mix(in srgb,var(--vc) 55%,transparent),0 22px 44px -24px rgba(0,0,0,.55)}
+html:root .hero .stp:focus-visible{outline:2px solid var(--ring,var(--vc));outline-offset:3px}
+html:root .hero .stp.on:active{box-shadow:0 0 0 1px color-mix(in srgb,var(--vc) 45%,transparent),0 0 18px -6px color-mix(in srgb,var(--vc) 55%,transparent)}
+@media (prefers-reduced-motion:no-preference){html:root .hero .stp.on.is-btn:hover,html:root .hero .stp.on:focus-visible{transform:translateY(-3px)}
+  html:root .hero .stp.on:active{transform:translateY(-1px)}}
+@media (prefers-reduced-motion:reduce){html:root .hero .stp{transition:none}}
+/* the spire pills match: the same soft edge glow in their verdict colour, brighter on hover / focus */
+html:root .spire .spire-lab{border-color:color-mix(in srgb,var(--lc) 35%,var(--rule))}
+html:root .spire .spire-lab:hover,html:root .spire .spire-lab:focus-visible{border-color:color-mix(in srgb,var(--lc) 75%,var(--rule));
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--lc) 25%,transparent),0 0 16px -4px color-mix(in srgb,var(--lc) 55%,transparent),0 6px 18px -10px rgba(0,0,0,.4)}
+html:root .spire .spire-lab.on{border-color:var(--lc);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--lc) 22%,transparent),0 0 20px -5px color-mix(in srgb,var(--lc) 50%,transparent),0 8px 22px -10px rgba(0,0,0,.45)}
+html:root .spire .spire-lab.on:hover,html:root .spire .spire-lab.on:focus-visible{
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--lc) 40%,transparent),0 0 28px -4px color-mix(in srgb,var(--lc) 65%,transparent),0 8px 22px -10px rgba(0,0,0,.45)}
+</style>
+<script id="stp-button-js">document.addEventListener("DOMContentLoaded",function(){
+  // A card that is not current goes to its step; the current card goes to the next step; the last one is not a button.
+  // Delegated and read live, so it keeps working when the step cards are rebuilt.
+  var t=document.querySelector(".hero .steps");if(!t)return;
+  function all(){return [].slice.call(t.querySelectorAll(":scope > .stp"))}
+  function target(st,k){var c=-1;for(var i=0;i<st.length;i++)if(st[i].classList.contains("on")){c=i;break}return k!==c?k:(k<st.length-1?k+1:-1)}
+  function go(e){var st=all(),j=target(st,st.indexOf(e));if(j<0)return;if(t._go)t._go(j);else st[j].scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"})}
+  var q=0;function mark(){q=0;var st=all();st.forEach(function(e,k){if(e.tabIndex!==0)e.tabIndex=0;e.classList.toggle("is-btn",target(st,k)>=0)})}
+  function req(){if(!q)q=requestAnimationFrame(mark)}
+  t.addEventListener("click",function(ev){var e=ev.target.closest(".stp");if(!e||e.parentNode!==t||ev.target.closest("a,button,select,input,textarea"))return;
+    var s=window.getSelection&&getSelection();if(s&&String(s)!=="")return;go(e)});
+  t.addEventListener("keydown",function(ev){var e=ev.target;if(!e.classList||!e.classList.contains("stp")||e.parentNode!==t)return;if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();go(e)}});
+  new MutationObserver(req).observe(t,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});mark();
+});</script>
+<style id="ent-more-css">
+/* 2026-12-18 (operator: "Work with us" was hard to read). One column on top (label, heading, one intro line), then three equal
+   cards in a row; bullets at body size, buttons on one line and lined up at the bottom. Phones stack. Theme tokens only. */
+.ent-more{display:block;border-bottom:0;padding-block:var(--sp6) 0}
+.ent-more>.label{margin:0;padding-top:0}
+.ent-more>h2.as-h2{margin-top:var(--sp2)!important;max-width:none}
+.ent-more>p{margin-top:var(--sp3)}
+.ent-more>p:first-of-type:not(.label){font-size:var(--s0);line-height:1.6;color:var(--muted)}
+.ent-more .ways.ways3{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp5);margin-top:var(--sp6);align-items:stretch}
+.ent-more .way{display:flex;flex-direction:column;gap:var(--sp4);padding:var(--sp6) var(--sp5) var(--sp5);height:100%;min-width:0}
+.ent-more .way .who{line-height:1.3}
+.ent-more .way h3{font-size:var(--s2);line-height:1.15;margin:0}
+.ent-more .opens{gap:12px}
+.ent-more .opens li{grid-template-columns:12px minmax(0,1fr);gap:12px;font:400 var(--s0)/1.5 var(--f-display);color:var(--ink)}
+.ent-more .opens li::before{width:8px;height:8px;transform:translateY(-1px)}
+.ent-more .way .extra{margin:0;max-width:none;font-size:var(--s0);line-height:1.55;color:var(--muted);padding-top:var(--sp4);border-top:1px solid var(--rule)}
+.ent-more .way .btn{margin-top:auto;align-self:flex-start;width:auto;white-space:nowrap;justify-content:center}
+@media (max-width:900px){.ent-more .ways.ways3{grid-template-columns:minmax(0,1fr);max-width:640px}}
+@media (max-width:560px){.ent-more .way{padding:var(--sp5) var(--sp4)}}
+</style>
 </body>
 </html>
