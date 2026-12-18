@@ -1371,13 +1371,14 @@ header.top .nav a{font-size:15px;font-weight:400;letter-spacing:normal}
 header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 </style>
 <style id="api-canvas">/* operator 2026-12-18: API page body from the design canvas, inside the site header and footer */
+:root{--k1B120F:light-dark(#FAF6F2,#1B120F);--k211713:light-dark(#F6F0EB,#211713);--k2A1D18:light-dark(#F2EAE4,#2A1D18);--k2B201B:light-dark(#F1E8E2,#2B201B);--k2E211C:light-dark(#EFE6DF,#2E211C);--k31251F:light-dark(#ECE2DA,#31251F);--k33241F:light-dark(#EADFD7,#33241F);--k372922:light-dark(#E6DAD1,#372922);--k3A2A24:light-dark(#E2D5CC,#3A2A24);--k45332B:light-dark(#D8C9BF,#45332B);--k4A3730:light-dark(#D2C2B7,#4A3730);--k5A443B:light-dark(#C4B2A6,#5A443B);--kF3EAE4:light-dark(#21160F,#F3EAE4);--kD9CBC2:light-dark(#3A2B23,#D9CBC2);--kC2B0A6:light-dark(#56463D,#C2B0A6);--kA8958B:light-dark(#6F5E55,#A8958B);--kF0A27E:light-dark(#B5502E,#F0A27E);--kFFC4A8:light-dark(#8E3C20,#FFC4A8);--k86D9A9:light-dark(#1D7A49,#86D9A9);--kF2938A:light-dark(#B3362B,#F2938A);--kF5B860:light-dark(#93600E,#F5B860);--kE8C07D:light-dark(#86662B,#E8C07D);--k9DBBFF:light-dark(#2F5FC4,#9DBBFF);--k2F5A43:light-dark(#D4EEDF,#2F5A43);--k6B3632:light-dark(#F6D8D3,#6B3632);--k5E4724:light-dark(#F4E4C4,#5E4724);--k5E3A2A:light-dark(#F3DCD0,#5E3A2A);}
 
-body{margin:0;background:#1B120F}
-a{color:#F0A27E}a:hover{color:#FFC4A8}
-a:focus-visible,summary:focus-visible{outline:2px solid #F0A27E;outline-offset:2px;border-radius:4px}
+body{margin:0}
+a{color:var(--kF0A27E)}a:hover{color:var(--kFFC4A8)}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--kF0A27E);outline-offset:2px;border-radius:4px}
 .split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:start}.rcol{display:flex;flex-direction:column;gap:16px;min-width:0}@media (max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
-.term>summary::-webkit-details-marker{display:none}.term .tw{margin-left:auto;font:500 11px/1 'IBM Plex Mono',monospace;color:#F0A27E;white-space:nowrap}.term .tw::before{content:"\25B8  "}.term[open] .tw::before{content:"\25BE  "}.term[open] .tw{font-size:0}.term[open] .tw::before{font-size:11px;content:"\25BE  hide"}
-.lgbar{display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:8px 10px;border-bottom:1px solid #45332B;font:500 12px/1 'IBM Plex Mono',monospace}.lgr{position:absolute;opacity:0;width:1px;height:1px}.lgl{padding:6px 10px;border-radius:6px;color:#A8958B;cursor:pointer}.lgl:hover{color:#F3EAE4}.lgr:focus-visible+.lgl{outline:2px solid #F0A27E}.lgr:checked+.lgl{background:#45332B;color:#F3EAE4}
+.term>summary::-webkit-details-marker{display:none}.term .tw{margin-left:auto;font:500 11px/1 'IBM Plex Mono',monospace;color:var(--kF0A27E);white-space:nowrap}.term .tw::before{content:"\25B8  "}.term[open] .tw::before{content:"\25BE  "}.term[open] .tw{font-size:0}.term[open] .tw::before{font-size:11px;content:"\25BE  hide"}
+.lgbar{display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:8px 10px;border-bottom:1px solid var(--k45332B);font:500 12px/1 'IBM Plex Mono',monospace}.lgr{position:absolute;opacity:0;width:1px;height:1px}.lgl{padding:6px 10px;border-radius:6px;color:var(--kA8958B);cursor:pointer}.lgl:hover{color:var(--kF3EAE4)}.lgr:focus-visible+.lgl{outline:2px solid var(--kF0A27E)}.lgr:checked+.lgl{background:var(--k45332B);color:var(--kF3EAE4)}
 .langs .pane{display:none}.langs:has(#lg-curl:checked) .p-curl,.langs:has(#lg-py:checked) .p-py,.langs:has(#lg-js:checked) .p-js,.langs:has(#lg-go:checked) .p-go,.langs:has(#lg-rb:checked) .p-rb{display:block}
 @media (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){.vcard,.vchart{animation:vin linear both;animation-timeline:view()}.vcard{animation-range:entry 0% entry 70%}.vchart{animation-range:entry 25% entry 95%}@keyframes vin{from{opacity:0;transform:translateY(28px) scale(.98)}to{opacity:1;transform:none}}}}
 </style>
@@ -1398,98 +1399,98 @@ a:focus-visible,summary:focus-visible{outline:2px solid #F0A27E;outline-offset:2
 
 <div style="display: flex; flex-wrap: wrap; max-width: 1440px; margin: 0 auto">
 
-<nav aria-label="API reference" style="flex: 1 1 232px; max-width: 280px; box-sizing: border-box; padding: 28px 20px; border-right: 1px solid #3A2A24; display: flex; flex-direction: column; gap: 22px; font-size: 14px">
+<nav aria-label="API reference" style="flex: 1 1 232px; max-width: 280px; box-sizing: border-box; padding: 28px 20px; border-right: 1px solid var(--k3A2A24); display: flex; flex-direction: column; gap: 22px; font-size: 14px">
 <div style="display: flex; flex-direction: column; gap: 8px">
-<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #A8958B">Get started</span>
-<a href="#top" style="color: #F3EAE4; text-decoration: none">Overview</a>
-<a href="#auth" style="color: #C2B0A6; text-decoration: none">Authentication</a>
-<a href="#verdicts" style="color: #C2B0A6; text-decoration: none">Verdicts</a>
-<a href="#verify" style="color: #C2B0A6; text-decoration: none">Receipts and verify</a>
+<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--kA8958B)">Get started</span>
+<a href="#top" style="color: var(--kF3EAE4); text-decoration: none">Overview</a>
+<a href="#auth" style="color: var(--kC2B0A6); text-decoration: none">Authentication</a>
+<a href="#verdicts" style="color: var(--kC2B0A6); text-decoration: none">Verdicts</a>
+<a href="#verify" style="color: var(--kC2B0A6); text-decoration: none">Receipts and verify</a>
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px">
-<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #A8958B">Checks</span>
-<a href="#pretrain" style="display: flex; gap: 8px; align-items: center; color: #C2B0A6; text-decoration: none"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: #86D9A9">POST</span>pretrain/checks</a>
-<a href="#intratrain" style="display: flex; gap: 8px; align-items: center; color: #C2B0A6; text-decoration: none"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: #86D9A9">POST</span>intratrain/checkpoints</a>
-<a href="#forwardtrain" style="display: flex; gap: 8px; align-items: center; color: #F3EAE4; text-decoration: none; padding: 6px 8px; margin: 0 -8px; border-radius: 6px; background: #2A1D18"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: #86D9A9">POST</span>forwardtrain/gates</a>
-<a href="#otel" style="display: flex; gap: 8px; align-items: center; color: #C2B0A6; text-decoration: none"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: #86D9A9">POST</span>otel/v1/traces</a>
+<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--kA8958B)">Checks</span>
+<a href="#pretrain" style="display: flex; gap: 8px; align-items: center; color: var(--kC2B0A6); text-decoration: none"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: var(--k86D9A9)">POST</span>pretrain/checks</a>
+<a href="#intratrain" style="display: flex; gap: 8px; align-items: center; color: var(--kC2B0A6); text-decoration: none"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: var(--k86D9A9)">POST</span>intratrain/checkpoints</a>
+<a href="#forwardtrain" style="display: flex; gap: 8px; align-items: center; color: var(--kF3EAE4); text-decoration: none; padding: 6px 8px; margin: 0 -8px; border-radius: 6px; background: var(--k2A1D18)"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: var(--k86D9A9)">POST</span>forwardtrain/gates</a>
+<a href="#otel" style="display: flex; gap: 8px; align-items: center; color: var(--kC2B0A6); text-decoration: none"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: var(--k86D9A9)">POST</span>otel/v1/traces</a>
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px">
-<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #A8958B">Metering and keys</span>
-<a href="#threads" style="display: flex; gap: 8px; align-items: center; color: #C2B0A6; text-decoration: none"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: #86D9A9">POST</span>threads/use</a>
-<a href="#verify" style="display: flex; gap: 8px; align-items: center; color: #C2B0A6; text-decoration: none"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: #9DBBFF">GET</span>keys</a>
+<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--kA8958B)">Metering and keys</span>
+<a href="#threads" style="display: flex; gap: 8px; align-items: center; color: var(--kC2B0A6); text-decoration: none"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: var(--k86D9A9)">POST</span>threads/use</a>
+<a href="#verify" style="display: flex; gap: 8px; align-items: center; color: var(--kC2B0A6); text-decoration: none"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: var(--k9DBBFF)">GET</span>keys</a>
 </div>
 </nav>
 
 <main id="main" style="flex: 999 1 640px; min-width: 0; box-sizing: border-box; padding: 0 32px 64px">
 
-<section id="top" style="position: relative; overflow: hidden; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 32px; padding: 40px 0 36px; border-bottom: 1px solid #3A2A24">
+<section id="top" style="position: relative; overflow: hidden; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 32px; padding: 40px 0 36px; border-bottom: 1px solid var(--k3A2A24)">
 <div aria-hidden="true" style="position: absolute; left: 49%; top: 2%; width: 0; height: 0; pointer-events: none; z-index: 0">
-<div style="position: absolute; left: -380px; top: -380px; width: 760px; height: 760px; box-sizing: border-box; border-radius: 50%; border: 1px solid #F0A27E; opacity: .07"></div>
-<div style="position: absolute; left: -290px; top: -290px; width: 580px; height: 580px; box-sizing: border-box; border-radius: 50%; border: 1px solid #F0A27E; opacity: .12"></div>
-<div style="position: absolute; left: -205px; top: -205px; width: 410px; height: 410px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid #F0A27E; opacity: .2"></div>
-<div style="position: absolute; left: -130px; top: -130px; width: 260px; height: 260px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid #F0A27E; opacity: .38"></div>
-<div style="position: absolute; left: -64px; top: -64px; width: 128px; height: 128px; box-sizing: border-box; border-radius: 50%; border: 3px solid #F0A27E; opacity: .95"></div>
+<div style="position: absolute; left: -380px; top: -380px; width: 760px; height: 760px; box-sizing: border-box; border-radius: 50%; border: 1px solid var(--kF0A27E); opacity: .07"></div>
+<div style="position: absolute; left: -290px; top: -290px; width: 580px; height: 580px; box-sizing: border-box; border-radius: 50%; border: 1px solid var(--kF0A27E); opacity: .12"></div>
+<div style="position: absolute; left: -205px; top: -205px; width: 410px; height: 410px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--kF0A27E); opacity: .2"></div>
+<div style="position: absolute; left: -130px; top: -130px; width: 260px; height: 260px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--kF0A27E); opacity: .38"></div>
+<div style="position: absolute; left: -64px; top: -64px; width: 128px; height: 128px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--kF0A27E); opacity: .95"></div>
 </div>
 <div style="position: relative; z-index: 1; display: flex; flex-direction: column; gap: 14px">
-<span style="font: 500 12px/1 'IBM Plex Mono', monospace; color: #F0A27E">API reference</span>
+<span style="font: 500 12px/1 'IBM Plex Mono', monospace; color: var(--kF0A27E)">API reference</span>
 <h1 style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 600; letter-spacing: -.015em">Send your evidence. Get PASS, FAIL or ABSTAIN back, signed.</h1>
-<div id="auth" style="display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin-top: 6px; font: 400 13px/1.5 'IBM Plex Mono', monospace; color: #C2B0A6; overflow-wrap: anywhere">
-<span style="color: #F3EAE4">Base URL</span><span>https://api.io-threads.com/functions/v1/iot/v1</span>
-<span style="color: #F3EAE4">Auth</span><span>Authorization: Bearer $IOT_KEY</span>
-<span style="color: #F3EAE4">Version</span><span>api_version 2026-12-06</span>
+<div id="auth" style="display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin-top: 6px; font: 400 13px/1.5 'IBM Plex Mono', monospace; color: var(--kC2B0A6); overflow-wrap: anywhere">
+<span style="color: var(--kF3EAE4)">Base URL</span><span>https://api.io-threads.com/functions/v1/iot/v1</span>
+<span style="color: var(--kF3EAE4)">Auth</span><span>Authorization: Bearer $IOT_KEY</span>
+<span style="color: var(--kF3EAE4)">Version</span><span>api_version 2026-12-06</span>
 </div>
 </div>
-<div id="status" style="position: relative; z-index: 1; display: flex; flex-direction: column; border: 1px solid #3A2A24; border-radius: 12px; overflow: hidden; background: #211713">
-<div style="display: flex; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid #3A2A24; font: 500 12px/1.3 'IBM Plex Mono', monospace; color: #A8958B"><span>Live calls on this page</span><span style="color: #86D9A9">6 / 6 receipts VALID</span></div>
-<a href="#pretrain" style="display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #2E211C; color: #F3EAE4; text-decoration: none; font: 400 13px/1.3 'IBM Plex Mono', monospace"><span style="color: #A8958B">148</span><span>/v1/pretrain/checks</span><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid #F2938A; color: #F2938A; font-size: 11px; font-weight: 600">FAIL</span></a>
-<a href="#intratrain" style="display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #2E211C; color: #F3EAE4; text-decoration: none; font: 400 13px/1.3 'IBM Plex Mono', monospace"><span style="color: #A8958B">149</span><span>/v1/intratrain/checkpoints</span><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid #86D9A9; color: #86D9A9; font-size: 11px; font-weight: 600">PASS</span></a>
-<a href="#forwardtrain" style="display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #2E211C; color: #F3EAE4; text-decoration: none; font: 400 13px/1.3 'IBM Plex Mono', monospace"><span style="color: #A8958B">145</span><span>/v1/forwardtrain/gates</span><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid #86D9A9; color: #86D9A9; font-size: 11px; font-weight: 600">PASS</span></a>
-<a href="#forwardtrain" style="display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #2E211C; color: #F3EAE4; text-decoration: none; font: 400 13px/1.3 'IBM Plex Mono', monospace"><span style="color: #A8958B">146</span><span>/v1/forwardtrain/gates</span><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid #F5B860; color: #F5B860; font-size: 11px; font-weight: 600">ABSTAIN</span></a>
-<a href="#otel" style="display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #2E211C; color: #F3EAE4; text-decoration: none; font: 400 13px/1.3 'IBM Plex Mono', monospace"><span style="color: #A8958B">147</span><span>/v1/otel/v1/traces</span><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid #F5B860; color: #F5B860; font-size: 11px; font-weight: 600">ABSTAIN</span></a>
-<a href="#threads" style="display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 10px 16px; color: #F3EAE4; text-decoration: none; font: 400 13px/1.3 'IBM Plex Mono', monospace"><span style="color: #A8958B">use 1</span><span>/v1/threads/use</span><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid #C2B0A6; color: #C2B0A6; font-size: 11px; font-weight: 600">signed</span></a>
+<div id="status" style="position: relative; z-index: 1; display: flex; flex-direction: column; border: 1px solid var(--k3A2A24); border-radius: 12px; overflow: hidden; background: var(--k211713)">
+<div style="display: flex; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--k3A2A24); font: 500 12px/1.3 'IBM Plex Mono', monospace; color: var(--kA8958B)"><span>Live calls on this page</span><span style="color: var(--k86D9A9)">6 / 6 receipts VALID</span></div>
+<a href="#pretrain" style="display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--k2E211C); color: var(--kF3EAE4); text-decoration: none; font: 400 13px/1.3 'IBM Plex Mono', monospace"><span style="color: var(--kA8958B)">148</span><span>/v1/pretrain/checks</span><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid var(--kF2938A); color: var(--kF2938A); font-size: 11px; font-weight: 600">FAIL</span></a>
+<a href="#intratrain" style="display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--k2E211C); color: var(--kF3EAE4); text-decoration: none; font: 400 13px/1.3 'IBM Plex Mono', monospace"><span style="color: var(--kA8958B)">149</span><span>/v1/intratrain/checkpoints</span><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid var(--k86D9A9); color: var(--k86D9A9); font-size: 11px; font-weight: 600">PASS</span></a>
+<a href="#forwardtrain" style="display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--k2E211C); color: var(--kF3EAE4); text-decoration: none; font: 400 13px/1.3 'IBM Plex Mono', monospace"><span style="color: var(--kA8958B)">145</span><span>/v1/forwardtrain/gates</span><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid var(--k86D9A9); color: var(--k86D9A9); font-size: 11px; font-weight: 600">PASS</span></a>
+<a href="#forwardtrain" style="display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--k2E211C); color: var(--kF3EAE4); text-decoration: none; font: 400 13px/1.3 'IBM Plex Mono', monospace"><span style="color: var(--kA8958B)">146</span><span>/v1/forwardtrain/gates</span><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid var(--kF5B860); color: var(--kF5B860); font-size: 11px; font-weight: 600">ABSTAIN</span></a>
+<a href="#otel" style="display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--k2E211C); color: var(--kF3EAE4); text-decoration: none; font: 400 13px/1.3 'IBM Plex Mono', monospace"><span style="color: var(--kA8958B)">147</span><span>/v1/otel/v1/traces</span><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid var(--kF5B860); color: var(--kF5B860); font-size: 11px; font-weight: 600">ABSTAIN</span></a>
+<a href="#threads" style="display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 10px 16px; color: var(--kF3EAE4); text-decoration: none; font: 400 13px/1.3 'IBM Plex Mono', monospace"><span style="color: var(--kA8958B)">use 1</span><span>/v1/threads/use</span><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid var(--kC2B0A6); color: var(--kC2B0A6); font-size: 11px; font-weight: 600">signed</span></a>
 </div>
 </section>
 
-<section id="verdicts" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; padding: 28px 0; border-bottom: 1px solid #3A2A24">
-<div style="display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 10px; border: 1px solid #2F5A43"><span style="font: 600 12px/1 'IBM Plex Mono', monospace; color: #86D9A9">PASS</span><span style="color: #C2B0A6; font-size: 14px">The evidence clears the bar, interval included.</span></div>
-<div style="display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 10px; border: 1px solid #6B3632"><span style="font: 600 12px/1 'IBM Plex Mono', monospace; color: #F2938A">FAIL</span><span style="color: #C2B0A6; font-size: 14px">The evidence misses the bar.</span></div>
-<div style="display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 10px; border: 1px solid #5E4724"><span style="font: 600 12px/1 'IBM Plex Mono', monospace; color: #F5B860">ABSTAIN</span><span style="color: #C2B0A6; font-size: 14px">The evidence can't decide. Never a pass; the answer says what would decide it.</span></div>
+<section id="verdicts" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; padding: 28px 0; border-bottom: 1px solid var(--k3A2A24)">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 10px; border: 1px solid var(--k2F5A43)"><span style="font: 600 12px/1 'IBM Plex Mono', monospace; color: var(--k86D9A9)">PASS</span><span style="color: var(--kC2B0A6); font-size: 14px">The evidence clears the bar, interval included.</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 10px; border: 1px solid var(--k6B3632)"><span style="font: 600 12px/1 'IBM Plex Mono', monospace; color: var(--kF2938A)">FAIL</span><span style="color: var(--kC2B0A6); font-size: 14px">The evidence misses the bar.</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 10px; border: 1px solid var(--k5E4724)"><span style="font: 600 12px/1 'IBM Plex Mono', monospace; color: var(--kF5B860)">ABSTAIN</span><span style="color: var(--kC2B0A6); font-size: 14px">The evidence can't decide. Never a pass; the answer says what would decide it.</span></div>
 </section>
 
-<section id="forwardtrain" style="display: flex; flex-direction: column; gap: 28px; padding: 40px 0; border-bottom: 1px solid #3A2A24">
+<section id="forwardtrain" style="display: flex; flex-direction: column; gap: 28px; padding: 40px 0; border-bottom: 1px solid var(--k3A2A24)">
 <div class="split">
 <div style="display: flex; flex-direction: column; gap: 18px; min-width: 0">
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span style="padding: 3px 8px; border-radius: 5px; background: rgba(134,217,169,.14); color: #86D9A9; font: 600 12px/1.3 'IBM Plex Mono', monospace">POST</span><code style="font: 500 15px/1.3 'IBM Plex Mono', monospace">/v1/forwardtrain/gates</code></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span style="padding: 3px 8px; border-radius: 5px; background: rgba(134,217,169,.14); color: var(--k86D9A9); font: 600 12px/1.3 'IBM Plex Mono', monospace">POST</span><code style="font: 500 15px/1.3 'IBM Plex Mono', monospace">/v1/forwardtrain/gates</code></div>
 <h2 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600">Release gate</h2>
-<p style="margin: 0; color: #C2B0A6">Go or no-go on a release candidate against written thresholds. Send counts, not percentages: each proportion gets a 95% interval, so a borderline result abstains instead of passing.</p>
+<p style="margin: 0; color: var(--kC2B0A6)">Go or no-go on a release candidate against written thresholds. Send counts, not percentages: each proportion gets a 95% interval, so a borderline result abstains instead of passing.</p>
 <div style="display: flex; flex-direction: column">
-<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #A8958B; padding-bottom: 10px; border-bottom: 1px solid #3A2A24">Body</span>
-<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid #2E211C"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">gates <span style="color: #A8958B; font-weight: 400">object</span> <span style="color: #F2938A; font-size: 11px">required</span></span><span style="color: #C2B0A6; font-size: 14px">Thresholds by name: accuracy_min, policy_breaches_max, latency_p95_ms_max.</span></div>
-<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid #2E211C"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">metrics <span style="color: #A8958B; font-weight: 400">object</span></span><span style="color: #C2B0A6; font-size: 14px">Each metric as { k, n } counts, or a single value.</span></div>
-<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid #2E211C"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">candidate, model <span style="color: #A8958B; font-weight: 400">string, object</span></span><span style="color: #C2B0A6; font-size: 14px">Signed as you send them. The API does not check them against any weights.</span></div>
-<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">nonce <span style="color: #A8958B; font-weight: 400">string</span></span><span style="color: #C2B0A6; font-size: 14px">Your own value, echoed into the signed answer.</span></div>
+<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--kA8958B); padding-bottom: 10px; border-bottom: 1px solid var(--k3A2A24)">Body</span>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--k2E211C)"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">gates <span style="color: var(--kA8958B); font-weight: 400">object</span> <span style="color: var(--kF2938A); font-size: 11px">required</span></span><span style="color: var(--kC2B0A6); font-size: 14px">Thresholds by name: accuracy_min, policy_breaches_max, latency_p95_ms_max.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--k2E211C)"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">metrics <span style="color: var(--kA8958B); font-weight: 400">object</span></span><span style="color: var(--kC2B0A6); font-size: 14px">Each metric as { k, n } counts, or a single value.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--k2E211C)"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">candidate, model <span style="color: var(--kA8958B); font-weight: 400">string, object</span></span><span style="color: var(--kC2B0A6); font-size: 14px">Signed as you send them. The API does not check them against any weights.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">nonce <span style="color: var(--kA8958B); font-weight: 400">string</span></span><span style="color: var(--kC2B0A6); font-size: 14px">Your own value, echoed into the signed answer.</span></div>
 </div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
-<div class="vcard" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 10px; border: 1px solid #2F5A43; background: rgba(134,217,169,.07)"><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid #86D9A9; color: #86D9A9; font: 600 11px/1.5 'IBM Plex Mono', monospace">PASS</span><span style="font-size: 14px; color: #C2B0A6">seq 145: accuracy 0.912 (ci95 0.8928–0.928) clears 0.85; policy breaches 0.0017 under 0.01; latency p95 870 ms under 1,500.<span style="display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid #2F5A43; font-size: 13px; color: #A8958B">Next call, seq 146, sent pass_pct: 95 with no count, so it came back <b style="color: #F5B860; font-weight: 600">ABSTAIN</b>: "send {k, n} for pass_pct".</span></span></div>
-<div class="vchart" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 10px; background: #211713; border: 1px solid #3A2A24" role="img" aria-label="accuracy 0.912, interval 0.8928 to 0.928, threshold 0.85">
-<span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: #A8958B">accuracy_min · 912 / 1,000 vs 0.85</span>
+<div class="vcard" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 10px; border: 1px solid var(--k2F5A43); background: rgba(134,217,169,.07)"><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid var(--k86D9A9); color: var(--k86D9A9); font: 600 11px/1.5 'IBM Plex Mono', monospace">PASS</span><span style="font-size: 14px; color: var(--kC2B0A6)">seq 145: accuracy 0.912 (ci95 0.8928–0.928) clears 0.85; policy breaches 0.0017 under 0.01; latency p95 870 ms under 1,500.<span style="display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--k2F5A43); font-size: 13px; color: var(--kA8958B)">Next call, seq 146, sent pass_pct: 95 with no count, so it came back <b style="color: var(--kF5B860); font-weight: 600">ABSTAIN</b>: "send {k, n} for pass_pct".</span></span></div>
+<div class="vchart" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 10px; background: var(--k211713); border: 1px solid var(--k3A2A24)" role="img" aria-label="accuracy 0.912, interval 0.8928 to 0.928, threshold 0.85">
+<span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: var(--kA8958B)">accuracy_min · 912 / 1,000 vs 0.85</span>
 <div style="position: relative; height: 34px">
-<div style="position: absolute; left: 0; right: 0; top: 16px; height: 2px; background: #3A2A24"></div>
-<div style="position: absolute; left: 33.3%; top: 2px; width: 2px; height: 30px; background: #F0A27E"></div>
-<div style="position: absolute; left: 61.9%; width: 23.5%; top: 9px; height: 16px; box-sizing: border-box; border-radius: 4px; background: rgba(134,217,169,.2); border: 1px solid #86D9A9"></div>
-<div style="position: absolute; left: calc(74.7% - 5px); top: 12px; width: 10px; height: 10px; border-radius: 50%; background: #86D9A9"></div>
+<div style="position: absolute; left: 0; right: 0; top: 16px; height: 2px; background: var(--k3A2A24)"></div>
+<div style="position: absolute; left: 33.3%; top: 2px; width: 2px; height: 30px; background: var(--kF0A27E)"></div>
+<div style="position: absolute; left: 61.9%; width: 23.5%; top: 9px; height: 16px; box-sizing: border-box; border-radius: 4px; background: rgba(134,217,169,.2); border: 1px solid var(--k86D9A9)"></div>
+<div style="position: absolute; left: calc(74.7% - 5px); top: 12px; width: 10px; height: 10px; border-radius: 50%; background: var(--k86D9A9)"></div>
 </div>
-<div style="display: flex; justify-content: space-between; font: 400 11px/1 'IBM Plex Mono', monospace; color: #A8958B"><span>0.80</span><span>threshold 0.85 · ci95 0.8928–0.928</span><span>0.95</span></div>
+<div style="display: flex; justify-content: space-between; font: 400 11px/1 'IBM Plex Mono', monospace; color: var(--kA8958B)"><span>0.80</span><span>threshold 0.85 · ci95 0.8928–0.928</span><span>0.95</span></div>
 </div>
-<details class="term" style="border-radius: 14px; overflow: hidden; background: #2B201B; border: 1px solid #33241F; box-shadow: 0 14px 36px rgba(0,0,0,.35); min-width: 0">
-<summary style="list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #372922; border-bottom: 1px solid #2A1D18"><span style="width: 10px; height: 10px; border-radius: 50%; background: #F2938A"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F5B860"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #86D9A9"></span><span style="margin-left: 8px; font: 500 12px/1 'IBM Plex Mono', monospace; color: #A8958B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">/v1/forwardtrain/gates</span><span class="tw">show code</span></summary>
+<details class="term" style="border-radius: 14px; overflow: hidden; background: var(--k2B201B); border: 1px solid var(--k33241F); box-shadow: 0 14px 36px rgba(0,0,0,.35); min-width: 0">
+<summary style="list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--k372922); border-bottom: 1px solid var(--k2A1D18)"><span style="width: 10px; height: 10px; border-radius: 50%; background: var(--kF2938A)"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: var(--kF5B860)"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: var(--k86D9A9)"></span><span style="margin-left: 8px; font: 500 12px/1 'IBM Plex Mono', monospace; color: var(--kA8958B); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">/v1/forwardtrain/gates</span><span class="tw">show code</span></summary>
 <div style="padding: 14px; min-width: 0">
 <div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
-<div style="border-radius: 12px; overflow: hidden; background: #31251F; border: 1px solid #33241F">
-<div class="langs"><div class="lgbar"><input type="radio" name="lang-gates" id="lg-curl" class="lgr" checked><label for="lg-curl" class="lgl">curl</label><input type="radio" name="lang-gates" id="lg-py" class="lgr"><label for="lg-py" class="lgl">Python</label><input type="radio" name="lang-gates" id="lg-js" class="lgr"><label for="lg-js" class="lgl">JavaScript</label><input type="radio" name="lang-gates" id="lg-go" class="lgr"><label for="lg-go" class="lgl">Go</label><input type="radio" name="lang-gates" id="lg-rb" class="lgr"><label for="lg-rb" class="lgl">Ruby</label><span style="margin-left: auto; color: #A8958B">Request</span></div><pre class="pane p-curl" style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: #D9CBC2"><span style="color: #A8958B">$</span> curl https://api.io-threads.com/functions/v1/iot/v1/forwardtrain/gates \
-  -H <span style="color: #E8C07D">"Authorization: Bearer $IOT_KEY"</span> \
-  -d <span style="color: #E8C07D">'{
+<div style="border-radius: 12px; overflow: hidden; background: var(--k31251F); border: 1px solid var(--k33241F)">
+<div class="langs"><div class="lgbar"><input type="radio" name="lang-gates" id="lg-curl" class="lgr" checked><label for="lg-curl" class="lgl">curl</label><input type="radio" name="lang-gates" id="lg-py" class="lgr"><label for="lg-py" class="lgl">Python</label><input type="radio" name="lang-gates" id="lg-js" class="lgr"><label for="lg-js" class="lgl">JavaScript</label><input type="radio" name="lang-gates" id="lg-go" class="lgr"><label for="lg-go" class="lgl">Go</label><input type="radio" name="lang-gates" id="lg-rb" class="lgr"><label for="lg-rb" class="lgl">Ruby</label><span style="margin-left: auto; color: var(--kA8958B)">Request</span></div><pre class="pane p-curl" style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: var(--kD9CBC2)"><span style="color: var(--kA8958B)">$</span> curl https://api.io-threads.com/functions/v1/iot/v1/forwardtrain/gates \
+  -H <span style="color: var(--kE8C07D)">"Authorization: Bearer $IOT_KEY"</span> \
+  -d <span style="color: var(--kE8C07D)">'{
   "candidate": "support-assistant-7b-lora-r3",
   "nonce": "buyer-review-2026-12-05-7c41e9",
   "gates": { "accuracy_min": 0.85, "policy_breaches_max": 0.01,
@@ -1497,7 +1498,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid #F0A27E;outline-offset:2
   "metrics": { "accuracy": { "k": 912, "n": 1000 },
                "policy_breaches": { "k": 2, "n": 1200 },
                "latency_p95_ms": 870 }
-}'</span></pre><pre class="pane p-py" style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: #D9CBC2">import os, requests
+}'</span></pre><pre class="pane p-py" style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: var(--kD9CBC2)">import os, requests
 
 body = {
     "candidate": "support-assistant-7b-lora-r3",
@@ -1511,7 +1512,7 @@ body = {
 r = requests.post("https://api.io-threads.com/functions/v1/iot/v1/forwardtrain/gates",
                   headers={"Authorization": f"Bearer {os.environ['IOT_KEY']}"},
                   json=body, timeout=30)
-print(r.json()["verdict"])   # PASS</pre><pre class="pane p-js" style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: #D9CBC2">const body = {
+print(r.json()["verdict"])   # PASS</pre><pre class="pane p-js" style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: var(--kD9CBC2)">const body = {
   candidate: "support-assistant-7b-lora-r3",
   nonce: "buyer-review-2026-12-05-7c41e9",
   gates: { accuracy_min: 0.85, policy_breaches_max: 0.01, latency_p95_ms_max: 1500 },
@@ -1525,7 +1526,7 @@ const r = await fetch("https://api.io-threads.com/functions/v1/iot/v1/forwardtra
              "Content-Type": "application/json" },
   body: JSON.stringify(body),
 });
-console.log((await r.json()).verdict);   // PASS</pre><pre class="pane p-go" style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: #D9CBC2">body := []byte(`{
+console.log((await r.json()).verdict);   // PASS</pre><pre class="pane p-go" style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: var(--kD9CBC2)">body := []byte(`{
   "candidate": "support-assistant-7b-lora-r3",
   "nonce": "buyer-review-2026-12-05-7c41e9",
   "gates": { "accuracy_min": 0.85, "policy_breaches_max": 0.01,
@@ -1542,7 +1543,7 @@ if err != nil { log.Fatal(err) }
 defer res.Body.Close()
 var out struct{ Verdict string `json:"verdict"` }
 json.NewDecoder(res.Body).Decode(&amp;out)
-fmt.Println(out.Verdict) // PASS</pre><pre class="pane p-rb" style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: #D9CBC2">require "net/http"
+fmt.Println(out.Verdict) // PASS</pre><pre class="pane p-rb" style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: var(--kD9CBC2)">require "net/http"
 require "json"
 
 uri = URI("https://api.io-threads.com/functions/v1/iot/v1/forwardtrain/gates")
@@ -1559,17 +1560,17 @@ res = Net::HTTP.post(uri, body.to_json,
   "Content-Type" =&gt; "application/json")
 puts JSON.parse(res.body)["verdict"]   # PASS</pre></div>
 </div>
-<div style="border-radius: 12px; overflow: hidden; background: #31251F; border: 1px solid #33241F">
-<div style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #2A1D18; font: 500 12px/1 'IBM Plex Mono', monospace; color: #A8958B"><span style="color: #86D9A9">200</span><span>Response · seq 145</span><span style="margin-left: auto; color: #86D9A9">signed ✓</span></div>
-<pre style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: #D9CBC2">{
+<div style="border-radius: 12px; overflow: hidden; background: var(--k31251F); border: 1px solid var(--k33241F)">
+<div style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--k2A1D18); font: 500 12px/1 'IBM Plex Mono', monospace; color: var(--kA8958B)"><span style="color: var(--k86D9A9)">200</span><span>Response · seq 145</span><span style="margin-left: auto; color: var(--k86D9A9)">signed ✓</span></div>
+<pre style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: var(--kD9CBC2)">{
   "request_id": "a88560ff-a6d8-46a2-859c-f1a76829f1a4",
-  "verdict": <span style="color: #86D9A9">"PASS"</span>,
+  "verdict": <span style="color: var(--k86D9A9)">"PASS"</span>,
   "gates": {
-    "accuracy_min": { "verdict": <span style="color: #86D9A9">"PASS"</span>, "value": 0.912,
+    "accuracy_min": { "verdict": <span style="color: var(--k86D9A9)">"PASS"</span>, "value": 0.912,
                       "threshold": 0.85, "ci95": [0.8928, 0.928] },
-    "policy_breaches_max": { "verdict": <span style="color: #86D9A9">"PASS"</span>, "value": 0.0017,
+    "policy_breaches_max": { "verdict": <span style="color: var(--k86D9A9)">"PASS"</span>, "value": 0.0017,
                              "threshold": 0.01, "ci95": [0.0005, 0.0061] },
-    "latency_p95_ms_max": { "verdict": <span style="color: #86D9A9">"PASS"</span>, "value": 870,
+    "latency_p95_ms_max": { "verdict": <span style="color: var(--k86D9A9)">"PASS"</span>, "value": 870,
                             "threshold": 1500, "evidence": "point" }
   },
   "declared": { "by": "caller", "verified": false, … },
@@ -1578,7 +1579,7 @@ puts JSON.parse(res.body)["verdict"]   # PASS</pre></div>
     "endpoint": "/v1/forwardtrain/gates",
     "request_sha256": "a75c450d8849…baeb",
     "answer_sha256": "af030a21c23f…66fc",
-    "key_id": <span style="color: #F0A27E">"d1f8f0d08e9124a1"</span>,
+    "key_id": <span style="color: var(--kF0A27E)">"d1f8f0d08e9124a1"</span>,
     "signature": "…"
   }
 }</pre>
@@ -1590,45 +1591,45 @@ puts JSON.parse(res.body)["verdict"]   # PASS</pre></div>
 </div>
 </section>
 
-<section id="pretrain" style="display: flex; flex-direction: column; gap: 28px; padding: 40px 0; border-bottom: 1px solid #3A2A24">
+<section id="pretrain" style="display: flex; flex-direction: column; gap: 28px; padding: 40px 0; border-bottom: 1px solid var(--k3A2A24)">
 <div class="split">
 <div style="display: flex; flex-direction: column; gap: 18px; min-width: 0">
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span style="padding: 3px 8px; border-radius: 5px; background: rgba(134,217,169,.14); color: #86D9A9; font: 600 12px/1.3 'IBM Plex Mono', monospace">POST</span><code style="font: 500 15px/1.3 'IBM Plex Mono', monospace">/v1/pretrain/checks</code></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span style="padding: 3px 8px; border-radius: 5px; background: rgba(134,217,169,.14); color: var(--k86D9A9); font: 600 12px/1.3 'IBM Plex Mono', monospace">POST</span><code style="font: 500 15px/1.3 'IBM Plex Mono', monospace">/v1/pretrain/checks</code></div>
 <h2 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600">Before training</h2>
-<p style="margin: 0; color: #C2B0A6">Leakage, duplicates, label quality, group coverage and personal data, on rows sent inline. Nothing is fetched.</p>
+<p style="margin: 0; color: var(--kC2B0A6)">Leakage, duplicates, label quality, group coverage and personal data, on rows sent inline. Nothing is fetched.</p>
 <div style="display: flex; flex-direction: column">
-<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #A8958B; padding-bottom: 10px; border-bottom: 1px solid #3A2A24">Body</span>
-<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid #2E211C"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">train <span style="color: #A8958B; font-weight: 400">string[]</span> <span style="color: #F2938A; font-size: 11px">required</span></span><span style="color: #C2B0A6; font-size: 14px">Training rows.</span></div>
-<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid #2E211C"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">eval <span style="color: #A8958B; font-weight: 400">string[]</span></span><span style="color: #C2B0A6; font-size: 14px">Held-out rows, checked for leakage into train.</span></div>
-<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">checks <span style="color: #A8958B; font-weight: 400">string[]</span></span><span style="color: #C2B0A6; font-size: 14px">leakage, dedup, labels, coverage, pii.</span></div>
+<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--kA8958B); padding-bottom: 10px; border-bottom: 1px solid var(--k3A2A24)">Body</span>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--k2E211C)"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">train <span style="color: var(--kA8958B); font-weight: 400">string[]</span> <span style="color: var(--kF2938A); font-size: 11px">required</span></span><span style="color: var(--kC2B0A6); font-size: 14px">Training rows.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--k2E211C)"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">eval <span style="color: var(--kA8958B); font-weight: 400">string[]</span></span><span style="color: var(--kC2B0A6); font-size: 14px">Held-out rows, checked for leakage into train.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">checks <span style="color: var(--kA8958B); font-weight: 400">string[]</span></span><span style="color: var(--kC2B0A6); font-size: 14px">leakage, dedup, labels, coverage, pii.</span></div>
 </div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
-<div class="vcard" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 10px; border: 1px solid #6B3632; background: rgba(242,147,138,.07)"><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid #F2938A; color: #F2938A; font: 600 11px/1.5 'IBM Plex Mono', monospace">FAIL</span><span style="font-size: 14px; color: #C2B0A6">seq 148: 1 of 2 eval items found in train (leakage), and 1 of 8 train rows duplicates an earlier row (12.5%; limit 1%). PII: no matches.</span></div>
-<div class="vchart" style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 10px; background: #211713; border: 1px solid #3A2A24" role="img" aria-label="leakage similarity 0.8889, dedup similarity 0.8732, PII pass">
-<div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; justify-content: space-between; font: 400 12px/1.3 'IBM Plex Mono', monospace; color: #A8958B"><span>leakage · eval 0 ↔ train 0</span><span style="color: #F2938A">0.8889 FAIL</span></div><div style="height: 8px; border-radius: 4px; background: #33241F; overflow: hidden"><div style="width: 88.89%; height: 100%; background: #F2938A"></div></div></div>
-<div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; justify-content: space-between; font: 400 12px/1.3 'IBM Plex Mono', monospace; color: #A8958B"><span>dedup · train 1 ↔ train 3</span><span style="color: #F2938A">0.8732 FAIL</span></div><div style="height: 8px; border-radius: 4px; background: #33241F; overflow: hidden"><div style="width: 87.32%; height: 100%; background: #F2938A"></div></div></div>
-<div style="display: flex; justify-content: space-between; font: 400 12px/1.3 'IBM Plex Mono', monospace; color: #A8958B"><span>pii · no matches</span><span style="color: #86D9A9">PASS</span></div>
+<div class="vcard" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 10px; border: 1px solid var(--k6B3632); background: rgba(242,147,138,.07)"><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid var(--kF2938A); color: var(--kF2938A); font: 600 11px/1.5 'IBM Plex Mono', monospace">FAIL</span><span style="font-size: 14px; color: var(--kC2B0A6)">seq 148: 1 of 2 eval items found in train (leakage), and 1 of 8 train rows duplicates an earlier row (12.5%; limit 1%). PII: no matches.</span></div>
+<div class="vchart" style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 10px; background: var(--k211713); border: 1px solid var(--k3A2A24)" role="img" aria-label="leakage similarity 0.8889, dedup similarity 0.8732, PII pass">
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; justify-content: space-between; font: 400 12px/1.3 'IBM Plex Mono', monospace; color: var(--kA8958B)"><span>leakage · eval 0 ↔ train 0</span><span style="color: var(--kF2938A)">0.8889 FAIL</span></div><div style="height: 8px; border-radius: 4px; background: var(--k33241F); overflow: hidden"><div style="width: 88.89%; height: 100%; background: var(--kF2938A)"></div></div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; justify-content: space-between; font: 400 12px/1.3 'IBM Plex Mono', monospace; color: var(--kA8958B)"><span>dedup · train 1 ↔ train 3</span><span style="color: var(--kF2938A)">0.8732 FAIL</span></div><div style="height: 8px; border-radius: 4px; background: var(--k33241F); overflow: hidden"><div style="width: 87.32%; height: 100%; background: var(--kF2938A)"></div></div></div>
+<div style="display: flex; justify-content: space-between; font: 400 12px/1.3 'IBM Plex Mono', monospace; color: var(--kA8958B)"><span>pii · no matches</span><span style="color: var(--k86D9A9)">PASS</span></div>
 </div>
-<details class="term" style="border-radius: 14px; overflow: hidden; background: #2B201B; border: 1px solid #33241F; box-shadow: 0 14px 36px rgba(0,0,0,.35); min-width: 0">
-<summary style="list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #372922; border-bottom: 1px solid #2A1D18"><span style="width: 10px; height: 10px; border-radius: 50%; background: #F2938A"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F5B860"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #86D9A9"></span><span style="margin-left: 8px; font: 500 12px/1 'IBM Plex Mono', monospace; color: #A8958B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">/v1/pretrain/checks</span><span class="tw">show code</span></summary>
+<details class="term" style="border-radius: 14px; overflow: hidden; background: var(--k2B201B); border: 1px solid var(--k33241F); box-shadow: 0 14px 36px rgba(0,0,0,.35); min-width: 0">
+<summary style="list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--k372922); border-bottom: 1px solid var(--k2A1D18)"><span style="width: 10px; height: 10px; border-radius: 50%; background: var(--kF2938A)"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: var(--kF5B860)"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: var(--k86D9A9)"></span><span style="margin-left: 8px; font: 500 12px/1 'IBM Plex Mono', monospace; color: var(--kA8958B); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">/v1/pretrain/checks</span><span class="tw">show code</span></summary>
 <div style="padding: 14px; min-width: 0">
-<div style="border-radius: 12px; overflow: hidden; background: #31251F; border: 1px solid #33241F; min-width: 0">
-<div style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #2A1D18; font: 500 12px/1 'IBM Plex Mono', monospace; color: #A8958B"><span style="color: #86D9A9">200</span><span>Response · seq 148</span><span style="margin-left: auto; color: #86D9A9">signed ✓</span></div>
-<pre style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: #D9CBC2">{
+<div style="border-radius: 12px; overflow: hidden; background: var(--k31251F); border: 1px solid var(--k33241F); min-width: 0">
+<div style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--k2A1D18); font: 500 12px/1 'IBM Plex Mono', monospace; color: var(--kA8958B)"><span style="color: var(--k86D9A9)">200</span><span>Response · seq 148</span><span style="margin-left: auto; color: var(--k86D9A9)">signed ✓</span></div>
+<pre style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: var(--kD9CBC2)">{
   "request_id": "4c535314-58cf-4361-a395-0457473c2d2c",
-  "verdict": <span style="color: #F2938A">"FAIL"</span>,
+  "verdict": <span style="color: var(--kF2938A)">"FAIL"</span>,
   "checks": [
-    { "check": "leakage", "verdict": <span style="color: #F2938A">"FAIL"</span>,
+    { "check": "leakage", "verdict": <span style="color: var(--kF2938A)">"FAIL"</span>,
       "result": "1 of 2 eval items found in train",
       "pairs": [ { "eval": 0, "train": 0, "similarity": 0.8889 } ] },
-    { "check": "dedup", "verdict": <span style="color: #F2938A">"FAIL"</span>,
+    { "check": "dedup", "verdict": <span style="color: var(--kF2938A)">"FAIL"</span>,
       "result": "1 of 8 train rows duplicate an earlier row (12.5%; limit 1%)" },
-    { "check": "pii", "verdict": <span style="color: #86D9A9">"PASS"</span>, "rows": [] }
+    { "check": "pii", "verdict": <span style="color: var(--k86D9A9)">"PASS"</span>, "rows": [] }
   ],
   "seen": { "rows_received": 10, "urls_fetched": 0, … },
   "chain": { "seq": 148 },
-  "receipt": { "endpoint": "/v1/pretrain/checks", "key_id": <span style="color: #F0A27E">"d1f8f0d08e9124a1"</span>, … }
+  "receipt": { "endpoint": "/v1/pretrain/checks", "key_id": <span style="color: var(--kF0A27E)">"d1f8f0d08e9124a1"</span>, … }
 }</pre>
 </div>
 </div>
@@ -1637,39 +1638,39 @@ puts JSON.parse(res.body)["verdict"]   # PASS</pre></div>
 </div>
 </section>
 
-<section id="intratrain" style="display: flex; flex-direction: column; gap: 28px; padding: 40px 0; border-bottom: 1px solid #3A2A24">
+<section id="intratrain" style="display: flex; flex-direction: column; gap: 28px; padding: 40px 0; border-bottom: 1px solid var(--k3A2A24)">
 <div class="split">
 <div style="display: flex; flex-direction: column; gap: 18px; min-width: 0">
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span style="padding: 3px 8px; border-radius: 5px; background: rgba(134,217,169,.14); color: #86D9A9; font: 600 12px/1.3 'IBM Plex Mono', monospace">POST</span><code style="font: 500 15px/1.3 'IBM Plex Mono', monospace">/v1/intratrain/checkpoints</code></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span style="padding: 3px 8px; border-radius: 5px; background: rgba(134,217,169,.14); color: var(--k86D9A9); font: 600 12px/1.3 'IBM Plex Mono', monospace">POST</span><code style="font: 500 15px/1.3 'IBM Plex Mono', monospace">/v1/intratrain/checkpoints</code></div>
 <h2 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600">During training</h2>
-<p style="margin: 0; color: #C2B0A6">One checkpoint against its history: 95% interval, significance of the change, stall signal and cost per point.</p>
+<p style="margin: 0; color: var(--kC2B0A6)">One checkpoint against its history: 95% interval, significance of the change, stall signal and cost per point.</p>
 <div style="display: flex; flex-direction: column">
-<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #A8958B; padding-bottom: 10px; border-bottom: 1px solid #3A2A24">Body</span>
-<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid #2E211C"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">n, correct <span style="color: #A8958B; font-weight: 400">integer</span> <span style="color: #F2938A; font-size: 11px">n required</span></span><span style="color: #C2B0A6; font-size: 14px">Items scored and items correct at this checkpoint.</span></div>
-<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid #2E211C"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">history <span style="color: #A8958B; font-weight: 400">object[]</span></span><span style="color: #C2B0A6; font-size: 14px">Earlier checkpoints, each with n, correct and gpu_hours.</span></div>
-<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">checkpoint, run_id, suite, gpu_hours</span><span style="color: #C2B0A6; font-size: 14px">Labels and cost, signed as sent.</span></div>
+<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--kA8958B); padding-bottom: 10px; border-bottom: 1px solid var(--k3A2A24)">Body</span>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--k2E211C)"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">n, correct <span style="color: var(--kA8958B); font-weight: 400">integer</span> <span style="color: var(--kF2938A); font-size: 11px">n required</span></span><span style="color: var(--kC2B0A6); font-size: 14px">Items scored and items correct at this checkpoint.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--k2E211C)"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">history <span style="color: var(--kA8958B); font-weight: 400">object[]</span></span><span style="color: var(--kC2B0A6); font-size: 14px">Earlier checkpoints, each with n, correct and gpu_hours.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">checkpoint, run_id, suite, gpu_hours</span><span style="color: var(--kC2B0A6); font-size: 14px">Labels and cost, signed as sent.</span></div>
 </div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
-<div class="vcard" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 10px; border: 1px solid #2F5A43; background: rgba(134,217,169,.07)"><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid #86D9A9; color: #86D9A9; font: 600 11px/1.5 'IBM Plex Mono', monospace">PASS</span><span style="font-size: 14px; color: #C2B0A6">seq 149: step-48000 scores 0.874 vs 0.8655 at step-44000. Gain 0.0085, p = 0.4245: no regression, but not a proven gain.</span></div>
-<div class="vchart" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 10px; background: #211713; border: 1px solid #3A2A24" role="img" aria-label="step-40000 0.845, step-44000 0.8655, step-48000 0.874 with interval 0.8587 to 0.8878">
-<span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: #A8958B">score by checkpoint · 2,000 items each</span>
+<div class="vcard" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 10px; border: 1px solid var(--k2F5A43); background: rgba(134,217,169,.07)"><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid var(--k86D9A9); color: var(--k86D9A9); font: 600 11px/1.5 'IBM Plex Mono', monospace">PASS</span><span style="font-size: 14px; color: var(--kC2B0A6)">seq 149: step-48000 scores 0.874 vs 0.8655 at step-44000. Gain 0.0085, p = 0.4245: no regression, but not a proven gain.</span></div>
+<div class="vchart" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 10px; background: var(--k211713); border: 1px solid var(--k3A2A24)" role="img" aria-label="step-40000 0.845, step-44000 0.8655, step-48000 0.874 with interval 0.8587 to 0.8878">
+<span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: var(--kA8958B)">score by checkpoint · 2,000 items each</span>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: end; height: 120px">
-<div style="display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; height: 100%"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: #A8958B; text-align: center">0.845</span><div style="height: 45%; border-radius: 4px 4px 0 0; background: #4A3730"></div></div>
-<div style="display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; height: 100%"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: #A8958B; text-align: center">0.8655</span><div style="height: 65.5%; border-radius: 4px 4px 0 0; background: #5A443B"></div></div>
-<div style="display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; height: 100%"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: #86D9A9; text-align: center">0.874</span><div style="height: 74%; border-radius: 4px 4px 0 0; background: #86D9A9"></div></div>
+<div style="display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; height: 100%"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: var(--kA8958B); text-align: center">0.845</span><div style="height: 45%; border-radius: 4px 4px 0 0; background: var(--k4A3730)"></div></div>
+<div style="display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; height: 100%"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: var(--kA8958B); text-align: center">0.8655</span><div style="height: 65.5%; border-radius: 4px 4px 0 0; background: var(--k5A443B)"></div></div>
+<div style="display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; height: 100%"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: var(--k86D9A9); text-align: center">0.874</span><div style="height: 74%; border-radius: 4px 4px 0 0; background: var(--k86D9A9)"></div></div>
 </div>
-<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; font: 400 11px/1 'IBM Plex Mono', monospace; color: #A8958B; text-align: center"><span>step-40000</span><span>step-44000</span><span>step-48000</span></div>
-<span style="font-size: 14px; color: #C2B0A6">Gain 0.0085, p = 0.4245: within noise. PASS means no regression, not a proven gain.</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; font: 400 11px/1 'IBM Plex Mono', monospace; color: var(--kA8958B); text-align: center"><span>step-40000</span><span>step-44000</span><span>step-48000</span></div>
+<span style="font-size: 14px; color: var(--kC2B0A6)">Gain 0.0085, p = 0.4245: within noise. PASS means no regression, not a proven gain.</span>
 </div>
-<details class="term" style="border-radius: 14px; overflow: hidden; background: #2B201B; border: 1px solid #33241F; box-shadow: 0 14px 36px rgba(0,0,0,.35); min-width: 0">
-<summary style="list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #372922; border-bottom: 1px solid #2A1D18"><span style="width: 10px; height: 10px; border-radius: 50%; background: #F2938A"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F5B860"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #86D9A9"></span><span style="margin-left: 8px; font: 500 12px/1 'IBM Plex Mono', monospace; color: #A8958B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">/v1/intratrain/checkpoints</span><span class="tw">show code</span></summary>
+<details class="term" style="border-radius: 14px; overflow: hidden; background: var(--k2B201B); border: 1px solid var(--k33241F); box-shadow: 0 14px 36px rgba(0,0,0,.35); min-width: 0">
+<summary style="list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--k372922); border-bottom: 1px solid var(--k2A1D18)"><span style="width: 10px; height: 10px; border-radius: 50%; background: var(--kF2938A)"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: var(--kF5B860)"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: var(--k86D9A9)"></span><span style="margin-left: 8px; font: 500 12px/1 'IBM Plex Mono', monospace; color: var(--kA8958B); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">/v1/intratrain/checkpoints</span><span class="tw">show code</span></summary>
 <div style="padding: 14px; min-width: 0">
-<div style="border-radius: 12px; overflow: hidden; background: #31251F; border: 1px solid #33241F; min-width: 0">
-<div style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #2A1D18; font: 500 12px/1 'IBM Plex Mono', monospace; color: #A8958B"><span style="color: #86D9A9">200</span><span>Response · seq 149</span><span style="margin-left: auto; color: #86D9A9">signed ✓</span></div>
-<pre style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: #D9CBC2">{
+<div style="border-radius: 12px; overflow: hidden; background: var(--k31251F); border: 1px solid var(--k33241F); min-width: 0">
+<div style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--k2A1D18); font: 500 12px/1 'IBM Plex Mono', monospace; color: var(--kA8958B)"><span style="color: var(--k86D9A9)">200</span><span>Response · seq 149</span><span style="margin-left: auto; color: var(--k86D9A9)">signed ✓</span></div>
+<pre style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: var(--kD9CBC2)">{
   "request_id": "029e6206-9c8c-4147-bb25-3188bc06ce0b",
-  "verdict": <span style="color: #86D9A9">"PASS"</span>,
+  "verdict": <span style="color: var(--k86D9A9)">"PASS"</span>,
   "checkpoint": "step-48000",
   "score": 0.874,
   "n": 2000,
@@ -1683,7 +1684,7 @@ puts JSON.parse(res.body)["verdict"]   # PASS</pre></div>
                      figures are not reliable",
   "chain": { "seq": 149 },
   "receipt": { "endpoint": "/v1/intratrain/checkpoints",
-               "key_id": <span style="color: #F0A27E">"d1f8f0d08e9124a1"</span>, … }
+               "key_id": <span style="color: var(--kF0A27E)">"d1f8f0d08e9124a1"</span>, … }
 }</pre>
 </div>
 </div>
@@ -1692,39 +1693,39 @@ puts JSON.parse(res.body)["verdict"]   # PASS</pre></div>
 </div>
 </section>
 
-<section id="otel" style="display: flex; flex-direction: column; gap: 28px; padding: 40px 0; border-bottom: 1px solid #3A2A24">
+<section id="otel" style="display: flex; flex-direction: column; gap: 28px; padding: 40px 0; border-bottom: 1px solid var(--k3A2A24)">
 <div class="split">
 <div style="display: flex; flex-direction: column; gap: 18px; min-width: 0">
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span style="padding: 3px 8px; border-radius: 5px; background: rgba(134,217,169,.14); color: #86D9A9; font: 600 12px/1.3 'IBM Plex Mono', monospace">POST</span><code style="font: 500 15px/1.3 'IBM Plex Mono', monospace">/v1/otel/v1/traces</code></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span style="padding: 3px 8px; border-radius: 5px; background: rgba(134,217,169,.14); color: var(--k86D9A9); font: 600 12px/1.3 'IBM Plex Mono', monospace">POST</span><code style="font: 500 15px/1.3 'IBM Plex Mono', monospace">/v1/otel/v1/traces</code></div>
 <h2 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600">After launch</h2>
-<p style="margin: 0; color: #C2B0A6">OpenTelemetry GenAI spans as OTLP/HTTP JSON, straight from your collector: success, latency, tokens and cost per model. Prompt and answer text is dropped unread.</p>
+<p style="margin: 0; color: var(--kC2B0A6)">OpenTelemetry GenAI spans as OTLP/HTTP JSON, straight from your collector: success, latency, tokens and cost per model. Prompt and answer text is dropped unread.</p>
 <div style="display: flex; flex-direction: column">
-<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #A8958B; padding-bottom: 10px; border-bottom: 1px solid #3A2A24">Body</span>
-<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid #2E211C"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">resourceSpans <span style="color: #A8958B; font-weight: 400">object[]</span> <span style="color: #F2938A; font-size: 11px">required</span></span><span style="color: #C2B0A6; font-size: 14px">An otlphttp exporter with encoding json.</span></div>
-<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">gates <span style="color: #A8958B; font-weight: 400">object</span></span><span style="color: #C2B0A6; font-size: 14px">success_min, latency_p95_ms_max and others.</span></div>
+<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--kA8958B); padding-bottom: 10px; border-bottom: 1px solid var(--k3A2A24)">Body</span>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--k2E211C)"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">resourceSpans <span style="color: var(--kA8958B); font-weight: 400">object[]</span> <span style="color: var(--kF2938A); font-size: 11px">required</span></span><span style="color: var(--kC2B0A6); font-size: 14px">An otlphttp exporter with encoding json.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">gates <span style="color: var(--kA8958B); font-weight: 400">object</span></span><span style="color: var(--kC2B0A6); font-size: 14px">success_min, latency_p95_ms_max and others.</span></div>
 </div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
-<div class="vcard" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 10px; border: 1px solid #5E4724; background: rgba(245,184,96,.06)"><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid #F5B860; color: #F5B860; font: 600 11px/1.5 'IBM Plex Mono', monospace">ABSTAIN</span><span style="font-size: 14px; color: #C2B0A6">seq 147: success 2 of 3, ci95 0.2077–0.9385 straddles 0.9. About 8 spans would decide it; latency p95 3,000 ms passes.</span></div>
-<div class="vchart" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 10px; background: #211713; border: 1px solid #3A2A24" role="img" aria-label="success 2 of 3, interval 0.2077 to 0.9385 straddles threshold 0.9">
-<span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: #A8958B">success_min · 2 / 3 vs 0.9</span>
+<div class="vcard" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 10px; border: 1px solid var(--k5E4724); background: rgba(245,184,96,.06)"><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid var(--kF5B860); color: var(--kF5B860); font: 600 11px/1.5 'IBM Plex Mono', monospace">ABSTAIN</span><span style="font-size: 14px; color: var(--kC2B0A6)">seq 147: success 2 of 3, ci95 0.2077–0.9385 straddles 0.9. About 8 spans would decide it; latency p95 3,000 ms passes.</span></div>
+<div class="vchart" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 10px; background: var(--k211713); border: 1px solid var(--k3A2A24)" role="img" aria-label="success 2 of 3, interval 0.2077 to 0.9385 straddles threshold 0.9">
+<span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: var(--kA8958B)">success_min · 2 / 3 vs 0.9</span>
 <div style="position: relative; height: 34px">
-<div style="position: absolute; left: 0; right: 0; top: 16px; height: 2px; background: #3A2A24"></div>
-<div style="position: absolute; left: 20.8%; width: 73.1%; top: 9px; height: 16px; box-sizing: border-box; border-radius: 4px; background: rgba(245,184,96,.18); border: 1px solid #F5B860"></div>
-<div style="position: absolute; left: 90%; top: 2px; width: 2px; height: 30px; background: #F0A27E"></div>
-<div style="position: absolute; left: calc(66.7% - 5px); top: 12px; width: 10px; height: 10px; border-radius: 50%; background: #F5B860"></div>
+<div style="position: absolute; left: 0; right: 0; top: 16px; height: 2px; background: var(--k3A2A24)"></div>
+<div style="position: absolute; left: 20.8%; width: 73.1%; top: 9px; height: 16px; box-sizing: border-box; border-radius: 4px; background: rgba(245,184,96,.18); border: 1px solid var(--kF5B860)"></div>
+<div style="position: absolute; left: 90%; top: 2px; width: 2px; height: 30px; background: var(--kF0A27E)"></div>
+<div style="position: absolute; left: calc(66.7% - 5px); top: 12px; width: 10px; height: 10px; border-radius: 50%; background: var(--kF5B860)"></div>
 </div>
-<div style="display: flex; justify-content: space-between; font: 400 11px/1 'IBM Plex Mono', monospace; color: #A8958B"><span>0</span><span>ci95 0.2077–0.9385 straddles 0.9</span><span>1</span></div>
-<span style="font-size: 14px; color: #C2B0A6">ABSTAIN: about 8 spans would decide it, and FAIL if the rate holds. Latency p95 3,000 ms under 4,000: PASS.</span>
+<div style="display: flex; justify-content: space-between; font: 400 11px/1 'IBM Plex Mono', monospace; color: var(--kA8958B)"><span>0</span><span>ci95 0.2077–0.9385 straddles 0.9</span><span>1</span></div>
+<span style="font-size: 14px; color: var(--kC2B0A6)">ABSTAIN: about 8 spans would decide it, and FAIL if the rate holds. Latency p95 3,000 ms under 4,000: PASS.</span>
 </div>
-<details class="term" style="border-radius: 14px; overflow: hidden; background: #2B201B; border: 1px solid #33241F; box-shadow: 0 14px 36px rgba(0,0,0,.35); min-width: 0">
-<summary style="list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #372922; border-bottom: 1px solid #2A1D18"><span style="width: 10px; height: 10px; border-radius: 50%; background: #F2938A"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F5B860"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #86D9A9"></span><span style="margin-left: 8px; font: 500 12px/1 'IBM Plex Mono', monospace; color: #A8958B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">/v1/otel/v1/traces</span><span class="tw">show code</span></summary>
+<details class="term" style="border-radius: 14px; overflow: hidden; background: var(--k2B201B); border: 1px solid var(--k33241F); box-shadow: 0 14px 36px rgba(0,0,0,.35); min-width: 0">
+<summary style="list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--k372922); border-bottom: 1px solid var(--k2A1D18)"><span style="width: 10px; height: 10px; border-radius: 50%; background: var(--kF2938A)"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: var(--kF5B860)"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: var(--k86D9A9)"></span><span style="margin-left: 8px; font: 500 12px/1 'IBM Plex Mono', monospace; color: var(--kA8958B); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">/v1/otel/v1/traces</span><span class="tw">show code</span></summary>
 <div style="padding: 14px; min-width: 0">
-<div style="border-radius: 12px; overflow: hidden; background: #31251F; border: 1px solid #33241F; min-width: 0">
-<div style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #2A1D18; font: 500 12px/1 'IBM Plex Mono', monospace; color: #A8958B"><span style="color: #86D9A9">200</span><span>Response · seq 147</span><span style="margin-left: auto; color: #86D9A9">signed ✓</span></div>
-<pre style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: #D9CBC2">{
+<div style="border-radius: 12px; overflow: hidden; background: var(--k31251F); border: 1px solid var(--k33241F); min-width: 0">
+<div style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--k2A1D18); font: 500 12px/1 'IBM Plex Mono', monospace; color: var(--kA8958B)"><span style="color: var(--k86D9A9)">200</span><span>Response · seq 147</span><span style="margin-left: auto; color: var(--k86D9A9)">signed ✓</span></div>
+<pre style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: var(--kD9CBC2)">{
   "request_id": "2884d018-6b82-4848-91b3-26510cfb57df",
-  "verdict": <span style="color: #F5B860">"ABSTAIN"</span>,
+  "verdict": <span style="color: var(--kF5B860)">"ABSTAIN"</span>,
   "groups": [ {
     "model": "support-assistant-7b-lora-r3",
     "spans": 3,
@@ -1733,10 +1734,10 @@ puts JSON.parse(res.body)["verdict"]   # PASS</pre></div>
     "errors_by_type": { "timeout": 1 },
     "latency_ms": { "p50": 820, "p95": 3000 },
     "gates": {
-      "success_min": { "verdict": <span style="color: #F5B860">"ABSTAIN"</span>,
+      "success_min": { "verdict": <span style="color: var(--kF5B860)">"ABSTAIN"</span>,
         "result": "interval straddles the threshold: score more items",
         "items_needed": 8, "if_rate_holds": "FAIL if the rate holds" },
-      "latency_p95_ms_max": { "verdict": <span style="color: #86D9A9">"PASS"</span>, "value": 3000 }
+      "latency_p95_ms_max": { "verdict": <span style="color: var(--k86D9A9)">"PASS"</span>, "value": 3000 }
     }
   } ],
   "seen": { "content_dropped": ["gen_ai.prompt", "gen_ai.completion"] },
@@ -1749,39 +1750,39 @@ puts JSON.parse(res.body)["verdict"]   # PASS</pre></div>
 </div>
 </section>
 
-<section id="threads" style="display: flex; flex-direction: column; gap: 28px; padding: 40px 0; border-bottom: 1px solid #3A2A24">
+<section id="threads" style="display: flex; flex-direction: column; gap: 28px; padding: 40px 0; border-bottom: 1px solid var(--k3A2A24)">
 <div class="split">
 <div style="display: flex; flex-direction: column; gap: 18px; min-width: 0">
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span style="padding: 3px 8px; border-radius: 5px; background: rgba(134,217,169,.14); color: #86D9A9; font: 600 12px/1.3 'IBM Plex Mono', monospace">POST</span><code style="font: 500 15px/1.3 'IBM Plex Mono', monospace">/v1/threads/use</code></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span style="padding: 3px 8px; border-radius: 5px; background: rgba(134,217,169,.14); color: var(--k86D9A9); font: 600 12px/1.3 'IBM Plex Mono', monospace">POST</span><code style="font: 500 15px/1.3 'IBM Plex Mono', monospace">/v1/threads/use</code></div>
 <h2 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600">Metered use</h2>
-<p style="margin: 0; color: #C2B0A6">Report one use when your host runs your agent for a caller: usage, your prices and the gates your host ran. Each use gets cost_micros and a signed, chained receipt. You report the usage and prices; the API doesn't measure them.</p>
+<p style="margin: 0; color: var(--kC2B0A6)">Report one use when your host runs your agent for a caller: usage, your prices and the gates your host ran. Each use gets cost_micros and a signed, chained receipt. You report the usage and prices; the API doesn't measure them.</p>
 <div style="display: flex; flex-direction: column">
-<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #A8958B; padding-bottom: 10px; border-bottom: 1px solid #3A2A24">Body</span>
-<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid #2E211C"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">agent, caller, usage <span style="color: #F2938A; font-size: 11px">required</span></span><span style="color: #C2B0A6; font-size: 14px">Who ran, for whom, and runs, tool steps and tokens.</span></div>
-<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">prices, budget_micros, gates, idempotency_key</span><span style="color: #C2B0A6; font-size: 14px">Your per-unit prices, a spend cap, and role gates.</span></div>
+<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--kA8958B); padding-bottom: 10px; border-bottom: 1px solid var(--k3A2A24)">Body</span>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--k2E211C)"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">agent, caller, usage <span style="color: var(--kF2938A); font-size: 11px">required</span></span><span style="color: var(--kC2B0A6); font-size: 14px">Who ran, for whom, and runs, tool steps and tokens.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">prices, budget_micros, gates, idempotency_key</span><span style="color: var(--kC2B0A6); font-size: 14px">Your per-unit prices, a spend cap, and role gates.</span></div>
 </div>
 </div>
 <div class="rcol">
-<div class="vcard" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 10px; border: 1px solid #2F5A43; background: rgba(134,217,169,.07)"><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid #86D9A9; color: #86D9A9; font: 600 11px/1.5 'IBM Plex Mono', monospace">SIGNED</span><span style="font-size: 14px; color: #C2B0A6">use 1: cost 40,110 micros of a 250,000 budget; stays_in_role and no_double_booking both PASS; receipt signed and chained.</span></div>
-<div class="vchart" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 10px; background: #211713; border: 1px solid #3A2A24" role="img" aria-label="use 1 cost 40,110 micros of a 250,000 micros budget, 16 percent; both gates passed">
-<span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: #A8958B">cost_micros · 40,110 of budget_micros 250,000</span>
-<div style="position: relative; height: 14px; border-radius: 7px; background: #2E211C; overflow: hidden"><div style="position: absolute; left: 0; top: 0; bottom: 0; width: 16.04%; background: #86D9A9; border-radius: 7px"></div></div>
-<div style="display: flex; justify-content: space-between; font: 400 11px/1 'IBM Plex Mono', monospace; color: #A8958B"><span>0</span><span>16% of the cap used</span><span>250,000</span></div>
-<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 4px"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: #A8958B">gates</span><span style="padding: 3px 8px; border-radius: 5px; border: 1px solid #2F5A43; color: #86D9A9; font: 500 12px/1.3 'IBM Plex Mono', monospace">stays_in_role PASS</span><span style="padding: 3px 8px; border-radius: 5px; border: 1px solid #2F5A43; color: #86D9A9; font: 500 12px/1.3 'IBM Plex Mono', monospace">no_double_booking PASS</span></div>
-<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 400 11px/1.3 'IBM Plex Mono', monospace; color: #A8958B"><span style="padding: 4px 8px; border-radius: 5px; background: #2E211C; color: #F3EAE4">th_8iryz… seq 1</span><span>→ signed receipt → next use chains as seq 2</span></div>
+<div class="vcard" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 10px; border: 1px solid var(--k2F5A43); background: rgba(134,217,169,.07)"><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid var(--k86D9A9); color: var(--k86D9A9); font: 600 11px/1.5 'IBM Plex Mono', monospace">SIGNED</span><span style="font-size: 14px; color: var(--kC2B0A6)">use 1: cost 40,110 micros of a 250,000 budget; stays_in_role and no_double_booking both PASS; receipt signed and chained.</span></div>
+<div class="vchart" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 10px; background: var(--k211713); border: 1px solid var(--k3A2A24)" role="img" aria-label="use 1 cost 40,110 micros of a 250,000 micros budget, 16 percent; both gates passed">
+<span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: var(--kA8958B)">cost_micros · 40,110 of budget_micros 250,000</span>
+<div style="position: relative; height: 14px; border-radius: 7px; background: var(--k2E211C); overflow: hidden"><div style="position: absolute; left: 0; top: 0; bottom: 0; width: 16.04%; background: var(--k86D9A9); border-radius: 7px"></div></div>
+<div style="display: flex; justify-content: space-between; font: 400 11px/1 'IBM Plex Mono', monospace; color: var(--kA8958B)"><span>0</span><span>16% of the cap used</span><span>250,000</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 4px"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: var(--kA8958B)">gates</span><span style="padding: 3px 8px; border-radius: 5px; border: 1px solid var(--k2F5A43); color: var(--k86D9A9); font: 500 12px/1.3 'IBM Plex Mono', monospace">stays_in_role PASS</span><span style="padding: 3px 8px; border-radius: 5px; border: 1px solid var(--k2F5A43); color: var(--k86D9A9); font: 500 12px/1.3 'IBM Plex Mono', monospace">no_double_booking PASS</span></div>
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 400 11px/1.3 'IBM Plex Mono', monospace; color: var(--kA8958B)"><span style="padding: 4px 8px; border-radius: 5px; background: var(--k2E211C); color: var(--kF3EAE4)">th_8iryz… seq 1</span><span>→ signed receipt → next use chains as seq 2</span></div>
 </div>
-<details class="term" style="border-radius: 14px; overflow: hidden; background: #2B201B; border: 1px solid #33241F; box-shadow: 0 14px 36px rgba(0,0,0,.35); min-width: 0">
-<summary style="list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #372922; border-bottom: 1px solid #2A1D18"><span style="width: 10px; height: 10px; border-radius: 50%; background: #F2938A"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F5B860"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #86D9A9"></span><span style="margin-left: 8px; font: 500 12px/1 'IBM Plex Mono', monospace; color: #A8958B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">/v1/threads/use</span><span class="tw">show code</span></summary>
+<details class="term" style="border-radius: 14px; overflow: hidden; background: var(--k2B201B); border: 1px solid var(--k33241F); box-shadow: 0 14px 36px rgba(0,0,0,.35); min-width: 0">
+<summary style="list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--k372922); border-bottom: 1px solid var(--k2A1D18)"><span style="width: 10px; height: 10px; border-radius: 50%; background: var(--kF2938A)"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: var(--kF5B860)"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: var(--k86D9A9)"></span><span style="margin-left: 8px; font: 500 12px/1 'IBM Plex Mono', monospace; color: var(--kA8958B); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">/v1/threads/use</span><span class="tw">show code</span></summary>
 <div style="padding: 14px; min-width: 0">
-<div style="border-radius: 12px; overflow: hidden; background: #31251F; border: 1px solid #33241F; min-width: 0">
-<div style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #2A1D18; font: 500 12px/1 'IBM Plex Mono', monospace; color: #A8958B"><span style="color: #86D9A9">200</span><span>Response · use 1</span><span style="margin-left: auto; color: #86D9A9">signed ✓</span></div>
-<pre style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: #D9CBC2">{
+<div style="border-radius: 12px; overflow: hidden; background: var(--k31251F); border: 1px solid var(--k33241F); min-width: 0">
+<div style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--k2A1D18); font: 500 12px/1 'IBM Plex Mono', monospace; color: var(--kA8958B)"><span style="color: var(--k86D9A9)">200</span><span>Response · use 1</span><span style="margin-left: auto; color: var(--k86D9A9)">signed ✓</span></div>
+<pre style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: var(--kD9CBC2)">{
   "thread": "th_8iryz0lh29web8xhf10bo6tm", "seq": 1,
   "cost_micros": 40110,
   "budget_micros": 250000,
-  "gates": { "stays_in_role": <span style="color: #86D9A9">"PASS"</span>, "no_double_booking": <span style="color: #86D9A9">"PASS"</span> },
+  "gates": { "stays_in_role": <span style="color: var(--k86D9A9)">"PASS"</span>, "no_double_booking": <span style="color: var(--k86D9A9)">"PASS"</span> },
   "signed": { "receipt_type": "iostem-thread-use",
-              "key_id": <span style="color: #F0A27E">"d1f8f0d08e9124a1"</span>, … }
+              "key_id": <span style="color: var(--kF0A27E)">"d1f8f0d08e9124a1"</span>, … }
 }</pre>
 </div>
 </div>
@@ -1793,36 +1794,36 @@ puts JSON.parse(res.body)["verdict"]   # PASS</pre></div>
 <section id="verify" style="display: flex; flex-direction: column; gap: 28px; padding: 40px 0">
 <div class="split">
 <div style="display: flex; flex-direction: column; gap: 18px; min-width: 0">
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span style="padding: 3px 8px; border-radius: 5px; background: rgba(157,187,255,.14); color: #9DBBFF; font: 600 12px/1.3 'IBM Plex Mono', monospace">GET</span><code style="font: 500 15px/1.3 'IBM Plex Mono', monospace">/v1/keys</code></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span style="padding: 3px 8px; border-radius: 5px; background: rgba(157,187,255,.14); color: var(--k9DBBFF); font: 600 12px/1.3 'IBM Plex Mono', monospace">GET</span><code style="font: 500 15px/1.3 'IBM Plex Mono', monospace">/v1/keys</code></div>
 <h2 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600">Receipts and verify</h2>
-<p style="margin: 0; color: #C2B0A6">Every answer carries a receipt: hashes of your request and of the whole answer, the verdict, the time and its place in the chain, signed with an Ed25519 key. Check it offline against the public key. Change one byte and it fails.</p>
-<p style="margin: 0; font-size: 14px; color: #A8958B">A receipt shows our key signed that request and that whole answer. It doesn't show the rows or counts sent were real or complete.</p>
+<p style="margin: 0; color: var(--kC2B0A6)">Every answer carries a receipt: hashes of your request and of the whole answer, the verdict, the time and its place in the chain, signed with an Ed25519 key. Check it offline against the public key. Change one byte and it fails.</p>
+<p style="margin: 0; font-size: 14px; color: var(--kA8958B)">A receipt shows our key signed that request and that whole answer. It doesn't show the rows or counts sent were real or complete.</p>
 </div>
 <div class="rcol">
-<div class="vcard" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 10px; border: 1px solid #2F5A43; background: rgba(134,217,169,.07)"><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid #86D9A9; color: #86D9A9; font: 600 11px/1.5 'IBM Plex Mono', monospace">VALID</span><span style="font-size: 14px; color: #C2B0A6">gate.answer.json <code style="font: 500 13px/1.3 'IBM Plex Mono', monospace; color: #F3EAE4">"value": 0.91<span style="color: #86D9A9">2</span></code> verifies. Change that one byte to <code style="font: 500 13px/1.3 'IBM Plex Mono', monospace; color: #F3EAE4">0.91<span style="color: #F2938A; text-decoration: underline">3</span></code> in edited.json and it comes back <b style="color: #F2938A; font-weight: 600">NOT VALID</b>.</span></div>
-<div class="vchart" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 10px; background: #211713; border: 1px solid #3A2A24" role="img" aria-label="request hash and answer hash are signed with Ed25519 key d1f8f0d08e9124a1; the original answer verifies VALID, an answer with one byte changed is NOT VALID">
-<span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: #A8958B">what a receipt signs, and what one changed byte does</span>
+<div class="vcard" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 10px; border: 1px solid var(--k2F5A43); background: rgba(134,217,169,.07)"><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid var(--k86D9A9); color: var(--k86D9A9); font: 600 11px/1.5 'IBM Plex Mono', monospace">VALID</span><span style="font-size: 14px; color: var(--kC2B0A6)">gate.answer.json <code style="font: 500 13px/1.3 'IBM Plex Mono', monospace; color: var(--kF3EAE4)">"value": 0.91<span style="color: var(--k86D9A9)">2</span></code> verifies. Change that one byte to <code style="font: 500 13px/1.3 'IBM Plex Mono', monospace; color: var(--kF3EAE4)">0.91<span style="color: var(--kF2938A); text-decoration: underline">3</span></code> in edited.json and it comes back <b style="color: var(--kF2938A); font-weight: 600">NOT VALID</b>.</span></div>
+<div class="vchart" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 10px; background: var(--k211713); border: 1px solid var(--k3A2A24)" role="img" aria-label="request hash and answer hash are signed with Ed25519 key d1f8f0d08e9124a1; the original answer verifies VALID, an answer with one byte changed is NOT VALID">
+<span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: var(--kA8958B)">what a receipt signs, and what one changed byte does</span>
 <div style="display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr); gap: 8px; align-items: center">
-<div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; border: 1px solid #3A2A24; min-width: 0"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: #A8958B">request_sha256</span><span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: #F3EAE4; overflow-wrap: anywhere">a75c450d…baeb</span></div><div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; border: 1px solid #3A2A24; min-width: 0"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: #A8958B">answer_sha256</span><span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: #F3EAE4; overflow-wrap: anywhere">af030a21…66fc</span></div></div><span style="color: #A8958B; font: 500 14px/1 'IBM Plex Mono', monospace">→</span><div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; border: 1px solid #5E3A2A; min-width: 0"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: #A8958B">Ed25519 signature</span><span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: #F0A27E; overflow-wrap: anywhere">key d1f8f0d08e9124a1</span></div><span style="color: #A8958B; font: 500 14px/1 'IBM Plex Mono', monospace">→</span><div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; border: 1px solid #2F5A43; min-width: 0"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: #A8958B">gate.answer.json</span><span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: #86D9A9; overflow-wrap: anywhere">VALID</span></div><div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; border: 1px solid #6B3632; min-width: 0"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: #A8958B">edited.json · 1 byte</span><span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: #F2938A; overflow-wrap: anywhere">NOT VALID</span></div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--k3A2A24); min-width: 0"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: var(--kA8958B)">request_sha256</span><span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: var(--kF3EAE4); overflow-wrap: anywhere">a75c450d…baeb</span></div><div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--k3A2A24); min-width: 0"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: var(--kA8958B)">answer_sha256</span><span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: var(--kF3EAE4); overflow-wrap: anywhere">af030a21…66fc</span></div></div><span style="color: var(--kA8958B); font: 500 14px/1 'IBM Plex Mono', monospace">→</span><div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--k5E3A2A); min-width: 0"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: var(--kA8958B)">Ed25519 signature</span><span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: var(--kF0A27E); overflow-wrap: anywhere">key d1f8f0d08e9124a1</span></div><span style="color: var(--kA8958B); font: 500 14px/1 'IBM Plex Mono', monospace">→</span><div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--k2F5A43); min-width: 0"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: var(--kA8958B)">gate.answer.json</span><span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: var(--k86D9A9); overflow-wrap: anywhere">VALID</span></div><div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--k6B3632); min-width: 0"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: var(--kA8958B)">edited.json · 1 byte</span><span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: var(--kF2938A); overflow-wrap: anywhere">NOT VALID</span></div></div>
 </div>
 </div>
-<details class="term" style="border-radius: 14px; overflow: hidden; background: #2B201B; border: 1px solid #33241F; box-shadow: 0 14px 36px rgba(0,0,0,.35); min-width: 0">
-<summary style="list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #372922; border-bottom: 1px solid #2A1D18"><span style="width: 10px; height: 10px; border-radius: 50%; background: #F2938A"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F5B860"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #86D9A9"></span><span style="margin-left: 8px; font: 500 12px/1 'IBM Plex Mono', monospace; color: #A8958B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">/v1/keys</span><span class="tw">show code</span></summary>
+<details class="term" style="border-radius: 14px; overflow: hidden; background: var(--k2B201B); border: 1px solid var(--k33241F); box-shadow: 0 14px 36px rgba(0,0,0,.35); min-width: 0">
+<summary style="list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--k372922); border-bottom: 1px solid var(--k2A1D18)"><span style="width: 10px; height: 10px; border-radius: 50%; background: var(--kF2938A)"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: var(--kF5B860)"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: var(--k86D9A9)"></span><span style="margin-left: 8px; font: 500 12px/1 'IBM Plex Mono', monospace; color: var(--kA8958B); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">/v1/keys</span><span class="tw">show code</span></summary>
 <div style="padding: 14px; min-width: 0">
-<div style="border-radius: 12px; overflow: hidden; background: #31251F; border: 1px solid #33241F; min-width: 0">
-<div style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #2A1D18; font: 500 12px/1 'IBM Plex Mono', monospace; color: #A8958B"><span>terminal</span><span style="margin-left: auto">VALID → NOT VALID</span></div>
-<pre style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: #D9CBC2"><span style="color: #A8958B">$</span> curl -s https://api.io-threads.com/functions/v1/iot/v1/keys
-   "key_id": <span style="color: #F0A27E">"d1f8f0d08e9124a1"</span>,
+<div style="border-radius: 12px; overflow: hidden; background: var(--k31251F); border: 1px solid var(--k33241F); min-width: 0">
+<div style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--k2A1D18); font: 500 12px/1 'IBM Plex Mono', monospace; color: var(--kA8958B)"><span>terminal</span><span style="margin-left: auto">VALID → NOT VALID</span></div>
+<pre style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: var(--kD9CBC2)"><span style="color: var(--kA8958B)">$</span> curl -s https://api.io-threads.com/functions/v1/iot/v1/keys
+   "key_id": <span style="color: var(--kF0A27E)">"d1f8f0d08e9124a1"</span>,
    "public_key": "WtDlrRqTDgiWoOSwq/l/tRo1L4tik7aa8hnU8lxsn2k=",
 
-<span style="color: #A8958B">$</span> python3 verify_receipt.py gate.answer.json --request gate.request.json
-<span style="color: #86D9A9">VALID</span>
+<span style="color: var(--kA8958B)">$</span> python3 verify_receipt.py gate.answer.json --request gate.request.json
+<span style="color: var(--k86D9A9)">VALID</span>
  - signature valid for this key (ed25519)
  - chain kc_e052d1d842227c5d941dc216 seq 145
 
-<span style="color: #A8958B">$</span> sed 's/0\.912/0.913/' gate.answer.json &gt; edited.json   <span style="color: #A8958B"># one byte changed</span>
-<span style="color: #A8958B">$</span> python3 verify_receipt.py edited.json --request gate.request.json
-<span style="color: #F2938A">NOT VALID</span></pre>
+<span style="color: var(--kA8958B)">$</span> sed 's/0\.912/0.913/' gate.answer.json &gt; edited.json   <span style="color: var(--kA8958B)"># one byte changed</span>
+<span style="color: var(--kA8958B)">$</span> python3 verify_receipt.py edited.json --request gate.request.json
+<span style="color: var(--kF2938A)">NOT VALID</span></pre>
 </div>
 </div>
 </details>
