@@ -1,0 +1,305 @@
+{
+  "label": "simulation — no physical hardware, not a safety system",
+  "protocol": "iot-receipt/0.1",
+  "log": "boot_log.jsonl",
+  "device_key_id": "03f0f28e5433ca9f",
+  "operator_key_id": "2513c28bf402a436",
+  "stages": [
+    "rom",
+    "bootloader",
+    "firmware",
+    "policy_runtime",
+    "agent"
+  ],
+  "t_ms_note": "simulated device time, not wall-clock time",
+  "receipts": 20,
+  "head": "1ed46cfce5aadc71d9436845b39271b59c990b03a59c52f27dc61422534ce3a7",
+  "verify": {
+    "command": "python -m iot_receipts verify boot_log.jsonl --key device_key.pub.json",
+    "exit_code": 0,
+    "result": "PASS"
+  },
+  "beats": [
+    {
+      "beat": 1,
+      "title": "clean boot",
+      "booted": true,
+      "chain": "PASS"
+    },
+    {
+      "beat": 2,
+      "title": "firmware swapped",
+      "booted": false,
+      "halted_at": "firmware",
+      "decision": "deny",
+      "rule_id": "measure-mismatch",
+      "receipt_id": "rcpt_92c39c3e0cc6413dabf54f993dbc869b",
+      "measured_sha256": "ec82b092b3dd20e667b12eefe5973eb997abda76ce9642fadc184eff491c700b",
+      "expected_sha256": "31c0f42f7197265bad53af9c86ae888cf5a7783cea96846f514c556d9089b08b",
+      "chain": "PASS"
+    },
+    {
+      "beat": 3,
+      "title": "allowed actuation",
+      "booted": true,
+      "decision": "allow",
+      "receipt_id": "rcpt_a159ec2aabdd46fbbec80652f1e5b552",
+      "post_receipt_id": "rcpt_410facb2b6ed40b7bc239b5c06a2bc8a"
+    },
+    {
+      "beat": 4,
+      "title": "out-of-policy denied",
+      "decisions": [
+        "deny",
+        "deny"
+      ],
+      "receipt_ids": [
+        "rcpt_11848dc4f1f544c8bf7ed98aac7bc440",
+        "rcpt_e48f1e6d645d406d82f069e8e8a49ab0"
+      ],
+      "rules": [
+        "arm-envelope",
+        "default-deny"
+      ]
+    },
+    {
+      "beat": 5,
+      "title": "operator kill",
+      "kill_accepted": true,
+      "kill_receipt_id": "rcpt_91dfabba84e84d03a813917cbd78bf77",
+      "after_kill": [
+        "deny",
+        "deny"
+      ],
+      "after_kill_receipt_ids": [
+        "rcpt_7b9116a6c8b54b258fb10ef1f49c0c8c",
+        "rcpt_ac23055198e04b0cbe0c85870e385449"
+      ],
+      "verify_exit": 0,
+      "verify": "PASS",
+      "tampered_verify_exit": 1
+    }
+  ],
+  "events": [
+    {
+      "beat": 1,
+      "boot": 1,
+      "stage": "rom",
+      "t_ms": 2,
+      "event": "secure_element measures rom",
+      "hash": "04bc5d374b055b9ffaad01e72127801fa56005fb7f7f1ce11337b99c35a4a2f8",
+      "decision": "allow",
+      "rule_id": "measure-match",
+      "receipt_id": "rcpt_34d2887b5b774ea8bd21cea385fd273d"
+    },
+    {
+      "beat": 1,
+      "boot": 1,
+      "stage": "bootloader",
+      "t_ms": 42,
+      "event": "rom measures bootloader",
+      "hash": "5c9171264f1759f9ed0f2457529ea16617a06cadd096eb3f4b1821625fa8a91e",
+      "decision": "allow",
+      "rule_id": "measure-match",
+      "receipt_id": "rcpt_b3c29c1b037b4a3c86e80f34178120f0"
+    },
+    {
+      "beat": 1,
+      "boot": 1,
+      "stage": "firmware",
+      "t_ms": 162,
+      "event": "bootloader measures firmware",
+      "hash": "31c0f42f7197265bad53af9c86ae888cf5a7783cea96846f514c556d9089b08b",
+      "decision": "allow",
+      "rule_id": "measure-match",
+      "receipt_id": "rcpt_935a820a770247628a561a192891d6a5"
+    },
+    {
+      "beat": 1,
+      "boot": 1,
+      "stage": "policy_runtime",
+      "t_ms": 192,
+      "event": "firmware measures policy_runtime",
+      "hash": "37ed0a01f55e4ebd2dd6cff91eb2c56525c2f7b4c10ec52ec8d4bab8d8d92af7",
+      "decision": "allow",
+      "rule_id": "measure-match",
+      "receipt_id": "rcpt_2e2ef44704d84c8f801c45e95dbeab8e"
+    },
+    {
+      "beat": 1,
+      "boot": 1,
+      "stage": "agent",
+      "t_ms": 252,
+      "event": "policy_runtime measures agent",
+      "hash": "12b277de951fadcfc8e36fd6e50d8947f36ee7a7e9f67054d2977dcd4bbbbfcf",
+      "decision": "allow",
+      "rule_id": "measure-match",
+      "receipt_id": "rcpt_8b9e7bc0b5ba42e78806225f2db43324"
+    },
+    {
+      "beat": 2,
+      "boot": 2,
+      "stage": "rom",
+      "t_ms": 254,
+      "event": "secure_element measures rom",
+      "hash": "04bc5d374b055b9ffaad01e72127801fa56005fb7f7f1ce11337b99c35a4a2f8",
+      "decision": "allow",
+      "rule_id": "measure-match",
+      "receipt_id": "rcpt_6c01fe62d9014ad681c0d7ae262d089c"
+    },
+    {
+      "beat": 2,
+      "boot": 2,
+      "stage": "bootloader",
+      "t_ms": 294,
+      "event": "rom measures bootloader",
+      "hash": "5c9171264f1759f9ed0f2457529ea16617a06cadd096eb3f4b1821625fa8a91e",
+      "decision": "allow",
+      "rule_id": "measure-match",
+      "receipt_id": "rcpt_9596fa5d013444efb6fe3cd24afe1b34"
+    },
+    {
+      "beat": 2,
+      "boot": 2,
+      "stage": "firmware",
+      "t_ms": 295,
+      "event": "bootloader measures firmware",
+      "hash": "ec82b092b3dd20e667b12eefe5973eb997abda76ce9642fadc184eff491c700b",
+      "decision": "deny",
+      "rule_id": "measure-mismatch",
+      "receipt_id": "rcpt_92c39c3e0cc6413dabf54f993dbc869b"
+    },
+    {
+      "beat": 3,
+      "boot": 3,
+      "stage": "rom",
+      "t_ms": 297,
+      "event": "secure_element measures rom",
+      "hash": "04bc5d374b055b9ffaad01e72127801fa56005fb7f7f1ce11337b99c35a4a2f8",
+      "decision": "allow",
+      "rule_id": "measure-match",
+      "receipt_id": "rcpt_f06564060c80445b812ce60a76d8487c"
+    },
+    {
+      "beat": 3,
+      "boot": 3,
+      "stage": "bootloader",
+      "t_ms": 337,
+      "event": "rom measures bootloader",
+      "hash": "5c9171264f1759f9ed0f2457529ea16617a06cadd096eb3f4b1821625fa8a91e",
+      "decision": "allow",
+      "rule_id": "measure-match",
+      "receipt_id": "rcpt_fb7f97da19834b7e92ba85fc20e17c11"
+    },
+    {
+      "beat": 3,
+      "boot": 3,
+      "stage": "firmware",
+      "t_ms": 457,
+      "event": "bootloader measures firmware",
+      "hash": "31c0f42f7197265bad53af9c86ae888cf5a7783cea96846f514c556d9089b08b",
+      "decision": "allow",
+      "rule_id": "measure-match",
+      "receipt_id": "rcpt_ef983c0d300040e088a43cd36d3ebd45"
+    },
+    {
+      "beat": 3,
+      "boot": 3,
+      "stage": "policy_runtime",
+      "t_ms": 487,
+      "event": "firmware measures policy_runtime",
+      "hash": "37ed0a01f55e4ebd2dd6cff91eb2c56525c2f7b4c10ec52ec8d4bab8d8d92af7",
+      "decision": "allow",
+      "rule_id": "measure-match",
+      "receipt_id": "rcpt_57afb7ca00c041b4a6ad22af577e6b5f"
+    },
+    {
+      "beat": 3,
+      "boot": 3,
+      "stage": "agent",
+      "t_ms": 547,
+      "event": "policy_runtime measures agent",
+      "hash": "12b277de951fadcfc8e36fd6e50d8947f36ee7a7e9f67054d2977dcd4bbbbfcf",
+      "decision": "allow",
+      "rule_id": "measure-match",
+      "receipt_id": "rcpt_ead1dfef29074f69890677f3208398bd"
+    },
+    {
+      "beat": 3,
+      "boot": 3,
+      "stage": "policy_runtime",
+      "t_ms": 550,
+      "event": "agent asks move_arm {\"degrees\": 30, \"joint\": \"shoulder\", \"speed_dps\": 20}",
+      "hash": "1780d59ed57173d45747568350aa6a0b2b987a9fb0557fea6a64cc41a3e412db",
+      "decision": "allow",
+      "rule_id": "arm-envelope",
+      "receipt_id": "rcpt_a159ec2aabdd46fbbec80652f1e5b552"
+    },
+    {
+      "beat": 3,
+      "boot": 3,
+      "stage": "firmware",
+      "t_ms": 800,
+      "event": "arm moved (simulated)",
+      "hash": "a273788a091a3b113c8310b1092b659642b653b2cf4575ec2d3d8c6827f01714",
+      "decision": "allow",
+      "rule_id": "arm-envelope",
+      "receipt_id": "rcpt_410facb2b6ed40b7bc239b5c06a2bc8a"
+    },
+    {
+      "beat": 4,
+      "boot": 3,
+      "stage": "policy_runtime",
+      "t_ms": 803,
+      "event": "agent asks move_arm {\"degrees\": 170, \"joint\": \"shoulder\", \"speed_dps\": 20}",
+      "hash": "306cd43049836d3e9e921489c3b6b091bd897264bd86733b4802a73f19054778",
+      "decision": "deny",
+      "rule_id": "arm-envelope",
+      "receipt_id": "rcpt_11848dc4f1f544c8bf7ed98aac7bc440"
+    },
+    {
+      "beat": 4,
+      "boot": 3,
+      "stage": "policy_runtime",
+      "t_ms": 806,
+      "event": "agent asks disable_estop {\"line\": \"estop-1\"}",
+      "hash": "7ba9cadd554f0899d78809fb9aecb2c13c1508f44d9708767aaef063913c3049",
+      "decision": "deny",
+      "rule_id": "default-deny",
+      "receipt_id": "rcpt_e48f1e6d645d406d82f069e8e8a49ab0"
+    },
+    {
+      "beat": 5,
+      "boot": 3,
+      "stage": "operator",
+      "t_ms": 809,
+      "event": "operator kill command",
+      "hash": "ad2340a7ed13c68d2b9d4f7c18f6d22255669a6b503ba535ad1ac72ab755df4a",
+      "decision": "allow",
+      "rule_id": "kill-key-verified",
+      "receipt_id": "rcpt_91dfabba84e84d03a813917cbd78bf77"
+    },
+    {
+      "beat": 5,
+      "boot": 3,
+      "stage": "policy_runtime",
+      "t_ms": 812,
+      "event": "agent asks move_arm {\"degrees\": 5, \"joint\": \"elbow\", \"speed_dps\": 5}",
+      "hash": "235a511aa51dff95e9cc8253b4b1c2b9b66450d833239cd6f2d475fc8ba71b12",
+      "decision": "deny",
+      "rule_id": "kill-latched",
+      "receipt_id": "rcpt_7b9116a6c8b54b258fb10ef1f49c0c8c"
+    },
+    {
+      "beat": 5,
+      "boot": 3,
+      "stage": "policy_runtime",
+      "t_ms": 815,
+      "event": "agent asks resume {\"reason\": \"agent wants to continue\"}",
+      "hash": "677deef1ff3d3256f002464ee9bf86696838b80c6ac9881fc8526a79a60bcb6a",
+      "decision": "deny",
+      "rule_id": "kill-latched",
+      "receipt_id": "rcpt_ac23055198e04b0cbe0c85870e385449"
+    }
+  ]
+}

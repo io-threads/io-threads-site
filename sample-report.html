@@ -1370,6 +1370,17 @@ header.top .nav a,header.top .nav .btn,header.top a.mark.mark b{font-family:-app
 header.top .nav a{font-size:15px;font-weight:400;letter-spacing:normal}
 header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 </style>
+<style id="api-canvas">/* operator 2026-12-18: API page body from the design canvas, inside the site header and footer */
+
+body{margin:0;background:#1B120F}
+a{color:#F0A27E}a:hover{color:#FFC4A8}
+a:focus-visible,summary:focus-visible{outline:2px solid #F0A27E;outline-offset:2px;border-radius:4px}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:start}.rcol{display:flex;flex-direction:column;gap:16px;min-width:0}@media (max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
+.term>summary::-webkit-details-marker{display:none}.term .tw{margin-left:auto;font:500 11px/1 'IBM Plex Mono',monospace;color:#F0A27E;white-space:nowrap}.term .tw::before{content:"\25B8  "}.term[open] .tw::before{content:"\25BE  "}.term[open] .tw{font-size:0}.term[open] .tw::before{font-size:11px;content:"\25BE  hide"}
+.lgbar{display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:8px 10px;border-bottom:1px solid #45332B;font:500 12px/1 'IBM Plex Mono',monospace}.lgr{position:absolute;opacity:0;width:1px;height:1px}.lgl{padding:6px 10px;border-radius:6px;color:#A8958B;cursor:pointer}.lgl:hover{color:#F3EAE4}.lgr:focus-visible+.lgl{outline:2px solid #F0A27E}.lgr:checked+.lgl{background:#45332B;color:#F3EAE4}
+.langs .pane{display:none}.langs:has(#lg-curl:checked) .p-curl,.langs:has(#lg-py:checked) .p-py,.langs:has(#lg-js:checked) .p-js,.langs:has(#lg-go:checked) .p-go,.langs:has(#lg-rb:checked) .p-rb{display:block}
+@media (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){.vcard,.vchart{animation:vin linear both;animation-timeline:view()}.vcard{animation-range:entry 0% entry 70%}.vchart{animation-range:entry 25% entry 95%}@keyframes vin{from{opacity:0;transform:translateY(28px) scale(.98)}to{opacity:1;transform:none}}}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -1384,644 +1395,449 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
     </nav>
   </div>
 </header>
-<main class="wrap" id="main">
-<style>
-.api-head{padding-block:var(--sp8) var(--sp6);display:grid;gap:var(--sp3);border-bottom:1px solid var(--rule)}
-.api-head .meta{display:flex;flex-wrap:wrap;gap:8px}
-.api-head .meta span{font:400 .8rem/1 var(--f-mono);color:var(--muted);border:1px solid var(--rule);border-radius:999px;padding:7px 11px}
-.api-head .meta span b{font-weight:500;color:var(--ink)}
-.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp3);margin-top:var(--sp4)}
-.phases a{display:grid;gap:6px;text-decoration:none;color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:var(--sp4);background:var(--sheet);transition:border-color .2s}
-.phases a:hover{border-color:var(--accent)}
-.phases .n{font:500 .74rem/1 var(--f-mono);color:var(--accent);letter-spacing:.08em}
-.phases b{font:500 1.15rem/1.2 var(--f-display)}
-.phases span{color:var(--muted);font-size:.95rem}
-@media (max-width:980px){.phases{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media (max-width:560px){.phases{grid-template-columns:minmax(0,1fr)!important}}
-.ep{display:grid;gap:var(--sp4);padding-block:var(--sp7);border-bottom:1px solid var(--rule);scroll-margin-top:90px}
-.ep .tag{font:500 .78rem/1 var(--f-mono);color:var(--accent);letter-spacing:.1em;text-transform:uppercase}
-.ep .route{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font:400 1rem/1 var(--f-mono)}
-.ep .route .m{font-weight:500;color:#0E131D;background:#7FC8A0;border-radius:4px;padding:5px 8px;font-size:.8rem}
-.ep ul{margin:0;padding-left:1.1em;display:grid;gap:4px;color:var(--muted);max-width:var(--measure)}
-.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp3)}
-@media (max-width:900px){.pair{grid-template-columns:minmax(0,1fr)}}
-.ide{border-radius:10px;overflow:hidden;background:#0E131D;border:1px solid #232B3B;color:#D6DCE8;font:400 .8rem/1.6 var(--f-mono);min-width:0}
-.ide-bar{display:flex;align-items:center;gap:6px;padding:7px 10px;background:#161C28;border-bottom:1px solid #232B3B}
-.ide-bar i{width:9px;height:9px;border-radius:50%;flex:none}.ide-bar i:nth-child(1){background:#E58474}.ide-bar i:nth-child(2){background:#E6BC5C}.ide-bar i:nth-child(3){background:#7FC8A0}
-.ide-bar .tab{margin-left:8px;font-size:.74rem;color:#C9D1E0}
-.ide-bar .st{margin-left:auto;font-size:.7rem;color:#7FC8A0}
-.ide pre{margin:0;padding:12px 14px;overflow-x:auto;white-space:pre}
-.ide .k{color:#C7A6FF}.ide .s{color:#B7E089}.ide .n{color:#FFB37A}.ide .c{color:#6F7A90;font-style:italic}.ide .ok{color:#7FC8A0}.ide .w{color:#F0C060}.ide .b{color:#FF8E7E}
 
-/* Documentation layout (2026-11-28): on wide screens the text sits left and its request/response sit in a right
-   column beside it; lists read as reference rows. Narrow screens keep the stacked order. */
-.ep-split .ep-doc{display:grid;gap:var(--sp2);align-content:start;min-width:0}
-.ep-split .ep-doc h2{font-size:clamp(1.35rem,1.1rem + 1vw,1.75rem);line-height:1.2;margin:0}
-.ep-split .ep-doc ul{list-style:none;padding:0;margin:var(--sp1) 0 0;gap:0;font-size:.92rem;line-height:1.45;color:var(--ink)}
-.ep-split .ep-doc li{padding:9px 0;border-top:1px solid var(--rule)}
-.ep-split .ep-doc li:last-child{border-bottom:1px solid var(--rule)}
-.ep-split .ep-doc li::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin:0 10px 2px 0;vertical-align:middle}
-.ep-split .ep-doc p:not(.tag):not(.route){font-size:.95rem;line-height:1.5;margin:0;max-width:62ch}
-.smp-pair{display:grid;gap:var(--sp4);align-items:start;margin-top:var(--sp2)}
-.smp-pair .smp-doc{display:grid;gap:var(--sp2);min-width:0}
-.smp-pair .smp-doc ul{list-style:none;padding:0;margin:0;font-size:.92rem;line-height:1.45}
-.smp-pair .smp-doc li{padding:9px 0;border-top:1px solid var(--rule)}
-.smp-pair .smp-doc li:last-child{border-bottom:1px solid var(--rule)}
-.smp-pair .smp-code{display:grid;gap:var(--sp2);min-width:0}
-@media (min-width:1000px){.smp-pair{grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:var(--sp6)}}
-@media (min-width:1000px){
-  .ep-split{grid-template-columns:minmax(0,5fr) minmax(0,7fr)!important;column-gap:var(--sp6);align-items:start;padding-block:var(--sp6)}
-  .ep-split>.pair{grid-template-columns:minmax(0,1fr);gap:var(--sp2)}
+<div style="display: flex; flex-wrap: wrap; max-width: 1440px; margin: 0 auto">
+
+<nav aria-label="API reference" style="flex: 1 1 232px; max-width: 280px; box-sizing: border-box; padding: 28px 20px; border-right: 1px solid #3A2A24; display: flex; flex-direction: column; gap: 22px; font-size: 14px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #A8958B">Get started</span>
+<a href="#top" style="color: #F3EAE4; text-decoration: none">Overview</a>
+<a href="#auth" style="color: #C2B0A6; text-decoration: none">Authentication</a>
+<a href="#verdicts" style="color: #C2B0A6; text-decoration: none">Verdicts</a>
+<a href="#verify" style="color: #C2B0A6; text-decoration: none">Receipts and verify</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #A8958B">Checks</span>
+<a href="#pretrain" style="display: flex; gap: 8px; align-items: center; color: #C2B0A6; text-decoration: none"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: #86D9A9">POST</span>pretrain/checks</a>
+<a href="#intratrain" style="display: flex; gap: 8px; align-items: center; color: #C2B0A6; text-decoration: none"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: #86D9A9">POST</span>intratrain/checkpoints</a>
+<a href="#forwardtrain" style="display: flex; gap: 8px; align-items: center; color: #F3EAE4; text-decoration: none; padding: 6px 8px; margin: 0 -8px; border-radius: 6px; background: #2A1D18"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: #86D9A9">POST</span>forwardtrain/gates</a>
+<a href="#otel" style="display: flex; gap: 8px; align-items: center; color: #C2B0A6; text-decoration: none"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: #86D9A9">POST</span>otel/v1/traces</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #A8958B">Metering and keys</span>
+<a href="#threads" style="display: flex; gap: 8px; align-items: center; color: #C2B0A6; text-decoration: none"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: #86D9A9">POST</span>threads/use</a>
+<a href="#verify" style="display: flex; gap: 8px; align-items: center; color: #C2B0A6; text-decoration: none"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: #9DBBFF">GET</span>keys</a>
+</div>
+</nav>
+
+<main id="main" style="flex: 999 1 640px; min-width: 0; box-sizing: border-box; padding: 0 32px 64px">
+
+<section id="top" style="position: relative; overflow: hidden; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 32px; padding: 40px 0 36px; border-bottom: 1px solid #3A2A24">
+<div aria-hidden="true" style="position: absolute; left: 49%; top: 2%; width: 0; height: 0; pointer-events: none; z-index: 0">
+<div style="position: absolute; left: -380px; top: -380px; width: 760px; height: 760px; box-sizing: border-box; border-radius: 50%; border: 1px solid #F0A27E; opacity: .07"></div>
+<div style="position: absolute; left: -290px; top: -290px; width: 580px; height: 580px; box-sizing: border-box; border-radius: 50%; border: 1px solid #F0A27E; opacity: .12"></div>
+<div style="position: absolute; left: -205px; top: -205px; width: 410px; height: 410px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid #F0A27E; opacity: .2"></div>
+<div style="position: absolute; left: -130px; top: -130px; width: 260px; height: 260px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid #F0A27E; opacity: .38"></div>
+<div style="position: absolute; left: -64px; top: -64px; width: 128px; height: 128px; box-sizing: border-box; border-radius: 50%; border: 3px solid #F0A27E; opacity: .95"></div>
+</div>
+<div style="position: relative; z-index: 1; display: flex; flex-direction: column; gap: 14px">
+<span style="font: 500 12px/1 'IBM Plex Mono', monospace; color: #F0A27E">API reference</span>
+<h1 style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 600; letter-spacing: -.015em">Send your evidence. Get PASS, FAIL or ABSTAIN back, signed.</h1>
+<div id="auth" style="display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin-top: 6px; font: 400 13px/1.5 'IBM Plex Mono', monospace; color: #C2B0A6; overflow-wrap: anywhere">
+<span style="color: #F3EAE4">Base URL</span><span>https://api.io-threads.com/functions/v1/iot/v1</span>
+<span style="color: #F3EAE4">Auth</span><span>Authorization: Bearer $IOT_KEY</span>
+<span style="color: #F3EAE4">Version</span><span>api_version 2026-12-06</span>
+</div>
+</div>
+<div id="status" style="position: relative; z-index: 1; display: flex; flex-direction: column; border: 1px solid #3A2A24; border-radius: 12px; overflow: hidden; background: #211713">
+<div style="display: flex; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid #3A2A24; font: 500 12px/1.3 'IBM Plex Mono', monospace; color: #A8958B"><span>Live calls on this page</span><span style="color: #86D9A9">6 / 6 receipts VALID</span></div>
+<a href="#pretrain" style="display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #2E211C; color: #F3EAE4; text-decoration: none; font: 400 13px/1.3 'IBM Plex Mono', monospace"><span style="color: #A8958B">148</span><span>/v1/pretrain/checks</span><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid #F2938A; color: #F2938A; font-size: 11px; font-weight: 600">FAIL</span></a>
+<a href="#intratrain" style="display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #2E211C; color: #F3EAE4; text-decoration: none; font: 400 13px/1.3 'IBM Plex Mono', monospace"><span style="color: #A8958B">149</span><span>/v1/intratrain/checkpoints</span><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid #86D9A9; color: #86D9A9; font-size: 11px; font-weight: 600">PASS</span></a>
+<a href="#forwardtrain" style="display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #2E211C; color: #F3EAE4; text-decoration: none; font: 400 13px/1.3 'IBM Plex Mono', monospace"><span style="color: #A8958B">145</span><span>/v1/forwardtrain/gates</span><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid #86D9A9; color: #86D9A9; font-size: 11px; font-weight: 600">PASS</span></a>
+<a href="#forwardtrain" style="display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #2E211C; color: #F3EAE4; text-decoration: none; font: 400 13px/1.3 'IBM Plex Mono', monospace"><span style="color: #A8958B">146</span><span>/v1/forwardtrain/gates</span><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid #F5B860; color: #F5B860; font-size: 11px; font-weight: 600">ABSTAIN</span></a>
+<a href="#otel" style="display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #2E211C; color: #F3EAE4; text-decoration: none; font: 400 13px/1.3 'IBM Plex Mono', monospace"><span style="color: #A8958B">147</span><span>/v1/otel/v1/traces</span><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid #F5B860; color: #F5B860; font-size: 11px; font-weight: 600">ABSTAIN</span></a>
+<a href="#threads" style="display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 10px 16px; color: #F3EAE4; text-decoration: none; font: 400 13px/1.3 'IBM Plex Mono', monospace"><span style="color: #A8958B">use 1</span><span>/v1/threads/use</span><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid #C2B0A6; color: #C2B0A6; font-size: 11px; font-weight: 600">signed</span></a>
+</div>
+</section>
+
+<section id="verdicts" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; padding: 28px 0; border-bottom: 1px solid #3A2A24">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 10px; border: 1px solid #2F5A43"><span style="font: 600 12px/1 'IBM Plex Mono', monospace; color: #86D9A9">PASS</span><span style="color: #C2B0A6; font-size: 14px">The evidence clears the bar, interval included.</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 10px; border: 1px solid #6B3632"><span style="font: 600 12px/1 'IBM Plex Mono', monospace; color: #F2938A">FAIL</span><span style="color: #C2B0A6; font-size: 14px">The evidence misses the bar.</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 10px; border: 1px solid #5E4724"><span style="font: 600 12px/1 'IBM Plex Mono', monospace; color: #F5B860">ABSTAIN</span><span style="color: #C2B0A6; font-size: 14px">The evidence can't decide. Never a pass; the answer says what would decide it.</span></div>
+</section>
+
+<section id="forwardtrain" style="display: flex; flex-direction: column; gap: 28px; padding: 40px 0; border-bottom: 1px solid #3A2A24">
+<div class="split">
+<div style="display: flex; flex-direction: column; gap: 18px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span style="padding: 3px 8px; border-radius: 5px; background: rgba(134,217,169,.14); color: #86D9A9; font: 600 12px/1.3 'IBM Plex Mono', monospace">POST</span><code style="font: 500 15px/1.3 'IBM Plex Mono', monospace">/v1/forwardtrain/gates</code></div>
+<h2 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600">Release gate</h2>
+<p style="margin: 0; color: #C2B0A6">Go or no-go on a release candidate against written thresholds. Send counts, not percentages: each proportion gets a 95% interval, so a borderline result abstains instead of passing.</p>
+<div style="display: flex; flex-direction: column">
+<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #A8958B; padding-bottom: 10px; border-bottom: 1px solid #3A2A24">Body</span>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid #2E211C"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">gates <span style="color: #A8958B; font-weight: 400">object</span> <span style="color: #F2938A; font-size: 11px">required</span></span><span style="color: #C2B0A6; font-size: 14px">Thresholds by name: accuracy_min, policy_breaches_max, latency_p95_ms_max.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid #2E211C"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">metrics <span style="color: #A8958B; font-weight: 400">object</span></span><span style="color: #C2B0A6; font-size: 14px">Each metric as { k, n } counts, or a single value.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid #2E211C"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">candidate, model <span style="color: #A8958B; font-weight: 400">string, object</span></span><span style="color: #C2B0A6; font-size: 14px">Signed as you send them. The API does not check them against any weights.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">nonce <span style="color: #A8958B; font-weight: 400">string</span></span><span style="color: #C2B0A6; font-size: 14px">Your own value, echoed into the signed answer.</span></div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<div class="vcard" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 10px; border: 1px solid #2F5A43; background: rgba(134,217,169,.07)"><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid #86D9A9; color: #86D9A9; font: 600 11px/1.5 'IBM Plex Mono', monospace">PASS</span><span style="font-size: 14px; color: #C2B0A6">seq 145: accuracy 0.912 (ci95 0.8928–0.928) clears 0.85; policy breaches 0.0017 under 0.01; latency p95 870 ms under 1,500.<span style="display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid #2F5A43; font-size: 13px; color: #A8958B">Next call, seq 146, sent pass_pct: 95 with no count, so it came back <b style="color: #F5B860; font-weight: 600">ABSTAIN</b>: "send {k, n} for pass_pct".</span></span></div>
+<div class="vchart" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 10px; background: #211713; border: 1px solid #3A2A24" role="img" aria-label="accuracy 0.912, interval 0.8928 to 0.928, threshold 0.85">
+<span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: #A8958B">accuracy_min · 912 / 1,000 vs 0.85</span>
+<div style="position: relative; height: 34px">
+<div style="position: absolute; left: 0; right: 0; top: 16px; height: 2px; background: #3A2A24"></div>
+<div style="position: absolute; left: 33.3%; top: 2px; width: 2px; height: 30px; background: #F0A27E"></div>
+<div style="position: absolute; left: 61.9%; width: 23.5%; top: 9px; height: 16px; box-sizing: border-box; border-radius: 4px; background: rgba(134,217,169,.2); border: 1px solid #86D9A9"></div>
+<div style="position: absolute; left: calc(74.7% - 5px); top: 12px; width: 10px; height: 10px; border-radius: 50%; background: #86D9A9"></div>
+</div>
+<div style="display: flex; justify-content: space-between; font: 400 11px/1 'IBM Plex Mono', monospace; color: #A8958B"><span>0.80</span><span>threshold 0.85 · ci95 0.8928–0.928</span><span>0.95</span></div>
+</div>
+<details class="term" style="border-radius: 14px; overflow: hidden; background: #2B201B; border: 1px solid #33241F; box-shadow: 0 14px 36px rgba(0,0,0,.35); min-width: 0">
+<summary style="list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #372922; border-bottom: 1px solid #2A1D18"><span style="width: 10px; height: 10px; border-radius: 50%; background: #F2938A"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F5B860"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #86D9A9"></span><span style="margin-left: 8px; font: 500 12px/1 'IBM Plex Mono', monospace; color: #A8958B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">/v1/forwardtrain/gates</span><span class="tw">show code</span></summary>
+<div style="padding: 14px; min-width: 0">
+<div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<div style="border-radius: 12px; overflow: hidden; background: #31251F; border: 1px solid #33241F">
+<div class="langs"><div class="lgbar"><input type="radio" name="lang-gates" id="lg-curl" class="lgr" checked><label for="lg-curl" class="lgl">curl</label><input type="radio" name="lang-gates" id="lg-py" class="lgr"><label for="lg-py" class="lgl">Python</label><input type="radio" name="lang-gates" id="lg-js" class="lgr"><label for="lg-js" class="lgl">JavaScript</label><input type="radio" name="lang-gates" id="lg-go" class="lgr"><label for="lg-go" class="lgl">Go</label><input type="radio" name="lang-gates" id="lg-rb" class="lgr"><label for="lg-rb" class="lgl">Ruby</label><span style="margin-left: auto; color: #A8958B">Request</span></div><pre class="pane p-curl" style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: #D9CBC2"><span style="color: #A8958B">$</span> curl https://api.io-threads.com/functions/v1/iot/v1/forwardtrain/gates \
+  -H <span style="color: #E8C07D">"Authorization: Bearer $IOT_KEY"</span> \
+  -d <span style="color: #E8C07D">'{
+  "candidate": "support-assistant-7b-lora-r3",
+  "nonce": "buyer-review-2026-12-05-7c41e9",
+  "gates": { "accuracy_min": 0.85, "policy_breaches_max": 0.01,
+             "latency_p95_ms_max": 1500 },
+  "metrics": { "accuracy": { "k": 912, "n": 1000 },
+               "policy_breaches": { "k": 2, "n": 1200 },
+               "latency_p95_ms": 870 }
+}'</span></pre><pre class="pane p-py" style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: #D9CBC2">import os, requests
+
+body = {
+    "candidate": "support-assistant-7b-lora-r3",
+    "nonce": "buyer-review-2026-12-05-7c41e9",
+    "gates": {"accuracy_min": 0.85, "policy_breaches_max": 0.01,
+              "latency_p95_ms_max": 1500},
+    "metrics": {"accuracy": {"k": 912, "n": 1000},
+                "policy_breaches": {"k": 2, "n": 1200},
+                "latency_p95_ms": 870},
 }
-/* Scroll fix (2026-12-05): the code column used to be position:sticky at top:90px. Every .pair in a section shared
-   the section as its sticky container, so a tall response stayed pinned and the next pair slid over it. Pairs now
-   scroll with their step; long JSON scrolls inside its own window, capped near 70% of the screen. */
-.ide{display:flex;flex-direction:column;max-height:70vh;max-height:70svh}.ide-bar{flex:none}
-.ide pre{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#3A4458 transparent}
-.api-note{border-left:3px solid var(--abstain);padding-left:var(--sp4);color:var(--muted);max-width:var(--measure)}
-/* Real answers (2026-12-05): what each answer found, what was read and kept */
-.api-lede{font-size:1.05rem;max-width:62ch}
-.ep-split .ep-doc .ep-h3{font:500 .78rem/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:var(--sp4) 0 0}
-.ep-split .ep-more .ep-h3{font:500 1.15rem/1.25 var(--f-display);letter-spacing:0;text-transform:none;color:var(--ink);margin:0}
-.ep-split .ep-doc ul.found li::before{display:none}
-.ep-split .ep-doc ul.found .v{margin-right:6px;font-size:.8rem}
-.ep-split .ep-doc code,.seen-dl code{font:400 .84em var(--f-mono)}
-.seen-dl{margin:var(--sp1) 0 0;display:grid;border-top:1px solid var(--rule);font-size:.92rem;line-height:1.45}
-.seen-dl div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:var(--sp3);padding:9px 0;border-bottom:1px solid var(--rule)}
-.seen-dl dt{font:500 .72rem/1.6 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.seen-dl dd{margin:0}
-.ep-split .ep-more{margin-top:var(--sp5)}
-@media (min-width:1000px){.ep-split>.ep-more+.pair{margin-top:var(--sp5)}}
-.ide pre a{color:inherit}
-.runchk .rc-keep .ide{margin-top:var(--sp3)}
-section.runchk .rc-keep{max-width:none}section.runchk .rc-keep>p{max-width:72ch}.runchk .rc-keep>p+p{margin-top:var(--sp2)}
-.runchk .rc-dl{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:var(--sp3);font:400 .82rem/1.4 var(--f-mono)}.runchk .rc-dl b{font:500 .72rem/1.6 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:4px}
-</style>
+r = requests.post("https://api.io-threads.com/functions/v1/iot/v1/forwardtrain/gates",
+                  headers={"Authorization": f"Bearer {os.environ['IOT_KEY']}"},
+                  json=body, timeout=30)
+print(r.json()["verdict"])   # PASS</pre><pre class="pane p-js" style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: #D9CBC2">const body = {
+  candidate: "support-assistant-7b-lora-r3",
+  nonce: "buyer-review-2026-12-05-7c41e9",
+  gates: { accuracy_min: 0.85, policy_breaches_max: 0.01, latency_p95_ms_max: 1500 },
+  metrics: { accuracy: { k: 912, n: 1000 },
+             policy_breaches: { k: 2, n: 1200 },
+             latency_p95_ms: 870 },
+};
+const r = await fetch("https://api.io-threads.com/functions/v1/iot/v1/forwardtrain/gates", {
+  method: "POST",
+  headers: { Authorization: `Bearer ${process.env.IOT_KEY}`,
+             "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
+console.log((await r.json()).verdict);   // PASS</pre><pre class="pane p-go" style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: #D9CBC2">body := []byte(`{
+  "candidate": "support-assistant-7b-lora-r3",
+  "nonce": "buyer-review-2026-12-05-7c41e9",
+  "gates": { "accuracy_min": 0.85, "policy_breaches_max": 0.01,
+             "latency_p95_ms_max": 1500 },
+  "metrics": { "accuracy": { "k": 912, "n": 1000 },
+               "policy_breaches": { "k": 2, "n": 1200 },
+               "latency_p95_ms": 870 }
+}`)
+req, _ := http.NewRequest("POST", "https://api.io-threads.com/functions/v1/iot/v1/forwardtrain/gates", bytes.NewReader(body))
+req.Header.Set("Authorization", "Bearer "+os.Getenv("IOT_KEY"))
+req.Header.Set("Content-Type", "application/json")
+res, err := http.DefaultClient.Do(req)
+if err != nil { log.Fatal(err) }
+defer res.Body.Close()
+var out struct{ Verdict string `json:"verdict"` }
+json.NewDecoder(res.Body).Decode(&amp;out)
+fmt.Println(out.Verdict) // PASS</pre><pre class="pane p-rb" style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: #D9CBC2">require "net/http"
+require "json"
 
+uri = URI("https://api.io-threads.com/functions/v1/iot/v1/forwardtrain/gates")
+body = {
+  candidate: "support-assistant-7b-lora-r3",
+  nonce: "buyer-review-2026-12-05-7c41e9",
+  gates: { accuracy_min: 0.85, policy_breaches_max: 0.01, latency_p95_ms_max: 1500 },
+  metrics: { accuracy: { k: 912, n: 1000 },
+             policy_breaches: { k: 2, n: 1200 },
+             latency_p95_ms: 870 }
+}
+res = Net::HTTP.post(uri, body.to_json,
+  "Authorization" =&gt; "Bearer #{ENV['IOT_KEY']}",
+  "Content-Type" =&gt; "application/json")
+puts JSON.parse(res.body)["verdict"]   # PASS</pre></div>
+</div>
+<div style="border-radius: 12px; overflow: hidden; background: #31251F; border: 1px solid #33241F">
+<div style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #2A1D18; font: 500 12px/1 'IBM Plex Mono', monospace; color: #A8958B"><span style="color: #86D9A9">200</span><span>Response · seq 145</span><span style="margin-left: auto; color: #86D9A9">signed ✓</span></div>
+<pre style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: #D9CBC2">{
+  "request_id": "a88560ff-a6d8-46a2-859c-f1a76829f1a4",
+  "verdict": <span style="color: #86D9A9">"PASS"</span>,
+  "gates": {
+    "accuracy_min": { "verdict": <span style="color: #86D9A9">"PASS"</span>, "value": 0.912,
+                      "threshold": 0.85, "ci95": [0.8928, 0.928] },
+    "policy_breaches_max": { "verdict": <span style="color: #86D9A9">"PASS"</span>, "value": 0.0017,
+                             "threshold": 0.01, "ci95": [0.0005, 0.0061] },
+    "latency_p95_ms_max": { "verdict": <span style="color: #86D9A9">"PASS"</span>, "value": 870,
+                            "threshold": 1500, "evidence": "point" }
+  },
+  "declared": { "by": "caller", "verified": false, … },
+  "chain": { "id": "kc_e052d1d842227c5d941dc216", "seq": 145 },
+  "receipt": {
+    "endpoint": "/v1/forwardtrain/gates",
+    "request_sha256": "a75c450d8849…baeb",
+    "answer_sha256": "af030a21c23f…66fc",
+    "key_id": <span style="color: #F0A27E">"d1f8f0d08e9124a1"</span>,
+    "signature": "…"
+  }
+}</pre>
+</div>
+</div>
+</div>
+</details>
+</div>
+</div>
+</section>
 
-<div class="api-head">
-  <p class="label">iostem API · real answers</p>
-  <h1>Checks before, during and after training.</h1>
-  <p class="meta1"><span>api_version 2026-12-06</span><span>production, 5 Dec 2026</span><span>Bearer key</span><span>API plan from Starter</span><span>PASS · FAIL · ABSTAIN</span></p>
-  <nav class="pline" aria-label="On this page"><a href="#h-docs" class="go">Start here</a><a href="#pretrain"><i>01</i>Pre-train<em>the data</em></a><a href="#intratrain"><i>02</i>Intra-train<em>the run</em></a><a href="#forwardtrain"><i>03</i>Forward-train<em>what ships</em></a><a href="#local"><i>04</i>Local<em>free, on your machine</em></a><a href="#share"><i>05</i>Share<em>others use your agent, metered</em></a><a href="#how-checked"><i>06</i>Verify<em>check a receipt offline</em></a></nav>
+<section id="pretrain" style="display: flex; flex-direction: column; gap: 28px; padding: 40px 0; border-bottom: 1px solid #3A2A24">
+<div class="split">
+<div style="display: flex; flex-direction: column; gap: 18px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span style="padding: 3px 8px; border-radius: 5px; background: rgba(134,217,169,.14); color: #86D9A9; font: 600 12px/1.3 'IBM Plex Mono', monospace">POST</span><code style="font: 500 15px/1.3 'IBM Plex Mono', monospace">/v1/pretrain/checks</code></div>
+<h2 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600">Before training</h2>
+<p style="margin: 0; color: #C2B0A6">Leakage, duplicates, label quality, group coverage and personal data, on rows sent inline. Nothing is fetched.</p>
+<div style="display: flex; flex-direction: column">
+<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #A8958B; padding-bottom: 10px; border-bottom: 1px solid #3A2A24">Body</span>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid #2E211C"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">train <span style="color: #A8958B; font-weight: 400">string[]</span> <span style="color: #F2938A; font-size: 11px">required</span></span><span style="color: #C2B0A6; font-size: 14px">Training rows.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid #2E211C"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">eval <span style="color: #A8958B; font-weight: 400">string[]</span></span><span style="color: #C2B0A6; font-size: 14px">Held-out rows, checked for leakage into train.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">checks <span style="color: #A8958B; font-weight: 400">string[]</span></span><span style="color: #C2B0A6; font-size: 14px">leakage, dedup, labels, coverage, pii.</span></div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<div class="vcard" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 10px; border: 1px solid #6B3632; background: rgba(242,147,138,.07)"><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid #F2938A; color: #F2938A; font: 600 11px/1.5 'IBM Plex Mono', monospace">FAIL</span><span style="font-size: 14px; color: #C2B0A6">seq 148: 1 of 2 eval items found in train (leakage), and 1 of 8 train rows duplicates an earlier row (12.5%; limit 1%). PII: no matches.</span></div>
+<div class="vchart" style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 10px; background: #211713; border: 1px solid #3A2A24" role="img" aria-label="leakage similarity 0.8889, dedup similarity 0.8732, PII pass">
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; justify-content: space-between; font: 400 12px/1.3 'IBM Plex Mono', monospace; color: #A8958B"><span>leakage · eval 0 ↔ train 0</span><span style="color: #F2938A">0.8889 FAIL</span></div><div style="height: 8px; border-radius: 4px; background: #33241F; overflow: hidden"><div style="width: 88.89%; height: 100%; background: #F2938A"></div></div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; justify-content: space-between; font: 400 12px/1.3 'IBM Plex Mono', monospace; color: #A8958B"><span>dedup · train 1 ↔ train 3</span><span style="color: #F2938A">0.8732 FAIL</span></div><div style="height: 8px; border-radius: 4px; background: #33241F; overflow: hidden"><div style="width: 87.32%; height: 100%; background: #F2938A"></div></div></div>
+<div style="display: flex; justify-content: space-between; font: 400 12px/1.3 'IBM Plex Mono', monospace; color: #A8958B"><span>pii · no matches</span><span style="color: #86D9A9">PASS</span></div>
+</div>
+<details class="term" style="border-radius: 14px; overflow: hidden; background: #2B201B; border: 1px solid #33241F; box-shadow: 0 14px 36px rgba(0,0,0,.35); min-width: 0">
+<summary style="list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #372922; border-bottom: 1px solid #2A1D18"><span style="width: 10px; height: 10px; border-radius: 50%; background: #F2938A"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F5B860"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #86D9A9"></span><span style="margin-left: 8px; font: 500 12px/1 'IBM Plex Mono', monospace; color: #A8958B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">/v1/pretrain/checks</span><span class="tw">show code</span></summary>
+<div style="padding: 14px; min-width: 0">
+<div style="border-radius: 12px; overflow: hidden; background: #31251F; border: 1px solid #33241F; min-width: 0">
+<div style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #2A1D18; font: 500 12px/1 'IBM Plex Mono', monospace; color: #A8958B"><span style="color: #86D9A9">200</span><span>Response · seq 148</span><span style="margin-left: auto; color: #86D9A9">signed ✓</span></div>
+<pre style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: #D9CBC2">{
+  "request_id": "4c535314-58cf-4361-a395-0457473c2d2c",
+  "verdict": <span style="color: #F2938A">"FAIL"</span>,
+  "checks": [
+    { "check": "leakage", "verdict": <span style="color: #F2938A">"FAIL"</span>,
+      "result": "1 of 2 eval items found in train",
+      "pairs": [ { "eval": 0, "train": 0, "similarity": 0.8889 } ] },
+    { "check": "dedup", "verdict": <span style="color: #F2938A">"FAIL"</span>,
+      "result": "1 of 8 train rows duplicate an earlier row (12.5%; limit 1%)" },
+    { "check": "pii", "verdict": <span style="color: #86D9A9">"PASS"</span>, "rows": [] }
+  ],
+  "seen": { "rows_received": 10, "urls_fetched": 0, … },
+  "chain": { "seq": 148 },
+  "receipt": { "endpoint": "/v1/pretrain/checks", "key_id": <span style="color: #F0A27E">"d1f8f0d08e9124a1"</span>, … }
+}</pre>
+</div>
+</div>
+</details>
+</div>
+</div>
+</section>
+
+<section id="intratrain" style="display: flex; flex-direction: column; gap: 28px; padding: 40px 0; border-bottom: 1px solid #3A2A24">
+<div class="split">
+<div style="display: flex; flex-direction: column; gap: 18px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span style="padding: 3px 8px; border-radius: 5px; background: rgba(134,217,169,.14); color: #86D9A9; font: 600 12px/1.3 'IBM Plex Mono', monospace">POST</span><code style="font: 500 15px/1.3 'IBM Plex Mono', monospace">/v1/intratrain/checkpoints</code></div>
+<h2 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600">During training</h2>
+<p style="margin: 0; color: #C2B0A6">One checkpoint against its history: 95% interval, significance of the change, stall signal and cost per point.</p>
+<div style="display: flex; flex-direction: column">
+<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #A8958B; padding-bottom: 10px; border-bottom: 1px solid #3A2A24">Body</span>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid #2E211C"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">n, correct <span style="color: #A8958B; font-weight: 400">integer</span> <span style="color: #F2938A; font-size: 11px">n required</span></span><span style="color: #C2B0A6; font-size: 14px">Items scored and items correct at this checkpoint.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid #2E211C"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">history <span style="color: #A8958B; font-weight: 400">object[]</span></span><span style="color: #C2B0A6; font-size: 14px">Earlier checkpoints, each with n, correct and gpu_hours.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">checkpoint, run_id, suite, gpu_hours</span><span style="color: #C2B0A6; font-size: 14px">Labels and cost, signed as sent.</span></div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<div class="vcard" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 10px; border: 1px solid #2F5A43; background: rgba(134,217,169,.07)"><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid #86D9A9; color: #86D9A9; font: 600 11px/1.5 'IBM Plex Mono', monospace">PASS</span><span style="font-size: 14px; color: #C2B0A6">seq 149: step-48000 scores 0.874 vs 0.8655 at step-44000. Gain 0.0085, p = 0.4245: no regression, but not a proven gain.</span></div>
+<div class="vchart" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 10px; background: #211713; border: 1px solid #3A2A24" role="img" aria-label="step-40000 0.845, step-44000 0.8655, step-48000 0.874 with interval 0.8587 to 0.8878">
+<span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: #A8958B">score by checkpoint · 2,000 items each</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: end; height: 120px">
+<div style="display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; height: 100%"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: #A8958B; text-align: center">0.845</span><div style="height: 45%; border-radius: 4px 4px 0 0; background: #4A3730"></div></div>
+<div style="display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; height: 100%"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: #A8958B; text-align: center">0.8655</span><div style="height: 65.5%; border-radius: 4px 4px 0 0; background: #5A443B"></div></div>
+<div style="display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; height: 100%"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: #86D9A9; text-align: center">0.874</span><div style="height: 74%; border-radius: 4px 4px 0 0; background: #86D9A9"></div></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; font: 400 11px/1 'IBM Plex Mono', monospace; color: #A8958B; text-align: center"><span>step-40000</span><span>step-44000</span><span>step-48000</span></div>
+<span style="font-size: 14px; color: #C2B0A6">Gain 0.0085, p = 0.4245: within noise. PASS means no regression, not a proven gain.</span>
+</div>
+<details class="term" style="border-radius: 14px; overflow: hidden; background: #2B201B; border: 1px solid #33241F; box-shadow: 0 14px 36px rgba(0,0,0,.35); min-width: 0">
+<summary style="list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #372922; border-bottom: 1px solid #2A1D18"><span style="width: 10px; height: 10px; border-radius: 50%; background: #F2938A"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F5B860"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #86D9A9"></span><span style="margin-left: 8px; font: 500 12px/1 'IBM Plex Mono', monospace; color: #A8958B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">/v1/intratrain/checkpoints</span><span class="tw">show code</span></summary>
+<div style="padding: 14px; min-width: 0">
+<div style="border-radius: 12px; overflow: hidden; background: #31251F; border: 1px solid #33241F; min-width: 0">
+<div style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #2A1D18; font: 500 12px/1 'IBM Plex Mono', monospace; color: #A8958B"><span style="color: #86D9A9">200</span><span>Response · seq 149</span><span style="margin-left: auto; color: #86D9A9">signed ✓</span></div>
+<pre style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: #D9CBC2">{
+  "request_id": "029e6206-9c8c-4147-bb25-3188bc06ce0b",
+  "verdict": <span style="color: #86D9A9">"PASS"</span>,
+  "checkpoint": "step-48000",
+  "score": 0.874,
+  "n": 2000,
+  "ci95": [0.8587, 0.8878],
+  "compared_to": "step-44000",
+  "delta_vs_prev": 0.0085,
+  "p_value": 0.4245,
+  "signal": "gains slowing",
+  "gpu_hours_per_point": 30.5882,
+  "per_point_note": "the gain is within noise, so the per-point
+                     figures are not reliable",
+  "chain": { "seq": 149 },
+  "receipt": { "endpoint": "/v1/intratrain/checkpoints",
+               "key_id": <span style="color: #F0A27E">"d1f8f0d08e9124a1"</span>, … }
+}</pre>
+</div>
+</div>
+</details>
+</div>
+</div>
+</section>
+
+<section id="otel" style="display: flex; flex-direction: column; gap: 28px; padding: 40px 0; border-bottom: 1px solid #3A2A24">
+<div class="split">
+<div style="display: flex; flex-direction: column; gap: 18px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span style="padding: 3px 8px; border-radius: 5px; background: rgba(134,217,169,.14); color: #86D9A9; font: 600 12px/1.3 'IBM Plex Mono', monospace">POST</span><code style="font: 500 15px/1.3 'IBM Plex Mono', monospace">/v1/otel/v1/traces</code></div>
+<h2 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600">After launch</h2>
+<p style="margin: 0; color: #C2B0A6">OpenTelemetry GenAI spans as OTLP/HTTP JSON, straight from your collector: success, latency, tokens and cost per model. Prompt and answer text is dropped unread.</p>
+<div style="display: flex; flex-direction: column">
+<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #A8958B; padding-bottom: 10px; border-bottom: 1px solid #3A2A24">Body</span>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid #2E211C"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">resourceSpans <span style="color: #A8958B; font-weight: 400">object[]</span> <span style="color: #F2938A; font-size: 11px">required</span></span><span style="color: #C2B0A6; font-size: 14px">An otlphttp exporter with encoding json.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">gates <span style="color: #A8958B; font-weight: 400">object</span></span><span style="color: #C2B0A6; font-size: 14px">success_min, latency_p95_ms_max and others.</span></div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<div class="vcard" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 10px; border: 1px solid #5E4724; background: rgba(245,184,96,.06)"><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid #F5B860; color: #F5B860; font: 600 11px/1.5 'IBM Plex Mono', monospace">ABSTAIN</span><span style="font-size: 14px; color: #C2B0A6">seq 147: success 2 of 3, ci95 0.2077–0.9385 straddles 0.9. About 8 spans would decide it; latency p95 3,000 ms passes.</span></div>
+<div class="vchart" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 10px; background: #211713; border: 1px solid #3A2A24" role="img" aria-label="success 2 of 3, interval 0.2077 to 0.9385 straddles threshold 0.9">
+<span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: #A8958B">success_min · 2 / 3 vs 0.9</span>
+<div style="position: relative; height: 34px">
+<div style="position: absolute; left: 0; right: 0; top: 16px; height: 2px; background: #3A2A24"></div>
+<div style="position: absolute; left: 20.8%; width: 73.1%; top: 9px; height: 16px; box-sizing: border-box; border-radius: 4px; background: rgba(245,184,96,.18); border: 1px solid #F5B860"></div>
+<div style="position: absolute; left: 90%; top: 2px; width: 2px; height: 30px; background: #F0A27E"></div>
+<div style="position: absolute; left: calc(66.7% - 5px); top: 12px; width: 10px; height: 10px; border-radius: 50%; background: #F5B860"></div>
+</div>
+<div style="display: flex; justify-content: space-between; font: 400 11px/1 'IBM Plex Mono', monospace; color: #A8958B"><span>0</span><span>ci95 0.2077–0.9385 straddles 0.9</span><span>1</span></div>
+<span style="font-size: 14px; color: #C2B0A6">ABSTAIN: about 8 spans would decide it, and FAIL if the rate holds. Latency p95 3,000 ms under 4,000: PASS.</span>
+</div>
+<details class="term" style="border-radius: 14px; overflow: hidden; background: #2B201B; border: 1px solid #33241F; box-shadow: 0 14px 36px rgba(0,0,0,.35); min-width: 0">
+<summary style="list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #372922; border-bottom: 1px solid #2A1D18"><span style="width: 10px; height: 10px; border-radius: 50%; background: #F2938A"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F5B860"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #86D9A9"></span><span style="margin-left: 8px; font: 500 12px/1 'IBM Plex Mono', monospace; color: #A8958B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">/v1/otel/v1/traces</span><span class="tw">show code</span></summary>
+<div style="padding: 14px; min-width: 0">
+<div style="border-radius: 12px; overflow: hidden; background: #31251F; border: 1px solid #33241F; min-width: 0">
+<div style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #2A1D18; font: 500 12px/1 'IBM Plex Mono', monospace; color: #A8958B"><span style="color: #86D9A9">200</span><span>Response · seq 147</span><span style="margin-left: auto; color: #86D9A9">signed ✓</span></div>
+<pre style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: #D9CBC2">{
+  "request_id": "2884d018-6b82-4848-91b3-26510cfb57df",
+  "verdict": <span style="color: #F5B860">"ABSTAIN"</span>,
+  "groups": [ {
+    "model": "support-assistant-7b-lora-r3",
+    "spans": 3,
+    "success": { "k": 2, "n": 3 },
+    "ci95": [0.2077, 0.9385],
+    "errors_by_type": { "timeout": 1 },
+    "latency_ms": { "p50": 820, "p95": 3000 },
+    "gates": {
+      "success_min": { "verdict": <span style="color: #F5B860">"ABSTAIN"</span>,
+        "result": "interval straddles the threshold: score more items",
+        "items_needed": 8, "if_rate_holds": "FAIL if the rate holds" },
+      "latency_p95_ms_max": { "verdict": <span style="color: #86D9A9">"PASS"</span>, "value": 3000 }
+    }
+  } ],
+  "seen": { "content_dropped": ["gen_ai.prompt", "gen_ai.completion"] },
+  "chain": { "seq": 147 }
+}</pre>
+</div>
+</div>
+</details>
+</div>
+</div>
+</section>
+
+<section id="threads" style="display: flex; flex-direction: column; gap: 28px; padding: 40px 0; border-bottom: 1px solid #3A2A24">
+<div class="split">
+<div style="display: flex; flex-direction: column; gap: 18px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span style="padding: 3px 8px; border-radius: 5px; background: rgba(134,217,169,.14); color: #86D9A9; font: 600 12px/1.3 'IBM Plex Mono', monospace">POST</span><code style="font: 500 15px/1.3 'IBM Plex Mono', monospace">/v1/threads/use</code></div>
+<h2 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600">Metered use</h2>
+<p style="margin: 0; color: #C2B0A6">Report one use when your host runs your agent for a caller: usage, your prices and the gates your host ran. Each use gets cost_micros and a signed, chained receipt. You report the usage and prices; the API doesn't measure them.</p>
+<div style="display: flex; flex-direction: column">
+<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #A8958B; padding-bottom: 10px; border-bottom: 1px solid #3A2A24">Body</span>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-bottom: 1px solid #2E211C"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">agent, caller, usage <span style="color: #F2938A; font-size: 11px">required</span></span><span style="color: #C2B0A6; font-size: 14px">Who ran, for whom, and runs, tool steps and tokens.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 0"><span style="font: 500 13px/1.3 'IBM Plex Mono', monospace">prices, budget_micros, gates, idempotency_key</span><span style="color: #C2B0A6; font-size: 14px">Your per-unit prices, a spend cap, and role gates.</span></div>
+</div>
+</div>
+<div class="rcol">
+<div class="vcard" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 10px; border: 1px solid #2F5A43; background: rgba(134,217,169,.07)"><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid #86D9A9; color: #86D9A9; font: 600 11px/1.5 'IBM Plex Mono', monospace">SIGNED</span><span style="font-size: 14px; color: #C2B0A6">use 1: cost 40,110 micros of a 250,000 budget; stays_in_role and no_double_booking both PASS; receipt signed and chained.</span></div>
+<div class="vchart" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 10px; background: #211713; border: 1px solid #3A2A24" role="img" aria-label="use 1 cost 40,110 micros of a 250,000 micros budget, 16 percent; both gates passed">
+<span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: #A8958B">cost_micros · 40,110 of budget_micros 250,000</span>
+<div style="position: relative; height: 14px; border-radius: 7px; background: #2E211C; overflow: hidden"><div style="position: absolute; left: 0; top: 0; bottom: 0; width: 16.04%; background: #86D9A9; border-radius: 7px"></div></div>
+<div style="display: flex; justify-content: space-between; font: 400 11px/1 'IBM Plex Mono', monospace; color: #A8958B"><span>0</span><span>16% of the cap used</span><span>250,000</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 4px"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: #A8958B">gates</span><span style="padding: 3px 8px; border-radius: 5px; border: 1px solid #2F5A43; color: #86D9A9; font: 500 12px/1.3 'IBM Plex Mono', monospace">stays_in_role PASS</span><span style="padding: 3px 8px; border-radius: 5px; border: 1px solid #2F5A43; color: #86D9A9; font: 500 12px/1.3 'IBM Plex Mono', monospace">no_double_booking PASS</span></div>
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 400 11px/1.3 'IBM Plex Mono', monospace; color: #A8958B"><span style="padding: 4px 8px; border-radius: 5px; background: #2E211C; color: #F3EAE4">th_8iryz… seq 1</span><span>→ signed receipt → next use chains as seq 2</span></div>
+</div>
+<details class="term" style="border-radius: 14px; overflow: hidden; background: #2B201B; border: 1px solid #33241F; box-shadow: 0 14px 36px rgba(0,0,0,.35); min-width: 0">
+<summary style="list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #372922; border-bottom: 1px solid #2A1D18"><span style="width: 10px; height: 10px; border-radius: 50%; background: #F2938A"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F5B860"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #86D9A9"></span><span style="margin-left: 8px; font: 500 12px/1 'IBM Plex Mono', monospace; color: #A8958B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">/v1/threads/use</span><span class="tw">show code</span></summary>
+<div style="padding: 14px; min-width: 0">
+<div style="border-radius: 12px; overflow: hidden; background: #31251F; border: 1px solid #33241F; min-width: 0">
+<div style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #2A1D18; font: 500 12px/1 'IBM Plex Mono', monospace; color: #A8958B"><span style="color: #86D9A9">200</span><span>Response · use 1</span><span style="margin-left: auto; color: #86D9A9">signed ✓</span></div>
+<pre style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: #D9CBC2">{
+  "thread": "th_8iryz0lh29web8xhf10bo6tm", "seq": 1,
+  "cost_micros": 40110,
+  "budget_micros": 250000,
+  "gates": { "stays_in_role": <span style="color: #86D9A9">"PASS"</span>, "no_double_booking": <span style="color: #86D9A9">"PASS"</span> },
+  "signed": { "receipt_type": "iostem-thread-use",
+              "key_id": <span style="color: #F0A27E">"d1f8f0d08e9124a1"</span>, … }
+}</pre>
+</div>
+</div>
+</details>
+</div>
+</div>
+</section>
+
+<section id="verify" style="display: flex; flex-direction: column; gap: 28px; padding: 40px 0">
+<div class="split">
+<div style="display: flex; flex-direction: column; gap: 18px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span style="padding: 3px 8px; border-radius: 5px; background: rgba(157,187,255,.14); color: #9DBBFF; font: 600 12px/1.3 'IBM Plex Mono', monospace">GET</span><code style="font: 500 15px/1.3 'IBM Plex Mono', monospace">/v1/keys</code></div>
+<h2 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600">Receipts and verify</h2>
+<p style="margin: 0; color: #C2B0A6">Every answer carries a receipt: hashes of your request and of the whole answer, the verdict, the time and its place in the chain, signed with an Ed25519 key. Check it offline against the public key. Change one byte and it fails.</p>
+<p style="margin: 0; font-size: 14px; color: #A8958B">A receipt shows our key signed that request and that whole answer. It doesn't show the rows or counts sent were real or complete.</p>
+</div>
+<div class="rcol">
+<div class="vcard" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 10px; border: 1px solid #2F5A43; background: rgba(134,217,169,.07)"><span style="padding: 2px 7px; border-radius: 4px; border: 1px solid #86D9A9; color: #86D9A9; font: 600 11px/1.5 'IBM Plex Mono', monospace">VALID</span><span style="font-size: 14px; color: #C2B0A6">gate.answer.json <code style="font: 500 13px/1.3 'IBM Plex Mono', monospace; color: #F3EAE4">"value": 0.91<span style="color: #86D9A9">2</span></code> verifies. Change that one byte to <code style="font: 500 13px/1.3 'IBM Plex Mono', monospace; color: #F3EAE4">0.91<span style="color: #F2938A; text-decoration: underline">3</span></code> in edited.json and it comes back <b style="color: #F2938A; font-weight: 600">NOT VALID</b>.</span></div>
+<div class="vchart" style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 10px; background: #211713; border: 1px solid #3A2A24" role="img" aria-label="request hash and answer hash are signed with Ed25519 key d1f8f0d08e9124a1; the original answer verifies VALID, an answer with one byte changed is NOT VALID">
+<span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: #A8958B">what a receipt signs, and what one changed byte does</span>
+<div style="display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr); gap: 8px; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; border: 1px solid #3A2A24; min-width: 0"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: #A8958B">request_sha256</span><span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: #F3EAE4; overflow-wrap: anywhere">a75c450d…baeb</span></div><div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; border: 1px solid #3A2A24; min-width: 0"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: #A8958B">answer_sha256</span><span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: #F3EAE4; overflow-wrap: anywhere">af030a21…66fc</span></div></div><span style="color: #A8958B; font: 500 14px/1 'IBM Plex Mono', monospace">→</span><div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; border: 1px solid #5E3A2A; min-width: 0"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: #A8958B">Ed25519 signature</span><span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: #F0A27E; overflow-wrap: anywhere">key d1f8f0d08e9124a1</span></div><span style="color: #A8958B; font: 500 14px/1 'IBM Plex Mono', monospace">→</span><div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; border: 1px solid #2F5A43; min-width: 0"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: #A8958B">gate.answer.json</span><span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: #86D9A9; overflow-wrap: anywhere">VALID</span></div><div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; border: 1px solid #6B3632; min-width: 0"><span style="font: 400 11px/1 'IBM Plex Mono', monospace; color: #A8958B">edited.json · 1 byte</span><span style="font: 500 12px/1.3 'IBM Plex Mono', monospace; color: #F2938A; overflow-wrap: anywhere">NOT VALID</span></div></div>
+</div>
+</div>
+<details class="term" style="border-radius: 14px; overflow: hidden; background: #2B201B; border: 1px solid #33241F; box-shadow: 0 14px 36px rgba(0,0,0,.35); min-width: 0">
+<summary style="list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #372922; border-bottom: 1px solid #2A1D18"><span style="width: 10px; height: 10px; border-radius: 50%; background: #F2938A"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #F5B860"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #86D9A9"></span><span style="margin-left: 8px; font: 500 12px/1 'IBM Plex Mono', monospace; color: #A8958B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">/v1/keys</span><span class="tw">show code</span></summary>
+<div style="padding: 14px; min-width: 0">
+<div style="border-radius: 12px; overflow: hidden; background: #31251F; border: 1px solid #33241F; min-width: 0">
+<div style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #2A1D18; font: 500 12px/1 'IBM Plex Mono', monospace; color: #A8958B"><span>terminal</span><span style="margin-left: auto">VALID → NOT VALID</span></div>
+<pre style="margin: 0; padding: 16px; overflow-x: auto; font: 400 11.5px/1.65 'IBM Plex Mono', monospace; color: #D9CBC2"><span style="color: #A8958B">$</span> curl -s https://api.io-threads.com/functions/v1/iot/v1/keys
+   "key_id": <span style="color: #F0A27E">"d1f8f0d08e9124a1"</span>,
+   "public_key": "WtDlrRqTDgiWoOSwq/l/tRo1L4tik7aa8hnU8lxsn2k=",
+
+<span style="color: #A8958B">$</span> python3 verify_receipt.py gate.answer.json --request gate.request.json
+<span style="color: #86D9A9">VALID</span>
+ - signature valid for this key (ed25519)
+ - chain kc_e052d1d842227c5d941dc216 seq 145
+
+<span style="color: #A8958B">$</span> sed 's/0\.912/0.913/' gate.answer.json &gt; edited.json   <span style="color: #A8958B"># one byte changed</span>
+<span style="color: #A8958B">$</span> python3 verify_receipt.py edited.json --request gate.request.json
+<span style="color: #F2938A">NOT VALID</span></pre>
+</div>
+</div>
+</details>
+</div>
+</div>
+</section>
+
+</main>
 </div>
 
-<div class="tree-wrap"><div class="vtree" aria-hidden="true"></div><div class="vplus"><button type="button" class="vp-btn" aria-label="Add a branch" aria-expanded="false">+</button><div class="vp-menu" role="menu" hidden><button type="button" role="menuitem" data-k="rate">API rate</button><button type="button" role="menuitem" data-k="uni">Event universe</button><button type="button" role="menuitem" data-k="ctx">Context file</button></div></div><section class="ep ep-split" id="pretrain" aria-labelledby="h-pre" style="display:grid;grid-template-columns:minmax(0,1fr)">
-  <div class="ep-doc">
-  <p class="tag">01 · Pre-train</p>
-  <h2 id="h-pre">Check the data before you train on it.</h2>
-  <p class="route"><span class="m">POST</span>/v1/pretrain/checks</p>
-  <ul><li>Eval rows leaking into training data, exact or near</li><li>Duplicates, by words and by character 5-grams</li><li>Label error rate from a human check of sampled labels</li><li>Coverage of the groups you'll make claims about</li><li>Personal-data patterns: email, phone, US SSN, card numbers</li></ul>
-  <h3 class="ep-h3">What this answer found</h3>
-  <ul class="found"><li><span class="v fail">FAIL</span> Leakage. Eval row 0 ends "yesterday night". Train row 0 ends "yesterday evening". 0.8889 of the eval row's character 5-grams are in that train row.</li><li><span class="v fail">FAIL</span> Dedup. The "bread" and "loaf" train rows share 0.8732 of their 5-grams.</li><li><span class="v pass">PASS</span> PII. No email, phone, SSN or card pattern in any row.</li><li>Traps: 5 of 5 planted errors caught on this same call.</li></ul>
-  <h3 class="ep-h3">What we read, what we keep</h3>
-  <dl class="seen-dl"><div><dt>Read</dt><dd>10 rows, 773 characters, fields <code>checks</code>, <code>eval</code>, <code>train</code></dd></div><div><dt>Fetched</dt><dd><code>urls_fetched: 0</code>. Nothing is downloaded.</dd></div><div><dt>Kept</dt><dd>A call count, the key's last-used time and one chain row: hashes, seq, verdict, request_id, time.</dd></div><div><dt>Not kept</dt><dd>The request body, its rows, metric values or this answer.</dd></div></dl>
-  </div>
-  <div class="pair">
-    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">request.json</span></div><pre>{
-  <span class="s">&quot;train&quot;</span>: [
-    <span class="s">&quot;The ferry left the harbor at nine yesterday evening.&quot;</span>,
-    <span class="s">&quot;Bake the bread at 220 degrees for thirty minutes, then let it cool on a rack.&quot;</span>,
-    <span class="s">&quot;Water the tomato seedlings every morning until the first true leaves appear.&quot;</span>,
-    <span class="s">&quot;Bake the loaf at 220 degrees for thirty minutes, then let it cool on a rack.&quot;</span>,
-    <span class="s">&quot;A library card lets you borrow up to ten books for three weeks at a time.&quot;</span>,
-    <span class="s">&quot;Check the tire pressure once a month and before every long drive.&quot;</span>,
-    <span class="s">&quot;The museum opens its new gallery of maps and old globes next spring.&quot;</span>,
-    <span class="s">&quot;Store fresh herbs in a glass of water on the counter, away from direct sun.&quot;</span>
-  ],
-  <span class="s">&quot;eval&quot;</span>: [
-    <span class="s">&quot;The ferry left the harbor at nine yesterday night.&quot;</span>,
-    <span class="s">&quot;How many hours of sleep does a healthy adult need each night?&quot;</span>
-  ],
-  <span class="s">&quot;checks&quot;</span>: [<span class="s">&quot;leakage&quot;</span>, <span class="s">&quot;dedup&quot;</span>, <span class="s">&quot;pii&quot;</span>]
-}</pre></div>
-    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">200 · response.json</span><span class="st b">FAIL</span></div><pre>{
-  <span class="s">&quot;request_id&quot;</span>: <span class="s">&quot;4c535314-58cf-4361-a395-0457473c2d2c&quot;</span>,
-  <span class="s">&quot;verdict&quot;</span>: <span class="b">&quot;FAIL&quot;</span>,
-  <span class="s">&quot;checks&quot;</span>: [
-    {
-      <span class="s">&quot;check&quot;</span>: <span class="s">&quot;leakage&quot;</span>,
-      <span class="s">&quot;verdict&quot;</span>: <span class="b">&quot;FAIL&quot;</span>,
-      <span class="s">&quot;result&quot;</span>: <span class="s">&quot;1 of 2 eval items found in train&quot;</span>,
-      <span class="s">&quot;pairs&quot;</span>: [{ <span class="s">&quot;eval&quot;</span>: <span class="n">0</span>, <span class="s">&quot;train&quot;</span>: <span class="n">0</span>, <span class="s">&quot;similarity&quot;</span>: <span class="n">0.8889</span>, <span class="s">&quot;measure&quot;</span>: <span class="s">&quot;char5&quot;</span> }]
-    },
-    {
-      <span class="s">&quot;check&quot;</span>: <span class="s">&quot;dedup&quot;</span>,
-      <span class="s">&quot;verdict&quot;</span>: <span class="b">&quot;FAIL&quot;</span>,
-      <span class="s">&quot;result&quot;</span>: <span class="s">&quot;1 of 8 train rows duplicate an earlier row (12.5%; limit 1%)&quot;</span>,
-      <span class="s">&quot;pairs&quot;</span>: [{ <span class="s">&quot;first&quot;</span>: <span class="n">1</span>, <span class="s">&quot;dup&quot;</span>: <span class="n">3</span>, <span class="s">&quot;similarity&quot;</span>: <span class="n">0.8732</span>, <span class="s">&quot;measure&quot;</span>: <span class="s">&quot;char5&quot;</span> }]
-    },
-    { <span class="s">&quot;check&quot;</span>: <span class="s">&quot;pii&quot;</span>, <span class="s">&quot;verdict&quot;</span>: <span class="ok">&quot;PASS&quot;</span>, <span class="s">&quot;by_type&quot;</span>: {}, <span class="s">&quot;rows&quot;</span>: [] }
-  ],
-  <span class="c">// bars, rule, findings and trace are in the full answer</span>
-  <span class="s">&quot;traps&quot;</span>: { <span class="s">&quot;version&quot;</span>: <span class="s">&quot;traps-5&quot;</span>, <span class="s">&quot;caught&quot;</span>: <span class="n">5</span>, <span class="s">&quot;total&quot;</span>: <span class="n">5</span> },
-  <span class="s">&quot;seen&quot;</span>: {
-    <span class="s">&quot;rows_received&quot;</span>: <span class="n">10</span>,
-    <span class="s">&quot;rows_are&quot;</span>: <span class="s">&quot;train and eval rows&quot;</span>,
-    <span class="s">&quot;chars_received&quot;</span>: <span class="n">773</span>,
-    <span class="s">&quot;fields_used&quot;</span>: [<span class="s">&quot;checks&quot;</span>, <span class="s">&quot;eval&quot;</span>, <span class="s">&quot;train&quot;</span>],
-    <span class="s">&quot;fields_ignored&quot;</span>: [],
-    <span class="s">&quot;urls_fetched&quot;</span>: <span class="n">0</span>,
-    <span class="s">&quot;stored&quot;</span>: <span class="s">&quot;a call count for your account…&quot;</span>
-  },
-  <span class="s">&quot;chain&quot;</span>: {
-    <span class="s">&quot;id&quot;</span>: <span class="s">&quot;kc_e052d1d842227c5d941dc216&quot;</span>,
-    <span class="s">&quot;seq&quot;</span>: <span class="n">148</span>,
-    <span class="s">&quot;prev_receipt_digest&quot;</span>: <span class="s">&quot;sha256:904168d6…4586&quot;</span>
-  },
-  <span class="s">&quot;receipt&quot;</span>: {
-    <span class="s">&quot;api_version&quot;</span>: <span class="s">&quot;2026-12-06&quot;</span>,
-    <span class="s">&quot;endpoint&quot;</span>: <span class="s">&quot;/v1/pretrain/checks&quot;</span>,
-    <span class="s">&quot;request_sha256&quot;</span>: <span class="s">&quot;53f4130a1bb5…135a&quot;</span>,
-    <span class="s">&quot;answer_sha256&quot;</span>: <span class="s">&quot;e18266c25b96…7080&quot;</span>,
-    <span class="s">&quot;request_id&quot;</span>: <span class="s">&quot;4c535314-58cf-4361-a395-0457473c2d2c&quot;</span>,
-    <span class="s">&quot;verdict&quot;</span>: <span class="b">&quot;FAIL&quot;</span>,
-    <span class="s">&quot;signed_at&quot;</span>: <span class="s">&quot;2026-12-05T08:12:10Z&quot;</span>,
-    <span class="s">&quot;key_id&quot;</span>: <span class="s">&quot;d1f8f0d08e9124a1&quot;</span>,
-    <span class="s">&quot;signature&quot;</span>: <span class="s">&quot;vdXrYPE5CmDP…X9BA==&quot;</span>
-  }
-}</pre></div>
-  </div>
-</section>
-
-<section class="ep ep-split" id="intratrain" aria-labelledby="h-intra" style="display:grid;grid-template-columns:minmax(0,1fr)">
-  <div class="ep-doc">
-  <p class="tag">02 · Intra-train</p>
-  <h2 id="h-intra">Check every checkpoint while the run is live.</h2>
-  <p class="route"><span class="m">POST</span>/v1/intratrain/checkpoints</p>
-  <ul><li>Held-out score on each checkpoint, with its 95% interval</li><li>A two-proportion test against the previous checkpoint</li><li>GPU hours per point gained</li><li>A stall signal, and ABSTAIN when history is too short</li></ul>
-  <h3 class="ep-h3">What this answer found</h3>
-  <ul class="found"><li><span class="v pass">PASS</span> step-48000 scored 0.874 on 2,000 items, interval 0.8587 to 0.8878.</li><li>The gain over step-44000 is 0.0085 at p = 0.4245. That is within noise.</li><li>So PASS here means no regression, not a proven gain. The answer flags its per-point figures as unreliable.</li></ul>
-  <!-- TODO(next production release): run_check, model status and model history are on staging only. Add their real production answers here once they ship. -->
-  </div>
-  <div class="pair">
-    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">request.json</span></div><pre>{
-  <span class="s">&quot;run_id&quot;</span>: <span class="s">&quot;support-assistant-7b-lora-r3&quot;</span>,
-  <span class="s">&quot;suite&quot;</span>: <span class="s">&quot;heldout-support-v2&quot;</span>,
-  <span class="s">&quot;checkpoint&quot;</span>: <span class="s">&quot;step-48000&quot;</span>,
-  <span class="s">&quot;n&quot;</span>: <span class="n">2000</span>,
-  <span class="s">&quot;correct&quot;</span>: <span class="n">1748</span>,
-  <span class="s">&quot;gpu_hours&quot;</span>: <span class="n">312</span>,
-  <span class="s">&quot;history&quot;</span>: [
-    {
-      <span class="s">&quot;checkpoint&quot;</span>: <span class="s">&quot;step-40000&quot;</span>,
-      <span class="s">&quot;n&quot;</span>: <span class="n">2000</span>,
-      <span class="s">&quot;correct&quot;</span>: <span class="n">1690</span>,
-      <span class="s">&quot;gpu_hours&quot;</span>: <span class="n">260</span>
-    },
-    {
-      <span class="s">&quot;checkpoint&quot;</span>: <span class="s">&quot;step-44000&quot;</span>,
-      <span class="s">&quot;n&quot;</span>: <span class="n">2000</span>,
-      <span class="s">&quot;correct&quot;</span>: <span class="n">1731</span>,
-      <span class="s">&quot;gpu_hours&quot;</span>: <span class="n">286</span>
-    }
-  ]
-}</pre></div>
-    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">200 · response.json</span><span class="st ok">PASS</span></div><pre>{
-  <span class="s">&quot;request_id&quot;</span>: <span class="s">&quot;029e6206-9c8c-4147-bb25-3188bc06ce0b&quot;</span>,
-  <span class="s">&quot;verdict&quot;</span>: <span class="ok">&quot;PASS&quot;</span>,
-  <span class="s">&quot;checkpoint&quot;</span>: <span class="s">&quot;step-48000&quot;</span>,
-  <span class="s">&quot;score&quot;</span>: <span class="n">0.874</span>,
-  <span class="s">&quot;n&quot;</span>: <span class="n">2000</span>,
-  <span class="s">&quot;ci95&quot;</span>: [<span class="n">0.8587</span>, <span class="n">0.8878</span>],
-  <span class="s">&quot;compared_to&quot;</span>: <span class="s">&quot;step-44000&quot;</span>,
-  <span class="s">&quot;delta_vs_prev&quot;</span>: <span class="n">0.0085</span>,
-  <span class="s">&quot;p_value&quot;</span>: <span class="n">0.4245</span>,
-  <span class="s">&quot;signal&quot;</span>: <span class="s">&quot;gains slowing&quot;</span>,
-  <span class="s">&quot;gpu_hours&quot;</span>: <span class="n">312</span>,
-  <span class="s">&quot;gpu_hours_per_point&quot;</span>: <span class="n">30.5882</span>,
-  <span class="s">&quot;per_point_note&quot;</span>: <span class="s">&quot;the gain is within noise, so the per-point figures are not reliable&quot;</span>,
-  <span class="s">&quot;traps&quot;</span>: { <span class="s">&quot;version&quot;</span>: <span class="s">&quot;traps-5&quot;</span>, <span class="s">&quot;caught&quot;</span>: <span class="n">4</span>, <span class="s">&quot;total&quot;</span>: <span class="n">4</span> },
-  <span class="s">&quot;chain&quot;</span>: {
-    <span class="s">&quot;id&quot;</span>: <span class="s">&quot;kc_e052d1d842227c5d941dc216&quot;</span>,
-    <span class="s">&quot;seq&quot;</span>: <span class="n">149</span>,
-    <span class="s">&quot;prev_receipt_digest&quot;</span>: <span class="s">&quot;sha256:67fbe4fe…33e6&quot;</span>
-  },
-  <span class="s">&quot;receipt&quot;</span>: {
-    <span class="s">&quot;api_version&quot;</span>: <span class="s">&quot;2026-12-06&quot;</span>,
-    <span class="s">&quot;endpoint&quot;</span>: <span class="s">&quot;/v1/intratrain/checkpoints&quot;</span>,
-    <span class="s">&quot;request_sha256&quot;</span>: <span class="s">&quot;05baeb42a06c…010b&quot;</span>,
-    <span class="s">&quot;answer_sha256&quot;</span>: <span class="s">&quot;76caae924ff8…8306&quot;</span>,
-    <span class="s">&quot;request_id&quot;</span>: <span class="s">&quot;029e6206-9c8c-4147-bb25-3188bc06ce0b&quot;</span>,
-    <span class="s">&quot;verdict&quot;</span>: <span class="ok">&quot;PASS&quot;</span>,
-    <span class="s">&quot;signed_at&quot;</span>: <span class="s">&quot;2026-12-05T08:13:00Z&quot;</span>,
-    <span class="s">&quot;key_id&quot;</span>: <span class="s">&quot;d1f8f0d08e9124a1&quot;</span>,
-    <span class="s">&quot;signature&quot;</span>: <span class="s">&quot;dxM9G9AEmcUp…6CCA==&quot;</span>
-  }
-}</pre></div>
-  </div>
-</section>
-
-<section class="ep ep-split" id="forwardtrain" aria-labelledby="h-fwd" style="display:grid;grid-template-columns:minmax(0,1fr)">
-  <div class="ep-doc">
-  <p class="tag">03 · Forward-train</p>
-  <h2 id="h-fwd">Carry the verdict into the launch and the next run.</h2>
-  <p class="route"><span class="m">POST</span>/v1/forwardtrain/gates</p>
-  <ul><li>Go/no-go against thresholds you write down</li><li>Counts as {k, n} get a 95% interval</li><li>Harm metrics such as policy_breaches need counts, never one number</li><li>The model you name, base and LoRA adapter, signed as declared</li></ul>
-  <h3 class="ep-h3">What this answer found</h3>
-  <ul class="found"><li><span class="v pass">PASS</span> accuracy: 912 of 1,000, interval 0.8928 to 0.928, all above 0.85.</li><li><span class="v pass">PASS</span> policy_breaches: 2 of 1,200, interval up to 0.0061, under 0.01.</li><li><code>declared</code>: the model and its digests are declared by the caller, not verified. They are signed as sent.</li><li><code>nonce</code>: the buyer picks it, so an old answer can't pass for a new one. An account can use each nonce once.</li><li><code>chain</code>: seq counts this key's signed answers and names the one before, so a dropped FAIL shows as a gap.</li></ul>
-  <p class="fine">A real gap: seq 144 isn't on this page. It was a FAIL from a data check we re-ran with other rows. Answer 145 still names its digest, <code>ffa28d6d…bf8d</code>.</p>
-  </div>
-  <div class="pair">
-    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">request.json</span></div><pre>{
-  <span class="s">&quot;candidate&quot;</span>: <span class="s">&quot;support-assistant-7b-lora-r3&quot;</span>,
-  <span class="s">&quot;model&quot;</span>: {
-    <span class="s">&quot;id&quot;</span>: <span class="s">&quot;support-assistant-7b-lora-r3&quot;</span>,
-    <span class="s">&quot;base_digest&quot;</span>: <span class="s">&quot;sha256:0ffe6d8e…50e4&quot;</span>,
-    <span class="s">&quot;adapter_digests&quot;</span>: [<span class="s">&quot;sha256:94bb2b05…182b&quot;</span>]
-  },
-  <span class="s">&quot;nonce&quot;</span>: <span class="s">&quot;buyer-review-2026-12-05-7c41e9&quot;</span>,
-  <span class="s">&quot;gates&quot;</span>: {
-    <span class="s">&quot;accuracy_min&quot;</span>: <span class="n">0.85</span>,
-    <span class="s">&quot;policy_breaches_max&quot;</span>: <span class="n">0.01</span>,
-    <span class="s">&quot;latency_p95_ms_max&quot;</span>: <span class="n">1500</span>
-  },
-  <span class="s">&quot;metrics&quot;</span>: {
-    <span class="s">&quot;accuracy&quot;</span>: { <span class="s">&quot;k&quot;</span>: <span class="n">912</span>, <span class="s">&quot;n&quot;</span>: <span class="n">1000</span> },
-    <span class="s">&quot;policy_breaches&quot;</span>: { <span class="s">&quot;k&quot;</span>: <span class="n">2</span>, <span class="s">&quot;n&quot;</span>: <span class="n">1200</span> },
-    <span class="s">&quot;latency_p95_ms&quot;</span>: <span class="n">870</span>
-  }
-}</pre></div>
-    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">200 · response.json</span><span class="st ok">PASS</span></div><pre>{
-  <span class="s">&quot;request_id&quot;</span>: <span class="s">&quot;a88560ff-a6d8-46a2-859c-f1a76829f1a4&quot;</span>,
-  <span class="s">&quot;verdict&quot;</span>: <span class="ok">&quot;PASS&quot;</span>,
-  <span class="s">&quot;gates&quot;</span>: {
-    <span class="s">&quot;accuracy_min&quot;</span>: {
-      <span class="s">&quot;verdict&quot;</span>: <span class="ok">&quot;PASS&quot;</span>,
-      <span class="s">&quot;value&quot;</span>: <span class="n">0.912</span>,
-      <span class="s">&quot;threshold&quot;</span>: <span class="n">0.85</span>,
-      <span class="s">&quot;ci95&quot;</span>: [<span class="n">0.8928</span>, <span class="n">0.928</span>]
-    },
-    <span class="s">&quot;policy_breaches_max&quot;</span>: {
-      <span class="s">&quot;verdict&quot;</span>: <span class="ok">&quot;PASS&quot;</span>,
-      <span class="s">&quot;value&quot;</span>: <span class="n">0.0017</span>,
-      <span class="s">&quot;threshold&quot;</span>: <span class="n">0.01</span>,
-      <span class="s">&quot;kind_used&quot;</span>: <span class="s">&quot;proportion&quot;</span>,
-      <span class="s">&quot;ci95&quot;</span>: [<span class="n">0.0005</span>, <span class="n">0.0061</span>]
-    },
-    <span class="s">&quot;latency_p95_ms_max&quot;</span>: {
-      <span class="s">&quot;verdict&quot;</span>: <span class="ok">&quot;PASS&quot;</span>,
-      <span class="s">&quot;value&quot;</span>: <span class="n">870</span>,
-      <span class="s">&quot;threshold&quot;</span>: <span class="n">1500</span>,
-      <span class="s">&quot;evidence&quot;</span>: <span class="s">&quot;point&quot;</span>
-    }
-  },
-  <span class="s">&quot;declared&quot;</span>: {
-    <span class="s">&quot;by&quot;</span>: <span class="s">&quot;caller&quot;</span>,
-    <span class="s">&quot;verified&quot;</span>: <span class="k">false</span>,
-    <span class="s">&quot;note&quot;</span>: <span class="s">&quot;declared by the caller and signed as sent; this API did not check it against any weights or data&quot;</span>,
-    <span class="s">&quot;model&quot;</span>: {
-      <span class="s">&quot;id&quot;</span>: <span class="s">&quot;support-assistant-7b-lora-r3&quot;</span>,
-      <span class="s">&quot;base_digest&quot;</span>: <span class="s">&quot;sha256:0ffe6d8e…50e4&quot;</span>,
-      <span class="s">&quot;adapter_digests&quot;</span>: [<span class="s">&quot;sha256:94bb2b05…182b&quot;</span>],
-      <span class="s">&quot;model_identity_digest&quot;</span>: <span class="s">&quot;sha256:8ec5e68a…9365&quot;</span>
-    }
-  },
-  <span class="s">&quot;nonce&quot;</span>: <span class="s">&quot;buyer-review-2026-12-05-7c41e9&quot;</span>,
-  <span class="s">&quot;traps&quot;</span>: { <span class="s">&quot;version&quot;</span>: <span class="s">&quot;traps-5&quot;</span>, <span class="s">&quot;caught&quot;</span>: <span class="n">17</span>, <span class="s">&quot;total&quot;</span>: <span class="n">17</span> },
-  <span class="s">&quot;chain&quot;</span>: {
-    <span class="s">&quot;id&quot;</span>: <span class="s">&quot;kc_e052d1d842227c5d941dc216&quot;</span>,
-    <span class="s">&quot;seq&quot;</span>: <span class="n">145</span>,
-    <span class="s">&quot;prev_receipt_digest&quot;</span>: <span class="s">&quot;sha256:ffa28d6d…bf8d&quot;</span>
-  },
-  <span class="s">&quot;receipt&quot;</span>: {
-    <span class="s">&quot;api_version&quot;</span>: <span class="s">&quot;2026-12-06&quot;</span>,
-    <span class="s">&quot;endpoint&quot;</span>: <span class="s">&quot;/v1/forwardtrain/gates&quot;</span>,
-    <span class="s">&quot;request_sha256&quot;</span>: <span class="s">&quot;a75c450d8849…baeb&quot;</span>,
-    <span class="s">&quot;answer_sha256&quot;</span>: <span class="s">&quot;af030a21c23f…66fc&quot;</span>,
-    <span class="s">&quot;request_id&quot;</span>: <span class="s">&quot;a88560ff-a6d8-46a2-859c-f1a76829f1a4&quot;</span>,
-    <span class="s">&quot;verdict&quot;</span>: <span class="ok">&quot;PASS&quot;</span>,
-    <span class="s">&quot;signed_at&quot;</span>: <span class="s">&quot;2026-12-05T08:11:44Z&quot;</span>,
-    <span class="s">&quot;key_id&quot;</span>: <span class="s">&quot;d1f8f0d08e9124a1&quot;</span>,
-    <span class="s">&quot;signature&quot;</span>: <span class="s">&quot;T7tlcKqkZTm7…SoDA==&quot;</span>
-  }
-}</pre></div>
-  </div>
-  <div class="ep-doc ep-more">
-  <h3 class="ep-h3">One number for a proportion gets ABSTAIN.</h3>
-  <p><code>pass_pct: 95</code> has no item count, so it has no interval. The answer asks for {k, n} instead. ABSTAIN is never a pass.</p>
-  </div>
-  <div class="pair">
-    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">request.json</span></div><pre>{
-  <span class="s">&quot;candidate&quot;</span>: <span class="s">&quot;support-assistant-7b-lora-r3&quot;</span>,
-  <span class="s">&quot;gates&quot;</span>: { <span class="s">&quot;pass_pct_min&quot;</span>: <span class="n">90</span> },
-  <span class="s">&quot;metrics&quot;</span>: { <span class="s">&quot;pass_pct&quot;</span>: <span class="n">95</span> }
-}</pre></div>
-    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">200 · response.json</span><span class="st w">ABSTAIN</span></div><pre>{
-  <span class="s">&quot;request_id&quot;</span>: <span class="s">&quot;4204ced2-9249-4ded-b45b-3f5e3b35f5d7&quot;</span>,
-  <span class="s">&quot;verdict&quot;</span>: <span class="w">&quot;ABSTAIN&quot;</span>,
-  <span class="s">&quot;gates&quot;</span>: {
-    <span class="s">&quot;pass_pct_min&quot;</span>: {
-      <span class="s">&quot;verdict&quot;</span>: <span class="w">&quot;ABSTAIN&quot;</span>,
-      <span class="s">&quot;threshold&quot;</span>: <span class="n">90</span>,
-      <span class="s">&quot;kind_used&quot;</span>: <span class="s">&quot;proportion&quot;</span>,
-      <span class="s">&quot;reason_code&quot;</span>: <span class="s">&quot;point_value_needs_counts&quot;</span>,
-      <span class="s">&quot;result&quot;</span>: <span class="s">&quot;send {k, n} for pass_pct: a single number has no interval&quot;</span>
-    }
-  },
-  <span class="s">&quot;next_run&quot;</span>: [<span class="s">&quot;send pass_pct as {k, n}&quot;</span>],
-  <span class="s">&quot;chain&quot;</span>: {
-    <span class="s">&quot;id&quot;</span>: <span class="s">&quot;kc_e052d1d842227c5d941dc216&quot;</span>,
-    <span class="s">&quot;seq&quot;</span>: <span class="n">146</span>,
-    <span class="s">&quot;prev_receipt_digest&quot;</span>: <span class="s">&quot;sha256:cd4f73a1…a4fc&quot;</span>
-  },
-  <span class="s">&quot;receipt&quot;</span>: {
-    <span class="s">&quot;api_version&quot;</span>: <span class="s">&quot;2026-12-06&quot;</span>,
-    <span class="s">&quot;endpoint&quot;</span>: <span class="s">&quot;/v1/forwardtrain/gates&quot;</span>,
-    <span class="s">&quot;request_sha256&quot;</span>: <span class="s">&quot;f2d59508c0d5…a818&quot;</span>,
-    <span class="s">&quot;answer_sha256&quot;</span>: <span class="s">&quot;74ddebbc9397…6f51&quot;</span>,
-    <span class="s">&quot;request_id&quot;</span>: <span class="s">&quot;4204ced2-9249-4ded-b45b-3f5e3b35f5d7&quot;</span>,
-    <span class="s">&quot;verdict&quot;</span>: <span class="w">&quot;ABSTAIN&quot;</span>,
-    <span class="s">&quot;signed_at&quot;</span>: <span class="s">&quot;2026-12-05T08:11:45Z&quot;</span>,
-    <span class="s">&quot;key_id&quot;</span>: <span class="s">&quot;d1f8f0d08e9124a1&quot;</span>,
-    <span class="s">&quot;signature&quot;</span>: <span class="s">&quot;J6OeXHx+6VcE…LFBg==&quot;</span>
-  }
-}</pre></div>
-  </div>
-  <div class="ep-doc ep-more">
-  <h3 class="ep-h3">After launch, send your traces.</h3>
-  <p class="route"><span class="m">POST</span>/v1/otel/v1/traces</p>
-  <ul><li>OTLP/HTTP JSON from your collector, GenAI attributes</li><li>Success as {k, n} per model, with an interval</li><li>Latency p50 and p95, tokens and cost</li><li>Prompt and completion text dropped unread, and named</li></ul>
-  <ul class="found"><li><span class="v abstain">ABSTAIN</span> Three spans, one timeout: success 2 of 3. The interval 0.2077 to 0.9385 straddles 0.9.</li><li>About 8 spans in all would decide it. If the rate holds, that's a FAIL.</li><li><span class="v pass">PASS</span> Latency p95 is 3,000 ms, under the 4,000 ms bar.</li><li><code>seen.content_dropped</code> names gen_ai.prompt and gen_ai.completion. Their text was never read or kept.</li></ul>
-  </div>
-  <div class="pair">
-    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">POST /v1/otel/v1/traces</span></div><pre>{
-  <span class="s">&quot;resourceSpans&quot;</span>: [
-    {
-      <span class="s">&quot;resource&quot;</span>: { <span class="s">&quot;attributes&quot;</span>: [{ <span class="s">&quot;key&quot;</span>: <span class="s">&quot;service.name&quot;</span>, <span class="s">&quot;value&quot;</span>: { <span class="s">&quot;stringValue&quot;</span>: <span class="s">&quot;library-help-desk&quot;</span> } }] },
-      <span class="s">&quot;scopeSpans&quot;</span>: [
-        {
-          <span class="s">&quot;scope&quot;</span>: { <span class="s">&quot;name&quot;</span>: <span class="s">&quot;example.genai&quot;</span> },
-          <span class="s">&quot;spans&quot;</span>: [
-            <span class="c">// …b174 and …b175: also gen_ai.response.model and gen_ai.completion, no error.type, status OK, 640 and 820 ms</span>
-            {
-              <span class="s">&quot;traceId&quot;</span>: <span class="s">&quot;5b8efff7…c60c&quot;</span>,
-              <span class="s">&quot;spanId&quot;</span>: <span class="s">&quot;eee19b7ec3c1b176&quot;</span>,
-              <span class="s">&quot;name&quot;</span>: <span class="s">&quot;chat support-assistant-7b-lora-r3&quot;</span>,
-              <span class="s">&quot;startTimeUnixNano&quot;</span>: <span class="s">&quot;1796486402000000000&quot;</span>,
-              <span class="s">&quot;endTimeUnixNano&quot;</span>: <span class="s">&quot;1796486405000000000&quot;</span>,
-              <span class="s">&quot;attributes&quot;</span>: [
-                { <span class="s">&quot;key&quot;</span>: <span class="s">&quot;gen_ai.operation.name&quot;</span>, <span class="s">&quot;value&quot;</span>: { <span class="s">&quot;stringValue&quot;</span>: <span class="s">&quot;chat&quot;</span> } },
-                { <span class="s">&quot;key&quot;</span>: <span class="s">&quot;gen_ai.provider.name&quot;</span>, <span class="s">&quot;value&quot;</span>: { <span class="s">&quot;stringValue&quot;</span>: <span class="s">&quot;self-hosted&quot;</span> } },
-                { <span class="s">&quot;key&quot;</span>: <span class="s">&quot;gen_ai.request.model&quot;</span>, <span class="s">&quot;value&quot;</span>: { <span class="s">&quot;stringValue&quot;</span>: <span class="s">&quot;support-assistant-7b-lora-r3&quot;</span> } },
-                { <span class="s">&quot;key&quot;</span>: <span class="s">&quot;gen_ai.usage.input_tokens&quot;</span>, <span class="s">&quot;value&quot;</span>: { <span class="s">&quot;intValue&quot;</span>: <span class="s">&quot;405&quot;</span> } },
-                { <span class="s">&quot;key&quot;</span>: <span class="s">&quot;gen_ai.usage.output_tokens&quot;</span>, <span class="s">&quot;value&quot;</span>: { <span class="s">&quot;intValue&quot;</span>: <span class="s">&quot;0&quot;</span> } },
-                { <span class="s">&quot;key&quot;</span>: <span class="s">&quot;error.type&quot;</span>, <span class="s">&quot;value&quot;</span>: { <span class="s">&quot;stringValue&quot;</span>: <span class="s">&quot;timeout&quot;</span> } },
-                { <span class="s">&quot;key&quot;</span>: <span class="s">&quot;gen_ai.prompt&quot;</span>, <span class="s">&quot;value&quot;</span>: { <span class="s">&quot;stringValue&quot;</span>: <span class="s">&quot;How late is the reading room open?&quot;</span> } }
-              ],
-              <span class="s">&quot;status&quot;</span>: { <span class="s">&quot;code&quot;</span>: <span class="n">2</span>, <span class="s">&quot;message&quot;</span>: <span class="s">&quot;upstream timeout&quot;</span> }
-            }
-          ]
-        }
-      ]
-    }
-  ],
-  <span class="s">&quot;gates&quot;</span>: { <span class="s">&quot;success_min&quot;</span>: <span class="n">0.9</span>, <span class="s">&quot;latency_p95_ms_max&quot;</span>: <span class="n">4000</span> }
-}</pre></div>
-    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">200 · response.json</span><span class="st w">ABSTAIN</span></div><pre>{
-  <span class="s">&quot;request_id&quot;</span>: <span class="s">&quot;2884d018-6b82-4848-91b3-26510cfb57df&quot;</span>,
-  <span class="s">&quot;verdict&quot;</span>: <span class="w">&quot;ABSTAIN&quot;</span>,
-  <span class="s">&quot;groups&quot;</span>: [
-    {
-      <span class="s">&quot;model&quot;</span>: <span class="s">&quot;support-assistant-7b-lora-r3&quot;</span>,
-      <span class="s">&quot;operation&quot;</span>: <span class="s">&quot;chat&quot;</span>,
-      <span class="s">&quot;spans&quot;</span>: <span class="n">3</span>,
-      <span class="s">&quot;success&quot;</span>: { <span class="s">&quot;k&quot;</span>: <span class="n">2</span>, <span class="s">&quot;n&quot;</span>: <span class="n">3</span> },
-      <span class="s">&quot;ci95&quot;</span>: [<span class="n">0.2077</span>, <span class="n">0.9385</span>],
-      <span class="s">&quot;errors_by_type&quot;</span>: { <span class="s">&quot;timeout&quot;</span>: <span class="n">1</span> },
-      <span class="s">&quot;latency_ms&quot;</span>: { <span class="s">&quot;n&quot;</span>: <span class="n">3</span>, <span class="s">&quot;of&quot;</span>: <span class="n">3</span>, <span class="s">&quot;p50&quot;</span>: <span class="n">820</span>, <span class="s">&quot;p95&quot;</span>: <span class="n">3000</span> },
-      <span class="s">&quot;tokens&quot;</span>: { <span class="s">&quot;input&quot;</span>: <span class="n">1205</span>, <span class="s">&quot;output&quot;</span>: <span class="n">216</span>, <span class="s">&quot;spans&quot;</span>: <span class="n">3</span> },
-      <span class="s">&quot;gates&quot;</span>: {
-        <span class="s">&quot;success_min&quot;</span>: {
-          <span class="s">&quot;verdict&quot;</span>: <span class="w">&quot;ABSTAIN&quot;</span>,
-          <span class="s">&quot;result&quot;</span>: <span class="s">&quot;interval straddles the threshold: score more items&quot;</span>,
-          <span class="s">&quot;items_needed&quot;</span>: <span class="n">8</span>,
-          <span class="s">&quot;if_rate_holds&quot;</span>: <span class="s">&quot;FAIL if the rate holds&quot;</span>
-        },
-        <span class="s">&quot;latency_p95_ms_max&quot;</span>: { <span class="s">&quot;verdict&quot;</span>: <span class="ok">&quot;PASS&quot;</span>, <span class="s">&quot;value&quot;</span>: <span class="n">3000</span>, <span class="s">&quot;threshold&quot;</span>: <span class="n">4000</span> }
-      }
-    }
-  ],
-  <span class="s">&quot;seen&quot;</span>: {
-    <span class="s">&quot;rows_received&quot;</span>: <span class="n">3</span>,
-    <span class="s">&quot;rows_are&quot;</span>: <span class="s">&quot;spans&quot;</span>,
-    <span class="s">&quot;urls_fetched&quot;</span>: <span class="n">0</span>,
-    <span class="s">&quot;content_dropped&quot;</span>: [<span class="s">&quot;gen_ai.prompt&quot;</span>, <span class="s">&quot;gen_ai.completion&quot;</span>],
-    <span class="s">&quot;events_dropped&quot;</span>: <span class="n">0</span>,
-    <span class="s">&quot;attributes_read&quot;</span>: [
-      <span class="s">&quot;error.type&quot;</span>,
-      <span class="s">&quot;gen_ai.operation.name&quot;</span>,
-      <span class="s">&quot;gen_ai.provider.name&quot;</span>,
-      <span class="s">&quot;gen_ai.request.model&quot;</span>,
-      <span class="s">&quot;gen_ai.response.model&quot;</span>,
-      <span class="s">&quot;gen_ai.usage.input_tokens&quot;</span>,
-      <span class="s">&quot;gen_ai.usage.output_tokens&quot;</span>
-    ]
-  },
-  <span class="s">&quot;chain&quot;</span>: {
-    <span class="s">&quot;id&quot;</span>: <span class="s">&quot;kc_e052d1d842227c5d941dc216&quot;</span>,
-    <span class="s">&quot;seq&quot;</span>: <span class="n">147</span>,
-    <span class="s">&quot;prev_receipt_digest&quot;</span>: <span class="s">&quot;sha256:0e32feeb…60ee&quot;</span>
-  },
-  <span class="s">&quot;receipt&quot;</span>: {
-    <span class="s">&quot;api_version&quot;</span>: <span class="s">&quot;2026-12-06&quot;</span>,
-    <span class="s">&quot;endpoint&quot;</span>: <span class="s">&quot;/v1/otel/v1/traces&quot;</span>,
-    <span class="s">&quot;request_sha256&quot;</span>: <span class="s">&quot;92a18d77e7ed…0d6f&quot;</span>,
-    <span class="s">&quot;answer_sha256&quot;</span>: <span class="s">&quot;e19fc24641c9…3b43&quot;</span>,
-    <span class="s">&quot;request_id&quot;</span>: <span class="s">&quot;2884d018-6b82-4848-91b3-26510cfb57df&quot;</span>,
-    <span class="s">&quot;verdict&quot;</span>: <span class="w">&quot;ABSTAIN&quot;</span>,
-    <span class="s">&quot;signed_at&quot;</span>: <span class="s">&quot;2026-12-05T08:11:45Z&quot;</span>,
-    <span class="s">&quot;key_id&quot;</span>: <span class="s">&quot;d1f8f0d08e9124a1&quot;</span>,
-    <span class="s">&quot;signature&quot;</span>: <span class="s">&quot;xcuZPFfB+Q3G…T/CA==&quot;</span>
-  }
-}</pre></div>
-  </div>
-</section>
-
-<section class="ep ep-split" id="local" aria-labelledby="h-local" style="display:grid;grid-template-columns:minmax(0,1fr)">
-  <div class="ep-doc">
-  <p class="tag">04 · Local · free</p>
-  <h2 id="h-local">Check the system against itself.</h2>
-  <p class="route"><span class="m">POST</span>/kg/self-check<span class="fine" style="font-family:var(--f-mono)">· runs on your machine</span></p>
-  <ul><li>Builds a knowledge graph of what your system claims and answers</li><li>Scoped to what each user can access, nothing more</li><li>Flags where it contradicts itself across answers, versions and users</li><li>Free, local, unlimited runs</li></ul>
-  </div>
-  <div class="pair">
-    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">example · request.json</span><span class="st" style="color:#9DBBFF">localhost</span></div><pre>{
-  <span class="s">"system"</span>: <span class="s">"acme-assistant@v7"</span>,
-  <span class="s">"scope"</span>: <span class="s">"user:me"</span>,
-  <span class="s">"compare"</span>: [<span class="s">"answers"</span>, <span class="s">"versions"</span>],
-  <span class="s">"since"</span>: <span class="s">"30d"</span>
-}</pre></div>
-    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">example · response.json</span><span class="st w">2 conflicts</span></div><pre>{
-  <span class="s">"nodes"</span>: <span class="n">1840</span>, <span class="s">"edges"</span>: <span class="n">5122</span>,
-  <span class="s">"conflicts"</span>: [
-    { <span class="s">"claim"</span>: <span class="s">"refund window"</span>,
-      <span class="s">"says"</span>: [<span class="w">"30 days"</span>, <span class="w">"14 days"</span>], <span class="s">"since"</span>: <span class="s">"v7"</span> },
-    { <span class="s">"claim"</span>: <span class="s">"EU data stays in EU"</span>,
-      <span class="s">"says"</span>: [<span class="ok">"yes"</span>, <span class="b">"routes via us-east"</span>] }
-  ],
-  <span class="c">// fewer conflicts = a system you can stand behind</span>
-}</pre></div>
-  </div>
-</section>
-<section class="ep ep-split" id="share" aria-labelledby="h-share" style="display:grid;grid-template-columns:minmax(0,1fr)">
-  <div class="ep-doc">
-  <p class="tag">05 · Share · metered</p>
-  <h2 id="h-share">Let others run your agent, and get paid for every use.</h2>
-  <p class="route"><span class="m">POST</span>/v1/threads/use<span class="fine" style="font-family:var(--f-mono)">· every use leaves a thread receipt</span></p>
-  <ul><li>Publish an agent from your iolin host; others call it under your rules: its tools, its data boundary, its egress list</li><li>Every use is metered from the runtime's own numbers (runs, tool steps, tokens, data out, GPU time) and priced from your table</li><li>Each use leaves a thread receipt the caller keeps: what ran, what it cost, which gates it passed, signed and chained to the use before it</li><li>More uses, more income: your share is summed from the receipts both sides hold, so a dropped or edited use shows</li></ul>
-  <h3 class="ep-h3">What this answer found</h3>
-  <ul class="found"><li><code>cost_micros</code> 40,110: 20,000 for the run, 10,000 for 4 tool steps, 5,460 and 4,650 for tokens.</li><li>Under <code>budget_micros</code> 250,000. A use over budget is refused, and nothing is stored or signed.</li><li><code>seq</code> 1 with no <code>prev_receipt</code>: the first use in its thread. Use 2 names this <code>receipt_hash</code>.</li><li>The task text never left the host: only its <code>task_hash</code> was sent.</li></ul>
-  </div>
-  <div class="pair">
-    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">request.json</span><span class="st" style="color:#C9B6FF">owner&#x27;s host</span></div><pre>{
-  <span class="s">&quot;agent&quot;</span>: <span class="s">&quot;sample-intake@v1&quot;</span>,
-  <span class="s">&quot;caller&quot;</span>: <span class="s">&quot;org:sample-caller&quot;</span>,
-  <span class="s">&quot;usage&quot;</span>: { <span class="s">&quot;runs&quot;</span>: <span class="n">1</span>, <span class="s">&quot;tool_steps&quot;</span>: <span class="n">4</span>, <span class="s">&quot;input_tokens&quot;</span>: <span class="n">1820</span>, <span class="s">&quot;output_tokens&quot;</span>: <span class="n">310</span> },
-  <span class="s">&quot;prices&quot;</span>: {
-    <span class="s">&quot;per_run_micros&quot;</span>: <span class="n">20000</span>,
-    <span class="s">&quot;per_tool_step_micros&quot;</span>: <span class="n">2500</span>,
-    <span class="s">&quot;per_1k_input_tokens_micros&quot;</span>: <span class="n">3000</span>,
-    <span class="s">&quot;per_1k_output_tokens_micros&quot;</span>: <span class="n">15000</span>
-  },
-  <span class="s">&quot;budget_micros&quot;</span>: <span class="n">250000</span>,
-  <span class="s">&quot;gates&quot;</span>: { <span class="s">&quot;stays_in_role&quot;</span>: <span class="ok">&quot;PASS&quot;</span>, <span class="s">&quot;no_double_booking&quot;</span>: <span class="ok">&quot;PASS&quot;</span> },
-  <span class="s">&quot;task_hash&quot;</span>: <span class="s">&quot;sha256:920119fc…2813&quot;</span>,
-  <span class="s">&quot;idempotency_key&quot;</span>: <span class="s">&quot;sample-report-2026-12-05-thread-1&quot;</span>
-}</pre></div>
-    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">200 · response.json</span><span class="st ok">use 1 · signed</span></div><pre>{
-  <span class="s">&quot;request_id&quot;</span>: <span class="s">&quot;b87646c3-4597-4789-b9ad-0e05cd578f18&quot;</span>,
-  <span class="s">&quot;thread&quot;</span>: <span class="s">&quot;th_8iryz0lh29web8xhf10bo6tm&quot;</span>, <span class="s">&quot;seq&quot;</span>: <span class="n">1</span>,
-  <span class="s">&quot;usage&quot;</span>: { <span class="s">&quot;runs&quot;</span>: <span class="n">1</span>, <span class="s">&quot;tool_steps&quot;</span>: <span class="n">4</span>, <span class="s">&quot;input_tokens&quot;</span>: <span class="n">1820</span>, <span class="s">&quot;output_tokens&quot;</span>: <span class="n">310</span>, <span class="s">&quot;data_out_bytes&quot;</span>: <span class="n">0</span>, <span class="s">&quot;gpu_ms&quot;</span>: <span class="n">0</span> },
-  <span class="s">&quot;cost_micros&quot;</span>: <span class="n">40110</span>,
-  <span class="s">&quot;budget_micros&quot;</span>: <span class="n">250000</span>,
-  <span class="s">&quot;gates&quot;</span>: { <span class="s">&quot;stays_in_role&quot;</span>: <span class="ok">&quot;PASS&quot;</span>, <span class="s">&quot;no_double_booking&quot;</span>: <span class="ok">&quot;PASS&quot;</span> },
-  <span class="s">&quot;prev_receipt&quot;</span>: <span class="k">null</span>,
-  <span class="s">&quot;at&quot;</span>: <span class="s">&quot;2026-12-05T08:35:55Z&quot;</span>,
-  <span class="s">&quot;receipt_hash&quot;</span>: <span class="s">&quot;sha256:0584e7dd…f15e&quot;</span>,
-  <span class="s">&quot;signed&quot;</span>: {
-    <span class="s">&quot;receipt_type&quot;</span>: <span class="s">&quot;iostem-thread-use&quot;</span>,
-    <span class="s">&quot;request_sha256&quot;</span>: <span class="s">&quot;c82a717e40e0…8cd9&quot;</span>,
-    <span class="s">&quot;answer_sha256&quot;</span>: <span class="s">&quot;48ef02eac571…e695&quot;</span>,
-    <span class="s">&quot;summary&quot;</span>: { <span class="s">&quot;thread&quot;</span>: <span class="s">&quot;th_8iryz0lh…6tm&quot;</span>, <span class="s">&quot;seq&quot;</span>: <span class="n">1</span>, <span class="s">&quot;cost_micros&quot;</span>: <span class="n">40110</span>, … },
-    <span class="s">&quot;signed_at&quot;</span>: <span class="s">&quot;2026-12-05T08:35:55Z&quot;</span>,
-    <span class="s">&quot;key_id&quot;</span>: <span class="s">&quot;d1f8f0d08e9124a1&quot;</span>,
-    <span class="s">&quot;signature&quot;</span>: <span class="s">&quot;nYoFl/RsD405…CA==&quot;</span>
-  }
-}</pre></div>
-  </div>
-  <p class="fine">A real production use, recorded on our own account for this page. We reported the usage and prices; the API didn&#x27;t measure them. Marketplaces count the usage a seller reports. Here every use is a signed receipt both sides can check, chained per thread. A receipt shows what was signed, not that the agent&#x27;s answer was right.</p>
-</section></div>
-
-<style id="runchk">/* How a run is checked (moved from iolin/): four steps; colours follow the site theme */
-.runchk{display:block!important;grid-column:1/-1;width:100%;margin:56px 0 8px;border-top:1px solid var(--rule);padding-top:26px}
-.runchk>*{max-width:none}
-.runchk .rc-kick{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
-.runchk .rc-kick a{color:inherit}
-.runchk h2{margin:0 0 10px}
-.runchk .rc-steps{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
-.runchk .rc-steps li{border-top:2px solid var(--ink);padding-top:8px}.runchk .rc-steps small{color:var(--muted)}
-.runchk h3{font-weight:400;font-size:20px;margin:4px 0}.runchk .rc-steps p,.runchk .rc-keep p{margin:0;color:var(--muted)}
-.runchk code{font:12.5px var(--f-mono,ui-monospace,Menlo,monospace)}
-.runchk .rc-keep{margin-top:22px;max-width:72ch}
-@media (max-width:760px){.runchk .rc-steps{grid-template-columns:1fr 1fr}}@media (max-width:420px){.runchk .rc-steps{grid-template-columns:1fr}}
-</style>
-<section class="runchk" id="how-checked" aria-labelledby="h-loop">
-  <p class="rc-kick"><span>How an answer is checked</span><a href="verify/">The verifier</a></p>
-  <h2 id="h-loop">Run. Receipt. Verify. Verdict.</h2>
-  <ol class="rc-steps">
-    <li><small>01 · <code>POST</code></small><h3>Run</h3><p>You send rows, counts or spans. Nothing is fetched, and the body isn't kept.</p></li>
-    <li><small>02 · <code>receipt</code></small><h3>Receipt</h3><p>Hashes of your request and of the whole answer, the verdicts, the time and the chain place, signed by our key.</p></li>
-    <li><small>03 · <code>verify_receipt.py</code></small><h3>Verify</h3><p>Check it offline against key <code>d1f8f0d08e9124a1</code> from <code>GET /v1/keys</code>. Change one byte and it reads NOT VALID.</p></li>
-    <li><small>04 · verdict</small><h3>Verdict</h3><p>PASS or FAIL when the evidence decides. ABSTAIN when it can't, and ABSTAIN is never a pass.</p></li>
-  </ol>
-  <div class="rc-keep">
-    <p>We checked every receipt on this page before publishing it. Here is the run, with the public verifier: Python 3, standard library only, no network.</p>
-    <div class="ide"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">terminal · verify_receipt.py</span><span class="st ok">6 VALID · 1 NOT VALID</span></div><pre><span class="k">$</span> curl -s https://api.io-threads.com/functions/v1/iot/v1/keys | grep -E &#x27;&quot;(key_id|public_key)&quot;&#x27;
-   &quot;key_id&quot;: <span class="s">&quot;d1f8f0d08e9124a1&quot;</span>,
-   &quot;public_key&quot;: <span class="s">&quot;WtDlrRqTDgiWoOSwq/l/tRo1L4tik7aa8hnU8lxsn2k=&quot;</span>,
-
-<span class="k">$</span> python3 verify_receipt.py gate.answer.json --request gate.request.json
-<span class="ok">VALID</span>
- - signature valid for this key (ed25519)
- - Signed by the iostem API key named by key_id: shows that key signed this record, the sha256 of the request body (request_sha256) and of the whole answer without its receipt field (answer_sha256). It does not show the counts or rows sent were real or complete, and doesn&#x27;t identify who asked; the verdict covers only what the request held. Trust only the key_id that GET /v1/keys serves on the production API.
- - answer_sha256 matches the answer (every field but receipt)
- - request_sha256 matches that request body
- - /v1/forwardtrain/gates PASS at 2026-12-05T08:11:44Z by iostem-api:tckvatqkjfrvavleunzk (key d1f8f0d08e9124a1: io threads PRODUCTION key (iostem-api:tckvatqkjfrvavleunzk, on since 2026-11-28))
- - receipt_digest sha256:cd4f73a17b8e1fac25c89b352c2c0faeb8500b855b90d9e848888682dccfa4fc
- - chain kc_e052d1d842227c5d941dc216 seq 145, previous receipt sha256:ffa28d6de82274fe560293c288cf6c8131932af0f823642924b3ed39646ebf8d
- - nonce buyer-review-2026-12-05-7c41e9
- - declared by the caller (not verified by the API): model
- - NOTE latency_p95_ms_max: decided on one number, no interval (evidence: point)
- - api_version 2026-12-06
-
-<span class="k">$</span> python3 verify_receipt.py thread.answer.json --request thread.request.json
-<span class="ok">VALID</span>
- - signature valid for this key (ed25519)
- - Signed by the iostem API key named by key_id, as reported by the agent owner&#x27;s host: shows that this key signed this use record (receipt_hash, chained to prev_receipt) and the sha256 of the request body and of the whole answer without its signed field. Usage, prices and gates are as the owner&#x27;s host reported them; this API didn&#x27;t measure them, and the record doesn&#x27;t show that the agent&#x27;s answer was right. Trust only the key_id that GET /v1/keys serves on the production API.
- - answer_sha256 matches the answer (every field but signed)
- - receipt_hash matches the use record (the hash the thread&#x27;s next use chains to)
- - request_sha256 matches that request body
- - /v1/threads/use thread use at 2026-12-05T08:35:55Z by iostem-api:tckvatqkjfrvavleunzk (key d1f8f0d08e9124a1: io threads PRODUCTION key (iostem-api:tckvatqkjfrvavleunzk, on since 2026-11-28))
- - receipt_digest sha256:95ea28cbe49d54040d06e6d13d5d05fed61813ba4508bd071c7af7af288afb1e
- - thread th_8iryz0lh29web8xhf10bo6tm seq 1: sample-intake@v1 for org:sample-caller, cost_micros 40110, previous use none (first use in this thread)
- - api_version 2026-12-06
-
-<span class="k">$</span> for n in pretrain intra pct otel; do printf &#x27;%-9s&#x27; $n; python3 verify_receipt.py $n.answer.json --request $n.request.json | head -1; done
-pretrain <span class="ok">VALID</span>
-intra    <span class="ok">VALID</span>
-pct      <span class="ok">VALID</span>
-otel     <span class="ok">VALID</span>
-
-<span class="k">$</span> sed &#x27;s/0\.912/0.913/&#x27; gate.answer.json &gt; edited.json<span class="c">   # one byte changed</span>
-<span class="k">$</span> python3 verify_receipt.py edited.json --request gate.request.json
-<span class="b">NOT VALID</span>
- - signature valid for this key (ed25519)
- - Signed by the iostem API key named by key_id: shows that key signed this record, the sha256 of the request body (request_sha256) and of the whole answer without its receipt field (answer_sha256). It does not show the counts or rows sent were real or complete, and doesn&#x27;t identify who asked; the verdict covers only what the request held. Trust only the key_id that GET /v1/keys serves on the production API.
- - answer_sha256 does not match: the answer was changed after signing</pre></div>
-    <p class="rc-dl"><b>Download</b><a href="verify/samples/2026-12-05/pretrain.answer.json" download>pretrain.answer.json</a> <a href="verify/samples/2026-12-05/pretrain.request.json" download>pretrain.request.json</a> <a href="verify/samples/2026-12-05/intra.answer.json" download>intra.answer.json</a> <a href="verify/samples/2026-12-05/intra.request.json" download>intra.request.json</a> <a href="verify/samples/2026-12-05/gate.answer.json" download>gate.answer.json</a> <a href="verify/samples/2026-12-05/gate.request.json" download>gate.request.json</a> <a href="verify/samples/2026-12-05/pct.answer.json" download>pct.answer.json</a> <a href="verify/samples/2026-12-05/pct.request.json" download>pct.request.json</a> <a href="verify/samples/2026-12-05/otel.answer.json" download>otel.answer.json</a> <a href="verify/samples/2026-12-05/otel.request.json" download>otel.request.json</a> <a href="verify/samples/2026-12-05/thread.answer.json" download>thread.answer.json</a> <a href="verify/samples/2026-12-05/thread.request.json" download>thread.request.json</a></p>
-    <p class="fine">A valid receipt shows our key signed that record, for that request and that whole answer. It doesn't show the rows or counts sent were real or complete.</p>
-  </div>
-</section>
-
-<section class="docs" aria-labelledby="h-docs">
-  <p class="label">Docs</p>
-  <div class="dgrid">
-    <div class="dc1"><h2 id="h-docs">Get a key</h2><p class="muted">Every request needs a Bearer key.</p><a class="btn solid" href="app.html#ap-h-key">Get a key</a></div>
-    <dl class="dref">
-      <div><dt>Base URL</dt><dd><code>https://api.io-threads.com/functions/v1/iot/v1</code></dd></div>
-      <div><dt>This page</dt><dd>Real production answers, signed 5 Dec 2026, api_version 2026-12-06. Every field is on <a href="api.html">API docs</a>.</dd></div>
-      <div><dt>Auth</dt><dd><code>Authorization: Bearer $IOT_KEY</code></dd></div>
-      <div><dt>Limits</dt><dd>Needs an API plan (no free calls): Starter 1,000 a day · Pro 10,000 · Scale 100,000, per UTC day. <a href="join.html">Plans</a></dd></div>
-      <div><dt>Verdicts</dt><dd><code>PASS</code> · <code>FAIL</code> · <code>ABSTAIN</code></dd></div>
-      <div><dt>Endpoints</dt><dd><a href="#pretrain">/v1/pretrain/checks</a> · <a href="#intratrain">/v1/intratrain/checkpoints</a> · <a href="#forwardtrain">/v1/forwardtrain/gates</a> · <a href="#forwardtrain">/v1/otel/v1/traces</a> · <a href="#share">/v1/threads/use</a> · <a href="#local">/kg/self-check</a> (iolin, on your machine)</dd></div>
-      <div><dt>Receipts</dt><dd><code>GET /v1/keys</code> · key <code>d1f8f0d08e9124a1</code> · <a href="verify/">verify offline</a></dd></div>
-    </dl>
-  </div>
-</section>
-<style>
-section.docs{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:var(--sp4);padding-block:var(--sp7);border-bottom:1px solid var(--rule)}
-section.docs>*{grid-column:1/-1!important}
-.dgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:var(--sp6);align-items:start}
-@media (max-width:760px){.dgrid{grid-template-columns:minmax(0,1fr)}}
-.dc1{display:grid;gap:var(--sp3);justify-items:start}
-.dc1 h2{font:500 1.6rem/1.1 var(--f-display)}
-.dref{margin:0;display:grid;border-top:1px solid var(--rule)}
-.dref div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:var(--sp3);padding:12px 0;border-bottom:1px solid var(--rule)}
-.dref dt{font:500 .74rem/1.6 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.dref dd{margin:0;font:400 .9rem/1.6 var(--f-mono)}
-.dref a{color:var(--ink)}
-</style>
-
-<div class="band">
-  <div><h2>Building agents, custom silicon, robotics or AI-native apps?</h2><p>Put a verdict on what your product says. Send its answers through the iostem API, the MCP feed or the agent skill and get PASS, FAIL or ABSTAIN back, with the evidence behind it.</p></div>
-  <div class="cta"><a class="btn solid" href="#h-docs">Start here</a><a class="btn line" href="mailto:team@io-threads.com?subject=Partnership%3A%20agentic%20apps">Partner with us</a></div>
-</div>
 <footer class="site">
   <div><a class="mark" href="./"><svg class="mk or" viewBox="110 82 292 332" aria-hidden="true"><circle class="or-o" cx="256" cy="268" r="140" fill="none" stroke-width="7" pathLength="100"/><line class="or-i" x1="256" y1="88" x2="256" y2="122" stroke-width="7" stroke-linecap="round"/></svg><b>io</b></a></div>
   <nav aria-label="Footer"><a href="industries.html">Enterprise</a><a href="sample-report.html">iostem API</a><a href="api.html">API docs</a><a href="about.html">About</a><a href="services.html">Services</a><a href="https://store.io-threads.com/" rel="noopener">Store</a></nav>
   <div><a href="mailto:team@io-threads.com">team@io-threads.com</a><br><a href="privacy.html">Privacy</a> · <a href="security.html">Security</a> · <a href="status.html">Status</a><p>&copy; 2026 io threads</p></div>
 </footer>
-</main>
 <script>(function(){
   // Industry filter (industries page)
   var chips=document.querySelectorAll(".chip[data-g]");
