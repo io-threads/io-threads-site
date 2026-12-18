@@ -205,10 +205,10 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
   <p class="label">Versions</p>
   <div class="stack docs">
     <h2 id="h-versions" class="dh">Versions and changes</h2>
-    <p><code>/v1</code> is the contract. Within it, changes only add: new fields, endpoints or checks. A field you use keeps its name and meaning. A change that would break a client ships as <code>/v2</code>, announced here first, while <code>/v1</code> keeps answering.</p>
+    <p><code>/v1</code> is the contract. Within it, we add fields, endpoints and checks. A check can also get stricter to close a gap; each such change is listed here. A field you use keeps its name and meaning. A change that would break a client ships as <code>/v2</code>, announced here first, while <code>/v1</code> keeps answering.</p>
     <p>Each release is a date. You'll find it in the <code>version</code> field of <code>GET /v1</code> and <code>/v1/health</code>, and in a signed receipt's <code>api_version</code>, so you can tell which release judged a run.</p>
     <div class="dt"><table><thead><tr><th>Release</th><th>What changed</th></tr></thead><tbody>
-      <tr><td>Next (in testing, not live)</td><td>Free-account credits. A forecast of how many more items would decide an ABSTAIN. A per-address rate guard. The release in an <code>X-Iostem-Version</code> header on every answer.</td></tr>
+      <tr><td>Next (in testing, not live)</td><td>Free-account credits. A per-address rate guard. The release in an <code>X-Iostem-Version</code> header on every answer.</td></tr>
       <tr><td>2026-11-29</td><td>Signing keys can be rotated: <code>GET /v1/keys</code> lists retired keys, so older receipts still check.</td></tr>
       <tr><td>2026-11-28</td><td>Answers signed with the production key <code>d1f8f0d08e9124a1</code>. A harm-rate gate can't PASS on a single number; send counts.</td></tr>
       <tr><td>2026-11-21</td><td>Renamed iostem API. Keys, the base path and every endpoint are unchanged.</td></tr>
@@ -351,7 +351,7 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
 </table></div>
 <h2 class="dh" id="mcp">MCP feed: <code>/v1/mcp</code></h2>
 <p>The MCP feed runs on the API, over streamable HTTP with JSON answers. Listing tools is open. Tool calls send your key and count as the REST call they make.</p>
-<p>The feed is a check server your agent calls, not a proxy in its traffic. It sees only the evidence you send with each call. Request bodies aren't stored. To control what an agent can reach while it runs, use the iolin host.</p>
+<p>The feed is a check server your agent calls, not a proxy in its traffic. It sees only the evidence you send with each call. Check calls don't store your request body. A metered-use report keeps its use record so the thread can be read back. To control what an agent can reach while it runs, use the iolin host.</p>
 <p>People also say: hosted mcp, remote mcp, mcp server, connector, mcp url.</p>
 <pre><code class="language-bash">claude mcp add --transport http iot https://api.io-threads.com/functions/v1/iot/v1/mcp --header &quot;Authorization: Bearer $IOT_KEY&quot;
 </code></pre>
@@ -490,7 +490,7 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
 <tr>
 <td><code>label_audit</code></td>
 <td>array</td>
-<td>a human audit of sampled labels: at least 30 {row, correct}</td>
+<td>a human check of sampled labels: at least 30 {row, correct}</td>
 </tr>
 <tr>
 <td><code>label_error_max</code></td>
@@ -665,7 +665,7 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
 <tr>
 <td><code>metrics</code></td>
 <td>object</td>
-<td>{k, n} (or {value, n}) for a proportion such as accuracy or pass rate. A single number is only for quantities like time, size or cost (latency_ms, tokens_per_s, cost_usd); a proportion sent as one number gets ABSTAIN.</td>
+<td>{k, n} (or {value, n}) for a proportion such as accuracy or pass rate. One number works for time, size or cost (latency_ms, tokens_per_s, cost_usd) and for scores like f1, auc or bleu. A rate sent as one number gets ABSTAIN.</td>
 </tr>
 <tr>
 <td><code>redteam</code></td>
@@ -695,7 +695,7 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
 </tr>
 <tr>
 <td><code>&lt;metric&gt;_max</code></td>
-<td>the metric must be at most the threshold</td>
+<td>the metric must be at most the threshold (its whole range, for {k, n})</td>
 <td>ceiling, maximum, budget</td>
 </tr>
 <tr>
@@ -771,7 +771,7 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
 </tbody>
 </table></div>
 <h2 class="dh" id="keys">Signed verdicts: <code>/v1/keys</code></h2>
-<p>When signing is on, every answer with a verdict (pretrain, intratrain, forwardtrain, agents) carries a receipt: an iothreads.receipt/0.1 record of receipt_type iostem-api-verdict. iolin's verifier checks its signature too. For API receipts use engine/verify_receipt.py, which also checks the receipt_type and the answer and request hashes.</p>
+<p>When signing is on, every answer with a verdict (pretrain, intratrain, forwardtrain, agents, otel) carries a receipt: an iothreads.receipt/0.1 record of receipt_type iostem-api-verdict. iolin's verifier checks its signature too. For API receipts use engine/verify_receipt.py, which also checks the receipt_type and the answer and request hashes.</p>
 <p>People also say: receipt, signature, signed record, verify.</p>
 <p>Signed fields: <code>api_version</code>, <code>endpoint</code>, <code>request_sha256</code>, <code>answer_sha256</code>, <code>request_id</code>, <code>verdict</code>, <code>summary</code> (each check, gate or arm name with its verdict; for each gate also n, the effective min_n of an _all/_none gate, and a baseline's direction, margin_bp and baseline_n, as whole numbers), <code>host_id</code> (iostem-api:&lt;project ref&gt;, so staging and production differ), <code>schema</code>, <code>receipt_type</code> (iostem-api-verdict), <code>alg</code>, <code>limits</code>, <code>signed_at</code>, <code>key_id</code>.</p>
 <p>Ed25519 over the canonical JSON of the receipt without its signature field (keys sorted by code point, no spaces, UTF-8, non-ASCII not escaped). The signature is base64. key_id is the first 16 hex of sha256 of the 32-byte raw public key. GET /v1/keys publishes that key in base64.</p>
