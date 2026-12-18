@@ -2260,6 +2260,15 @@ html:root[data-site="light"] .osec>canvas{opacity:.55}
 #oceans .ph-gets li em::before{left:-8px;clip-path:inset(0 0 0 50%)}
 #oceans .ph-gets li em::after{right:-8px;clip-path:inset(0 50% 0 0)}
 @media (max-width:460px){#oceans .ph-gets li{padding:14px 16px 0}#oceans .ph-gets li em{margin:8px -16px 0;padding:10px 16px 11px}}
+
+/* Closed cards stay compact (operator 12-17 "make it even smaller"): tighter card, smaller numeral, the toggle is a small text link. */
+#oceans .ph:has(.ph-gd:not([open])){padding:14px 18px 12px!important}
+#oceans .ph:has(.ph-gd:not([open])) .ph-k span{font-size:1.5rem}
+#oceans .ph:has(.ph-gd:not([open])) .ph-k{margin-bottom:8px}
+#oceans .ph-gd>summary{margin:0 0 6px;padding:2px 0;border:0;border-radius:0;font-size:.54rem;color:rgba(201,217,255,.75)}
+#oceans .ph-g.rcpt>.ph-gd>summary{margin-left:14px}
+#oceans .ph-gd>summary:hover{color:#fff}
+#oceans .ph-gd:not([open])>summary{margin-bottom:8px}
 </style>
 <script id="ph-widget">(function(){
   function btn(cls,txt,label){var b=document.createElement("button");b.type="button";b.className="wbtn "+cls;b.textContent=txt;b.setAttribute("aria-label",label);b.title=label;return b}
