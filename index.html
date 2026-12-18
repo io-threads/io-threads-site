@@ -555,6 +555,16 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 #oceans .ph-gets .pg-rc .v{font:700 .6rem/1 var(--f-mono);letter-spacing:.08em;margin:0;padding:4px 7px}
 #oceans .ph-gets .pg-rc .lim{margin:10px 0 0;padding-top:9px}
 </style>
+<style id="pg-rc-flip">/* operator 2026-12-18: cards near the left edge open their receipt to the right so it is never cut off */
+.ph-gets li.rc-flip .pg-rc{right:auto!important;left:-6px!important}
+.ph-gets li.rc-flip .pg-rc::after{right:auto;left:22px}</style>
+<script id="pg-rc-flip-js">document.addEventListener("DOMContentLoaded",function(){
+  function flip(li){var r=li.getBoundingClientRect(),box=li.closest("section")||document.body,b=box.getBoundingClientRect();
+    li.classList.toggle("rc-flip",r.right-320<Math.max(8,b.left+8))}
+  ["mouseenter","focusin","click","touchstart"].forEach(function(ev){document.addEventListener(ev,function(e){
+    var li=e.target&&e.target.closest&&e.target.closest(".ph-gets li");if(li)flip(li)},true)});
+  window.addEventListener("resize",function(){document.querySelectorAll(".ph-gets li").forEach(flip)});
+});</script>
 </head><body>
 <title>io threads: Signed Receipts for AI Agents</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
