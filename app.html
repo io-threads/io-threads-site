@@ -271,7 +271,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
       <p class="ap-k" id="ap-iolin-k">After a Diagnostic</p>
       <h2 id="ap-h-iolin">iolin</h2>
       <p id="ap-iolin-desc">Your loop, the council and your credits, in one place. The iolin license is available after a Diagnostic.</p>
-      <p id="ap-iolin-cta"><a class="btn solid" href="join.html#way-iolin">Get an iolin license</a></p>
+      <p id="ap-iolin-cta"><a class="btn solid" href="join.html#way-iolin-teams">Get an iolin license</a></p>
     </section>
     <section class="ap-card" aria-labelledby="ap-h-key">
       <p class="ap-k">iostem API</p>
@@ -458,7 +458,7 @@ iotAuth.gate("app.html").then(function(s){if(!s)return;
   $("ap-key-revoke").onclick=function(){call("revoke").then(function(){key=null;$("ap-key-new").hidden=true;$("ap-key-copy").hidden=true;loadKey()})};
 });
 var NAMES={Reader:"No API plan",Builder:"Starter",Buyer:"Pro",Partner:"Scale",Lifetime:"Lifetime"};
-// API meter data (matches _shared/iot_checks.ts LIMITS/USAGE): daily call limit per plan, a usage pack adds 3,334/day (Pro/Scale), credits are $0.01 a call.
+// API meter data (matches _shared/iot_checks.ts LIMITS/USAGE): daily call limit per plan, a usage pack adds 3,334/day (Pro/Scale), credits are 10,000 micros a call.
 var CR=null,PLAN_DAY={Reader:0,Builder:1000,Buyer:10000,Partner:100000,Lifetime:10000},PACK_DAY=3334,CREDIT_MICROS=10000;
 // iolin is a paid license, NOT included with any plan: it's granted after a Diagnostic (members.iolin_licensed, set by ops/SQL).
 // Show "Open iolin" only to holders (admins, or iolin_licensed === true); everyone else gets the Diagnostic/license path. Fail-closed.
@@ -466,7 +466,7 @@ function iolinCard(m){var lic=!!m&&(m.role==="admin"||m.iolin_licensed===true);
   if(lic){$("ap-iolin-k").textContent="Your license";$("ap-iolin-desc").textContent="Your loop, the council and your credits, in one place.";
     $("ap-iolin-cta").innerHTML='<a class="btn solid" href="iolin/">Open iolin</a> <a class="btn line" href="looop.html">Your loop</a>';}
   else{$("ap-iolin-k").textContent="After a Diagnostic";$("ap-iolin-desc").textContent="iolin is a licensed product — the license is available after a Diagnostic.";
-    $("ap-iolin-cta").innerHTML='<a class="btn solid" href="join.html#way-iolin">Get an iolin license</a>';}}
+    $("ap-iolin-cta").innerHTML='<a class="btn solid" href="join.html#way-iolin-teams">Get an iolin license</a>';}}
 function fmt(n){return Math.round(n).toLocaleString("en-US")}
 function drawMeter(used,lim,capLabel,resetLabel,resetVal){
   var pct=lim>0?Math.min(1,used/lim):0,bar=$("apm-bar");
@@ -484,7 +484,7 @@ function meter(){if(!M)return;var plan=M.plan,paid=["Builder","Buyer","Partner",
     $("apm-title").textContent="API usage · today";
     iotAuth.sb.from("api_usage").select("calls").eq("bucket",day).maybeSingle().then(function(r){var used=r&&r.data?Number(r.data.calls):0;drawMeter(used,lim,"Limit / day","Resets (UTC)",(h?h+"h ":"")+m+"m")});
     return}
-  if(CR&&CR.granted>0){$("apm-title").textContent="Invite credits";drawMeter(CR.spent/CREDIT_MICROS,CR.granted/CREDIT_MICROS,"Grant (calls)","Per call","$0.01");return}
+  if(CR&&CR.granted>0){$("apm-title").textContent="Invite credits";drawMeter(CR.spent/CREDIT_MICROS,CR.granted/CREDIT_MICROS,"Grant (calls)","Per call","1");return}
   $("ap-meter").hidden=true;}
 // Admin card: the role shown here only decides whether to try; the admin function re-checks it on every call.
 function adm(body){return iotAuth.session().then(function(s){if(!s){location.replace("login.html?next=app.html");throw 0}return fetch(iotAuth.fn+"/admin",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+s.access_token},body:JSON.stringify(body)})}).then(function(r){return r.json()}).catch(function(){return {ok:false,error:"Couldn't reach the admin service. Try again."}})}
