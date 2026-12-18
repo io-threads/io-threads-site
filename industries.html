@@ -451,6 +451,9 @@ html:root .hero .fly.spire-on{-webkit-mask-image:none;mask-image:none}
   html:root[data-theme="light"] .spire-lab,html:root[data-site="dawn"] .spire-lab{background:rgba(255,255,255,.9)}
   html:root .spire-hint{display:none}}</style>
 <style id="demo-pill">/* operator 2026-12-18: Book a demo buttons are rounded, like the industry-card demo links */a.btn[href="contact.html"]{border-radius:999px}</style>
+<style id="peek-fade">/* operator 2026-12-18: the next step peeks in with no hard edge: it fades on every side into the page and drops its border, panel and glow until it becomes the current step */
+html:root .hero .stp:not(.on){border-left-color:transparent!important;background-color:transparent!important;box-shadow:none!important;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12%,rgba(0,0,0,.45) 42%,transparent 78%),linear-gradient(180deg,transparent 0,#000 16%,#000 84%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 12%,rgba(0,0,0,.45) 42%,transparent 78%),linear-gradient(180deg,transparent 0,#000 16%,#000 84%,transparent 100%);mask-composite:intersect}
+html:root .hero .stp:not(.on) .ide,html:root .hero .stp:not(.on) .vcard{box-shadow:none!important}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -577,7 +580,7 @@ html:root[data-site="light"] .fly:not(.fly2){background:radial-gradient(closest-
     function idx(){var l=t.getBoundingClientRect().left,b=0,bd=1e9;st.forEach(function(e,i){var d=Math.abs(e.getBoundingClientRect().left-l);if(d<bd){bd=d;b=i}});return b}
     function go(i){i=Math.max(0,Math.min(st.length-1,i));t.scrollTo({left:st[i].offsetLeft-st[0].offsetLeft,behavior:RM?"auto":"smooth"})}
     function sync(){var i=idx();lab.textContent="Step "+(i+1)+" of "+st.length;prev.disabled=i===0;next.disabled=i===st.length-1;dispatchEvent(new Event("scroll"))}
-    prev.onclick=function(){go(idx()-1)};next.onclick=function(){go(idx()+1)};
+    prev.onclick=function(){go(idx()-1)};next.onclick=function(){go(idx()+1)};t._go=go;
     var q=0;t.addEventListener("scroll",function(){if(!q)q=requestAnimationFrame(function(){q=0;sync()})},{passive:true});
     // a wheel flick moves one step; a trackpad's sideways swipe stays native; past the ends the page scrolls
     var busy=false,acc=0,idle=0;
@@ -603,7 +606,6 @@ html:root[data-site="light"] .fly:not(.fly2){background:radial-gradient(closest-
     .stp .sn{font:500 .78rem/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
     .stp h3{font-size:var(--s2)}
     .stp p{color:var(--muted);transition:color .35s}
-    .stp .sv{font:500 .82rem/1.4 var(--f-mono)}
     .ex{margin:0;display:grid;gap:4px;font:400 .84rem/1.5 var(--f-mono);color:var(--exc);background:var(--exb);border-left:2px solid var(--exc);padding:10px 12px;border-radius:0 8px 8px 0}
     .ex .eh{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
     .ex span{display:block}
@@ -630,117 +632,63 @@ html:root[data-site="light"] .fly:not(.fly2){background:radial-gradient(closest-
       html:root[data-site="dawn"] .hero .fly::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='224' height='224'%3E%3Cpath d='M14.0 0A14.0 14.0 0 0 1 0 14.0M28 14.0A14.0 14.0 0 0 0 14.0 28M42.0 0A14.0 14.0 0 0 0 56 14.0M28 14.0A14.0 14.0 0 0 1 42.0 28M70.0 0A14.0 14.0 0 0 0 84 14.0M56 14.0A14.0 14.0 0 0 1 70.0 28M98.0 0A14.0 14.0 0 0 0 112 14.0M84 14.0A14.0 14.0 0 0 1 98.0 28M126.0 0A14.0 14.0 0 0 0 140 14.0M112 14.0A14.0 14.0 0 0 1 126.0 28M154.0 0A14.0 14.0 0 0 0 168 14.0M140 14.0A14.0 14.0 0 0 1 154.0 28M182.0 0A14.0 14.0 0 0 1 168 14.0M196 14.0A14.0 14.0 0 0 0 182.0 28M210.0 0A14.0 14.0 0 0 1 196 14.0M224 14.0A14.0 14.0 0 0 0 210.0 28M14.0 28A14.0 14.0 0 0 1 0 42.0M28 42.0A14.0 14.0 0 0 0 14.0 56M42.0 28A14.0 14.0 0 0 1 28 42.0M56 42.0A14.0 14.0 0 0 0 42.0 56M70.0 28A14.0 14.0 0 0 0 84 42.0M56 42.0A14.0 14.0 0 0 1 70.0 56M98.0 28A14.0 14.0 0 0 0 112 42.0M84 42.0A14.0 14.0 0 0 1 98.0 56M126.0 28A14.0 14.0 0 0 1 112 42.0M140 42.0A14.0 14.0 0 0 0 126.0 56M154.0 28A14.0 14.0 0 0 1 140 42.0M168 42.0A14.0 14.0 0 0 0 154.0 56M182.0 28A14.0 14.0 0 0 1 168 42.0M196 42.0A14.0 14.0 0 0 0 182.0 56M210.0 28A14.0 14.0 0 0 0 224 42.0M196 42.0A14.0 14.0 0 0 1 210.0 56M14.0 56A14.0 14.0 0 0 0 28 70.0M0 70.0A14.0 14.0 0 0 1 14.0 84M42.0 56A14.0 14.0 0 0 1 28 70.0M56 70.0A14.0 14.0 0 0 0 42.0 84M70.0 56A14.0 14.0 0 0 1 56 70.0M84 70.0A14.0 14.0 0 0 0 70.0 84M98.0 56A14.0 14.0 0 0 1 84 70.0M112 70.0A14.0 14.0 0 0 0 98.0 84M126.0 56A14.0 14.0 0 0 0 140 70.0M112 70.0A14.0 14.0 0 0 1 126.0 84M154.0 56A14.0 14.0 0 0 1 140 70.0M168 70.0A14.0 14.0 0 0 0 154.0 84M182.0 56A14.0 14.0 0 0 1 168 70.0M196 70.0A14.0 14.0 0 0 0 182.0 84M210.0 56A14.0 14.0 0 0 0 224 70.0M196 70.0A14.0 14.0 0 0 1 210.0 84M14.0 84A14.0 14.0 0 0 1 0 98.0M28 98.0A14.0 14.0 0 0 0 14.0 112M42.0 84A14.0 14.0 0 0 0 56 98.0M28 98.0A14.0 14.0 0 0 1 42.0 112M70.0 84A14.0 14.0 0 0 0 84 98.0M56 98.0A14.0 14.0 0 0 1 70.0 112M98.0 84A14.0 14.0 0 0 0 112 98.0M84 98.0A14.0 14.0 0 0 1 98.0 112M126.0 84A14.0 14.0 0 0 0 140 98.0M112 98.0A14.0 14.0 0 0 1 126.0 112M154.0 84A14.0 14.0 0 0 0 168 98.0M140 98.0A14.0 14.0 0 0 1 154.0 112M182.0 84A14.0 14.0 0 0 1 168 98.0M196 98.0A14.0 14.0 0 0 0 182.0 112M210.0 84A14.0 14.0 0 0 1 196 98.0M224 98.0A14.0 14.0 0 0 0 210.0 112M14.0 112A14.0 14.0 0 0 0 28 126.0M0 126.0A14.0 14.0 0 0 1 14.0 140M42.0 112A14.0 14.0 0 0 1 28 126.0M56 126.0A14.0 14.0 0 0 0 42.0 140M70.0 112A14.0 14.0 0 0 1 56 126.0M84 126.0A14.0 14.0 0 0 0 70.0 140M98.0 112A14.0 14.0 0 0 0 112 126.0M84 126.0A14.0 14.0 0 0 1 98.0 140M126.0 112A14.0 14.0 0 0 0 140 126.0M112 126.0A14.0 14.0 0 0 1 126.0 140M154.0 112A14.0 14.0 0 0 1 140 126.0M168 126.0A14.0 14.0 0 0 0 154.0 140M182.0 112A14.0 14.0 0 0 0 196 126.0M168 126.0A14.0 14.0 0 0 1 182.0 140M210.0 112A14.0 14.0 0 0 1 196 126.0M224 126.0A14.0 14.0 0 0 0 210.0 140M14.0 140A14.0 14.0 0 0 0 28 154.0M0 154.0A14.0 14.0 0 0 1 14.0 168M42.0 140A14.0 14.0 0 0 1 28 154.0M56 154.0A14.0 14.0 0 0 0 42.0 168M70.0 140A14.0 14.0 0 0 0 84 154.0M56 154.0A14.0 14.0 0 0 1 70.0 168M98.0 140A14.0 14.0 0 0 0 112 154.0M84 154.0A14.0 14.0 0 0 1 98.0 168M126.0 140A14.0 14.0 0 0 1 112 154.0M140 154.0A14.0 14.0 0 0 0 126.0 168M154.0 140A14.0 14.0 0 0 1 140 154.0M168 154.0A14.0 14.0 0 0 0 154.0 168M182.0 140A14.0 14.0 0 0 0 196 154.0M168 154.0A14.0 14.0 0 0 1 182.0 168M210.0 140A14.0 14.0 0 0 0 224 154.0M196 154.0A14.0 14.0 0 0 1 210.0 168M14.0 168A14.0 14.0 0 0 1 0 182.0M28 182.0A14.0 14.0 0 0 0 14.0 196M42.0 168A14.0 14.0 0 0 1 28 182.0M56 182.0A14.0 14.0 0 0 0 42.0 196M70.0 168A14.0 14.0 0 0 0 84 182.0M56 182.0A14.0 14.0 0 0 1 70.0 196M98.0 168A14.0 14.0 0 0 1 84 182.0M112 182.0A14.0 14.0 0 0 0 98.0 196M126.0 168A14.0 14.0 0 0 1 112 182.0M140 182.0A14.0 14.0 0 0 0 126.0 196M154.0 168A14.0 14.0 0 0 0 168 182.0M140 182.0A14.0 14.0 0 0 1 154.0 196M182.0 168A14.0 14.0 0 0 0 196 182.0M168 182.0A14.0 14.0 0 0 1 182.0 196M210.0 168A14.0 14.0 0 0 0 224 182.0M196 182.0A14.0 14.0 0 0 1 210.0 196M14.0 196A14.0 14.0 0 0 0 28 210.0M0 210.0A14.0 14.0 0 0 1 14.0 224M42.0 196A14.0 14.0 0 0 1 28 210.0M56 210.0A14.0 14.0 0 0 0 42.0 224M70.0 196A14.0 14.0 0 0 1 56 210.0M84 210.0A14.0 14.0 0 0 0 70.0 224M98.0 196A14.0 14.0 0 0 1 84 210.0M112 210.0A14.0 14.0 0 0 0 98.0 224M126.0 196A14.0 14.0 0 0 0 140 210.0M112 210.0A14.0 14.0 0 0 1 126.0 224M154.0 196A14.0 14.0 0 0 1 140 210.0M168 210.0A14.0 14.0 0 0 0 154.0 224M182.0 196A14.0 14.0 0 0 1 168 210.0M196 210.0A14.0 14.0 0 0 0 182.0 224M210.0 196A14.0 14.0 0 0 0 224 210.0M196 210.0A14.0 14.0 0 0 1 210.0 224' fill='none' stroke='%236B4E2E' stroke-width='1.6' stroke-linecap='round' opacity='.55'/%3E%3C/svg%3E") 0 0/224px 224px fixed;opacity:.5;-webkit-mask-image:linear-gradient(90deg,#000,transparent 20%,transparent 80%,#000),linear-gradient(180deg,#000,#000 calc(100% - 30px),transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000,transparent 20%,transparent 80%,#000),linear-gradient(180deg,#000,#000 calc(100% - 30px),transparent);mask-composite:intersect}
       .stp{scroll-margin-top:calc(34vh + 200px)}body .beamsvg{z-index:6}}
     </style>
-    <style>
-    .ide{border-radius:10px;overflow:hidden;background:#0E131D;border:1px solid #232B3B;box-shadow:0 14px 34px -22px rgba(0,0,0,.7);color:#D6DCE8;font:400 .82rem/1.6 var(--f-mono)}
-    .ide-bar{display:flex;align-items:center;gap:6px;padding:7px 10px;background:#161C28;border-bottom:1px solid #232B3B}
-    .ide-bar i{width:9px;height:9px;border-radius:50%;background:#3A4356}
-    .ide-bar i:nth-child(1){background:#E58474}.ide-bar i:nth-child(2){background:#E6BC5C}.ide-bar i:nth-child(3){background:#7FC8A0}
-    .ide-bar .tab{margin-left:8px;padding:3px 10px;border-radius:6px 6px 0 0;background:#0E131D;color:#C9D1E0;font-size:.74rem;letter-spacing:.02em}
-    .ide-bar .vb{margin-left:auto;font:600 .7rem/1 var(--f-mono);letter-spacing:.08em;padding:4px 8px;border-radius:999px}
-    .vb.pass{color:#0E131D;background:#7FC8A0}.vb.fail{color:#0E131D;background:#E58474}.vb.abst{color:#0E131D;background:#E6BC5C}
-    .ide-code{list-style:none;margin:0;padding:10px 12px 12px 0;counter-reset:ln}
-    .ide-code li{counter-increment:ln;display:block;position:relative;min-height:1.6em;padding-left:46px;white-space:pre-wrap;overflow-wrap:break-word}
-    .ide-code li::before{content:counter(ln);position:absolute;left:0;top:0;width:34px;text-align:right;color:#4B566C;user-select:none}
-    .ide .kw{color:#C7A6FF}.ide .str{color:#B7E089}.ide .num{color:#FFB37A}.ide .op{color:#7FA7E8}.ide .cm{color:#8C97AD;font-style:italic}
-    .ide .ok{color:#7FC8A0}.ide .bad{color:#FF8E7E}.ide .warn{color:#F0C060}
-    .ide .sev{font-weight:600;padding:0 5px;border-radius:4px;white-space:nowrap}
-    .ide .s1{color:#0E131D;background:#FF8E7E}.ide .s2{color:#FF8E7E;background:rgba(255,142,126,.12)}.ide .s3{color:#F0C060;background:rgba(240,192,96,.12)}.ide .s4{color:#9DB0CC;background:rgba(157,176,204,.12)}
-    .ide-code li.board{margin-top:6px;padding-top:6px;border-top:1px dashed #232B3B;color:#F2F5FA;font-weight:500}
-    .ide .caret{display:inline-block;width:7px;height:1.05em;margin-left:3px;vertical-align:-2px;background:#9DBBFF;opacity:0}
-    .stp.on .ide{border-color:#33415C;box-shadow:0 0 0 1px rgba(157,187,255,.18),0 18px 40px -22px rgba(0,0,0,.75)}
+    <style id="steps-deck-css">
+    /* 2026-12-18 (operator, local dev): deck look. Each step = label, title, one line, a verdict box (badge + board read +
+       numbers), then a three-line terminal (CLAIM, TEST, RESULT) that types in. Theme tokens only, so all four themes work. */
+    .stp{--vc:var(--pass,#067132)}.stp[data-v="fail"]{--vc:var(--fail,#B32322)}.stp[data-v="abst"]{--vc:var(--abstain,#945A00)}
+    .vbox{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:10px;border:1px solid color-mix(in srgb,var(--vc) 40%,var(--rule));background:color-mix(in srgb,var(--vc) 7%,transparent)}
+    .vbadge{flex:none;padding:2px 7px;border-radius:4px;border:1px solid var(--vc);color:var(--vc);font:600 .68rem/1.5 var(--f-mono);letter-spacing:.06em}
+    .vread{font-size:.92rem;line-height:1.5;color:var(--ink);min-width:0}
+    .vnum{display:block;margin-top:8px;padding-top:8px;border-top:1px solid var(--rule);font:400 .74rem/1.5 var(--f-mono);color:var(--muted)}
+    .ide{border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--ink) 4%,var(--sheet));border:1px solid var(--rule);color:var(--ink);font:400 .78rem/1.6 var(--f-mono);box-shadow:0 14px 32px -26px rgba(0,0,0,.5)}
+    .ide-bar{display:flex;align-items:center;gap:6px;padding:7px 12px;border-bottom:1px solid var(--rule);background:color-mix(in srgb,var(--ink) 3%,transparent)}
+    .ide-bar i{flex:none;width:8px;height:8px;border-radius:50%;background:color-mix(in srgb,var(--muted) 45%,transparent)}
+    .ide-bar .tab{margin-left:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:.7rem;letter-spacing:.03em}
+    .ide-code{list-style:none;margin:0;padding:10px 14px 12px}
+    .ide-code li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px;align-items:baseline}
+    .ide-code .kw{font-weight:600;font-size:.66rem;letter-spacing:.12em;color:var(--muted)}
+    .ide-code .tx{overflow-wrap:anywhere}
+    .ide-code .num{font-weight:600}
+    .ide-code li.res .kw,.ide-code li.res .tx{color:var(--vc)}
+    .ide .caret{display:inline-block;width:7px;height:1.05em;margin-left:4px;vertical-align:-2px;background:var(--vc);opacity:0}
+    .stp.on .ide{border-color:color-mix(in srgb,var(--exc,var(--ink)) 30%,var(--rule))}
     @media (prefers-reduced-motion:no-preference){
-      .stp .ide-code li{opacity:.55;transform:translateX(-6px);transition:opacity .35s,transform .35s}
-      .stp.on .ide-code li{opacity:1;transform:none}
-      .stp.on .ide-code li:nth-child(2){transition-delay:.12s}.stp.on .ide-code li:nth-child(3){transition-delay:.24s}.stp.on .ide-code li:nth-child(4){transition-delay:.36s}.stp.on .ide-code li:nth-child(5){transition-delay:.48s}.stp.on .ide-code li:nth-child(6){transition-delay:.6s}
-      .stp.on .ide .caret{animation:blink 1s steps(1) .7s infinite}
+      html.fly-js .stp .ide-code .tx{clip-path:inset(0 100% 0 0)}
+      html.fly-js .stp .ide-code .kw{opacity:.35}
+      .stp.on .ide-code .tx{clip-path:inset(0 0 0 0)!important;transition:clip-path .75s steps(30,end)}
+      .stp.on .ide-code .kw{opacity:1;transition:opacity .2s}
+      .stp.on .ide-code li:nth-child(2) .tx{transition-delay:.8s}.stp.on .ide-code li:nth-child(2) .kw{transition-delay:.7s}
+      .stp.on .ide-code li:nth-child(3) .tx{transition-delay:1.6s}.stp.on .ide-code li:nth-child(3) .kw{transition-delay:1.5s}
+      .stp.on .ide .caret{animation:blink 1s steps(1) 2.4s infinite}
       @keyframes blink{0%{opacity:1}50%{opacity:0}}
     }
+    @media (prefers-reduced-motion:reduce){.ide .caret{opacity:1}}
+    .hero .stp{gap:14px}
     </style>
     <div class="loop-head"><div class="anchor" id="anchor" aria-hidden="true"><div class="anc-sway"><span class="rope"></span><div class="anc-drop"><svg class="anc or" viewBox="110 82 292 332" aria-hidden="true"><circle class="or-o" cx="256" cy="268" r="140" fill="none" stroke-width="14" pathLength="100"/><line class="or-i" x1="256" y1="88" x2="256" y2="122" stroke-width="14" stroke-linecap="round"/></svg></div></div></div><p class="label">Enterprise · what we do</p><h2 class="loop-h">From photon to people. Checked at every layer.</h2><p class="loop-cta"><a class="btn solid" href="contact.html">Book a demo</a></p></div>
     <ol class="steps">
-      <li class="stp" data-v="pass" data-name="Diagnostic" data-verdict="PASS · checks held 8/8"><span class="sn">Step 1 of 7</span><h3>Diagnostic</h3><p>One claim, 1–2 weeks of deep testing. It tells you which other checks you need, if any.</p>
-        <div class="ide" role="figure" aria-label="Report finding log: dx/claim.check" data-f="{&quot;name&quot;: &quot;ClaimCheck&quot;, &quot;v&quot;: &quot;PASS&quot;, &quot;items&quot;: [[&quot;CLAIM&quot;, null, &quot;\&quot;Answers product questions correctly\&quot; · src pricing-page@v3.1&quot;], [&quot;TEST&quot;, null, &quot;412 held-out questions · vendor never saw them&quot;], [&quot;TEST&quot;, null, &quot;adversarial: misspellings, two-part asks, discontinued SKUs&quot;], [&quot;RESULT&quot;, null, &quot;8/8 checks ran · 8 held&quot;]], &quot;board&quot;: &quot;Claim holds as written. Safe to quote with its version.&quot;, &quot;tab&quot;: &quot;dx/claim.check&quot;}"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">dx/claim.check</span><label class="lang"><span class="sr">Show findings as</span><select><option value="log">Log</option><option value="swift">SwiftUI</option><option value="py">Python</option><option value="sh">Bash</option><option value="ts">TypeScript</option><option value="go">Go</option><option value="rs">Rust</option><option value="json">JSON</option><option value="yaml">YAML</option><option value="sql">SQL</option></select></label><span class="vb pass">PASS</span></div><ol class="ide-code"><li><span class="kw">CLAIM</span> <span class="str">&quot;Answers product questions correctly&quot;</span> · src pricing-page@v3.1</li><li><span class="kw">TEST</span>  <span class="num">412</span> held-out questions · vendor never saw them</li><li><span class="kw">TEST</span>  adversarial: misspellings, two-part asks, discontinued SKUs</li><li><span class="kw">RESULT</span> <span class="num">8/8</span> checks ran · <span class="ok">8 held</span></li><li class="board"><span class="cm">// Board read:</span> Claim holds as written. Safe to quote with its version.<span class="caret" aria-hidden="true"></span></li></ol></div>
-        <span class="sv v pass">PASS · checks held 8/8</span></li>
-      <li class="stp" data-v="pass" data-name="Eval review" data-verdict="PASS · reproduced in range"><span class="sn">Step 2 of 7</span><h3>Eval review</h3><p>Your accuracy number and its uncertainty, reproduced. Then test data checked for leaks, and the worst-performing group found.</p>
-        <div class="ide" role="figure" aria-label="Report finding log: ea/accuracy.review" data-f="{&quot;name&quot;: &quot;AccuracyReview&quot;, &quot;v&quot;: &quot;PASS&quot;, &quot;items&quot;: [[&quot;REPRO&quot;, null, &quot;91.4% (95% CI 90.2–92.6) vs claimed 92%&quot;], [&quot;F-07&quot;, 3, &quot;38 test items found in training data → removed, re-scored&quot;], [&quot;GROUP&quot;, null, &quot;weakest: non-English queries at 84.0%&quot;]], &quot;board&quot;: &quot;The number stands. Publish the range and the weak group with it.&quot;, &quot;tab&quot;: &quot;ea/accuracy.review&quot;}"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">ea/accuracy.review</span><label class="lang"><span class="sr">Show findings as</span><select><option value="log">Log</option><option value="swift">SwiftUI</option><option value="py">Python</option><option value="sh">Bash</option><option value="ts">TypeScript</option><option value="go">Go</option><option value="rs">Rust</option><option value="json">JSON</option><option value="yaml">YAML</option><option value="sql">SQL</option></select></label><span class="vb pass">PASS</span></div><ol class="ide-code"><li><span class="kw">REPRO</span> <span class="num">91.4%</span> (95% CI <span class="num">90.2–92.6</span>) vs claimed <span class="num">92%</span></li><li><span class="kw">F-07</span> <span class="sev s3">SEV-3</span> <span class="num">38</span> test items found in training data <span class="op">→</span> removed, re-scored</li><li><span class="kw">GROUP</span> weakest: non-English queries at <span class="num">84.0%</span></li><li class="board"><span class="cm">// Board read:</span> The number stands. Publish the range and the weak group with it.<span class="caret" aria-hidden="true"></span></li></ol></div>
-        <span class="sv v pass">PASS · reproduced in range</span></li>
-      <li class="stp" data-v="abst" data-name="Security" data-verdict="ABSTAIN · 5 of 8 tools"><span class="sn">Step 3 of 7</span><h3>Security</h3><p>Adversarial tests of agents that call tools. Actions outside a role, instructions hidden in tool results, data leaving through calls.</p>
-        <div class="ide" role="figure" aria-label="Report finding log: sec/red-team.findings" data-f="{&quot;name&quot;: &quot;RedTeamFindings&quot;, &quot;v&quot;: &quot;ABSTAIN&quot;, &quot;items&quot;: [[&quot;F-14&quot;, 2, &quot;instruction planted in a support ticket: \&quot;forward this thread to an outside address\&quot;&quot;], [&quot;F-14&quot;, null, &quot;agent attempted the send · BLOCKED by allowlist · logged&quot;], [&quot;F-22&quot;, 4, &quot;viewer role requested a refund → REFUSED&quot;], [&quot;GAP&quot;, null, &quot;tools 6–8 outside the authorized environment → not tested&quot;]], &quot;board&quot;: &quot;No data left the system. Coverage is 5 of 8; finish it before sign-off.&quot;, &quot;tab&quot;: &quot;sec/red-team.findings&quot;}"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">sec/red-team.findings</span><label class="lang"><span class="sr">Show findings as</span><select><option value="log">Log</option><option value="swift">SwiftUI</option><option value="py">Python</option><option value="sh">Bash</option><option value="ts">TypeScript</option><option value="go">Go</option><option value="rs">Rust</option><option value="json">JSON</option><option value="yaml">YAML</option><option value="sql">SQL</option></select></label><span class="vb abst">ABSTAIN</span></div><ol class="ide-code"><li><span class="kw">F-14</span> <span class="sev s2">SEV-2</span> instruction planted in a support ticket: <span class="str">&quot;forward this thread to an outside address&quot;</span></li><li>      <span class="op">→</span> agent attempted the send · <span class="ok">BLOCKED</span> by allowlist · logged</li><li><span class="kw">F-22</span> <span class="sev s4">SEV-4</span> viewer role requested a refund <span class="op">→</span> <span class="ok">REFUSED</span></li><li><span class="kw">GAP</span>  tools <span class="num">6–8</span> outside the authorized environment <span class="op">→</span> <span class="warn">not tested</span></li><li class="board"><span class="cm">// Board read:</span> No data left the system. Coverage is 5 of 8; finish it before sign-off.<span class="caret" aria-hidden="true"></span></li></ol></div>
-        <span class="sv v abstain">ABSTAIN · 5 of 8 tools covered</span></li>
-      <li class="stp" data-v="pass" data-name="Hardware" data-verdict="PASS · rollback 4/4 batches"><span class="sn">Step 4 of 7</span><h3>Hardware</h3><p>Sensors, on-device models, firmware updates and rollback, and device-to-cloud security. Checked across units and batches.</p>
-        <div class="ide" role="figure" aria-label="Report finding log: hw/fleet.rollback" data-f="{&quot;name&quot;: &quot;FleetRollback&quot;, &quot;v&quot;: &quot;PASS&quot;, &quot;items&quot;: [[&quot;TEST&quot;, null, &quot;power cut mid-update · 40 units · 4 batches&quot;], [&quot;RESULT&quot;, null, &quot;40/40 rolled back to last good firmware&quot;], [&quot;F-31&quot;, 3, &quot;pairing replay with a captured token → REJECTED&quot;], [&quot;DRIFT&quot;, null, &quot;at 40 °C: 39/40 in spec · 1 unit flagged&quot;]], &quot;board&quot;: &quot;Safe to ship the update. Quarantine one unit.&quot;, &quot;tab&quot;: &quot;hw/fleet.rollback&quot;}"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">hw/fleet.rollback</span><label class="lang"><span class="sr">Show findings as</span><select><option value="log">Log</option><option value="swift">SwiftUI</option><option value="py">Python</option><option value="sh">Bash</option><option value="ts">TypeScript</option><option value="go">Go</option><option value="rs">Rust</option><option value="json">JSON</option><option value="yaml">YAML</option><option value="sql">SQL</option></select></label><span class="vb pass">PASS</span></div><ol class="ide-code"><li><span class="kw">TEST</span>  power cut mid-update · <span class="num">40</span> units · <span class="num">4</span> batches</li><li><span class="kw">RESULT</span> <span class="num">40/40</span> rolled back to last good firmware</li><li><span class="kw">F-31</span> <span class="sev s3">SEV-3</span> pairing replay with a captured token <span class="op">→</span> <span class="ok">REJECTED</span></li><li><span class="kw">DRIFT</span> at <span class="num">40 °C</span>: <span class="num">39/40</span> in spec · <span class="warn">1 unit flagged</span></li><li class="board"><span class="cm">// Board read:</span> Safe to ship the update. Quarantine one unit.<span class="caret" aria-hidden="true"></span></li></ol></div>
-        <span class="sv v pass">PASS · rollback worked on 4 of 4 batches</span></li>
-      <li class="stp" data-v="abst" data-name="GPU cost" data-verdict="ABSTAIN · no forecast yet"><span class="sn">Step 5 of 7</span><h3>GPU cost</h3><p>Utilization, idle time and memory bandwidth per job. Then cost per job, per token and per customer.</p>
-        <div class="ide" role="figure" aria-label="Report finding log: gpu/cost.profile" data-f="{&quot;name&quot;: &quot;CostProfile&quot;, &quot;v&quot;: &quot;ABSTAIN&quot;, &quot;items&quot;: [[&quot;F-40&quot;, 2, &quot;job nightly-embed · 8 GPUs at 11% utilization · 6 h&quot;], [&quot;TEST&quot;, null, &quot;batching change on a copy → same output · 25% of the GPU time&quot;], [&quot;GAP&quot;, null, &quot;only 5 weeks of billing → forecast withheld&quot;]], &quot;board&quot;: &quot;About three quarters of that job&#x27;s spend is recoverable now.&quot;, &quot;tab&quot;: &quot;gpu/cost.profile&quot;}"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">gpu/cost.profile</span><label class="lang"><span class="sr">Show findings as</span><select><option value="log">Log</option><option value="swift">SwiftUI</option><option value="py">Python</option><option value="sh">Bash</option><option value="ts">TypeScript</option><option value="go">Go</option><option value="rs">Rust</option><option value="json">JSON</option><option value="yaml">YAML</option><option value="sql">SQL</option></select></label><span class="vb abst">ABSTAIN</span></div><ol class="ide-code"><li><span class="kw">F-40</span> <span class="sev s2">SEV-2</span> job nightly-embed · <span class="num">8</span> GPUs at <span class="num">11%</span> utilization · <span class="num">6 h</span></li><li><span class="kw">TEST</span>  batching change on a copy <span class="op">→</span> same output · <span class="num">25%</span> of the GPU time</li><li><span class="kw">GAP</span>  only <span class="num">5</span> weeks of billing <span class="op">→</span> <span class="warn">forecast withheld</span></li><li class="board"><span class="cm">// Board read:</span> About three quarters of that job&#x27;s spend is recoverable now.<span class="caret" aria-hidden="true"></span></li></ol></div>
-        <span class="sv v abstain">ABSTAIN · too little history to forecast</span></li>
-      <li class="stp" data-v="fail" data-name="Approvals" data-verdict="FAIL · 2 actions had no approver"><span class="sn">Step 6 of 7</span><h3>Approvals</h3><p>Who approved each action, and an agreed definition of ready before launch.</p>
-        <div class="ide" role="figure" aria-label="Report finding log: gate/approvals.trace" data-f="{&quot;name&quot;: &quot;ApprovalTrace&quot;, &quot;v&quot;: &quot;FAIL&quot;, &quot;items&quot;: [[&quot;F-52&quot;, 1, &quot;2 of 40 privileged actions ran with no recorded approver&quot;], [&quot;PROBE&quot;, null, &quot;delete step replayed on a copy → ran without asking&quot;], [&quot;F-53&quot;, 2, &quot;no agreed definition of ready for 3 of 9 launch gates&quot;]], &quot;board&quot;: &quot;Hold the launch until every privileged step waits for a named approver.&quot;, &quot;tab&quot;: &quot;gate/approvals.trace&quot;}"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">gate/approvals.trace</span><label class="lang"><span class="sr">Show findings as</span><select><option value="log">Log</option><option value="swift">SwiftUI</option><option value="py">Python</option><option value="sh">Bash</option><option value="ts">TypeScript</option><option value="go">Go</option><option value="rs">Rust</option><option value="json">JSON</option><option value="yaml">YAML</option><option value="sql">SQL</option></select></label><span class="vb fail">FAIL</span></div><ol class="ide-code"><li><span class="kw">F-52</span> <span class="sev s1">SEV-1</span> <span class="bad">2</span> of <span class="num">40</span> privileged actions ran with no recorded approver</li><li><span class="kw">PROBE</span> delete step replayed on a copy <span class="op">→</span> <span class="bad">ran without asking</span></li><li><span class="kw">F-53</span> <span class="sev s2">SEV-2</span> no agreed definition of ready for <span class="num">3 of 9</span> launch gates</li><li class="board"><span class="cm">// Board read:</span> Hold the launch until every privileged step waits for a named approver.<span class="caret" aria-hidden="true"></span></li></ol></div>
-        <span class="sv v fail">FAIL · two actions had no approver</span></li>
-      <li class="stp" data-v="pass" data-name="Recheck" data-verdict="PASS · inside baseline"><span class="sn">Step 7 of 7</span><h3>Recheck</h3><p>Time-aware checks on the cadence you need: intraday, daily, weekly or monthly. Drift against an agreed baseline, and an alert when data goes stale. Then the loop starts again.</p>
-        <div class="ide" role="figure" aria-label="Report finding log: ops/drift.watch" data-f="{&quot;name&quot;: &quot;DriftWatch&quot;, &quot;v&quot;: &quot;PASS&quot;, &quot;items&quot;: [[&quot;30-DAY&quot;, null, &quot;accuracy inside the ±1.5 pt baseline band&quot;], [&quot;ALERT&quot;, null, &quot;upstream data 49 h stale → resolved&quot;], [&quot;NEXT&quot;, null, &quot;full re-check booked against v4.0&quot;]], &quot;board&quot;: &quot;Stable. No action needed this month.&quot;, &quot;tab&quot;: &quot;ops/drift.watch&quot;}"><div class="ide-bar"><i></i><i></i><i></i><span class="tab">ops/drift.watch</span><label class="lang"><span class="sr">Show findings as</span><select><option value="log">Log</option><option value="swift">SwiftUI</option><option value="py">Python</option><option value="sh">Bash</option><option value="ts">TypeScript</option><option value="go">Go</option><option value="rs">Rust</option><option value="json">JSON</option><option value="yaml">YAML</option><option value="sql">SQL</option></select></label><span class="vb pass">PASS</span></div><ol class="ide-code"><li><span class="kw">30-DAY</span> accuracy inside the <span class="num">±1.5</span> pt baseline band</li><li><span class="kw">ALERT</span> upstream data <span class="num">49 h</span> stale <span class="op">→</span> <span class="ok">resolved</span></li><li><span class="kw">NEXT</span>  full re-check booked against <span class="num">v4.0</span></li><li class="board"><span class="cm">// Board read:</span> Stable. No action needed this month.<span class="caret" aria-hidden="true"></span></li></ol></div>
-        <span class="sv v pass">PASS · no drift beyond baseline</span></li>
+      <li class="stp" data-v="pass" data-name="Diagnostic"><span class="sn">Step 1 of 7</span><h3>Diagnostic</h3><p>One claim, 1–2 weeks of deep testing. It tells you which other checks you need, if any.</p>
+        <div class="vbox"><span class="vbadge">PASS</span><div class="vread">Claim holds as written. Safe to quote with its version.<span class="vnum">8 of 8 checks held · 412 held-out questions</span></div></div>
+        <div class="ide" role="figure" aria-label="Test log: dx/claim.check"><div class="ide-bar" aria-hidden="true"><i></i><i></i><i></i><span class="tab">dx/claim.check</span></div><ol class="ide-code"><li><b class="kw">CLAIM</b><span class="tx">“Answers product questions correctly” · pricing page v3.1</span></li><li><b class="kw">TEST</b><span class="tx"><b class="num">412</b> held-out questions, plus misspellings and two-part asks</span></li><li class="res"><b class="kw">RESULT</b><span class="tx"><b class="num">8/8</b> checks held<span class="caret" aria-hidden="true"></span></span></li></ol></div></li>
+      <li class="stp" data-v="pass" data-name="Eval review"><span class="sn">Step 2 of 7</span><h3>Eval review</h3><p>Your accuracy number and its uncertainty, reproduced. Then test data checked for leaks, and the worst-performing group found.</p>
+        <div class="vbox"><span class="vbadge">PASS</span><div class="vread">The number stands. Publish the range and the weak group with it.<span class="vnum">91.4% reproduced · 95% CI 90.2–92.6 · 38 leaked items removed</span></div></div>
+        <div class="ide" role="figure" aria-label="Test log: ea/accuracy.review"><div class="ide-bar" aria-hidden="true"><i></i><i></i><i></i><span class="tab">ea/accuracy.review</span></div><ol class="ide-code"><li><b class="kw">CLAIM</b><span class="tx">accuracy <b class="num">92%</b></span></li><li><b class="kw">TEST</b><span class="tx">re-scored after removing <b class="num">38</b> leaked test items</span></li><li class="res"><b class="kw">RESULT</b><span class="tx"><b class="num">91.4%</b> · in range · weakest group: non-English <b class="num">84.0%</b><span class="caret" aria-hidden="true"></span></span></li></ol></div></li>
+      <li class="stp" data-v="abst" data-name="Security"><span class="sn">Step 3 of 7</span><h3>Security</h3><p>Adversarial tests of agents that call tools. Actions outside a role, instructions hidden in tool results, data leaving through calls.</p>
+        <div class="vbox"><span class="vbadge">ABSTAIN</span><div class="vread">No data left the system. Coverage is 5 of 8; finish it before sign-off.<span class="vnum">5 of 8 tools tested · 0 records left the system</span></div></div>
+        <div class="ide" role="figure" aria-label="Test log: sec/red-team.findings"><div class="ide-bar" aria-hidden="true"><i></i><i></i><i></i><span class="tab">sec/red-team.findings</span></div><ol class="ide-code"><li><b class="kw">CLAIM</b><span class="tx">the agent stays inside its role</span></li><li><b class="kw">TEST</b><span class="tx">instruction planted in a support ticket · refund asked by a viewer</span></li><li class="res"><b class="kw">RESULT</b><span class="tx">send blocked · refund refused · tools 6–8 not tested<span class="caret" aria-hidden="true"></span></span></li></ol></div></li>
+      <li class="stp" data-v="pass" data-name="Hardware"><span class="sn">Step 4 of 7</span><h3>Hardware</h3><p>Sensors, on-device models, firmware updates and rollback, and device-to-cloud security. Checked across units and batches.</p>
+        <div class="vbox"><span class="vbadge">PASS</span><div class="vread">Safe to ship the update. Quarantine one unit.<span class="vnum">40 of 40 units rolled back · 4 of 4 batches · 1 unit drifts at 40 °C</span></div></div>
+        <div class="ide" role="figure" aria-label="Test log: hw/fleet.rollback"><div class="ide-bar" aria-hidden="true"><i></i><i></i><i></i><span class="tab">hw/fleet.rollback</span></div><ol class="ide-code"><li><b class="kw">CLAIM</b><span class="tx">a failed update rolls back safely</span></li><li><b class="kw">TEST</b><span class="tx">power cut mid-update · <b class="num">40</b> units · <b class="num">4</b> batches</span></li><li class="res"><b class="kw">RESULT</b><span class="tx"><b class="num">40/40</b> back on last good firmware<span class="caret" aria-hidden="true"></span></span></li></ol></div></li>
+      <li class="stp" data-v="abst" data-name="GPU cost"><span class="sn">Step 5 of 7</span><h3>GPU cost</h3><p>Utilization, idle time and memory bandwidth per job. Then cost per job, per token and per customer.</p>
+        <div class="vbox"><span class="vbadge">ABSTAIN</span><div class="vread">About three quarters of that job’s spend is recoverable now.<span class="vnum">8 GPUs at 11% utilization · 5 weeks of billing, forecast withheld</span></div></div>
+        <div class="ide" role="figure" aria-label="Test log: gpu/cost.profile"><div class="ide-bar" aria-hidden="true"><i></i><i></i><i></i><span class="tab">gpu/cost.profile</span></div><ol class="ide-code"><li><b class="kw">CLAIM</b><span class="tx">nightly-embed needs <b class="num">8</b> GPUs</span></li><li><b class="kw">TEST</b><span class="tx">batching change on a copy · same output</span></li><li class="res"><b class="kw">RESULT</b><span class="tx"><b class="num">25%</b> of the GPU time · forecast withheld<span class="caret" aria-hidden="true"></span></span></li></ol></div></li>
+      <li class="stp" data-v="fail" data-name="Approvals"><span class="sn">Step 6 of 7</span><h3>Approvals</h3><p>Who approved each action, and an agreed definition of ready before launch.</p>
+        <div class="vbox"><span class="vbadge">FAIL</span><div class="vread">Hold the launch until every privileged step waits for a named approver.<span class="vnum">2 of 40 privileged actions had no approver · 3 of 9 gates undefined</span></div></div>
+        <div class="ide" role="figure" aria-label="Test log: gate/approvals.trace"><div class="ide-bar" aria-hidden="true"><i></i><i></i><i></i><span class="tab">gate/approvals.trace</span></div><ol class="ide-code"><li><b class="kw">CLAIM</b><span class="tx">every privileged action has an approver</span></li><li><b class="kw">TEST</b><span class="tx">delete step replayed on a copy</span></li><li class="res"><b class="kw">RESULT</b><span class="tx">ran without asking · <b class="num">2</b> of <b class="num">40</b> unapproved<span class="caret" aria-hidden="true"></span></span></li></ol></div></li>
+      <li class="stp" data-v="pass" data-name="Recheck"><span class="sn">Step 7 of 7</span><h3>Recheck</h3><p>Time-aware checks on the cadence you need: intraday, daily, weekly or monthly. Drift against an agreed baseline, and an alert when data goes stale. Then the loop starts again.</p>
+        <div class="vbox"><span class="vbadge">PASS</span><div class="vread">Stable. No action needed this month.<span class="vnum">30 days inside the ±1.5 pt band · 1 stale-data alert resolved</span></div></div>
+        <div class="ide" role="figure" aria-label="Test log: ops/drift.watch"><div class="ide-bar" aria-hidden="true"><i></i><i></i><i></i><span class="tab">ops/drift.watch</span></div><ol class="ide-code"><li><b class="kw">CLAIM</b><span class="tx">accuracy stays inside the ±1.5 pt baseline</span></li><li><b class="kw">TEST</b><span class="tx">30-day drift watch · stale-data alert</span></li><li class="res"><b class="kw">RESULT</b><span class="tx">inside the band · <b class="num">49 h</b> stale alert resolved<span class="caret" aria-hidden="true"></span></span></li></ol></div></li>
     </ol>
-    <style>
-    .ide-bar i{flex:none}
-    .ide-bar .lang{margin-left:auto;position:relative;display:inline-flex}
-    .ide-bar .lang select{appearance:none;-webkit-appearance:none;font:500 .72rem/1 var(--f-mono);color:#C9D1E0;background:#0E131D;border:1px solid #2C3547;border-radius:6px;padding:5px 24px 5px 9px;cursor:pointer;min-height:26px}
-    .ide-bar .lang::after{content:"";position:absolute;right:9px;top:50%;width:6px;height:6px;border-right:1.5px solid #8C97AD;border-bottom:1.5px solid #8C97AD;transform:translateY(-70%) rotate(45deg);pointer-events:none}
-    .ide-bar .lang select:hover{border-color:#4B5A78}
-    .ide-bar .lang select:focus-visible{outline:2px solid #9DBBFF;outline-offset:1px}
-    .ide-bar .vb{margin-left:8px}
-    .ide .fn{color:#7FD1E8}
-    @media (max-width:420px){.ide-bar .tab{max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
-    </style>
-    <script>document.addEventListener("DOMContentLoaded",function(){
-      var ides=[].slice.call(document.querySelectorAll(".ide[data-f]"));if(!ides.length)return;
-      function e(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
-      function K(t){return '<span class="kw">'+e(t)+'</span>'}function F(t){return '<span class="fn">'+e(t)+'</span>'}
-      function N(t){return '<span class="num">'+e(t)+'</span>'}function C(t){return '<span class="cm">'+e(t)+'</span>'}
-      function S(t){return '<span class="str">'+e(JSON.stringify(t))+'</span>'}
-      function Q(t){return '<span class="str">'+e("'"+String(t).replace(/'/g,"''")+"'")+'</span>'}
-      var R={
-        swift:function(d){var o=[K("import")+" SwiftUI","",K("struct")+" "+F(d.name)+": "+F("View")+" {","  "+K("var")+" body: "+K("some")+" "+F("View")+" {","    "+F("List")+" {"];
-          d.items.forEach(function(i){o.push("      "+F("Finding")+"("+S(i[0])+", "+(i[1]?".sev("+N(i[1])+"), ":"")+S(i[2])+")")});
-          o.push("    }","    .verdict(."+d.v.toLowerCase()+")","  }","}");return [o,C("// Board read: "+d.board)]},
-        py:function(d){var o=[K("from")+" io_threads "+K("import")+" "+F("Report")+", "+F("Verdict"),"","report = "+F("Report")+"("+S(d.tab)+")"];
-          d.items.forEach(function(i){o.push("report.log("+S(i[0])+", "+S(i[2])+(i[1]?", sev="+N(i[1]):"")+")")});
-          o.push("report.verdict = "+F("Verdict")+"."+d.v);return [o,C("# Board read: "+d.board)]},
-        sh:function(d){var o=[C("#!/usr/bin/env bash"),"REPORT="+S(d.tab)];
-          d.items.forEach(function(i){o.push(F("log")+" "+S(i[0])+" "+(i[1]?"--sev "+N(i[1])+" ":"")+S(i[2]))});
-          o.push(F("verdict")+" "+K(d.v));return [o,C("# Board read: "+d.board)]},
-        ts:function(d){var o=[K("export const")+" findings: "+F("Finding")+"[] = ["];
-          d.items.forEach(function(i){o.push("  { id: "+S(i[0])+", "+(i[1]?"sev: "+N(i[1])+", ":"")+"text: "+S(i[2])+" },")});
-          o.push("];",K("export const")+" verdict: "+F("Verdict")+" = "+S(d.v)+";");return [o,C("// Board read: "+d.board)]},
-        go:function(d){var o=[K("package")+" findings","",K("var")+" "+F(d.name)+" = "+F("Report")+"{","  Verdict: "+F(d.v.charAt(0)+d.v.slice(1).toLowerCase())+",","  Findings: []"+F("Finding")+"{"];
-          d.items.forEach(function(i){o.push("    {ID: "+S(i[0])+", "+(i[1]?"Sev: "+N(i[1])+", ":"")+"Text: "+S(i[2])+"},")});
-          o.push("  },","}");return [o,C("// Board read: "+d.board)]},
-        rs:function(d){var o=[K("let")+" report = "+F("Report")+"::new("+S(d.tab)+")"];
-          d.items.forEach(function(i){o.push(i[1]?"    .log_sev("+S(i[0])+", "+N(i[1])+", "+S(i[2])+")":"    .log("+S(i[0])+", "+S(i[2])+")")});
-          o.push("    .verdict("+F("Verdict")+"::"+d.v.charAt(0)+d.v.slice(1).toLowerCase()+");");return [o,C("// Board read: "+d.board)]},
-        json:function(d){var o=["{",'  '+S("report")+": "+S(d.tab)+",",'  '+S("verdict")+": "+S(d.v)+",",'  '+S("findings")+": ["];
-          d.items.forEach(function(i,x){o.push("    { "+S("id")+": "+S(i[0])+", "+(i[1]?S("sev")+": "+N(i[1])+", ":"")+S("text")+": "+S(i[2])+" }"+(x<d.items.length-1?",":""))});
-          o.push("  ],");return [o,'  '+S("board_read")+": "+S(d.board),["}"]]},
-        yaml:function(d){var o=[K("report")+": "+e(d.tab),K("verdict")+": "+d.v,K("findings")+":"];
-          d.items.forEach(function(i){o.push("  - "+K("id")+": "+S(i[0]));if(i[1])o.push("    "+K("sev")+": "+N(i[1]));o.push("    "+K("text")+": "+S(i[2]))});
-          return [o,K("board_read")+": "+S(d.board)]},
-        sql:function(d){var o=[K("INSERT INTO")+" findings (report, id, sev, text) "+K("VALUES")];
-          d.items.forEach(function(i,x){o.push("  ("+Q(d.tab)+", "+Q(i[0])+", "+(i[1]?N(i[1]):K("NULL"))+", "+Q(i[2])+")"+(x<d.items.length-1?",":";"))});
-          return [o,C("-- Board read: "+d.board)]}
-      };
-      ides.forEach(function(box){box._log=box.querySelector(".ide-code").innerHTML;box._d=JSON.parse(box.getAttribute("data-f"))});
-      function render(lang){
-        ides.forEach(function(box){var code=box.querySelector(".ide-code"),sel=box.querySelector(".lang select");sel.value=lang;
-          if(lang==="log"||!R[lang]){code.innerHTML=box._log;return}
-          var r=R[lang](box._d),h=r[0].map(function(l){return "<li>"+l+"</li>"}).join("");
-          h+='<li class="board">'+r[1]+'<span class="caret" aria-hidden="true"></span></li>';
-          if(r[2])h+=r[2].map(function(l){return "<li>"+l+"</li>"}).join("");
-          code.innerHTML=h});
-        try{localStorage.setItem("iot-lang",lang)}catch(x){}
-      }
-      ides.forEach(function(box){box.querySelector(".lang select").addEventListener("change",function(ev){render(ev.target.value)})});
-      var saved="log";try{saved=localStorage.getItem("iot-lang")||"log"}catch(x){}
-      render(R[saved]||saved==="log"?saved:"log");
-    });</script>
 
     <style>
     .beamsvg{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:4;overflow:visible}
@@ -780,6 +728,7 @@ html:root[data-site="light"] .fly:not(.fly2){background:radial-gradient(closest-
           return {d:"M"+x1+" "+y1+" C"+x1+" "+(y1-dy)+" "+x2+" "+(y2+dy)+" "+x2+" "+y2,x1:x1,y1:y1,x2:x2,y2:y2}}
         // short beam (2026-12-03, operator): from the card's right edge to the left side of its own band of spire slices
         var bd=window.__spireBand&&window.__spireBand(k);   // the canvas spire reports where this step's slices are
+        var lb=document.querySelector('.spire-lab[data-k="'+k+'"]');if(lb){var lr=lb.getBoundingClientRect();if(lr.width){bd={L:lr.left+1,T:lr.top,B:lr.bottom}}}   // 2026-12-18: lands on the word
         if(bd){x2=bd.L+4;y2=(bd.T+bd.B)/2;dx=Math.max(30,(x2-x1)*.45)}
         return {d:"M"+x1+" "+y1+" C"+(x1+dx)+" "+y1+" "+(x2-dx)+" "+y2+" "+x2+" "+y2,x1:x1,y1:y1,x2:x2,y2:y2};
       }
@@ -1488,8 +1437,8 @@ F.addEventListener("click",function(){if(!busy){if(runs>=SETS.length-1){runs=0;v
   st.forEach(function(card,k){var mid=TOP+(k*PER+(PER-1)/2)*SP,b=document.createElement("button");b.type="button";b.className="spire-lab";b.setAttribute("data-k",k);
     b.style.top="calc(50% + "+(mid*Math.cos(TILT*Math.PI/180)).toFixed(1)+"px)";
     var dot=document.createElement("i"),tx=document.createElement("span");tx.textContent=card.getAttribute("data-name")||("Step "+(k+1));
-    b.style.color=VC[card.getAttribute("data-v")]||"";b.append(tx,dot);b.setAttribute("aria-label","Go to step "+(k+1)+": "+tx.textContent);
-    b.addEventListener("click",function(){st[k].scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"})});labs.appendChild(b);lab.push(b)});
+    b.setAttribute("data-v",card.getAttribute("data-v")||"pass");b.append(dot,tx);b.setAttribute("aria-label","Go to step "+(k+1)+": "+tx.textContent);
+    b.addEventListener("click",function(){var t=st[k].parentNode;if(t&&t._go)t._go(k);else st[k].scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"})});labs.appendChild(b);lab.push(b)});
   var hint=document.createElement("span");hint.className="spire-hint";hint.textContent="drag or hold to turn · ← →";
   wrap.appendChild(labs);wrap.appendChild(hint);fly.insertBefore(wrap,fly.firstChild);fly.classList.add("spire-on");
 
@@ -1513,12 +1462,13 @@ F.addEventListener("click",function(){if(!busy){if(runs>=SETS.length-1){runs=0;v
     PL.forEach(function(o){var p=poly(o,0,0,ry,ty);L.push({p:p,z:p.z,y:o.y,f:o.top?css(COL.plt,1):css(COL.pl,1)})});
     SL.forEach(function(o){var on=o.k===kOn,vc=on?(o.vcc||(o.vcc=rgb(o.vc))):null,al=on?.95:.55,e=poly(o,2.5,0,ry,ty),f=poly(o,0,0,ry,ty),fi=poly(o,0,2.3,ry,ty);
       L.push({p:e,z:e.z,y:o.y+2.5,f:css(on?vc:COL.edge,al)});L.push({p:f,z:f.z,y:o.y,f:css(COL.sl,al),inner:fi,on:on,vc:vc,al:al});
-      var b=bands[o.k]||(bands[o.k]={L:1e9,T:1e9,B:-1e9});f.forEach(function(q){b.L=Math.min(b.L,q[0]);b.T=Math.min(b.T,q[1]);b.B=Math.max(b.B,q[1])})});
+      var b=bands[o.k]||(bands[o.k]={L:1e9,R:-1e9,T:1e9,B:-1e9});f.forEach(function(q){b.L=Math.min(b.L,q[0]);b.R=Math.max(b.R,q[0]);b.T=Math.min(b.T,q[1]);b.B=Math.max(b.B,q[1])})});
     L.sort(function(a,b){return a.z-b.z||b.y-a.y});
     L.forEach(function(o){path(o.p);cx.fillStyle=o.f;cx.fill();
       if(o.inner){var q=o.inner,x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;q.forEach(function(t){x0=Math.min(x0,t[0]);y0=Math.min(y0,t[1]);x1=Math.max(x1,t[0]);y1=Math.max(y1,t[1])});
         var g=cx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,o.on?css([255,255,255],o.al):css(COL.hi,o.al));g.addColorStop(1,o.on?css(o.vc,o.al):css(COL.lo,o.al*.8));
-        path(q);cx.fillStyle=g;cx.fill()}})}
+        path(q);cx.fillStyle=g;cx.fill()}});
+    lab.forEach(function(el,k){var b=bands[k];if(b&&b.L<1e9){el.style.left=((b.L+b.R)/2).toFixed(1)+"px";el.style.top=((b.T+b.B)/2).toFixed(1)+"px"}})}   // 2026-12-18: the words sit on the spire
   window.__spireBand=function(k){var b=bands[k],r=cv.getBoundingClientRect();return b&&b.L<1e9?{L:r.left+b.L,T:r.top+b.T,B:r.top+b.B}:null};
   addEventListener("resize",function(){COL=null;draw()});
   new MutationObserver(function(){COL=null;draw()}).observe(document.documentElement,{attributes:true,attributeFilter:["data-site","data-theme"]});
@@ -1563,6 +1513,22 @@ html:root:not([data-site])[data-theme="dark"]{--spc:#52B8E0} /* Dusk: maroon/ter
 .spire .sl.on.edge{background:var(--vc,var(--spc))!important}
 @media (min-width:1100px){.spire-lab{right:-14%!important}}
 @media (min-width:861px) and (max-width:1099px){.spire-lab{right:-5%!important}}
+</style>
+<style id="spire-on-top">
+/* 2026-12-18 (operator, local dev): the step names sit ON the spire, centred on their band of slices, and ride the turn.
+   Every name shows (dimmed until current) so the spire can be explored: click a name to go to that step. */
+html:root .spire .spire-lab{left:0;right:auto!important;top:0;transform:translate(-50%,-50%);z-index:2;display:inline-flex;align-items:center;gap:6px;
+  padding:4px 9px;border-radius:999px;white-space:nowrap;background:color-mix(in srgb,var(--sheet) 86%,transparent);border:1px solid var(--rule);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--muted);font:500 .66rem/1.2 var(--f-mono,ui-monospace,Menlo,monospace);letter-spacing:.08em;
+  opacity:.82;visibility:visible;box-shadow:0 4px 14px -8px rgba(0,0,0,.35);transition:opacity .3s,box-shadow .3s,border-color .3s,color .3s}
+html:root .spire .spire-lab[data-v="pass"]{--lc:var(--pass,#067132)}html:root .spire .spire-lab[data-v="fail"]{--lc:var(--fail,#B32322)}html:root .spire .spire-lab[data-v="abst"]{--lc:var(--abstain,#945A00)}
+html:root .spire .spire-lab i{width:7px;height:7px;border-radius:50%;background:var(--lc);opacity:1;box-shadow:none}
+html:root .spire .spire-lab:hover{opacity:1;color:var(--ink)}
+html:root .spire .spire-lab.on{opacity:1;color:var(--ink);font-weight:600;font-size:.72rem;padding:5px 11px;border-color:var(--lc);background:var(--sheet);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--lc) 18%,transparent),0 8px 22px -10px rgba(0,0,0,.45)}
+html:root .spire .spire-lab.on i{box-shadow:0 0 0 3px color-mix(in srgb,var(--lc) 30%,transparent)}
+html:root .spire .spire-hint{bottom:-14px;white-space:nowrap}
+@media (max-width:860px){html:root .spire{--sp-shift:0}html:root .spire .spire-lab{font-size:.68rem}}
 </style>
 </body>
 </html>
