@@ -438,6 +438,10 @@ def main():
         if not m: fails.append(f"{n}: no first-paint theme script (copy index.html's)")
         elif canon and m.group(1) != canon.group(1): fails.append(f"{n}: first-paint theme script differs from index.html's (themes must match across pages)")
         if "data-page-theme=" in src: fails.append(f"{n}: data-page-theme forces a theme; pages follow the visitor's choice or Light")
+        # operator 2026-12-18: a page that paints its own fixed body colour flips the theme when you click between pages
+        top = re.sub(r"(?is)<script\b.*?</script>|srcdoc=\"[^\"]*\"|/\*.*?\*/", " ", src)   # page CSS only, comments out
+        bgs = re.findall(r"(?:<style[^>]*>|\})\s*(?:html(?::root)?\s+)?body\s*\{[^}]*background(?:-color)?\s*:\s*([^;}]+)", top)
+        if bgs and re.match(r"\s*#[0-9a-fA-F]{3,8}", bgs[-1]): fails.append(f"{n}: body ends on a fixed background colour ({bgs[-1].strip()}); use the theme tokens (var(--paper)) so the page follows light/dark")
     # Pages carry their own CSS; the src/ motion and token checks run in the local build (check.py), not here.
     css = ""
     depth, stack, i = 0, [], 0
