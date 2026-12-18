@@ -543,6 +543,16 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 .ph-gets li em{font:500 .64rem/1 var(--f-mono);color:#C9D9FF;font-style:normal;letter-spacing:.06em;text-transform:uppercase}
 @media (max-width:900px){.ph-gets ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:460px){.ph-gets ol{grid-template-columns:minmax(0,1fr)}}</style>
+<style id="hero-cta">
+/* 2026-12-17: hero sub-line + CTA in the house type and colours — sub in the body serif at a calm size, button in the display face, pill, brand terracotta in dark/Dusk, ink in light; clear air between line and button */
+.ph-copy .ph-sub{font:400 clamp(1.05rem,1.45vw,1.22rem)/1.55 var(--f-body);color:var(--muted);max-width:36ch;margin:14px 0 0;background:none;text-wrap:pretty}
+.ph-copy .try-iolin{margin:26px 0 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ph-copy .try-iolin .btn.solid{font:600 .98rem/1 var(--f-head,var(--f-display))!important;letter-spacing:.005em;padding:14px 22px;border-radius:999px;background:var(--ink)!important;border-color:var(--ink)!important;color:var(--paper)!important;box-shadow:0 1px 0 color-mix(in oklch,var(--ink) 20%,transparent),0 10px 24px -14px color-mix(in oklch,var(--ink) 60%,transparent)}
+.ph-copy .try-iolin .btn.solid::after{content:"\2192";display:inline-block;margin-left:2px;transition:transform var(--t-fast,110ms) ease}
+.ph-copy .try-iolin .btn.solid:hover::after{transform:translateX(3px)}
+:root[data-theme="dark"] .ph-copy .try-iolin .btn.solid{background:#E07A52!important;border-color:#E07A52!important;color:#2A1416!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ph-copy .try-iolin .btn.solid{background:#E07A52!important;border-color:#E07A52!important;color:#2A1416!important}}
+</style>
 </head><body>
 <title>io threads: Signed Receipts for AI Agents</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
