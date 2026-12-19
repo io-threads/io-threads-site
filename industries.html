@@ -454,6 +454,31 @@ html:root .hero .fly.spire-on{-webkit-mask-image:none;mask-image:none}
 <style id="peek-fade">/* operator 2026-12-18: the next step peeks in with no hard edge: it fades on every side into the page and drops its border, panel and glow until it becomes the current step */
 html:root .hero .stp:not(.on){border-left-color:transparent!important;background-color:transparent!important;box-shadow:none!important;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12%,rgba(0,0,0,.45) 42%,transparent 78%),linear-gradient(180deg,transparent 0,#000 16%,#000 84%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 12%,rgba(0,0,0,.45) 42%,transparent 78%),linear-gradient(180deg,transparent 0,#000 16%,#000 84%,transparent 100%);mask-composite:intersect}
 html:root .hero .stp:not(.on) .ide,html:root .hero .stp:not(.on) .vcard{box-shadow:none!important}</style>
+<style id="ways-css">/* from join.html: the three "ways" cards */
+    .ways{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp4)}
+    @media (max-width:980px){.ways{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (max-width:560px){.ways{grid-template-columns:minmax(0,1fr)}}
+    .way{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:var(--sp5);display:grid;gap:var(--sp4);align-content:start;position:relative;transition:border-color .2s,transform .2s,box-shadow .2s}
+    .way:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 16px 36px -22px rgba(0,0,0,.45)}
+    .way.lead{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+    .way.lead{transition:border-color .2s,box-shadow .2s,opacity .2s}
+    .ways:has(.way:not(.lead):hover) .way.lead,.ways:has(.way:not(.lead):focus-within) .way.lead{border-color:var(--rule);box-shadow:none}
+    .way .who{font:500 .75rem/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+    .way h3{font-size:var(--s2)}
+    .way .for{color:var(--muted);font-size:.95rem;min-height:3em}
+    .way .tag{font:500 .8rem/1 var(--f-mono);color:var(--ink)}
+    .opens{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+    .opens li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;align-items:baseline;font:400 .9rem/1.35 var(--f-display);color:var(--ink)}
+    .opens li::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent);transform:translateY(1px)}
+    .opens li.no{color:color-mix(in oklch,var(--muted) 55%,transparent)}
+    .opens li.no::before{background:transparent;box-shadow:inset 0 0 0 1.5px color-mix(in oklch,var(--muted) 55%,transparent)}
+    .way .btn{justify-self:start}
+    .join{display:grid;gap:8px}
+    .join label{font:500 .8rem/1 var(--f-display);color:var(--muted)}
+    .join input{font:400 .95rem/1.2 var(--f-body);color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:var(--radius);padding:12px;min-height:44px;width:100%}
+    .join input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    .join .btn{justify-self:stretch;justify-content:center;min-height:44px}
+    </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -1106,6 +1131,32 @@ html:root[data-site="light"] .fly:not(.fly2){background:radial-gradient(closest-
   <nav aria-label="Footer"><a href="industries.html">Enterprise</a><a href="sample-report.html">iostem API</a><a href="api.html">API docs</a><a href="about.html">About</a><a href="services.html">Services</a><a href="https://store.io-threads.com/" rel="noopener">Store</a></nav>
   <div><a href="mailto:team@io-threads.com">team@io-threads.com</a><br><a href="privacy.html">Privacy</a> · <a href="security.html">Security</a> · <a href="status.html">Status</a><p>&copy; 2026 io threads</p></div>
 </footer>
+<section class="ent-more" aria-labelledby="more" style="margin:var(--sp8) auto var(--sp7);max-width:1180px;padding:0 var(--sp4)">
+  <p class="label">Work with us</p>
+  <h2 id="more" class="as-h2" style="margin-top:var(--sp6)">iolin for teams, Diagnostics &amp; bespoke work</h2>
+    <p style="max-width:none">Start with one claim, or bring iolin to your agents. Everything deeper is scoped with you on a call. <a href="services.html">What we check</a>.</p>
+    <div class="ways ways3">
+      <article class="way lead">
+        <span class="who">→ Start here</span><h3>Claim Diagnostic</h3>
+        <ul class="opens"><li>One claim, one written report</li><li>iolin web set up for your team afterwards</li><li>Every check marked PASS, FAIL or ABSTAIN, with the reason</li><li>A walkthrough of the findings with you</li></ul>
+        <p class="extra">The entry point: one disputed claim, checked with evidence. Credited in full toward your first year of iolin.</p>
+        <a class="btn solid" href="mailto:team@io-threads.com?subject=Claim%20Diagnostic&amp;body=Company%3A%0A%0AThe%20claim%3A%0A%0AWho%20is%20asking%2C%20and%20by%20when%3A%0A">Book a Diagnostic</a>
+      </article>
+      <article class="way" id="way-iolin-teams">
+        <span class="who">→ Design-partner preview</span><h3>iolin for teams</h3>
+        <ul class="opens"><li>Your policy for every agent, enforced where it runs</li><li>A signed receipt for every agent action</li><li>Receipts your team checks offline, with your own key</li></ul>
+        <p class="extra">From 10 agents. In design-partner preview: we set it up with you.</p>
+        <a class="btn line" href="mailto:team@io-threads.com?subject=iolin%20for%20teams&amp;body=Company%3A%0A%0AHow%20many%20agents%2C%20and%20what%20they%20do%3A%0A">Join the preview</a>
+      </article>
+      <article class="way">
+        <span class="who">→ Scoped on a call</span><h3>Talk to the team</h3>
+        <ul class="opens"><li>A deeper reconstruction diagnostic</li><li>A 6-month pilot — the iolin host on your machine, your workflows, your team</li><li>Private or air-gapped deployment on your own hardware, with your own signing key</li><li>Hardware &amp; IoT: model and data checks in your device pipeline; sensor and firmware checks scoped as a custom engagement</li></ul>
+        <p class="extra">We scope the work, the timeline and the price with you.</p>
+        <a class="btn line" href="mailto:team@io-threads.com?subject=Talk%20to%20the%20team&amp;body=Company%3A%0A%0AWhat%20you%20need%20(deeper%20diagnostic%2C%20pilot%2C%20private%20deployment%2C%20hardware%2FIoT)%3A%0A%0AWho%20is%20asking%2C%20and%20by%20when%3A%0A">Talk to the team</a>
+      </article>
+    </div>
+  <p style="margin-top:var(--sp4);color:var(--muted)">Prices are on <a href="join.html#h-more">Join</a>.</p>
+</section>
 </main>
 <script>(function(){
   // Industry filter (industries page)
@@ -1529,6 +1580,67 @@ html:root .spire .spire-lab.on{opacity:1;color:var(--ink);font-weight:600;font-s
 html:root .spire .spire-lab.on i{box-shadow:0 0 0 3px color-mix(in srgb,var(--lc) 30%,transparent)}
 html:root .spire .spire-hint{bottom:-14px;white-space:nowrap}
 @media (max-width:860px){html:root .spire{--sp-shift:0}html:root .spire .spire-lab{font-size:.68rem}}
+</style>
+<style id="stp-button">
+/* 2026-12-18 (operator): the step cards the spire connects to read as buttons: a soft glowing edge in the step's verdict colour
+   (--vc: pass / fail / abstain), brighter and lifted on hover or focus. The peek fade (#peek-fade) still owns the cards that are
+   not current, so the next step keeps fading in with no edge. Theme tokens only. */
+html:root .hero .stp{border:1px solid transparent;border-left-width:3px;border-radius:12px;
+  transition:border-color .3s,opacity .35s,background-color .35s,box-shadow .3s,filter .35s,transform .2s}
+html:root .hero .stp.on{border-color:color-mix(in srgb,var(--vc) 55%,var(--rule));border-left-color:var(--vc);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--vc) 22%,transparent),0 0 26px -6px color-mix(in srgb,var(--vc) 45%,transparent),28px 0 60px -18px color-mix(in srgb,var(--vc) 40%,transparent),0 18px 40px -24px rgba(0,0,0,.5)}
+html:root .hero .stp.on h3{text-shadow:0 0 26px color-mix(in srgb,var(--vc) 50%,transparent)}
+html:root .hero .stp.on .sn{color:var(--vc)}
+html:root .hero .stp.is-btn{cursor:pointer}
+html:root .hero .stp.on.is-btn:hover,html:root .hero .stp.on:focus-visible{border-color:color-mix(in srgb,var(--vc) 80%,var(--rule));
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--vc) 40%,transparent),0 0 34px -4px color-mix(in srgb,var(--vc) 62%,transparent),28px 0 70px -14px color-mix(in srgb,var(--vc) 55%,transparent),0 22px 44px -24px rgba(0,0,0,.55)}
+html:root .hero .stp:focus-visible{outline:2px solid var(--ring,var(--vc));outline-offset:3px}
+html:root .hero .stp.on:active{box-shadow:0 0 0 1px color-mix(in srgb,var(--vc) 45%,transparent),0 0 18px -6px color-mix(in srgb,var(--vc) 55%,transparent)}
+@media (prefers-reduced-motion:no-preference){html:root .hero .stp.on.is-btn:hover,html:root .hero .stp.on:focus-visible{transform:translateY(-3px)}
+  html:root .hero .stp.on:active{transform:translateY(-1px)}}
+@media (prefers-reduced-motion:reduce){html:root .hero .stp{transition:none}}
+/* the spire pills match: the same soft edge glow in their verdict colour, brighter on hover / focus */
+html:root .spire .spire-lab{border-color:color-mix(in srgb,var(--lc) 35%,var(--rule))}
+html:root .spire .spire-lab:hover,html:root .spire .spire-lab:focus-visible{border-color:color-mix(in srgb,var(--lc) 75%,var(--rule));
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--lc) 25%,transparent),0 0 16px -4px color-mix(in srgb,var(--lc) 55%,transparent),0 6px 18px -10px rgba(0,0,0,.4)}
+html:root .spire .spire-lab.on{border-color:var(--lc);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--lc) 22%,transparent),0 0 20px -5px color-mix(in srgb,var(--lc) 50%,transparent),0 8px 22px -10px rgba(0,0,0,.45)}
+html:root .spire .spire-lab.on:hover,html:root .spire .spire-lab.on:focus-visible{
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--lc) 40%,transparent),0 0 28px -4px color-mix(in srgb,var(--lc) 65%,transparent),0 8px 22px -10px rgba(0,0,0,.45)}
+</style>
+<script id="stp-button-js">document.addEventListener("DOMContentLoaded",function(){
+  // A card that is not current goes to its step; the current card goes to the next step; the last one is not a button.
+  // Delegated and read live, so it keeps working when the step cards are rebuilt.
+  var t=document.querySelector(".hero .steps");if(!t)return;
+  function all(){return [].slice.call(t.querySelectorAll(":scope > .stp"))}
+  function target(st,k){var c=-1;for(var i=0;i<st.length;i++)if(st[i].classList.contains("on")){c=i;break}return k!==c?k:(k<st.length-1?k+1:-1)}
+  function go(e){var st=all(),j=target(st,st.indexOf(e));if(j<0)return;if(t._go)t._go(j);else st[j].scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"})}
+  var q=0;function mark(){q=0;var st=all();st.forEach(function(e,k){if(e.tabIndex!==0)e.tabIndex=0;e.classList.toggle("is-btn",target(st,k)>=0)})}
+  function req(){if(!q)q=requestAnimationFrame(mark)}
+  t.addEventListener("click",function(ev){var e=ev.target.closest(".stp");if(!e||e.parentNode!==t||ev.target.closest("a,button,select,input,textarea"))return;
+    var s=window.getSelection&&getSelection();if(s&&String(s)!=="")return;go(e)});
+  t.addEventListener("keydown",function(ev){var e=ev.target;if(!e.classList||!e.classList.contains("stp")||e.parentNode!==t)return;if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();go(e)}});
+  new MutationObserver(req).observe(t,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});mark();
+});</script>
+<style id="ent-more-css">
+/* 2026-12-18 (operator: "Work with us" was hard to read). One column on top (label, heading, one intro line), then three equal
+   cards in a row; bullets at body size, buttons on one line and lined up at the bottom. Phones stack. Theme tokens only. */
+.ent-more{display:block;border-bottom:0;padding-block:var(--sp6) 0}
+.ent-more>.label{margin:0;padding-top:0}
+.ent-more>h2.as-h2{margin-top:var(--sp2)!important;max-width:none}
+.ent-more>p{margin-top:var(--sp3)}
+.ent-more>p:first-of-type:not(.label){font-size:var(--s0);line-height:1.6;color:var(--muted)}
+.ent-more .ways.ways3{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp5);margin-top:var(--sp6);align-items:stretch}
+.ent-more .way{display:flex;flex-direction:column;gap:var(--sp4);padding:var(--sp6) var(--sp5) var(--sp5);height:100%;min-width:0}
+.ent-more .way .who{line-height:1.3}
+.ent-more .way h3{font-size:var(--s2);line-height:1.15;margin:0}
+.ent-more .opens{gap:12px}
+.ent-more .opens li{grid-template-columns:12px minmax(0,1fr);gap:12px;font:400 var(--s0)/1.5 var(--f-display);color:var(--ink)}
+.ent-more .opens li::before{width:8px;height:8px;transform:translateY(-1px)}
+.ent-more .way .extra{margin:0;max-width:none;font-size:var(--s0);line-height:1.55;color:var(--muted);padding-top:var(--sp4);border-top:1px solid var(--rule)}
+.ent-more .way .btn{margin-top:auto;align-self:flex-start;width:auto;white-space:nowrap;justify-content:center}
+@media (max-width:900px){.ent-more .ways.ways3{grid-template-columns:minmax(0,1fr);max-width:640px}}
+@media (max-width:560px){.ent-more .way{padding:var(--sp5) var(--sp4)}}
 </style>
 </body>
 </html>
