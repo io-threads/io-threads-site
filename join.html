@@ -159,7 +159,6 @@ header.top .nav a,header.top .nav .btn,header.top a.mark.mark b{font-family:-app
 header.top .nav a{font-size:15px;font-weight:400;letter-spacing:normal}
 header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 </style>
-<style id="mcp-wrap">/* operator 2026-12-18: the MCP config wraps inside its box instead of running off the edge */.mcpcode{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-width:100%;min-width:0}.mcpcode code{white-space:inherit}.mcp>*{min-width:0}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -381,19 +380,26 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
     <div class="mcp">
       <div><p class="label">MCP feed</p>
         <h3>Your checks as tools for frontier labs, your IDE and your agents.</h3>
-        <ul class="mtools"><li>Data checks</li><li>Checkpoint</li><li>Release gates</li><li>Benchmarks</li><li>Account</li></ul>
         <p class="mmeta"><span>Included in every plan</span><span>1 tool call = 1 API call</span><span>Read-only</span></p>
         <a class="more" href="api.html#mcp">Connect it</a></div>
-      <pre class="mcpcode" aria-label="Example MCP client configuration"><code>{
+      <pre class="mcpcode" aria-label="Example MCP client configuration and the tools it lists"><code><span class="mc">// .mcp.json</span>
+{
   "mcpServers": {
     "io-threads": {
       "url": "https://api.io-threads.com/functions/v1/iot/v1/mcp",
       "headers": { "Authorization": "Bearer iot_…" }
     }
   }
-}</code></pre>
+}
+
+<span class="mc">// tools/list → 5 tools</span>
+<span class="mt">iot_pretrain_checks</span>        <span class="mn">Data checks</span>
+<span class="mt">iot_intratrain_checkpoint</span>  <span class="mn">Checkpoint</span>
+<span class="mt">iot_forwardtrain_gates</span>     <span class="mn">Release gates</span>
+<span class="mt">iot_benchmarks</span>             <span class="mn">Benchmarks</span>
+<span class="mt">iot_me</span>                     <span class="mn">Account</span></code></pre>
     </div>
-    <style>.mcp h3{font:500 var(--s1)/1.3 var(--f-display);letter-spacing:-.01em}.mtools{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px}.mtools li{font:500 .8rem/1 var(--f-mono);color:var(--ink);border:1px solid var(--rule);border-radius:999px;padding:7px 11px;background:var(--paper)}.mmeta{display:flex;flex-wrap:wrap;gap:4px 14px;font:400 .82rem/1.4 var(--f-mono);color:var(--muted)}.mmeta span{white-space:nowrap}.mmeta span:not(:last-child)::after{content:" ·";margin-left:2px}.x-mtools{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0;font:400 .9rem/1.35 var(--f-display)}.mtools dt{font:500 .78rem/1.6 var(--f-mono);color:var(--accent)}.mtools dd{margin:0}.mloop{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;counter-reset:ml}.mloop li{counter-increment:ml;font:400 .78rem/1 var(--f-mono);color:var(--ink);border:1px solid var(--rule);border-radius:999px;padding:6px 10px;background:var(--paper)}.mloop li::before{content:counter(ml) " ";color:var(--accent)}.mloop li+li{position:relative}.mcp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--sp5);align-items:center;border:1px solid var(--rule);border-radius:12px;padding:var(--sp5);background:var(--sheet)}.mcp>div{display:grid;gap:var(--sp2)}.mcpcode{margin:0;overflow-x:auto;font:400 .85rem/1.55 var(--f-mono);background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:var(--sp4);color:var(--ink)}@media (max-width:760px){.mcp{grid-template-columns:minmax(0,1fr)}}</style>
+    <style>.mcpcode{white-space:pre-wrap;overflow-wrap:anywhere}.mcpcode .mc{color:var(--muted)}.mcpcode .mt{color:var(--accent)}.mcpcode .mn{color:var(--ink)}.mcp h3{font:500 var(--s1)/1.3 var(--f-display);letter-spacing:-.01em}.mtools{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px}.mtools li{font:500 .8rem/1 var(--f-mono);color:var(--ink);border:1px solid var(--rule);border-radius:999px;padding:7px 11px;background:var(--paper)}.mmeta{display:flex;flex-wrap:wrap;gap:4px 14px;font:400 .82rem/1.4 var(--f-mono);color:var(--muted)}.mmeta span{white-space:nowrap}.mmeta span:not(:last-child)::after{content:" ·";margin-left:2px}.x-mtools{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0;font:400 .9rem/1.35 var(--f-display)}.mtools dt{font:500 .78rem/1.6 var(--f-mono);color:var(--accent)}.mtools dd{margin:0}.mloop{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;counter-reset:ml}.mloop li{counter-increment:ml;font:400 .78rem/1 var(--f-mono);color:var(--ink);border:1px solid var(--rule);border-radius:999px;padding:6px 10px;background:var(--paper)}.mloop li::before{content:counter(ml) " ";color:var(--accent)}.mloop li+li{position:relative}.mcp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--sp5);align-items:center;border:1px solid var(--rule);border-radius:12px;padding:var(--sp5);background:var(--sheet)}.mcp>div{display:grid;gap:var(--sp2)}.mcpcode{margin:0;overflow-x:auto;font:400 .85rem/1.55 var(--f-mono);background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:var(--sp4);color:var(--ink)}@media (max-width:760px){.mcp{grid-template-columns:minmax(0,1fr)}}</style>
   </div>
 </section>
 </div>
