@@ -180,7 +180,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
   </div>
 </header>
 <div class="api-shell" style="display: flex; flex-wrap: wrap; max-width: 1440px; margin: 0 auto">
-<nav aria-label="API docs" style="flex: 1 1 232px; max-width: 280px; box-sizing: border-box; padding: 28px 20px; border-right: 1px solid var(--k3A2A24); display: flex; flex-direction: column; gap: 22px; font-size: 14px">
+<nav class="apinav-src" aria-label="API docs" style="flex: 1 1 232px; max-width: 280px; box-sizing: border-box; padding: 28px 20px; border-right: 1px solid var(--k3A2A24); display: flex; flex-direction: column; gap: 22px; font-size: 14px">
 <div style="display: flex; flex-direction: column; gap: 8px"><span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--kA8958B)">Get started</span><a href="#h-start" style="color: var(--kF3EAE4); text-decoration: none">Get going in two minutes</a><a href="#h-versions" style="color: var(--kC2B0A6); text-decoration: none">Versions and changes</a><a href="#verdicts" style="color: var(--kC2B0A6); text-decoration: none">Verdicts</a><a href="#endpoints" style="color: var(--kC2B0A6); text-decoration: none">Endpoints</a></div>
 <div style="display: flex; flex-direction: column; gap: 10px"><span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--kA8958B)">Checks</span><a href="#pretrain" style="display: flex; gap: 8px; align-items: center; color: var(--kC2B0A6); text-decoration: none"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: var(--k86D9A9)">POST</span>pretrain/checks</a><a href="#intratrain" style="display: flex; gap: 8px; align-items: center; color: var(--kC2B0A6); text-decoration: none"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: var(--k86D9A9)">POST</span>intratrain/checkpoints</a><a href="#forwardtrain" style="display: flex; gap: 8px; align-items: center; color: var(--kC2B0A6); text-decoration: none"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: var(--k86D9A9)">POST</span>forwardtrain/gates</a><a href="#agents" style="display: flex; gap: 8px; align-items: center; color: var(--kC2B0A6); text-decoration: none"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: var(--k86D9A9)">POST</span>agents/scores</a></div>
 <div style="display: flex; flex-direction: column; gap: 10px"><span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--kA8958B)">Feeds and keys</span><a href="#mcp" style="display: flex; gap: 8px; align-items: center; color: var(--kC2B0A6); text-decoration: none"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: var(--k86D9A9)">POST</span>mcp</a><a href="#benchmarks" style="display: flex; gap: 8px; align-items: center; color: var(--kC2B0A6); text-decoration: none"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: var(--k9DBBFF)">GET</span>benchmarks</a><a href="#keys" style="display: flex; gap: 8px; align-items: center; color: var(--kC2B0A6); text-decoration: none"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: var(--k9DBBFF)">GET</span>keys</a></div>
@@ -923,6 +923,13 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
 .page-head .api-ver .vb{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .page-head .api-ver a{color:var(--muted)}
 </style>
+<style id="type-scale">
+/* one size per role: version chips at chip size (the hero lede rule outranked them), code at one size in blocks, prose, tables and notes */
+.page-head p.api-ver{font-size:.78rem}
+.docs pre,.docs pre code{font-size:.8rem}
+.docs :is(p,li,td,dd) code,.docs p.fine code{font-size:.8rem}
+.docs h2.dh code{font-size:.82em}
+</style>
 <script id="api-ver">(function(){var e=document.getElementById("apiRelease");if(!e||!window.fetch)return;
   fetch("https://api.io-threads.com/functions/v1/iot/v1/health",{cache:"no-store"}).then(function(r){return r.ok?r.json():null})
     .then(function(d){e.textContent=d&&d.version?"release "+d.version:"release: unavailable"}).catch(function(){e.textContent="release: unavailable"})})();</script>
@@ -947,5 +954,58 @@ curl https://api.io-threads.com/functions/v1/iot/v1/benchmarks?limit=3</code></p
 </script>
 <script src="theme.js" defer></script>
 <script src="nav-auth.js"></script>
+<style id="apinav-css">/* 2026-12-18 (operator: on a phone the API sidebar was a long list at the top and got lost after scrolling). Up to 903px,
+   where the sidebar would otherwise wrap above the content, the list hides and a small "Contents" button stays under the site
+   header while the reference is on screen; it opens the same links in a sheet. Desktop is unchanged. Theme tokens only. */
+.apinav-btn,.apinav-dlg{display:none}
+@media (max-width:903.98px){
+  nav.apinav-src{display:none!important}
+  .api-shell a.more{white-space:normal}
+  .apinav-btn{all:unset;box-sizing:border-box;position:fixed;z-index:11;left:var(--sp4,16px);top:calc(var(--apinav-top,64px) + 8px);display:inline-flex;align-items:center;gap:8px;
+    padding:8px 13px 8px 11px;border-radius:999px;cursor:pointer;background:color-mix(in oklch,var(--sheet) 88%,transparent);color:var(--ink);border:1px solid var(--rule);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 18px -10px color-mix(in oklch,var(--ink) 45%,transparent);
+    font:600 .8rem/1 var(--f-display);letter-spacing:.01em;transition:border-color .2s,box-shadow .2s,opacity .2s,visibility 0s}
+  .apinav-btn:not(.in){opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,visibility 0s .2s}
+  .apinav-btn svg{flex:none;color:var(--ring,var(--accent))}
+  .apinav-btn:hover{border-color:color-mix(in oklch,var(--ring,var(--accent)) 60%,var(--rule))}
+  .apinav-btn:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:2px}
+  .apinav-dlg[open]{display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;margin:0;width:min(86vw,340px);max-width:none;height:100%;max-height:none;box-sizing:border-box;
+    padding:0;border:0;border-right:1px solid var(--rule);background:var(--sheet);color:var(--ink);box-shadow:24px 0 60px -30px color-mix(in oklch,var(--ink) 60%,transparent)}
+  .apinav-dlg::backdrop{background:color-mix(in oklch,var(--paper) 35%,rgba(0,0,0,.45))}
+  .apinav-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 12px 20px;border-bottom:1px solid var(--rule)}
+  .apinav-hd b{font:600 .72rem/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .apinav-x{all:unset;box-sizing:border-box;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;cursor:pointer;color:var(--ink);border:1px solid var(--rule)}
+  .apinav-x:hover{border-color:var(--ink)}.apinav-x:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:2px}
+  .apinav-body{overflow:auto;padding:20px 20px calc(env(safe-area-inset-bottom,0px) + 28px);display:flex;flex-direction:column;gap:22px;font-size:15px;overscroll-behavior:contain}
+  .apinav-body a{padding-block:4px}
+  .apinav-body a:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:2px;border-radius:4px}
+}
+@media (max-width:903.98px) and (prefers-reduced-motion:no-preference){.apinav-dlg[open]{animation:apinav-in .22s cubic-bezier(0,0,.38,.9)}@keyframes apinav-in{from{transform:translateX(-24px);opacity:0}to{transform:none;opacity:1}}}
+</style>
+<script id="apinav-js">(function(){
+  function run(){
+    var src=document.querySelector("nav.apinav-src");if(!src||!window.HTMLDialogElement)return;
+    var btn=document.createElement("button");btn.type="button";btn.className="apinav-btn";btn.setAttribute("aria-haspopup","dialog");btn.setAttribute("aria-expanded","false");
+    btn.innerHTML='<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><g fill="currentColor"><circle cx="3.5" cy="5" r="1.4"/><circle cx="3.5" cy="10" r="1.4"/><circle cx="3.5" cy="15" r="1.4"/></g><g stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7.5 5h9M7.5 10h9M7.5 15h6"/></g></svg><span>Contents</span>';
+    var dlg=document.createElement("dialog");dlg.className="apinav-dlg";dlg.setAttribute("aria-labelledby","apinav-t");
+    dlg.innerHTML='<div class="apinav-hd"><b id="apinav-t">Contents</b><button type="button" class="apinav-x" aria-label="Close contents"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>';
+    var nav=document.createElement("nav");nav.className="apinav-body";nav.setAttribute("aria-label",(src.getAttribute("aria-label")||"Contents")+" (sheet)");
+    [].slice.call(src.children).forEach(function(c){var k=c.cloneNode(true);k.removeAttribute("id");[].slice.call(k.querySelectorAll("[id]")).forEach(function(e){e.removeAttribute("id")});nav.appendChild(k)});
+    dlg.appendChild(nav);document.body.appendChild(btn);document.body.appendChild(dlg);
+    var root=document.documentElement,prevOv="";
+    function open(){prevOv=root.style.overflow;root.style.overflow="hidden";dlg.showModal();btn.setAttribute("aria-expanded","true");var a=nav.querySelector("a");if(a)a.focus()}
+    function close(){root.style.overflow=prevOv;if(dlg.open)dlg.close()}
+    dlg.addEventListener("close",function(){root.style.overflow=prevOv;btn.setAttribute("aria-expanded","false")});
+    btn.addEventListener("click",open);dlg.querySelector(".apinav-x").addEventListener("click",close);
+    dlg.addEventListener("click",function(e){if(e.target===dlg){var r=dlg.getBoundingClientRect();if(e.clientX>r.right||e.clientX<r.left||e.clientY<r.top||e.clientY>r.bottom)close()}});
+    nav.addEventListener("click",function(e){var a=e.target.closest("a");if(!a)return;var h=a.getAttribute("href")||"";close();
+      if(h.charAt(0)==="#"&&h.length>1){var t=document.getElementById(h.slice(1));if(t){e.preventDefault();var off=(hd?hd.getBoundingClientRect().height:56)+56;scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-off),behavior:"auto"});try{history.replaceState(null,"",h)}catch(_){}}}});
+    var hd=document.querySelector("header.top");function pin(){var b=hd?Math.round(hd.getBoundingClientRect().height):56;root.style.setProperty("--apinav-top",b+"px")}
+    pin();addEventListener("resize",pin);if(window.ResizeObserver&&hd)new ResizeObserver(pin).observe(hd);
+    var area=src.parentNode;if(window.IntersectionObserver&&area){new IntersectionObserver(function(es){es.forEach(function(e){btn.classList.toggle("in",e.isIntersecting)})}).observe(area)}else btn.classList.add("in");
+    var mq=matchMedia("(max-width: 903.98px)");function sync(){if(!mq.matches)close()}if(mq.addEventListener)mq.addEventListener("change",sync);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
+})();</script>
 </body>
 </html>
