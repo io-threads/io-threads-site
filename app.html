@@ -321,7 +321,6 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
         <p class="fine" id="ap-pg-msg" aria-live="polite"></p>
       </form>
       <p class="fine">Checks past your plan's daily calls and any packs are billed at your plan's rate, up to your cap. Over the cap, calls get 429 until the next UTC month. Rates are on <a href="join.html#h-api">the join page</a>.</p>
-      <p class="fine" id="ap-pg-pack" hidden>Want a steady 100,000 more checks each month? <a href="contact.html">Ask for a pack</a>.</p>
     </section>
     <section class="ap-card" aria-labelledby="ap-h-x" id="ap-x" hidden>
       <p class="ap-k">iostem API extras</p>
@@ -476,7 +475,7 @@ iotAuth.gate("app.html").then(function(s){if(!s)return;
     $("ap-pg-left").textContent=cap==null?"Plan default":usd(Math.max(0,Number(cap)*1e4-micros));
     $("ap-pg-state").textContent="Pay as you go is "+(on?"on":"off")+(cap==null?", capped at your plan's default.":", capped at "+usd(Number(cap)*1e4)+" a month.")+(active?"":" It needs an active plan to bill.");
     $("ap-pg-on").checked=on;$("ap-pg-on").disabled=!active&&!on;inp.value=cap==null?"":(Number(cap)/100).toFixed(2);inp.removeAttribute("aria-invalid");
-    $("ap-pg-pack").hidden=m.plan==="Builder";c.hidden=false;
+    c.hidden=false;
     $("ap-pg-form").onsubmit=function(){var say=$("ap-pg-msg"),raw=inp.value.trim().replace(/^\$/,"").replace(/,/g,""),v=null;
       if(raw!==""){if(!/^\d{1,5}(\.\d{1,2})?$/.test(raw)||Number(raw)>10000){inp.setAttribute("aria-invalid","true");say.textContent="Enter a cap from 0 to 10,000 USD, in whole cents, or leave it empty for the default.";inp.focus();return}v=Number(raw)}
       inp.removeAttribute("aria-invalid");var b=$("ap-pg-save"),want=$("ap-pg-on").checked;b.disabled=true;say.textContent="Saving…";
