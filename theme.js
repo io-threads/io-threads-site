@@ -30,19 +30,29 @@
     document.querySelectorAll(".envtog.site .eopts button").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-t")===t?"true":"false")});
   }
   function build(){
-    var tog=document.createElement("span");tog.className="envtog site";
-    var btn=document.createElement("button");btn.type="button";btn.className="eico";btn.setAttribute("aria-expanded","false");btn.setAttribute("aria-label","Site theme");btn.title="Theme";
-    btn.innerHTML='<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 13h16" stroke-linecap="round"/><circle cx="10" cy="13" r="4"/><path d="M10 4.5V6M4.6 7.6l1 1M15.4 7.6l-1 1" stroke-linecap="round"/></svg>';
-    var box=document.createElement("span");box.className="eopts";box.setAttribute("role","group");box.setAttribute("aria-label","Site theme");
-    NAMES.forEach(function(n){var b=document.createElement("button");b.type="button";b.setAttribute("data-t",n[0]);b.textContent=n[1];
-      b.addEventListener("click",function(){try{localStorage.setItem(KEY,n[0])}catch(x){}apply(n[0]);close()});box.appendChild(b)});
+    // 12-20: pages draw the same control inline right after </header> (#hdr-early), so it is in place at first paint and the nav
+    // no longer shifts when this file runs; here it is only wired up. Pages without that block still get it built here.
+    var tog=document.querySelector(".envtog.site"),made=!tog,btn,box;
+    if(tog&&tog.hasAttribute("data-wired"))return;
+    if(made){
+      tog=document.createElement("span");tog.className="envtog site";
+      btn=document.createElement("button");btn.type="button";btn.className="eico";btn.setAttribute("aria-expanded","false");btn.setAttribute("aria-label","Site theme");btn.title="Theme";
+      btn.innerHTML='<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 13h16" stroke-linecap="round"/><circle cx="10" cy="13" r="4"/><path d="M10 4.5V6M4.6 7.6l1 1M15.4 7.6l-1 1" stroke-linecap="round"/></svg>';
+      box=document.createElement("span");box.className="eopts";box.setAttribute("role","group");box.setAttribute("aria-label","Site theme");
+      NAMES.forEach(function(n){var b=document.createElement("button");b.type="button";b.setAttribute("data-t",n[0]);b.textContent=n[1];box.appendChild(b)});
+    }else{btn=tog.querySelector(".eico");box=tog.querySelector(".eopts")}
+    tog.setAttribute("data-wired","");
+    [].forEach.call(box.querySelectorAll("button[data-t]"),function(b){var t=b.getAttribute("data-t");
+      b.addEventListener("click",function(){try{localStorage.setItem(KEY,t)}catch(x){}apply(t);close()})});
     function close(){tog.classList.remove("open");btn.setAttribute("aria-expanded","false")}
     btn.addEventListener("click",function(e){e.stopPropagation();var o=tog.classList.toggle("open");btn.setAttribute("aria-expanded",String(o))});
     document.addEventListener("click",function(e){if(!tog.contains(e.target))close()});
     document.addEventListener("keydown",function(e){if(e.key==="Escape"&&tog.classList.contains("open")){close();btn.focus()}});
-    tog.appendChild(btn);tog.appendChild(box);
-    var login=document.querySelector("header a.login");                 // top right, before "Log in", like iolin
-    if(login&&login.parentNode)login.parentNode.insertBefore(tog,login);else{tog.classList.add("float");document.body.appendChild(tog)}
+    if(made){
+      tog.appendChild(btn);tog.appendChild(box);
+      var login=document.querySelector("header a.login");                 // top right, before "Log in", like iolin
+      if(login&&login.parentNode)login.parentNode.insertBefore(tog,login);else{tog.classList.add("float");document.body.appendChild(tog)}
+    }
     apply(get());
   }
   window.addEventListener("storage",function(e){if(e.key===KEY)apply(get())});   // other open tabs follow

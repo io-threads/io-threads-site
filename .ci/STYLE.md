@@ -7,7 +7,7 @@ One page. `.ci/check.py` fails a build on a wrong term below and prints a NOTE f
 | Use | Not | Notes |
 |---|---|---|
 | io threads | I/O Threads, IO Threads | lower case, two words |
-| iostem API | iot API, iot checks, io threads API | the checking engine and its API |
+| iolin API | iostem API, iot API, iot checks, io threads API | the checks API in public copy (12-21); iostem stays the internal engine name in code, ids and receipt types |
 | iolin | iomio | the paid product (a license) |
 | MCP feed | Hosted MCP feed, MCP server | |
 | Benchmarks feed | | |
