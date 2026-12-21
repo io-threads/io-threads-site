@@ -2878,7 +2878,7 @@ document.addEventListener("DOMContentLoaded",function(){var t=document.querySele
     </div>
     <!-- 12-18 operator: second row, after launch. Its columns follow the stage cards above (scroll or step either row). Sample commands and verdicts. -->
     <div class="lc" id="lc">
-      <div class="lc-nav"><p class="lc-h"><b>After launch</b> the same receipts, on every release <a class="lc-tag" href="join.html#h-api">iolin API · Starter and Pro</a></p><span class="lc-step"><button type="button" class="lc-prev" aria-label="Previous column">&#8592;</button><span class="lc-at" aria-live="polite">ai · 1 of 7</span><button type="button" class="lc-next" aria-label="Next column">&#8594;</button></span></div>
+      <div class="lc-nav"><p class="lc-h"><b>After launch</b> the same receipts, on every release <a class="lc-tag" href="join.html#h-api">iolin API · Scale only</a></p><span class="lc-step"><button type="button" class="lc-prev" aria-label="Previous column">&#8592;</button><span class="lc-at" aria-live="polite">ai · 1 of 7</span><button type="button" class="lc-next" aria-label="Next column">&#8594;</button></span></div>
       <div class="ph-track lc-track" tabindex="0" aria-label="After launch, 4 cards">
         <article class="ph lc-c"><div class="ph-doc"><p class="ph-k"><span>01</span><b>Recheck</b><em>on each release</em></p><p class="lc-ep"><span class="m">POST</span>/v1/forwardtrain/gates<b class="v-pass">PASS</b></p><h3>Same bar, new version</h3><pre class="lc-cmd"><span aria-hidden="true">$</span> iot gates --baseline v3 --candidate v5</pre><p class="lc-out">sample · v5 inside v3’s band · receipt signed</p></div></article>
         <article class="ph lc-c"><div class="ph-doc"><p class="ph-k"><span>02</span><b>Watch</b><em>in production</em></p><p class="lc-ep"><span class="m">POST</span>/v1/otel/v1/traces<b class="v-fail">FAIL</b></p><h3>OTel traces, checked</h3><pre class="lc-cmd"><span aria-hidden="true">$</span> iot otel send --service support-agent --file spans.json</pre><p class="lc-out">sample · 1 tool call outside its role</p></div></article>
@@ -2887,13 +2887,13 @@ document.addEventListener("DOMContentLoaded",function(){var t=document.querySele
       </div>
       <details class="lc-more"><summary>What each plan runs: pre-launch, post-launch, and the tools you keep</summary>
         <div class="lc-bars">
-        <div class="lc-bar pre"><p class="lc-bh"><b>Pre-launch</b> iolin API <a class="plan-tag pt-api" href="join.html#h-api">Starter and Pro</a></p><ul><li><code>/v1/pretrain/checks</code></li><li><code>/v1/intratrain/checkpoints</code></li><li><code>/v1/forwardtrain/gates</code></li><li>MCP feed</li></ul></div>
-        <div class="lc-bar post"><p class="lc-bh"><b>Post-launch</b> iolin API <a class="plan-tag pt-api" href="join.html#h-api">Starter and Pro</a></p><ul><li><code>/v1/forwardtrain/gates</code> on each release</li><li><code>/v1/otel/v1/traces</code></li><li><code>/v1/receipts/check</code></li><li><code>/v1/threads/use</code></li></ul></div>
-        <div class="lc-bar fits"><p class="lc-bh"><b>Fits what you run</b> keep your tools</p><ul><li>a second OTel exporter</li><li>CI gate</li><li>your MCP client</li><li>agent skill</li><li>offline verifier</li></ul></div>
+        <div class="lc-bar pre"><p class="lc-bh"><b>Pre-launch</b><span class="lc-sub">iolin API</span><a class="plan-tag pt-api" href="join.html#h-api">Starter and Pro</a></p><ul><li><code>/v1/pretrain/checks</code></li><li><code>/v1/intratrain/checkpoints</code></li><li><code>/v1/forwardtrain/gates</code></li><li>MCP feed</li></ul></div>
+        <div class="lc-bar post"><p class="lc-bh"><b>Post-launch</b><span class="lc-sub">iolin API</span><a class="plan-tag pt-api" href="join.html#h-api">Scale only</a></p><ul><li class="lc-wn"><code>/v1/forwardtrain/gates</code><span class="lc-note">on each release</span></li><li><code>/v1/otel/v1/traces</code></li><li class="lc-wn"><code>/v1/receipts/check</code><span class="lc-note">free, no key</span></li><li><code>/v1/threads/use</code></li></ul></div>
+        <div class="lc-bar fits"><p class="lc-bh"><b>Fits what you run</b><span class="lc-sub">keep your tools</span></p><ul><li>a second OTel exporter</li><li>CI gate</li><li>your MCP client</li><li>agent skill</li><li>offline verifier</li></ul></div>
       </div>
       </details>
     </div>
-    <!-- 12-21 operator: the after-launch block (#lc) moves into the shown tab's "Start these" panel (stem-api-js place()); "Run it yourself" stays here -->
+    <!-- 12-21 operator: the after-launch block (#lc) moves into the shown tab's .pg-lc slot under the chart (stem-api-js place()); its "What each plan runs" is cloned per tab (pg-cmd-js); "Run it yourself" stays here -->
     <div class="try" id="try" aria-labelledby="try-h">
         <p class="try-h" id="try-h"><b>Run it yourself</b> copy, paste, get a signed verdict</p>
         <div class="try-g">
@@ -3017,11 +3017,11 @@ html:root #oceans.stem-api .lc-more[open]>summary::before{transform:rotate(45deg
 html:root #oceans.stem-api .lc-more>summary:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 html:root #oceans.stem-api .lc-more>summary:focus-visible{outline:2px solid #9DBBFF;outline-offset:2px;border-radius:10px}
 html:root #oceans.stem-api .lc-more>.lc-bars{padding:0 12px 12px}
-/* 12-21 operator: the block sits inside the shown tab's last "Start these" panel, below its commands (stem-api-js place()).
-   The row scrolls inside the panel's width; at 1100px+ the panel is the right half, so one card plus a peek of the next. */
-html:root #oceans.stem-api .pg-cmd>#lc{margin-top:14px;padding-top:14px;border-top:1px solid var(--rule);min-width:0;max-width:100%}
-html:root #oceans.stem-api .pg-cmd>#lc .lc-nav{flex-wrap:wrap;row-gap:8px}
-@media (min-width:1100px){html:root #oceans.stem-api .pg-cmd>#lc .lc-track>article.ph{flex:0 0 62%!important;width:auto!important;max-width:none!important}}
+/* 12-21 operator: the block sits in the shown tab's .pg-lc slot, right under the level-of-work chart (stem-api-js place()).
+   The row scrolls inside the slot's width; at 1100px+ one card plus a peek of the next. */
+html:root #oceans.stem-api .pg-lc>#lc{min-width:0;max-width:100%}
+html:root #oceans.stem-api .pg-lc>#lc .lc-nav{flex-wrap:wrap;row-gap:8px}
+@media (min-width:1100px){html:root #oceans.stem-api .pg-lc>#lc .lc-track>article.ph{flex:0 0 62%!important;width:auto!important;max-width:none!important}}
 @media (prefers-reduced-motion:reduce){html:root #oceans.stem-api .lc-more>summary::before{transition:none}}
 </style>
 <style id="row-ring-css">/* 12-21 operator: the first card's rounded corner and its blue active/focus ring were cut off at the row's left edge
@@ -3142,11 +3142,11 @@ document.addEventListener("DOMContentLoaded",function(){
   function paint(){q=0;emitPos();var L=LCC.locate(act,counts),k=keys[L.ind],txt=LCC.pager(k,L.pos,counts[L.ind]);if(txt!==shown){at.textContent=txt;shown=txt}
     cards.forEach(function(c,i){c.classList.toggle("lc-on",i===act);var l=c.querySelector(":scope > .ph-link");if(l)l.classList.toggle("lc-lit",i===act)})}
   function req(){if(!q)q=requestAnimationFrame(paint)}
-  // 12-21 operator: the after-launch block lives inside the shown tab's one "Start these" panel (.pg-cmd from pg-cmd-js, under the chart), below its commands.
+  // 12-21 operator: the after-launch block lives in the shown tab's .pg-lc slot (from pg-cmd-js), right under the chart and above "What each plan runs".
   // One shared row: on every tab change the same #lc node is re-parented into the new panel, then put back on the current card
-  // (moving a scroller resets its scrollLeft). If no panel exists (pg-cmd-js not run yet), it stays where it is.
-  function slot(){var p=sec.querySelector(".sp-panel:not([hidden])"),c=p?p.querySelectorAll(".ph-gets>.pg-cmd"):[];return c.length?c[c.length-1]:null}
-  function place(){var s=slot();if(!s||lc.parentNode===s)return;var was=document.querySelector(".pg-cmd.has-lc");if(was)was.classList.remove("has-lc");
+  // (moving a scroller resets its scrollLeft). If no slot exists (pg-cmd-js not run yet), it stays where it is.
+  function slot(){var p=sec.querySelector(".sp-panel:not([hidden])"),c=p?p.querySelectorAll(".ph-gets>.pg-lc"):[];return c.length?c[c.length-1]:null}
+  function place(){var s=slot();if(!s||lc.parentNode===s)return;var was=document.querySelector(".pg-lc.has-lc");if(was)was.classList.remove("has-lc");
     s.appendChild(lc);s.classList.add("has-lc");lc.classList.add("lc-in");fit();lock=act;B.scrollTo({left:stops()[act],behavior:"auto"});req();setTimeout(function(){lock=-1},60)}
   var guard=false;
   function syncTab(){var k=keys[LCC.locate(act,counts).ind];if(k===curKey())return;var b=sec.querySelector('.sp-tabs .ic[data-i="'+k+'"]');if(!b)return;
@@ -3169,6 +3169,17 @@ document.addEventListener("DOMContentLoaded",function(){
   prev.addEventListener("click",function(){go(act-1,true)});next.addEventListener("click",function(){go(act+1,true)});prev.disabled=false;next.disabled=false;
   prev.setAttribute("aria-label","Previous card (wraps to the previous industry)");next.setAttribute("aria-label","Next card (runs on into the next industry)");
   B.addEventListener("keydown",function(e){var d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d||e.target!==B)return;e.preventDefault();go(act+d,true)});
+  // 12-21 operator: the chart's live line and dot drag the row too (pg-live-js sends "lc:seek"). {key,pos}: the row follows continuously
+  // (snap off while dragging), the counter follows the card passed, a new industry moves the tab and ?industry= like the run-on;
+  // {key,pos,end}: snap to that card; {step:+-1}: one card along the chain. pg-live-js ignores the lc:pos echo while it drags.
+  lc.addEventListener("lc:seek",function(e){var d=e.detail||{};userAt=Date.now();
+    if(d.step){B.classList.remove("lc-seek");go(act+(d.step>0?1:-1),true);return}
+    var ki=keys.indexOf(d.key);if(ki<0)return;var g=LCC.first(ki,counts)+Math.max(0,Math.min(counts[ki]-1,+d.pos||0));
+    if(d.end){B.classList.remove("lc-seek");go(Math.round(g),true);return}
+    var from=keys[LCC.locate(act,counts).ind];act=Math.round(g);lock=act;B.classList.add("lc-seek");
+    if(from!==d.key)syncTab();
+    var s=stops(),i=Math.floor(g),f=g-i;B.scrollLeft=s[i]+(i+1<s.length?(s[i+1]-s[i])*f:0);req();
+    clearTimeout(idle);idle=setTimeout(function(){lock=-1},600)});
   // past either end of the whole chain: a sideways swipe or trackpad push wraps around
   function atEnd(){return B.scrollLeft>=B.scrollWidth-B.clientWidth-2}function atStart(){return B.scrollLeft<=2}
   var acc=0,accT=0,wrapAt=0;
@@ -3236,7 +3247,6 @@ document.addEventListener("DOMContentLoaded",function(){
 <div class="icl-beat" role="group" aria-labelledby="icl-bh">
 <p class="icl-bh" id="icl-bh"><b>Heartbeat</b><span class="icl-tag">sample</span></p>
 <ul class="icl-rows"><li class="icl-row" data-svc="api" data-every="5"><span class="icl-dot" aria-hidden="true"></span><span class="icl-nm">Host API<small>GET /v1/health · 127.0.0.1</small></span><span class="icl-st">up</span><span class="icl-ago">last beat 1s ago</span></li><li class="icl-row" data-svc="pol" data-every="7"><span class="icl-dot" aria-hidden="true"></span><span class="icl-nm">Policy and egress<small>granted folders · allowlist</small></span><span class="icl-st">up</span><span class="icl-ago">last beat 2s ago</span></li><li class="icl-row" data-svc="box" data-every="6"><span class="icl-dot" aria-hidden="true"></span><span class="icl-nm">Sandbox runtime<small>docker · one box per agent</small></span><span class="icl-st">up</span><span class="icl-ago">last beat 3s ago</span></li><li class="icl-row" data-svc="sig" data-every="9"><span class="icl-dot" aria-hidden="true"></span><span class="icl-nm">Receipts signer<small>ed25519 · chained per agent</small></span><span class="icl-st">up</span><span class="icl-ago">last beat 4s ago</span></li><li class="icl-row" data-svc="llm" data-every="4"><span class="icl-dot" aria-hidden="true"></span><span class="icl-nm">Model server<small>llama-server · 127.0.0.1:8080</small></span><span class="icl-st">up</span><span class="icl-ago">last beat 5s ago</span></li></ul>
-<p class="icl-note">Sample only: this strip is simulated in your browser, not read from a host. The real values come from <code>GET /v1/health</code>.</p>
 </div>
 <p class="icl-more"><a href="api.html#iolin-cli">Run your own host <span aria-hidden="true">→</span></a> <a href="join.html#h-api">See plans</a> <a href="api.html">Read the API docs <span aria-hidden="true">→</span></a></p>
 </section>
@@ -4167,22 +4177,72 @@ function run(){if(!document.getElementById("try"))return;set(cur()||"ai");
  document.querySelectorAll("#try .try-c").forEach(function(f){var b=document.createElement("button");b.type="button";b.className="try-cp";b.textContent="Copy";
   b.addEventListener("click",function(){var c=f.querySelector("pre").textContent;(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1400)},function(){b.textContent="Select and copy"})});f.appendChild(b)})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run()})();</script>
-<style id="pg-cmd-css">/* 12-21 operator: one "Start these" panel in every industry tab, centred under the level-of-work chart: the tab's commands,
-   then the shared after-launch chain row (stem-api-js place()). Beside the label, what the commands hand back, each part in its command's phase colour. */
-html:root #oceans.stem-api .ph-gets>.pg-cmd{display:block;box-sizing:border-box;width:min(100%,880px);margin:4px auto 22px;min-width:0;border:1px solid var(--rule);border-radius:14px;background:color-mix(in oklch,var(--ink) 4%,transparent);padding:12px 16px 14px;position:relative}
+<style id="pg-cmd-css">/* 12-21 operator (2nd pass): in every industry tab the order is chart (.pg-bd) → chain row (#lc, in .pg-lc; stem-api-js place())
+   → the collapsed "What each plan runs" (.pg-more, one per tab). Its first row is "Start these": a file-tree style disclosure
+   (triangle button, aria-expanded), collapsed by default, with the member's plan/credits beside it and Copy always on the row.
+   Phase colours on what the commands hand back. Page tokens only, so light, dark and data-site themes follow. */
+html:root #oceans.stem-api .ph-gets>.pg-lc{display:block;box-sizing:border-box;width:min(100%,880px);margin:4px auto 14px;min-width:0}
+html:root #oceans.stem-api .ph-gets>.pg-more{box-sizing:border-box;width:min(100%,880px);margin:0 auto 22px}
+html:root #oceans.stem-api .ph-gets .pg-cmd{display:block;box-sizing:border-box;min-width:0;margin:0 12px 12px;border:1px solid var(--rule);border-radius:10px;background:color-mix(in oklch,var(--ink) 4%,transparent);padding:6px 8px}
 html:root #oceans.stem-api .ph-gets .pg-cmd [data-p="I"]{--ph:#4F8FE0}html:root #oceans.stem-api .ph-gets .pg-cmd [data-p="P"]{--ph:#2FA36B}html:root #oceans.stem-api .ph-gets .pg-cmd [data-p="E"]{--ph:#D9663D}html:root #oceans.stem-api .ph-gets .pg-cmd [data-p="M"]{--ph:#A8A091}html:root #oceans.stem-api .ph-gets .pg-cmd [data-p="C"]{--ph:#9B6FD6}
-html:root #oceans.stem-api .ph-gets .pg-cmd .cm-h{margin:0 64px 8px 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font:500 .6rem/1.3 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-html:root #oceans.stem-api .ph-gets .pg-cmd .cm-what{font:500 .8rem/1.35 var(--f-body);letter-spacing:0;text-transform:none}
+html:root #oceans.stem-api .ph-gets .pg-cmd .cm-h{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-width:0}
+html:root #oceans.stem-api .ph-gets .pg-cmd .cm-tg{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:4px 6px;border-radius:6px;font:500 .6rem/1.3 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+html:root #oceans.stem-api .ph-gets .pg-cmd .cm-tg:hover{background:color-mix(in oklch,var(--ink) 7%,transparent)}
+html:root #oceans.stem-api .ph-gets .pg-cmd .cm-tg:focus-visible{outline:2px solid #9DBBFF;outline-offset:2px}
+html:root #oceans.stem-api .ph-gets .pg-cmd .cm-tri{display:inline-block;font-size:.8rem;line-height:1;color:var(--muted);transition:transform .15s}
+html:root #oceans.stem-api .ph-gets .pg-cmd .cm-lab{font:600 .6rem/1.3 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);padding:4px 0}
+html:root #oceans.stem-api .ph-gets .pg-cmd .cm-tg{color:var(--muted)}
+html:root #oceans.stem-api .ph-gets .pg-cmd .cm-what{flex:1 1 16em;min-width:0;font:500 .8rem/1.35 var(--f-body)}
 html:root #oceans.stem-api .ph-gets .pg-cmd .cm-what>span{color:color-mix(in oklch,var(--ph) 72%,var(--ink));font-weight:600}
 html:root #oceans.stem-api .ph-gets .pg-cmd .cm-what>i{font-style:normal;color:var(--muted);margin:0 .35em}
-html:root #oceans.stem-api .ph-gets .pg-cmd>pre{margin:0;overflow-x:auto;white-space:pre;font:400 .72rem/1.7 var(--f-mono);color:var(--ink)}
+html:root #oceans.stem-api .ph-gets .pg-cmd .cm-acct{font:500 .74rem/1.35 var(--f-body);color:var(--muted);min-width:0}
+html:root #oceans.stem-api .ph-gets .pg-cmd .cm-acct:empty{display:none}
+html:root #oceans.stem-api .ph-gets .pg-cmd .cm-acct a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+html:root #oceans.stem-api .ph-gets .pg-cmd>pre{margin:8px 4px 4px;overflow-x:auto;white-space:pre;max-width:100%;font:400 .72rem/1.7 var(--f-mono);color:var(--ink)}
+html:root #oceans.stem-api .ph-gets .pg-cmd>pre[hidden]{display:none}
 html:root #oceans.stem-api .ph-gets .pg-cmd pre .cm-c{color:var(--muted)}
-html:root #oceans.stem-api .ph-gets .pg-cmd .cm-cp{position:absolute;top:9px;right:10px;padding:4px 9px;border-radius:6px;border:1px solid var(--rule);background:transparent;color:var(--muted);font:500 .58rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+html:root #oceans.stem-api .ph-gets .pg-cmd .cm-cp{margin-left:auto;padding:4px 9px;border-radius:6px;border:1px solid var(--rule);background:transparent;color:var(--muted);font:500 .58rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 html:root #oceans.stem-api .ph-gets .pg-cmd .cm-cp:hover{color:var(--ink);border-color:var(--ink)}
+@media (prefers-reduced-motion:reduce){html:root #oceans.stem-api .ph-gets .pg-cmd .cm-tri{transition:none}}
+</style>
+<style id="plan-runs-layout">/* 12-21 operator: "What each plan runs" laid out with room. Summary left-aligned beside one chevron (the global +/- is dropped);
+   Start these row = [label + Show code] [phrase] [credits] [Copy] on one line, the phrase on its own full-width line when the row is narrow
+   (no orphaned last word), label / phrase / credits+Copy stacked on phones; the code is an inset panel that scrolls sideways under a
+   right-edge fade; the three boxes are equal-height cards (title, muted subtitle, plan chip); endpoint pills are one compact line each. Tokens only. */
+html:root #oceans.stem-api .lc-more>summary{justify-content:flex-start!important;text-align:left;padding:14px 18px}
+html:root #oceans.stem-api .lc-more>summary::after{content:none!important;display:none!important}
+html:root #oceans.stem-api .lc-more>.lc-bars{padding:0 18px 18px}
+html:root #oceans.stem-api .ph-gets .pg-more>.pg-cmd{margin:0 18px 16px;padding:10px 14px;border:0;border-radius:10px;background:color-mix(in oklch,var(--ink) 4%,transparent);container-type:inline-size}
+html:root #oceans.stem-api .ph-gets .pg-cmd .cm-h{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"lt what acct cp";align-items:center;gap:12px 16px}
+html:root #oceans.stem-api .ph-gets .pg-cmd .cm-lt{grid-area:lt;display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+html:root #oceans.stem-api .ph-gets .pg-cmd .cm-what{grid-area:what;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+html:root #oceans.stem-api .ph-gets .pg-cmd .cm-acct{grid-area:acct;white-space:nowrap}
+html:root #oceans.stem-api .ph-gets .pg-cmd .cm-cp{grid-area:cp;margin-left:0;justify-self:end}
+html:root #oceans.stem-api .ph-gets .pg-cmd .cm-tg{padding:4px 8px;border:0;box-shadow:none}
+html:root #oceans.stem-api .ph-gets .pg-cmd .cm-tg:focus:not(:focus-visible){outline:none}
+@container (max-width:820px){html:root #oceans.stem-api .ph-gets .pg-cmd .cm-h{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"lt acct cp" "what what what"}
+ html:root #oceans.stem-api .ph-gets .pg-cmd .cm-acct{justify-self:end}
+ html:root #oceans.stem-api .ph-gets .pg-cmd .cm-what{white-space:normal;overflow:visible;text-wrap:pretty}}
+@container (max-width:460px){html:root #oceans.stem-api .ph-gets .pg-cmd .cm-h{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"lt lt" "what what" "acct cp"}
+ html:root #oceans.stem-api .ph-gets .pg-cmd .cm-acct{justify-self:start;white-space:normal}}
+html:root #oceans.stem-api .ph-gets .pg-cmd>pre{margin:10px 0 2px;padding:14px 32px 14px 16px;border-radius:8px;background:color-mix(in oklch,var(--ink) 7%,var(--paper));font:400 13px/1.7 var(--f-mono);white-space:pre;overflow-x:auto;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
+html:root #oceans.stem-api .lc-bars{gap:16px!important;align-items:stretch}
+html:root #oceans.stem-api .lc-bar{display:flex;flex-direction:column;padding:16px!important}
+html:root #oceans.stem-api .lc-bh{display:flex;flex-direction:column;align-items:flex-start;margin:0 0 12px!important}
+html:root #oceans.stem-api .lc-bh b{margin:0!important;white-space:nowrap}
+html:root #oceans.stem-api .lc-bh .lc-sub{margin-top:4px;white-space:nowrap;font:400 .84rem/1.3 var(--f-body);color:var(--muted)}
+html:root #oceans.stem-api .lc-bh .plan-tag{margin:8px 0 0!important}
+html:root #oceans.stem-api .lc-bar ul{gap:8px!important;flex-wrap:wrap;align-items:center}
+html:root #oceans.stem-api .lc-bar li,html:root #oceans.stem-api .lc-bar li.lc-wn>code{box-sizing:border-box;max-width:100%;padding:4px 10px!important;border-radius:999px!important;font:500 12.5px/1.35 var(--f-mono)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:root #oceans.stem-api .lc-bar li.lc-wn{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 8px;max-width:100%;padding:0!important;background:none!important;border:0!important;overflow:visible;white-space:normal}
+html:root #oceans.stem-api .lc-bar li.lc-wn>code{display:inline-block;min-width:0;color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent);border:1px solid var(--rule)}
+html:root #oceans.stem-api .lc-bar .lc-note{font:400 12.5px/1.35 var(--f-body);color:var(--muted);white-space:nowrap}
 </style>
 <script id="pg-cmd-js">(function(){
-/* 12-21 operator: exactly one "Start these" panel per industry tab, directly under the level-of-work chart (.pg-bd), with every command
-   of the tab. Phase letters follow pg-board-js (data-k 0..3 = P E C M). WHAT = what the commands hand back, coloured by phase. */
+/* 12-21 operator: per industry tab, after the level-of-work chart (.pg-bd): a slot for the shared chain row (.pg-lc; stem-api-js place()
+   moves #lc in), then that tab's own copy of "What each plan runs" (cloned from the one in #lc, collapsed). Its first row is
+   "Start these": the tab's commands (deduplicated, first kept) behind a triangle button, opened only by click or Enter on it.
+   Phase letters follow pg-board-js (data-k 0..3 = P E C M). WHAT = what the commands hand back, coloured by phase. */
 var EP=["pretrain/checks data.json","intratrain/checkpoints checkpoints.json","forwardtrain/gates gates.json","forwardtrain/gates gates.json"],
 NOTE=["# rows inline: train, eval","# scores per checkpoint","# the bar, as counts","# same bar, each release"],
 BY={"Beside your tracing tool":["otel/v1/traces spans.json","# OTLP JSON spans"],"Fleet telemetry read":["otel/v1/traces spans.json","# OTLP JSON spans"],"A receipt per use":["threads/use use.json","# one shared-agent use"],"Same model, every provider":["forwardtrain/gates per-provider.json","# one call per provider"],"Who holds your keys and traces":["",""]},
@@ -4196,25 +4256,70 @@ WHAT={ai:[["C","a signed score per provider"],["M","your traces checked against 
  compliance:[["C","signed evidence per release"],["M","re-runs a reviewer checks offline"]],
  sec:[["C","injection rate with its interval"],["M","earlier exploits re-run, signed"]]},
 HELP='iot(){ curl -s "https://api.io-threads.com/functions/v1/iot/v1/${1}" -H "Authorization: Bearer $IOT_KEY" -H "Content-Type: application/json" -d @"${2}"; }';
-function run(){document.querySelectorAll("#oceans .sp-panel .ph-gets").forEach(function(g){if(g.querySelector(":scope>.pg-cmd"))return;var rows=[];
- g.querySelectorAll(":scope>ol:not(.pg-infra)>li").forEach(function(li){if(li.classList.contains("pg-cmd"))return;var t=(li.querySelector("b")||{}).textContent||"",k=li.getAttribute("data-k"),x=BY[t.trim()],e,n;
-  if(x){e=x[0];n=x[1]}else{var i=k!=="none"?+k:+li.getAttribute("data-ph");if(isNaN(i))return;e=EP[i];n=NOTE[i]}
-  if(!e)return;var L=(li.querySelector(":scope>i")||{}).textContent||"";rows.push([L.trim(),"iot "+e,n])});
- if(!rows.length)return;
- var p=g.closest(".sp-panel"),key=p&&p.getAttribute("data-i");
- var c=document.createElement("div");c.className="pg-cmd";c.setAttribute("role","group");c.setAttribute("aria-label","Start these");
- var h=document.createElement("p");h.className="cm-h";h.appendChild(document.createTextNode("Start these"));
+/* Member's plan and credits beside "Start these". Same client and reads as app.html (auth.js / iotAuth.sb): members (plan, status; no usage packs since 12-21), api_usage (calls, bucket "d:YYYY-MM-DD", UTC) and api_credits (granted_micros, spent_micros). Limits as app.html
+   PLAN_DAY / CREDIT_MICROS (10,000 micros a check, one cent). Signed out (no saved session, read from storage like
+   nav-auth.js): a sign-in link, no requests. Signed in: supabase + auth.js load only when a "What each plan runs" first opens. Fail quiet. */
+var NAMES={Reader:"No API plan",Builder:"Starter",Buyer:"Pro",Partner:"Scale",Lifetime:"Lifetime"},PAID=["Builder","Buyer","Partner","Lifetime"],
+ PLAN_DAY={Reader:0,Builder:1000,Buyer:10000,Partner:100000,Lifetime:10000},CREDIT_MICROS=10000,AC=[],P=null;
+function hasSess(){try{var K="sb-tckvatqkjfrvavleunzk-auth-token",raw=sessionStorage.getItem(K)||localStorage.getItem(K),s=raw&&JSON.parse(raw);return !!(s&&s.refresh_token)}catch(e){return false}}
+var SIGNED=hasSess();
+function fmt(n){return Math.round(n).toLocaleString("en-US")}
+function js(src){return new Promise(function(ok,no){var s=document.createElement("script");s.src=src;s.async=false;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function client(){if(window.iotAuth)return Promise.resolve(window.iotAuth);
+ return (window.supabase?Promise.resolve():js("vendor/supabase-2.45.4.js")).then(function(){return window.iotAuth||js("auth.js")}).then(function(){if(!window.iotAuth)throw 0;return window.iotAuth})}
+function signIn(el){el.textContent="";var a=document.createElement("a");a.href="login.html";a.textContent="Sign in to see your credits →";el.appendChild(a)}
+function line(A){return A.session().then(function(s){if(!s)return null;
+ var mem=A.sb.from("members").select("plan,status").maybeSingle(),
+  cr=A.sb.from("api_credits").select("granted_micros,spent_micros").maybeSingle();
+ return Promise.all([mem,cr]).then(function(x){var mr=x[0]||{},c=x[1]&&!x[1].error?x[1].data:null,m=mr.error?null:mr.data;
+  var plan=m?m.plan:(mr.error?null:"Reader"),name=plan?(NAMES[plan]||plan):"";
+  if(m&&PAID.indexOf(plan)>=0&&m.status==="active"){var lim=PLAN_DAY[plan]||0;
+   if(!lim)return name;
+   return A.sb.from("api_usage").select("calls").eq("bucket","d:"+new Date().toISOString().slice(0,10)).maybeSingle().then(function(r){if(r.error)return name;
+    var used=r.data?Number(r.data.calls)||0:0;return name+" · "+fmt(Math.max(0,lim-used))+" checks left today"},function(){return name})}
+  if(c&&Number(c.granted_micros)>0){var left=Math.max(0,(Number(c.granted_micros)||0)-(Number(c.spent_micros)||0));
+   return "Invite credits · $"+(left/1e6).toFixed(2)+" left ("+fmt(Math.floor(left/CREDIT_MICROS))+" checks)"}
+  if(m&&m.status&&m.status!=="active")return name+" · "+String(m.status).replace("_"," ");
+  return name})})}
+function acct(){if(!SIGNED||P)return;P=client().then(line).then(function(t){AC.forEach(function(el){if(t===null)signIn(el);else el.textContent=t||""})},function(){AC.forEach(function(el){el.textContent=""})})}
+/* Only the reader opens these: a <details> opened by anything other than a click/Enter on its own summary within the last second
+   (find-in-page, a hash link, another script) closes again. The inner "Start these" is a button + plain hidden <pre>, so nothing
+   but that button shows it (find-in-page does not search plain hidden content). */
+function guard(d){var sm=d.querySelector(":scope>summary"),u=0;if(sm)sm.addEventListener("click",function(){u=Date.now()});
+ d.addEventListener("toggle",function(){if(d.open&&Date.now()-u>1000){d.open=false;return}if(d.open)acct()})}
+function cmd(key,rows,n){var c=document.createElement("div");c.className="pg-cmd";c.setAttribute("role","group");c.setAttribute("aria-label","Start these");
+ var h=document.createElement("div");h.className="cm-h";
+ var pre=document.createElement("pre");pre.id="cm-pre-"+(key||n);pre.hidden=true;
+ var tg=document.createElement("button");tg.type="button";tg.className="cm-tg";tg.setAttribute("aria-expanded","false");tg.setAttribute("aria-controls",pre.id);
+ // 12-21 operator: collapsed on every load and refresh; "▸ Show code" / "▾ Hide code" is the only opener (nothing restores it from storage or the hash); Copy works while collapsed
+ var lab=document.createElement("span");lab.className="cm-lab";lab.textContent="Start these";
+ var tri=document.createElement("span");tri.className="cm-tri";tri.setAttribute("aria-hidden","true");tri.textContent="▸";var tl=document.createElement("span");tl.className="cm-tl";tl.textContent="Show code";tg.appendChild(tri);tg.appendChild(tl);
+ tg.addEventListener("click",function(){var on=tg.getAttribute("aria-expanded")!=="true";tg.setAttribute("aria-expanded",String(on));pre.hidden=!on;tri.textContent=on?"▾":"▸";tl.textContent=on?"Hide code":"Show code"});
+ var lt=document.createElement("span");lt.className="cm-lt";lt.appendChild(lab);lt.appendChild(tg);h.appendChild(lt);
  var W=WHAT[key];if(W){var w=document.createElement("span");w.className="cm-what";W.forEach(function(x,i){if(i){var d=document.createElement("i");d.setAttribute("aria-hidden","true");d.textContent="·";w.appendChild(d)}
-   var s=document.createElement("span");s.setAttribute("data-p",x[0]);s.textContent=x[1];w.appendChild(s)});h.appendChild(w)}
- c.appendChild(h);
- var pre=document.createElement("pre"),wd=Math.max.apply(null,rows.map(function(r){return r[1].length}));
+   var s=document.createElement("span");s.setAttribute("data-p",x[0]);s.textContent=x[1];w.appendChild(s)});w.title=w.textContent.replace(/\s+/g," ").trim();h.appendChild(w)}
+ var ac=document.createElement("span");ac.className="cm-acct";if(SIGNED)AC.push(ac);else signIn(ac);h.appendChild(ac);
+ var wd=Math.max.apply(null,rows.map(function(r){return r[1].length}));
  var a=document.createElement("span");a.className="cm-c";a.textContent="# once: export IOT_KEY=iot_…\n";pre.appendChild(a);pre.appendChild(document.createTextNode(HELP+"\n"));
  rows.forEach(function(r){pre.appendChild(document.createTextNode(r[1]+" ".repeat(wd-r[1].length+2)));var s=document.createElement("span");s.className="cm-c";s.textContent=r[2]+(r[0]?" ("+r[0]+")":"")+"\n";pre.appendChild(s)});
- c.appendChild(pre);var b=document.createElement("button");b.type="button";b.className="cm-cp";b.textContent="Copy";
+ var b=document.createElement("button");b.type="button";b.className="cm-cp";b.textContent="Copy";b.setAttribute("aria-label","Copy the Start these commands");
  b.addEventListener("click",function(){var txt=pre.textContent.split("\n").map(function(l){return l.replace(/\s+#.*$/,"")}).filter(function(l){return l&&l.charAt(0)!=="#"}).join("\n");
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1400)},function(){b.textContent="Select and copy"})});
- c.appendChild(b);
- var bd=g.querySelector(":scope>.pg-bd"),at=bd?bd.nextSibling:(g.querySelector(":scope>p.pg-grp")||g.firstChild);g.insertBefore(c,at)})}
+ h.appendChild(b);c.appendChild(h);c.appendChild(pre);return c}
+function run(){var TPL=document.querySelector("#lc>details.lc-more"),n=0;
+ document.querySelectorAll("#lc .lc-bar li").forEach(function(li){if(!li.title)li.title=li.textContent.replace(/\s+/g," ").trim()});
+ document.querySelectorAll("#oceans .sp-panel .ph-gets").forEach(function(g){if(g.querySelector(":scope>.pg-lc"))return;var rows=[],seen={};n++;
+ g.querySelectorAll(":scope>ol:not(.pg-infra)>li").forEach(function(li){if(li.classList.contains("pg-cmd"))return;var t=(li.querySelector("b")||{}).textContent||"",k=li.getAttribute("data-k"),x=BY[t.trim()],e,nt;
+  if(x){e=x[0];nt=x[1]}else{var i=k!=="none"?+k:+li.getAttribute("data-ph");if(isNaN(i))return;e=EP[i];nt=NOTE[i]}
+  if(!e)return;var cl=("iot "+e).replace(/\s+/g," ").trim();if(seen[cl])return;seen[cl]=1;var L=(li.querySelector(":scope>i")||{}).textContent||"";rows.push([L.trim(),cl,nt])});
+ var p=g.closest(".sp-panel"),key=p&&p.getAttribute("data-i");
+ var slot=document.createElement("div");slot.className="pg-lc";
+ var d;if(TPL){d=TPL.cloneNode(true);d.open=false;d.removeAttribute("open")}else{d=document.createElement("details");d.className="lc-more";var sm=document.createElement("summary");sm.textContent="What each plan runs";d.appendChild(sm)}
+ d.classList.add("pg-more");
+ if(rows.length){var s0=d.querySelector(":scope>summary");d.insertBefore(cmd(key,rows,n),s0?s0.nextSibling:d.firstChild)}
+ guard(d);
+ var bd=g.querySelector(":scope>.pg-bd"),at=bd?bd.nextSibling:(g.querySelector(":scope>p.pg-grp")||g.firstChild);g.insertBefore(slot,at);g.insertBefore(d,slot.nextSibling)});
+ if(n&&TPL&&TPL.parentNode)TPL.parentNode.removeChild(TPL)}
 if(document.readyState==="complete")run();else window.addEventListener("load",run)})();</script>
 <style id="iolin-cli-css">/* 12-21 operator: "make a ui section for iolin so you can run self hosted app terminal cli like how i do the heartbeat in queresol ... this is for scale only, iolin CLI UI".
    Sits under the Metering and keys content (#threads, #verify). Real commands from the iolin repo (host/README.md, scripts/run-host.sh, host/api.py, host/agents_api.py, host/verify.py).
@@ -4421,7 +4526,7 @@ function wire(bd,n,p){
  n.addEventListener("mouseleave",later)}
 function build(g){var C=cards(g);if(!C.li.P||!C.li.E)return null;
  var bd=g.querySelector(":scope>.pg-bd");
- if(!bd){bd=h("div","pg-bd");bd.setAttribute("role","group");g.insertBefore(bd,g.querySelector(":scope>.pg-cmd")||C.grp[0]||C.ols[0]);
+ if(!bd){bd=h("div","pg-bd");bd.setAttribute("role","group");g.insertBefore(bd,g.querySelector(":scope>.pg-lc")||C.grp[0]||C.ols[0]);
   if(!RM()&&"IntersectionObserver" in window){bd.classList.add("pg-bd-anim");var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){bd.classList.add("pg-bd-in");io.disconnect()}})},{threshold:.2});io.observe(bd)}}
  else{if(cur&&cur.bd===bd)hide();while(bd.firstChild)bd.removeChild(bd.firstChild)}
  bd.setAttribute("aria-label","Level of work across the project, one curve per phase, labelled with what you get");
@@ -4492,6 +4597,16 @@ html:root #oceans .ph-gets .pg-bd[data-lv="I"]:not([data-hl]) .pg-bd-lb[data-p="
 html:root #oceans .ph-gets .pg-bd[data-lx~="I"]:not([data-hl]) g[data-p="I"]>.cv,html:root #oceans .ph-gets .pg-bd[data-lx~="P"]:not([data-hl]) g[data-p="P"]>.cv,html:root #oceans .ph-gets .pg-bd[data-lx~="E"]:not([data-hl]) g[data-p="E"]>.cv,html:root #oceans .ph-gets .pg-bd[data-lx~="M"]:not([data-hl]) g[data-p="M"]>.cv,html:root #oceans .ph-gets .pg-bd[data-lx~="C"]:not([data-hl]) g[data-p="C"]>.cv{stroke-width:3;fill:color-mix(in srgb,var(--ph) 15%,transparent)}
 html:root #oceans .ph-gets .pg-bd{-webkit-user-select:none;user-select:none}
 html:root #oceans.stem-api .lc-track.lc-drag{scroll-snap-type:none!important;cursor:grabbing;-webkit-user-select:none;user-select:none}
+/* 12-21 operator: the line and its dot are a handle too (pg-live-js): grab cursor, a 24px invisible hit area, no glide while dragging. */
+html:root #oceans.stem-api .lc-track.lc-seek{scroll-snap-type:none!important;scroll-behavior:auto!important}
+html:root #oceans .ph-gets .pg-bd.pg-lv-on .pg-lv,html:root #oceans .ph-gets .pg-bd.pg-lv-on .pg-lv-dot{pointer-events:auto;cursor:grab;touch-action:none}
+html:root #oceans .ph-gets .pg-lv::before,html:root #oceans .ph-gets .pg-lv-dot::before{content:"";position:absolute;background:transparent}
+html:root #oceans .ph-gets .pg-lv::before{top:0;bottom:0;left:-11px;right:-11px}
+html:root #oceans .ph-gets .pg-lv-dot::before{top:-6px;bottom:-6px;left:-6px;right:-6px;border-radius:50%}
+html:root #oceans .ph-gets .pg-lv-dot:focus{outline:none}
+html:root #oceans .ph-gets .pg-lv-dot:focus-visible{outline:2px solid var(--lv-c);outline-offset:3px}
+html:root #oceans .ph-gets .pg-bd.pg-lv-on.pg-lv-drag .pg-lv,html:root #oceans .ph-gets .pg-bd.pg-lv-on.pg-lv-drag .pg-lv-dot{cursor:grabbing;transition:none}
+html:root #oceans .ph-gets .pg-bd.pg-lv-on.pg-lv-drag .pg-lv-fill{transition:none}
 html:root #oceans.stem-api .lc-track.lc-drag *{pointer-events:none}
 </style>
 <script id="pg-live-js">(function(){
@@ -4506,7 +4621,10 @@ ORD.forEach(function(k){SEG[k]=segs(PH[k])});
 function bz(s,t,j){var u=1-t;return u*u*u*s[0][j]+3*u*u*t*s[1][j]+3*u*t*t*s[2][j]+t*t*t*s[3][j]}
 function yAt(k,x){var S=SEG[k];for(var i=0;i<S.length;i++){var s=S[i];if(x<s[0][0]||x>s[3][0])continue;var lo=0,hi=1;for(var it=0;it<30;it++){var m=(lo+hi)/2;if(bz(s,m,0)<x)lo=m;else hi=m}return bz(s,(lo+hi)/2,1)}return 34}
 function PX(x){return (X0+(x-2)/61*(X1-X0))/VW*100}function PY(y){return (YB-(34-y)/33*(YB-YT))/VH*100}
-function mk(pl,c){var e=pl.querySelector(":scope>."+c);if(!e){e=document.createElement("span");e.className=c;e.setAttribute("aria-hidden","true");pl.appendChild(e)}return e}
+function mk(pl,c){var e=pl.querySelector(":scope>."+c);if(!e){e=document.createElement("span");e.className=c;
+  if(c==="pg-lv-dot"){e.setAttribute("role","slider");e.tabIndex=0;e.setAttribute("aria-label","Card on the after-launch row");e.setAttribute("aria-valuemin","1");e.setAttribute("aria-valuemax","7");e.addEventListener("keydown",kb)}
+  else e.setAttribute("aria-hidden","true");
+  if(c!=="pg-lv-fill")e.addEventListener("pointerdown",down);pl.appendChild(e)}return e}
 function bdFor(k){var p=document.querySelector('#oceans .sp-panel[data-i="'+k+'"]');return p&&p.querySelector(".ph-gets>.pg-bd")}
 function draw(k,jump){var v=st[k],bd=bdFor(k);if(!v||!bd)return;var pl=bd.querySelector(":scope>.pg-bd-plot");if(!pl)return;
  var t=v.count>1?v.pos/(v.count-1):0,x=2+61*(.04+.87*Math.max(0,Math.min(1,t))),top=null,ty=34,lx=[];
@@ -4517,9 +4635,39 @@ function draw(k,jump){var v=st[k],bd=bdFor(k);if(!v||!bd)return;var pl=bd.queryS
  dot.style.left=PX(x).toFixed(2)+"%";dot.style.top=PY(ty).toFixed(2)+"%";if(top)dot.setAttribute("data-p",top);else dot.removeAttribute("data-p");
  if(top)bd.setAttribute("data-lv",top);else bd.removeAttribute("data-lv");if(lx.length)bd.setAttribute("data-lx",lx.join(" "));else bd.removeAttribute("data-lx");
  bd.classList.add("pg-lv-on");bd.setAttribute("data-lv-card",String(Math.round(v.pos)+1));
+ var n=Math.max(1,Math.min(v.count,Math.round(v.pos)+1));dot.setAttribute("aria-valuemax",String(v.count));dot.setAttribute("aria-valuenow",String(n));dot.setAttribute("aria-valuetext",k+", card "+n+" of "+v.count);
  if(jump)requestAnimationFrame(function(){requestAnimationFrame(function(){bd.classList.remove("pg-lv-jump")})})}
-document.addEventListener("lc:pos",function(e){var d=e.detail;if(!d||!d.key)return;var jump=last!==null&&last!==d.key;
- st[d.key]={pos:d.pos,count:d.count};last=d.key;draw(d.key,jump)});
+document.addEventListener("lc:pos",function(e){var d=e.detail;if(!d||!d.key||drag)return;var jump=last!==null&&last!==d.key;
+ st[d.key]={pos:d.pos,count:d.count};last=d.key;draw(d.key,jump);
+ if(jump&&Date.now()-kbAt<2000){var b=bdFor(d.key),nd=b&&b.querySelector(".pg-lv-dot");if(nd&&document.activeElement!==nd)try{nd.focus({preventScroll:true})}catch(x){}}});
+/* 12-21 operator: the line and dot drag the row both ways. Dragging scrubs the row ("lc:seek" to stem-api-js), release snaps to the
+   nearest card, past the last card (half a card beyond 07) it runs into the next industry's 01, before 01 into the previous one's 07.
+   While dragging, the row's lc:pos echo is ignored (drag flag), so the two directions never feed each other. Keyboard: arrows step
+   cards along the chain, Home/End = card 01/07 of this industry. Plot px per card from the same maths as draw(): .87*61/61*950/1000. */
+var drag=null,kbAt=0,SPAN=.87*.95;
+function cnt(k){return st[k]&&st[k].count||7}
+function ind(el){var p=el.closest&&el.closest(".sp-panel");return p?p.getAttribute("data-i"):last}
+function order(){return [].map.call(document.querySelectorAll("#oceans .sp-tabs .ic[data-i]"),function(b){return b.getAttribute("data-i")})}
+function seek(d){var lc=document.getElementById("lc");if(lc)try{lc.dispatchEvent(new CustomEvent("lc:seek",{detail:d}))}catch(x){}}
+function plotW(k){var b=bdFor(k),pl=b&&b.querySelector(":scope>.pg-bd-plot"),w=pl?pl.getBoundingClientRect().width*SPAN:0;return w>0?w:0}
+function setP(k,p,jump){st[k]={pos:p,count:cnt(k)};last=k}
+function down(e){if(e.button>0)return;var k=ind(e.currentTarget),w=plotW(k);if(!k||!st[k]||!w)return;e.preventDefault();
+ drag={k:k,x:e.clientX,p:st[k].pos,w:w,id:e.pointerId,el:e.currentTarget};try{e.currentTarget.setPointerCapture(e.pointerId)}catch(x){}
+ var b=bdFor(k);if(b)b.classList.add("pg-lv-drag");if(e.currentTarget.classList.contains("pg-lv-dot"))try{e.currentTarget.focus({preventScroll:true})}catch(x){}}
+function mv(e){if(!drag||e.pointerId!==drag.id)return;e.preventDefault();var k=drag.k,n=cnt(k),p=drag.p+(e.clientX-drag.x)/drag.w*(n-1);
+ if(p>n-.5||p<-.5){var ks=order(),i=ks.indexOf(k);if(i<0)return;var nk=ks[(i+(p>0?1:-1)+ks.length)%ks.length],np=p>0?0:cnt(nk)-1,ob=bdFor(k);
+  if(ob)ob.classList.remove("pg-lv-drag");setP(nk,np);seek({key:nk,pos:np});draw(nk,true);
+  var nb=bdFor(nk);if(nb)nb.classList.add("pg-lv-drag");drag.k=nk;drag.x=e.clientX;drag.p=np;drag.w=plotW(nk)||drag.w;return}
+ p=Math.max(0,Math.min(n-1,p));setP(k,p);draw(k,false);seek({key:k,pos:p})}
+function up(e){if(!drag||e.pointerId!==drag.id)return;var d=drag,k=d.k,p=Math.round(st[k].pos),b=bdFor(k);drag=null;
+ try{d.el.releasePointerCapture(d.id)}catch(x){}if(b)b.classList.remove("pg-lv-drag");
+ document.querySelectorAll("#oceans .pg-bd.pg-lv-drag").forEach(function(x){x.classList.remove("pg-lv-drag")});
+ setP(k,p);draw(k,false);seek({key:k,pos:p,end:true});
+ if(d.el.classList.contains("pg-lv-dot")&&b){var nd=b.querySelector(".pg-lv-dot");if(nd&&nd!==document.activeElement)try{nd.focus({preventScroll:true})}catch(x){}}}
+addEventListener("pointermove",mv,{passive:false});addEventListener("pointerup",up);addEventListener("pointercancel",up);
+function kb(e){var k=ind(e.currentTarget),n=cnt(k),m={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(!k)return;
+ if(m){e.preventDefault();kbAt=Date.now();seek({step:m});return}
+ if(e.key==="Home"||e.key==="End"){e.preventDefault();kbAt=Date.now();seek({key:k,pos:e.key==="Home"?0:n-1,end:true})}}
 document.addEventListener("pgbd:built",function(e){var p=e.target.closest&&e.target.closest(".sp-panel"),k=p&&p.getAttribute("data-i");if(k&&st[k])draw(k,true)});
 })();</script>
 <script id="build-gate-end">/* 12-20: shows the gated section once every DOMContentLoaded builder (and the 0 ms follow-ups they queue) has run */
