@@ -244,6 +244,10 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 .apm-read>div{display:grid;gap:4px;border-top:1px solid var(--rule);padding-top:8px;min-width:0}
 .apm-read dt{margin:0;font:400 .64rem/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
 .apm-read dd{margin:0;font:500 1rem/1.05 var(--f-mono);color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* API spending (pay as you go, server 20261220100000_payg.sql): the member's switch, monthly cap and this month's metered spend. Hidden until the server has it. */
+.ap-pg-read{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.ap-pwf .ap-pg-sw{display:flex;flex-direction:row;gap:10px;align-items:center;font:500 .95rem/1.3 var(--f-display);color:var(--ink)}.ap-pwf .ap-pg-sw input{width:20px;height:20px;padding:0;margin:0;accent-color:var(--accent)}
+.ap-pwf input[aria-invalid="true"]{border-color:var(--fail)}
 </style>
 <noscript><p style="max-width:440px;margin:96px auto">Your account needs JavaScript. Email <a href="mailto:team@io-threads.com">team@io-threads.com</a> for help.</p></noscript>
 <div class="ap">
@@ -300,6 +304,23 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
         </dl>
       </div>
       <div id="ap-use" hidden><p id="ap-use-state" aria-live="polite"></p><div class="ap-row" id="packs"><a class="btn line" id="ap-packs-req" href="mailto:team@io-threads.com?subject=Usage%20packs" hidden>Request usage packs</a><button class="btn line" type="button" id="ap-over" hidden></button></div></div>
+    </section>
+    <section class="ap-card" aria-labelledby="ap-h-pg" id="ap-pg" hidden>
+      <p class="ap-k">iostem API</p>
+      <h2 id="ap-h-pg">API spending</h2>
+      <p id="ap-pg-state" aria-live="polite">Checking…</p>
+      <dl class="apm-read ap-pg-read">
+        <div><dt>Checks this month</dt><dd id="ap-pg-calls">—</dd></div>
+        <div><dt>Spent this month</dt><dd id="ap-pg-spent">—</dd></div>
+        <div><dt>Left under cap</dt><dd id="ap-pg-left">—</dd></div>
+      </dl>
+      <form class="ap-pwf" id="ap-pg-form" action="javascript:void 0" novalidate>
+        <label class="ap-pg-sw" for="ap-pg-on"><input id="ap-pg-on" type="checkbox" role="switch"> Pay as you go past my plan</label>
+        <label for="ap-pg-cap">Monthly cap in USD (0 to 10,000; empty = your plan's default)<input id="ap-pg-cap" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="9" placeholder="Plan default"></label>
+        <button class="btn solid" type="submit" id="ap-pg-save">Save</button>
+        <p class="fine" id="ap-pg-msg" aria-live="polite"></p>
+      </form>
+      <p class="fine">Checks past your plan's daily calls and any packs are billed at your plan's rate, up to your cap. Over the cap, calls get 429 until the next UTC month. Rates are on <a href="join.html#h-api">the join page</a>.</p>
     </section>
     <section class="ap-card" aria-labelledby="ap-h-x" id="ap-x" hidden>
       <p class="ap-k">iostem API extras</p>
@@ -439,7 +460,30 @@ iotAuth.gate("app.html").then(function(s){if(!s)return;
     $("ap-use-state").textContent=(d.usage_packs||0)+" of 10 usage packs in use. Metered overage is "+(d.overage?"on":"off")+".";
     var b=$("ap-over");b.hidden=!(d.usage_packs===10&&d.status==="active");b.textContent=d.overage?"Switch overage off":"Switch on metered overage";
     b.onclick=function(){b.disabled=true;iotAuth.sb.rpc("iot_set_overage",{p_on:!d.overage}).then(function(r){b.disabled=false;var x=r.data&&r.data[0];if(r.error||!x||!x.ok){$("ap-use-state").textContent=(x&&x.error)||"Couldn't change overage. Try again.";return}d.overage=x.overage;usage(d)})}}
-  iotAuth.sb.from("members").select("plan,status,role,usage_packs,overage,iolin_licensed").maybeSingle().then(function(r){return r.error?iotAuth.sb.from("members").select("plan,status,role,usage_packs,overage").maybeSingle():r}).then(function(r){return r.error?iotAuth.sb.from("members").select("plan,status,role").maybeSingle():r}).then(function(r){if(r.error){$("ap-plan").textContent="Plan unavailable"}if(!r.data&&!r.error){M={plan:"Reader",status:"active",role:null};keyUi();iolinCard(M)}if(r.data){M=r.data;keyUi();iolinCard(r.data);usage(r.data);meter();$("ap-plan").textContent=(NAMES[r.data.plan]||r.data.plan)+(r.data.status!=="active"?" · "+r.data.status.replace("_"," "):"")+(r.data.role==="admin"?" · Admin":"");sub(r.data);if(r.data.role==="admin"){mfa();loadAdmin()}}});
+  // API spending card (pay as you go). Shown only when the server has it: the members row carries payg_cap_cents
+  // (select * never errors on an older database, so nothing fails in the console). Money in micro-dollars / cents; no rates here.
+  function payg(d){var api=["Builder","Buyer","Partner"].indexOf(d.plan)>=0,c=$("ap-pg");if(!api){c.hidden=true;return}
+    iotAuth.sb.from("members").select("*").maybeSingle().then(function(r){var m=r&&r.data;
+      if(r.error||!m||!Object.prototype.hasOwnProperty.call(m,"payg_cap_cents")){c.hidden=true;return}
+      var mo=new Date().toISOString().slice(0,7);
+      return iotAuth.sb.from("api_overage").select("calls,micros").eq("month",mo).maybeSingle().then(function(o){
+        if(o.error){c.hidden=true;return}var row=o.data||{};pgDraw(m,Number(row.calls)||0,Number(row.micros)||0)})}).catch(function(){c.hidden=true})}
+  function usd(micros){return "$"+(Math.floor(micros/1e4)/100).toFixed(2)}
+  function pgDraw(m,calls,micros){var c=$("ap-pg"),on=m.overage===true,cap=m.payg_cap_cents,active=m.status==="active",inp=$("ap-pg-cap");
+    $("ap-over").hidden=true;if(m.plan!=="Builder")$("ap-use-state").textContent=(m.usage_packs||0)+" of 10 usage packs in use.";
+    $("ap-pg-calls").textContent=fmt(calls);$("ap-pg-spent").textContent=usd(micros);
+    $("ap-pg-left").textContent=cap==null?"Plan default":usd(Math.max(0,Number(cap)*1e4-micros));
+    $("ap-pg-state").textContent="Pay as you go is "+(on?"on":"off")+(cap==null?", capped at your plan's default.":", capped at "+usd(Number(cap)*1e4)+" a month.")+(active?"":" It needs an active plan to bill.");
+    $("ap-pg-on").checked=on;$("ap-pg-on").disabled=!active&&!on;inp.value=cap==null?"":(Number(cap)/100).toFixed(2);inp.removeAttribute("aria-invalid");
+    c.hidden=false;
+    $("ap-pg-form").onsubmit=function(){var say=$("ap-pg-msg"),raw=inp.value.trim().replace(/^\$/,"").replace(/,/g,""),v=null;
+      if(raw!==""){if(!/^\d{1,5}(\.\d{1,2})?$/.test(raw)||Number(raw)>10000){inp.setAttribute("aria-invalid","true");say.textContent="Enter a cap from 0 to 10,000 USD, in whole cents, or leave it empty for the default.";inp.focus();return}v=Number(raw)}
+      inp.removeAttribute("aria-invalid");var b=$("ap-pg-save"),want=$("ap-pg-on").checked;b.disabled=true;say.textContent="Saving…";
+      var args={p_on:want===on?null:want,p_cap_usd:v};if(v===null&&cap!=null)args.p_reset=true;iotAuth.sb.rpc("iot_set_overage",args).then(function(r){b.disabled=false;var x=r.data&&r.data[0];
+        if(r.error||!x||!x.ok){say.textContent=(x&&x.error)||"Couldn't save. Try again.";return}
+        m.overage=x.overage===true;m.payg_cap_cents=x.cap_usd==null?null:Math.round(Number(x.cap_usd)*100);pgDraw(m,calls,micros);$("ap-pg-msg").textContent="Saved."})
+        .catch(function(){b.disabled=false;say.textContent="Couldn't reach the server. Try again."})}}
+  iotAuth.sb.from("members").select("plan,status,role,usage_packs,overage,iolin_licensed").maybeSingle().then(function(r){return r.error?iotAuth.sb.from("members").select("plan,status,role,usage_packs,overage").maybeSingle():r}).then(function(r){return r.error?iotAuth.sb.from("members").select("plan,status,role").maybeSingle():r}).then(function(r){if(r.error){$("ap-plan").textContent="Plan unavailable"}if(!r.data&&!r.error){M={plan:"Reader",status:"active",role:null};keyUi();iolinCard(M)}if(r.data){M=r.data;keyUi();iolinCard(r.data);usage(r.data);payg(r.data);meter();$("ap-plan").textContent=(NAMES[r.data.plan]||r.data.plan)+(r.data.status!=="active"?" · "+r.data.status.replace("_"," "):"")+(r.data.role==="admin"?" · Admin":"");sub(r.data);if(r.data.role==="admin"){mfa();loadAdmin()}}});
   loadKey();
   $("ap-out").onclick=function(){iotAuth.signOut()};
   var WELCOME=!!new URLSearchParams(location.search).get("welcome");   // new sign-up: go to the iolin tour after the password
