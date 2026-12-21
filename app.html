@@ -303,7 +303,6 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
           <div><dt id="apm-reset-k">Resets</dt><dd id="apm-reset">—</dd></div>
         </dl>
       </div>
-      <div id="ap-use" hidden><p id="ap-use-state" aria-live="polite"></p><div class="ap-row" id="packs"><a class="btn line" id="ap-packs-req" href="mailto:team@io-threads.com?subject=Usage%20packs" hidden>Request usage packs</a><button class="btn line" type="button" id="ap-over" hidden></button></div></div>
     </section>
     <section class="ap-card" aria-labelledby="ap-h-pg" id="ap-pg" hidden>
       <p class="ap-k">iostem API</p>
@@ -320,7 +319,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
         <button class="btn solid" type="submit" id="ap-pg-save">Save</button>
         <p class="fine" id="ap-pg-msg" aria-live="polite"></p>
       </form>
-      <p class="fine">Checks past your plan's daily calls and any packs are billed at your plan's rate, up to your cap. Over the cap, calls get 429 until the next UTC month. Rates are on <a href="join.html#h-api">the join page</a>.</p>
+      <p class="fine">Checks past your plan's daily calls and any prepaid call packs are billed at your plan's rate, up to your cap. Over the cap, calls get 429 until the next UTC month. Rates are on <a href="join.html#h-api">the join page</a>.</p>
     </section>
     <section class="ap-card" aria-labelledby="ap-h-x" id="ap-x" hidden>
       <p class="ap-k">iostem API extras</p>
@@ -389,10 +388,6 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
       <label class="ap-adm-chk"><input type="checkbox" id="ap-adm-verified"> They replied from this address</label>
       <button class="btn solid" type="submit">Set plan</button>
     </form>
-    <form id="ap-adm-packs" action="javascript:void 0">
-      <label>Usage packs (0–10, invoiced)<input id="ap-adm-npacks" type="number" min="0" max="10" step="1" value="0"></label>
-      <button class="btn line" type="submit">Set packs</button>
-    </form>
     <p class="fine">Paid plans need a verified email: a confirmed sign-up counts. Tick the box only after the buyer has emailed you from that address.</p>
     <div class="ap-scroll"><table><thead><tr><th>Email</th><th>Verified</th><th>Plan</th><th>Status</th><th>Role</th><th>Joined</th></tr></thead><tbody id="ap-adm-rows"></tbody></table></div>
   </section>
@@ -454,12 +449,6 @@ var $=function(i){return document.getElementById(i)},key=null,M=null,K=null;
 if(!window.iotAuth)return;
 iotAuth.gate("app.html").then(function(s){if(!s)return;
   $("ap-email").textContent=s.user.email;
-  function usage(d){var api=["Builder","Buyer","Partner"].indexOf(d.plan)>=0;$("ap-use").hidden=!api;if(!api)return;
-    if(d.plan==="Builder"){$("ap-use-state").textContent="Usage packs come with Pro and Scale. Need more than 1,000 calls a day? Pro has 10,000.";$("ap-over").hidden=true;$("ap-packs-req").hidden=true;return}
-    var rq=$("ap-packs-req");rq.hidden=d.status!=="active"||(d.usage_packs||0)>=10;rq.href="mailto:team@io-threads.com?subject="+encodeURIComponent("Usage packs")+"&body="+encodeURIComponent("Account email: "+s.user.email+"\nPlan: "+(NAMES[d.plan]||d.plan)+"\nPacks I have: "+(d.usage_packs||0)+"\nPacks I want in total (up to 10): \n");
-    $("ap-use-state").textContent=(d.usage_packs||0)+" of 10 usage packs in use. Metered overage is "+(d.overage?"on":"off")+".";
-    var b=$("ap-over");b.hidden=!(d.usage_packs===10&&d.status==="active");b.textContent=d.overage?"Switch overage off":"Switch on metered overage";
-    b.onclick=function(){b.disabled=true;iotAuth.sb.rpc("iot_set_overage",{p_on:!d.overage}).then(function(r){b.disabled=false;var x=r.data&&r.data[0];if(r.error||!x||!x.ok){$("ap-use-state").textContent=(x&&x.error)||"Couldn't change overage. Try again.";return}d.overage=x.overage;usage(d)})}}
   // API spending card (pay as you go). Shown only when the server has it: the members row carries payg_cap_cents
   // (select * never errors on an older database, so nothing fails in the console). Money in micro-dollars / cents; no rates here.
   function payg(d){var api=["Builder","Buyer","Partner"].indexOf(d.plan)>=0,c=$("ap-pg");if(!api){c.hidden=true;return}
@@ -470,7 +459,6 @@ iotAuth.gate("app.html").then(function(s){if(!s)return;
         if(o.error){c.hidden=true;return}var row=o.data||{};pgDraw(m,Number(row.calls)||0,Number(row.micros)||0)})}).catch(function(){c.hidden=true})}
   function usd(micros){return "$"+(Math.floor(micros/1e4)/100).toFixed(2)}
   function pgDraw(m,calls,micros){var c=$("ap-pg"),on=m.overage===true,cap=m.payg_cap_cents,active=m.status==="active",inp=$("ap-pg-cap");
-    $("ap-over").hidden=true;if(m.plan!=="Builder")$("ap-use-state").textContent=(m.usage_packs||0)+" of 10 usage packs in use.";
     $("ap-pg-calls").textContent=fmt(calls);$("ap-pg-spent").textContent=usd(micros);
     $("ap-pg-left").textContent=cap==null?"Plan default":usd(Math.max(0,Number(cap)*1e4-micros));
     $("ap-pg-state").textContent="Pay as you go is "+(on?"on":"off")+(cap==null?", capped at your plan's default.":", capped at "+usd(Number(cap)*1e4)+" a month.")+(active?"":" It needs an active plan to bill.");
@@ -483,7 +471,7 @@ iotAuth.gate("app.html").then(function(s){if(!s)return;
         if(r.error||!x||!x.ok){say.textContent=(x&&x.error)||"Couldn't save. Try again.";return}
         m.overage=x.overage===true;m.payg_cap_cents=x.cap_usd==null?null:Math.round(Number(x.cap_usd)*100);pgDraw(m,calls,micros);$("ap-pg-msg").textContent="Saved."})
         .catch(function(){b.disabled=false;say.textContent="Couldn't reach the server. Try again."})}}
-  iotAuth.sb.from("members").select("plan,status,role,usage_packs,overage,iolin_licensed").maybeSingle().then(function(r){return r.error?iotAuth.sb.from("members").select("plan,status,role,usage_packs,overage").maybeSingle():r}).then(function(r){return r.error?iotAuth.sb.from("members").select("plan,status,role").maybeSingle():r}).then(function(r){if(r.error){$("ap-plan").textContent="Plan unavailable"}if(!r.data&&!r.error){M={plan:"Reader",status:"active",role:null};keyUi();iolinCard(M)}if(r.data){M=r.data;keyUi();iolinCard(r.data);usage(r.data);payg(r.data);meter();$("ap-plan").textContent=(NAMES[r.data.plan]||r.data.plan)+(r.data.status!=="active"?" · "+r.data.status.replace("_"," "):"")+(r.data.role==="admin"?" · Admin":"");sub(r.data);if(r.data.role==="admin"){mfa();loadAdmin()}}});
+  iotAuth.sb.from("members").select("plan,status,role,overage,iolin_licensed").maybeSingle().then(function(r){return r.error?iotAuth.sb.from("members").select("plan,status,role,overage").maybeSingle():r}).then(function(r){return r.error?iotAuth.sb.from("members").select("plan,status,role").maybeSingle():r}).then(function(r){if(r.error){$("ap-plan").textContent="Plan unavailable"}if(!r.data&&!r.error){M={plan:"Reader",status:"active",role:null};keyUi();iolinCard(M)}if(r.data){M=r.data;keyUi();iolinCard(r.data);payg(r.data);meter();$("ap-plan").textContent=(NAMES[r.data.plan]||r.data.plan)+(r.data.status!=="active"?" · "+r.data.status.replace("_"," "):"")+(r.data.role==="admin"?" · Admin":"");sub(r.data);if(r.data.role==="admin"){mfa();loadAdmin()}}});
   loadKey();
   $("ap-out").onclick=function(){iotAuth.signOut()};
   var WELCOME=!!new URLSearchParams(location.search).get("welcome");   // new sign-up: go to the iolin tour after the password
@@ -502,8 +490,8 @@ iotAuth.gate("app.html").then(function(s){if(!s)return;
   $("ap-key-revoke").onclick=function(){call("revoke").then(function(){key=null;$("ap-key-new").hidden=true;$("ap-key-copy").hidden=true;loadKey()})};
 });
 var NAMES={Reader:"No API plan",Builder:"Starter",Buyer:"Pro",Partner:"Scale",Lifetime:"Lifetime"};
-// API meter data (matches _shared/iot_checks.ts LIMITS/USAGE): daily call limit per plan, a usage pack adds 3,334/day (Pro/Scale), credits are 10,000 micros a call.
-var CR=null,PLAN_DAY={Reader:0,Builder:1000,Buyer:10000,Partner:100000,Lifetime:10000},PACK_DAY=3334,CREDIT_MICROS=10000;
+// API meter data (matches _shared/iot_checks.ts LIMITS/USAGE): daily call limit per plan, credits are 10,000 micros a call.
+var CR=null,PLAN_DAY={Reader:0,Builder:1000,Buyer:10000,Partner:100000,Lifetime:10000},CREDIT_MICROS=10000;
 // iolin is a paid license, NOT included with any plan: it's granted after a Diagnostic (members.iolin_licensed, set by ops/SQL).
 // Show "Open iolin" only to holders (admins, or iolin_licensed === true); everyone else gets the Diagnostic/license path. Fail-closed.
 function iolinCard(m){var lic=!!m&&(m.role==="admin"||m.iolin_licensed===true);
@@ -523,7 +511,7 @@ function drawMeter(used,lim,capLabel,resetLabel,resetVal){
 }
 // Real usage only. Paid plan -> calls today (api_usage, UTC day bucket) / daily limit. Invite credits -> spent / grant. Otherwise hidden.
 function meter(){if(!M)return;var plan=M.plan,paid=["Builder","Buyer","Partner","Lifetime"].indexOf(plan)>=0;
-  if(paid){var lim=(PLAN_DAY[plan]||0)+(["Buyer","Partner"].indexOf(plan)>=0?(M.usage_packs||0)*PACK_DAY:0);
+  if(paid){var lim=PLAN_DAY[plan]||0;
     var n=new Date(),day="d:"+n.toISOString().slice(0,10),ms=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1)-n.getTime(),h=Math.floor(ms/3.6e6),m=Math.floor(ms%3.6e6/6e4);
     $("apm-title").textContent="API usage · today";
     iotAuth.sb.from("api_usage").select("calls").eq("bucket",day).maybeSingle().then(function(r){var used=r&&r.data?Number(r.data.calls):0;drawMeter(used,lim,"Limit / day","Resets (UTC)",(h?h+"h ":"")+m+"m")});
@@ -534,10 +522,9 @@ function meter(){if(!M)return;var plan=M.plan,paid=["Builder","Buyer","Partner",
 function adm(body){return iotAuth.session().then(function(s){if(!s){location.replace("login.html?next=app.html");throw 0}return fetch(iotAuth.fn+"/admin",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+s.access_token},body:JSON.stringify(body)})}).then(function(r){return r.json()}).catch(function(){return {ok:false,error:"Couldn't reach the admin service. Try again."}})}
 function loadAdmin(msg){adm({action:"overview"}).then(function(r){if(!r.ok){if(r.error==="Admins only.")return;if(r.code==="aal2_required"){$("ap-admin").hidden=true;mfa();return}$("ap-admin").hidden=false;$("ap-adm-state").textContent=r.error;return}
   $("ap-admin").hidden=false;var tb=$("ap-adm-rows");tb.textContent="";
-  r.members.forEach(function(m){var tr=document.createElement("tr");[m.email,m.email_verified_at?"yes":(m.email_verified_at===undefined?"":"no"),(NAMES[m.plan]||m.plan)+(m.usage_packs?" +"+m.usage_packs+" packs":"")+(m.overage?" · overage":""),m.status.replace("_"," "),m.role,new Date(m.created_at).toLocaleDateString()].forEach(function(v){var td=document.createElement("td");td.textContent=v;tr.appendChild(td)});tr.onclick=function(){$("ap-adm-email").value=m.email;$("ap-adm-plan").value=m.plan;$("ap-adm-status").value=m.status};tb.appendChild(tr)});
+  r.members.forEach(function(m){var tr=document.createElement("tr");[m.email,m.email_verified_at?"yes":(m.email_verified_at===undefined?"":"no"),(NAMES[m.plan]||m.plan)+(m.overage?" · overage":""),m.status.replace("_"," "),m.role,new Date(m.created_at).toLocaleDateString()].forEach(function(v){var td=document.createElement("td");td.textContent=v;tr.appendChild(td)});tr.onclick=function(){$("ap-adm-email").value=m.email;$("ap-adm-plan").value=m.plan;$("ap-adm-status").value=m.status};tb.appendChild(tr)});
   $("ap-adm-state").textContent=(msg?msg+" ":"")+r.total+" member"+(r.total===1?"":"s")+(r.total>r.members.length?" (showing the newest "+r.members.length+")":"")+", "+r.activeKeys+" active API key"+(r.activeKeys===1?"":"s")+". Tap a row to edit it."})}
 $("ap-adm-form").onsubmit=function(){$("ap-adm-state").textContent="Saving…";adm({action:"set_plan",email:$("ap-adm-email").value,plan:$("ap-adm-plan").value,status:$("ap-adm-status").value,verified:$("ap-adm-verified").checked}).then(function(r){if(!r.ok){$("ap-adm-state").textContent=r.error||"Something went wrong.";return}loadAdmin(r.member.email+" is now "+(NAMES[r.member.plan]||r.member.plan)+" ("+r.member.status.replace("_"," ")+").")})};
-$("ap-adm-packs").onsubmit=function(){$("ap-adm-state").textContent="Saving…";adm({action:"set_packs",email:$("ap-adm-email").value,packs:parseInt($("ap-adm-npacks").value,10)}).then(function(r){if(!r.ok){$("ap-adm-state").textContent=r.error||"Something went wrong.";return}loadAdmin(r.member.email+" now has "+r.member.usage_packs+" usage pack"+(r.member.usage_packs===1?"":"s")+".")})};
 // Self-serve cancel (cancel-plan function): ends renewal at the close of the paid period. Two taps, no browser dialog.
 function sub(d){var paid=["Builder","Buyer","Partner"].indexOf(d.plan)>=0&&d.status==="active",b=$("ap-sub-cancel"),armed=false;$("ap-sub").hidden=false;$("ap-sub-renew").hidden=!paid;if(!paid)return;
   b.onclick=function(){if(!armed){armed=true;b.textContent="Tap again to cancel";$("ap-sub-state").textContent="Cancel your "+(NAMES[d.plan]||d.plan)+" plan? You keep it until the end of the paid month.";return}
