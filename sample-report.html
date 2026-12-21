@@ -4190,7 +4190,8 @@ html:root #oceans.stem-api .ph-gets .pg-cmd .cm-tg{all:unset;box-sizing:border-b
 html:root #oceans.stem-api .ph-gets .pg-cmd .cm-tg:hover{background:color-mix(in oklch,var(--ink) 7%,transparent)}
 html:root #oceans.stem-api .ph-gets .pg-cmd .cm-tg:focus-visible{outline:2px solid #9DBBFF;outline-offset:2px}
 html:root #oceans.stem-api .ph-gets .pg-cmd .cm-tri{display:inline-block;font-size:.8rem;line-height:1;color:var(--muted);transition:transform .15s}
-html:root #oceans.stem-api .ph-gets .pg-cmd .cm-tg[aria-expanded="true"] .cm-tri{transform:rotate(90deg)}
+html:root #oceans.stem-api .ph-gets .pg-cmd .cm-lab{font:600 .6rem/1.3 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);padding:4px 0}
+html:root #oceans.stem-api .ph-gets .pg-cmd .cm-tg{color:var(--muted)}
 html:root #oceans.stem-api .ph-gets .pg-cmd .cm-what{flex:1 1 16em;min-width:0;font:500 .8rem/1.35 var(--f-body)}
 html:root #oceans.stem-api .ph-gets .pg-cmd .cm-what>span{color:color-mix(in oklch,var(--ph) 72%,var(--ink));font-weight:600}
 html:root #oceans.stem-api .ph-gets .pg-cmd .cm-what>i{font-style:normal;color:var(--muted);margin:0 .35em}
@@ -4257,9 +4258,11 @@ function cmd(key,rows,n){var c=document.createElement("div");c.className="pg-cmd
  var h=document.createElement("div");h.className="cm-h";
  var pre=document.createElement("pre");pre.id="cm-pre-"+(key||n);pre.hidden=true;
  var tg=document.createElement("button");tg.type="button";tg.className="cm-tg";tg.setAttribute("aria-expanded","false");tg.setAttribute("aria-controls",pre.id);
- var tri=document.createElement("span");tri.className="cm-tri";tri.setAttribute("aria-hidden","true");tri.textContent="▸";tg.appendChild(tri);tg.appendChild(document.createTextNode("Start these"));
- tg.addEventListener("click",function(){var on=tg.getAttribute("aria-expanded")!=="true";tg.setAttribute("aria-expanded",String(on));pre.hidden=!on});
- h.appendChild(tg);
+ // 12-21 operator: collapsed on every load and refresh; "▸ Show code" / "▾ Hide code" is the only opener (nothing restores it from storage or the hash); Copy works while collapsed
+ var lab=document.createElement("span");lab.className="cm-lab";lab.textContent="Start these";
+ var tri=document.createElement("span");tri.className="cm-tri";tri.setAttribute("aria-hidden","true");tri.textContent="▸";var tl=document.createElement("span");tl.className="cm-tl";tl.textContent="Show code";tg.appendChild(tri);tg.appendChild(tl);
+ tg.addEventListener("click",function(){var on=tg.getAttribute("aria-expanded")!=="true";tg.setAttribute("aria-expanded",String(on));pre.hidden=!on;tri.textContent=on?"▾":"▸";tl.textContent=on?"Hide code":"Show code"});
+ h.appendChild(lab);h.appendChild(tg);
  var W=WHAT[key];if(W){var w=document.createElement("span");w.className="cm-what";W.forEach(function(x,i){if(i){var d=document.createElement("i");d.setAttribute("aria-hidden","true");d.textContent="·";w.appendChild(d)}
    var s=document.createElement("span");s.setAttribute("data-p",x[0]);s.textContent=x[1];w.appendChild(s)});h.appendChild(w)}
  var ac=document.createElement("span");ac.className="cm-acct";if(SIGNED)AC.push(ac);else signIn(ac);h.appendChild(ac);
@@ -4274,7 +4277,7 @@ function run(){var TPL=document.querySelector("#lc>details.lc-more"),n=0;
  document.querySelectorAll("#oceans .sp-panel .ph-gets").forEach(function(g){if(g.querySelector(":scope>.pg-lc"))return;var rows=[],seen={};n++;
  g.querySelectorAll(":scope>ol:not(.pg-infra)>li").forEach(function(li){if(li.classList.contains("pg-cmd"))return;var t=(li.querySelector("b")||{}).textContent||"",k=li.getAttribute("data-k"),x=BY[t.trim()],e,nt;
   if(x){e=x[0];nt=x[1]}else{var i=k!=="none"?+k:+li.getAttribute("data-ph");if(isNaN(i))return;e=EP[i];nt=NOTE[i]}
-  if(!e)return;var cl="iot "+e;if(seen[cl])return;seen[cl]=1;var L=(li.querySelector(":scope>i")||{}).textContent||"";rows.push([L.trim(),cl,nt])});
+  if(!e)return;var cl=("iot "+e).replace(/\s+/g," ").trim();if(seen[cl])return;seen[cl]=1;var L=(li.querySelector(":scope>i")||{}).textContent||"";rows.push([L.trim(),cl,nt])});
  var p=g.closest(".sp-panel"),key=p&&p.getAttribute("data-i");
  var slot=document.createElement("div");slot.className="pg-lc";
  var d;if(TPL){d=TPL.cloneNode(true);d.open=false;d.removeAttribute("open")}else{d=document.createElement("details");d.className="lc-more";var sm=document.createElement("summary");sm.textContent="What each plan runs";d.appendChild(sm)}
