@@ -4275,6 +4275,7 @@ function line(A){return A.session().then(function(s){if(!s)return null;
   cr=A.sb.from("api_credits").select("granted_micros,spent_micros").maybeSingle();
  return Promise.all([mem,cr]).then(function(x){var mr=x[0]||{},c=x[1]&&!x[1].error?x[1].data:null,m=mr.error?null:mr.data;
   var plan=m?m.plan:(mr.error?null:"Reader"),name=plan?(NAMES[plan]||plan):"";
+  if(!(m&&plan==="Partner"&&m.status==="active"))return "";
   if(m&&PAID.indexOf(plan)>=0&&m.status==="active"){var lim=PLAN_DAY[plan]||0;
    if(!lim)return name;
    return A.sb.from("api_usage").select("calls").eq("bucket","d:"+new Date().toISOString().slice(0,10)).maybeSingle().then(function(r){if(r.error)return name;
@@ -4283,7 +4284,7 @@ function line(A){return A.session().then(function(s){if(!s)return null;
    return "Invite credits · $"+(left/1e6).toFixed(2)+" left ("+fmt(Math.floor(left/CREDIT_MICROS))+" checks)"}
   if(m&&m.status&&m.status!=="active")return name+" · "+String(m.status).replace("_"," ");
   return name})})}
-function acct(){if(!SIGNED||P)return;P=client().then(line).then(function(t){AC.forEach(function(el){if(t===null)signIn(el);else el.textContent=t||""})},function(){AC.forEach(function(el){el.textContent=""})})}
+function acct(){if(!SIGNED||P)return;P=client().then(line).then(function(t){AC.forEach(function(el){el.textContent=t||""})},function(){AC.forEach(function(el){el.textContent=""})})}
 /* Only the reader opens these: a <details> opened by anything other than a click/Enter on its own summary within the last second
    (find-in-page, a hash link, another script) closes again. The inner "Start these" is a button + plain hidden <pre>, so nothing
    but that button shows it (find-in-page does not search plain hidden content). */
@@ -4300,7 +4301,7 @@ function cmd(key,rows,n){var c=document.createElement("div");c.className="pg-cmd
  var lt=document.createElement("span");lt.className="cm-lt";lt.appendChild(lab);lt.appendChild(tg);h.appendChild(lt);
  var W=WHAT[key];if(W){var w=document.createElement("span");w.className="cm-what";W.forEach(function(x,i){if(i){var d=document.createElement("i");d.setAttribute("aria-hidden","true");d.textContent="·";w.appendChild(d)}
    var s=document.createElement("span");s.setAttribute("data-p",x[0]);s.textContent=x[1];w.appendChild(s)});w.title=w.textContent.replace(/\s+/g," ").trim();h.appendChild(w)}
- var ac=document.createElement("span");ac.className="cm-acct";if(SIGNED)AC.push(ac);else signIn(ac);h.appendChild(ac);
+ var ac=document.createElement("span");ac.className="cm-acct";if(SIGNED)AC.push(ac);h.appendChild(ac);
  var wd=Math.max.apply(null,rows.map(function(r){return r[1].length}));
  var a=document.createElement("span");a.className="cm-c";a.textContent="# once: export IOT_KEY=iot_…\n";pre.appendChild(a);pre.appendChild(document.createTextNode(HELP+"\n"));
  rows.forEach(function(r){pre.appendChild(document.createTextNode(r[1]+" ".repeat(wd-r[1].length+2)));var s=document.createElement("span");s.className="cm-c";s.textContent=r[2]+(r[0]?" ("+r[0]+")":"")+"\n";pre.appendChild(s)});
