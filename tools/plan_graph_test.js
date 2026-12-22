@@ -15,13 +15,19 @@ w.addEventListener("load",()=>setTimeout(()=>{
   bars.forEach(b=>{const ul=b.querySelector(":scope>ul");const n=ul.querySelectorAll(":scope>li").length;const svg=b.querySelector(".pgn-g svg");
    const dots=svg?svg.querySelectorAll("circle.pgn-dot").length:0,btns=b.querySelectorAll(".pgn-b").length;
    ok(ul.classList.contains("pgn-sr"),k+" list hidden");ok(svg&&dots===n&&btns===n,k+" "+b.className+" nodes "+dots+"/"+btns+" vs "+n);
-   ok(svg.querySelectorAll("line.pgn-e:not(.x)").length===n-1,k+" pipeline lines");
+   ok(svg.querySelectorAll("line.pgn-e:not(.x)").length===n-1,k+" pipeline lines");ok(svg.querySelectorAll("circle.pgn-hub").length===1,k+" hub");
    ok(b.querySelector(".lc-bh .plan-tag")||b.classList.contains("fits"),k+" plan tag kept");
    const cap=b.querySelector(".pgn-cap").textContent;ok(/^\d+ (calls|tools) · hover a node/.test(cap),"cap "+cap);
    [...b.querySelectorAll(".pgn-b")].forEach(bt=>{ok(bt.getAttribute("aria-label"),"aria-label");bt.focus();const t=b.querySelector(".pgn-tip");
     ok(t&&!t.hidden&&t.textContent.indexOf(bt.getAttribute("data-n"))===0,k+" tip on focus "+bt.getAttribute("aria-label"));});
    d.body.focus();if(d.activeElement&&d.activeElement.blur)d.activeElement.blur();ok(b.querySelector(".pgn-tip").hidden,k+" tip hides on blur");
   });});
+ // drag rotates: node positions move after a 60px pointer drag, and the drag does not open a tooltip
+ { const g=d.querySelector("#oceans .sp-panel .pg-more .lc-bar.pre .pgn-g"),b0=g.querySelector(".pgn-b"),x0=b0.style.left;
+   const PE=w.PointerEvent||w.MouseEvent;g.dispatchEvent(new PE("pointerdown",{bubbles:true,clientX:10,clientY:10,button:0}));
+   w.dispatchEvent(new PE("pointermove",{clientX:70,clientY:10}));w.dispatchEvent(new PE("pointerup",{clientX:70,clientY:10}));
+   ok(g.querySelector(".pgn-b").style.left!==x0,"drag rotates ("+x0+" -> "+g.querySelector(".pgn-b").style.left+")");
+   b0.dispatchEvent(new w.MouseEvent("click",{bubbles:true}));ok(g.closest(".lc-bar").querySelector(".pgn-tip").hidden,"click after drag suppressed"); }
  // tap toggle
  const bt=d.querySelector("#oceans .sp-panel .pg-more .lc-bar.post .pgn-b:last-of-type");const tip=bt.closest(".lc-bar").querySelector(".pgn-tip");
  bt.dispatchEvent(new w.MouseEvent("click",{bubbles:true}));ok(!tip.hidden,"tap opens");console.log("tip:",tip.textContent);
