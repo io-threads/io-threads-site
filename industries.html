@@ -1609,7 +1609,13 @@ F.addEventListener("click",function(){if(!busy){if(runs>=SETS.length-1){runs=0;v
 });</script>
 <style id="steps-by-industry-css">
 /* 2026-12-18 (operator, local dev): the hero steps + spire follow the industries carousel; a small tag says which industry */
-.steps-for{all:unset;cursor:pointer;margin-left:auto;display:inline-flex;gap:6px;align-items:baseline;font:500 .72rem/1.2 var(--f-mono);letter-spacing:.08em;color:var(--muted);padding:4px 0;border-bottom:1px dotted var(--rule)}
+.steps-for{margin-left:auto;display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;font:500 .72rem/1.2 var(--f-mono);letter-spacing:.08em;color:var(--muted)}
+.steps-for .sf-lab{text-transform:uppercase;margin-right:2px}
+.steps-for .sf-n{all:unset;box-sizing:border-box;cursor:pointer;min-width:28px;height:28px;display:inline-grid;place-items:center;border-radius:999px;border:1px solid var(--rule);color:var(--muted);font:600 .78rem/1 var(--f-mono)}
+.steps-for .sf-n:hover{color:var(--ink);border-color:var(--ink)}
+.steps-for .sf-n[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.steps-for .sf-n:focus-visible{outline:2px solid var(--ring,#B5502E);outline-offset:2px}
+.steps-for .sf-name{color:var(--ink);margin-left:4px;letter-spacing:.02em}
 .steps-for b{color:var(--ink);font-weight:600}
 .hero .stp .ide-code .tx{white-space:normal;overflow-wrap:anywhere;word-break:break-word;min-width:0}
 .steps-for:hover{color:var(--ink);border-bottom-color:var(--ink)}
@@ -1644,9 +1650,14 @@ F.addEventListener("click",function(){if(!busy){if(runs>=SETS.length-1){runs=0;v
         '<li><b class="kw">CLAIM</b><span class="tx">'+esc(tx(c,".sc-abs"))+'</span></li>'+
         '<li><b class="kw">TEST</b><span class="tx">'+esc(wr.ep)+' · sample run'+(runs.length>1?' (worst of <b class="num">'+runs.length+'</b>)':'')+'</span></li>'+
         '<li class="res"><b class="kw">RESULT</b><span class="tx"><b class="num">'+VB[v]+'</b> '+esc(wr.em)+'<span class="caret" aria-hidden="true"></span></span></li></ol></div></li>'}).join("")}
-  var tag=document.createElement("button");tag.type="button";tag.className="steps-for";tag.innerHTML='Steps for: <b></b>';
-  function label(){var n=name(cur);tag.querySelector("b").textContent=n;tag.setAttribute("aria-label","Steps for "+n+". Go to the industries")}
-  tag.addEventListener("click",function(){var o=document.getElementById("oceans");if(o)o.scrollIntoView({behavior:RM()?"auto":"smooth",block:"start"})});
+  // 12-21 operator: numbered industry pager (1 2 3 …) instead of "Steps for: <name>"; the name is the tooltip and aria-label
+  var GS=[].slice.call(document.querySelectorAll('#oceans .ojump .chip[data-o]')).map(function(c){return c.getAttribute("data-o")}).filter(function(g){return g!=="all"&&document.getElementById("o-"+g)});
+  var tag=document.createElement("div");tag.className="steps-for";tag.setAttribute("role","group");tag.setAttribute("aria-label","Industry steps");
+  var lab=document.createElement("span");lab.className="sf-lab";lab.textContent="Industry";tag.appendChild(lab);
+  var BTN=GS.map(function(g,i){var b=document.createElement("button");b.type="button";b.className="sf-n";b.textContent=String(i+1);b.setAttribute("data-g",g);
+    b.title=name(g);b.setAttribute("aria-label",(i+1)+": "+name(g));b.addEventListener("click",function(){swap(g)});tag.appendChild(b);return b});
+  var cap=document.createElement("span");cap.className="sf-name";cap.setAttribute("aria-live","polite");tag.appendChild(cap);
+  function label(){var g=(cur==="all"||!cur)?"tech":cur;BTN.forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-g")===g?"true":"false")});cap.textContent=name(g)}
   var nav=document.querySelector(".hero .loop-nav");if(nav)nav.appendChild(tag);else list.parentNode.insertBefore(tag,list);label();
   function swap(g){if(g==="all"||!document.getElementById("o-"+g))g="tech";if(g===cur)return;
     var html=g==="tech"?DEF:(made[g]||(made[g]=cards(g)));if(!html)return;cur=g;label();var my=++tok;
