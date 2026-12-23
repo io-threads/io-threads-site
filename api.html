@@ -1664,11 +1664,11 @@ service:
 <p class="icl-k">iolin CLI <a class="icl-chip" href="join.html#h-api">Scale only</a></p>
 <h2 id="icl-h">Run your own host (iolin CLI · Scale)</h2>
 <p class="icl-note"><b>Scale plan.</b> The iolin CLI (your own self-hosted host) comes with Scale only (<a href="join.html#h-api">plans</a>).</p>
-<p class="icl-lede">iolin v0.1 is demo-grade: a host API on 127.0.0.1 with policy, one sandbox per agent and signed receipts. Start it, watch its heartbeat, and add the next guest while the others keep running.</p>
+<p class="icl-lede">iolin v0.1 is demo-grade: a host API on 127.0.0.1 with policy, one sandbox per agent and signed receipts. Start it, watch it in iopearl, and add the next guest while the others keep running.</p>
 </div>
 <div class="icl-grid">
 <div class="icl-beat" role="group" aria-labelledby="icl-bh">
-<p class="icl-bh" id="icl-bh"><b>Heartbeat</b><span class="icl-tag">sample</span></p>
+<p class="icl-bh" id="icl-bh"><b>iopearl</b><span class="icl-tag">sample</span></p>
 <ul class="icl-rows"><li class="icl-row" data-svc="api" data-every="5"><span class="icl-dot" aria-hidden="true"></span><span class="icl-nm">Host API <em class="icl-own">iolin</em><small>GET /v1/health · up 3h</small></span><span class="icl-st">up</span><span class="icl-ago">last beat 1s ago</span></li><li class="icl-row" data-svc="pol" data-every="7"><span class="icl-dot" aria-hidden="true"></span><span class="icl-nm">Policy and egress <em class="icl-own">iolin</em><small>policy v3 · 3 zones · private ranges blocked</small></span><span class="icl-st">up</span><span class="icl-ago">last beat 2s ago</span></li><li class="icl-row" data-svc="box" data-every="6"><span class="icl-dot" aria-hidden="true"></span><span class="icl-nm">Sandbox runtime <em class="icl-own">iolin</em><small>docker · 2 of 3 agents running</small></span><span class="icl-st">up</span><span class="icl-ago">last beat 3s ago</span></li><li class="icl-row" data-svc="sig" data-every="9"><span class="icl-dot" aria-hidden="true"></span><span class="icl-nm">Receipts signer <em class="icl-own">iolin</em><small>ed25519 · self-test signed and verified</small></span><span class="icl-st">up</span><span class="icl-ago">last beat 4s ago</span></li><li class="icl-row" data-svc="llm" data-every="4"><span class="icl-dot" aria-hidden="true"></span><span class="icl-nm">Your model server <em class="icl-own icl-yours">yours · free</em><small>llama.cpp, Ollama, LM Studio or any OpenAI-compatible · 127.0.0.1:8080</small></span><span class="icl-st">up</span><span class="icl-ago">last beat 5s ago</span></li></ul>
 </div>
 <div class="icl-term">
@@ -1683,7 +1683,7 @@ pip install -r requirements.txt
 <span class="icl-c"># 8787 is the default port; set IOLIN_PORT to pick another (there is no --port flag)</span>
 IOLIN_PORT=18787 IOLIN_HOST_URL=http://127.0.0.1:18787 ./scripts/run-host.sh</pre></div>
 <div class="icl-pane" role="tabpanel" id="icl-p-health" aria-labelledby="icl-t-health" tabindex="0"><p class="icl-src">host/api.py · GET /v1/health</p><pre class="icl-pre">curl -s http://127.0.0.1:18787/v1/health | jq .services
-<span class="icl-c"># (host build from iolin PR #36 onward) one entry per heartbeat row, each {status, detail, checked_at}</span>
+<span class="icl-c"># (host build from iolin PR #36 onward) one entry per iopearl row, each {status, detail, checked_at}</span>
 {
   "host":     {"status": "up", "detail": {"uptime_s": 10800, "version": "0.1", "api": "iolin host"}, "checked_at": "2026-12-21T18:04:05Z"},
   "policy":   {"status": "up", "detail": {"policy_version": "v3", "zones": 3, "private_ranges_blocked": true, "metadata_blocked": true}, "checked_at": "2026-12-21T18:04:05Z"},
@@ -1697,7 +1697,7 @@ IOLIN_LLM_URL=http://127.0.0.1:11434<span class="icl-c">   # Ollama</span>
 IOLIN_LLM_URL=http://127.0.0.1:1234<span class="icl-c">    # LM Studio</span>
 <span class="icl-c"># iolin doesn't ship or bundle them</span>
 
-<span class="icl-c"># a heartbeat in your terminal: one line every 5 seconds</span>
+<span class="icl-c"># iopearl in your terminal: one line every 5 seconds</span>
 while sleep 5; do curl -s http://127.0.0.1:18787/v1/health | jq -c .services; echo; done
 
 curl -s http://127.0.0.1:18787/v1/host/pubkey<span class="icl-c">   # host_id, ed25519 public key, key_id</span></pre></div>

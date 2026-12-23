@@ -2066,6 +2066,12 @@ document.addEventListener("DOMContentLoaded",function(){var t=document.querySele
  t.addEventListener("scroll",function(){requestAnimationFrame(f)},{passive:true});addEventListener("resize",f);t.addEventListener("click",function(){setTimeout(f,450)});
  setTimeout(show,60);setTimeout(f,600)});</script>
 <style id="pg-infra-rc">html:root #oceans .ph-gets ol.pg-infra>li:nth-child(-n+2) .pg-rc{left:-6px!important;right:auto!important}html:root #oceans .ph-gets ol.pg-infra>li:nth-child(-n+2) .pg-rc::after{right:auto!important;left:22px!important}</style>
+<style id="ver-strip-top">/* 12-22 operator: the signed-version strip (01 pre-train … 04 recheck) sits right under the iolin API title and its industry tabs */
+html:root #oceans.stem-api .sp-panel:not([hidden]){display:flex;flex-direction:column}
+html:root #oceans.stem-api .sp-panel>.sp-tabs{order:0}
+html:root #oceans.stem-api .sp-panel>.ph-track{order:1;margin-top:14px}
+html:root #oceans.stem-api .sp-panel>*:not(.sp-tabs):not(.ph-track){order:2}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -2121,7 +2127,7 @@ document.addEventListener("DOMContentLoaded",function(){var t=document.querySele
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px">
 <span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--kA8958B)">iolin CLI · Scale only</span>
-<a href="#iolin-cli" style="color: var(--kC2B0A6); text-decoration: none">Heartbeat</a>
+<a href="#iolin-cli" style="color: var(--kC2B0A6); text-decoration: none">iopearl</a>
 <a href="api.html#iolin-cli" style="color: var(--kC2B0A6); text-decoration: none">Run your own host →</a>
 </div>
 </nav>
@@ -3021,6 +3027,8 @@ html:root #oceans.stem-api .lc-more>.lc-bars{padding:0 12px 12px}
    The row scrolls inside the slot's width; at 1100px+ one card plus a peek of the next. */
 html:root #oceans.stem-api .pg-lc>#lc{min-width:0;max-width:100%}
 html:root #oceans.stem-api .pg-lc>#lc .lc-nav{flex-wrap:wrap;row-gap:8px}
+/* 12-22 operator: each after-launch card keeps its own height (the row used to stretch every card to the tallest, leaving empty space) */
+html:root #oceans.stem-api .lc-track{align-items:flex-start}
 @media (min-width:1100px){html:root #oceans.stem-api .pg-lc>#lc .lc-track>article.ph{flex:0 0 62%!important;width:auto!important;max-width:none!important}}
 @media (prefers-reduced-motion:reduce){html:root #oceans.stem-api .lc-more>summary::before{transition:none}}
 </style>
@@ -3244,10 +3252,10 @@ document.addEventListener("DOMContentLoaded",function(){
 <div class="icl-head">
 <p class="icl-k">iolin CLI <a class="icl-chip" href="join.html#h-api">Scale only</a></p>
 <h2 id="icl-h">Run your own host from a terminal</h2>
-<p class="icl-lede">A host API on 127.0.0.1 with policy, one sandbox per agent and signed receipts. Start it, watch its heartbeat, add the next guest while the others keep running.</p>
+<p class="icl-lede">A host API on 127.0.0.1 with policy, one sandbox per agent and signed receipts. Start it, watch it in iopearl, add the next guest while the others keep running.</p>
 </div>
 <div class="icl-beat" role="group" aria-labelledby="icl-bh">
-<p class="icl-bh" id="icl-bh"><b>Heartbeat</b><span class="icl-tag">sample</span></p>
+<p class="icl-bh" id="icl-bh"><b>iopearl</b><span class="icl-tag">sample</span></p>
 <ul class="icl-rows"><li class="icl-row" data-svc="api" data-every="5"><span class="icl-dot" aria-hidden="true"></span><span class="icl-nm">Host API <em class="icl-own">iolin</em><small>GET /v1/health · up 3h</small></span><span class="icl-st">up</span><span class="icl-ago">last beat 1s ago</span></li><li class="icl-row" data-svc="pol" data-every="7"><span class="icl-dot" aria-hidden="true"></span><span class="icl-nm">Policy and egress <em class="icl-own">iolin</em><small>policy v3 · 3 zones · private ranges blocked</small></span><span class="icl-st">up</span><span class="icl-ago">last beat 2s ago</span></li><li class="icl-row" data-svc="box" data-every="6"><span class="icl-dot" aria-hidden="true"></span><span class="icl-nm">Sandbox runtime <em class="icl-own">iolin</em><small>docker · 2 of 3 agents running</small></span><span class="icl-st">up</span><span class="icl-ago">last beat 3s ago</span></li><li class="icl-row" data-svc="sig" data-every="9"><span class="icl-dot" aria-hidden="true"></span><span class="icl-nm">Receipts signer <em class="icl-own">iolin</em><small>ed25519 · self-test signed and verified</small></span><span class="icl-st">up</span><span class="icl-ago">last beat 4s ago</span></li><li class="icl-row" data-svc="llm" data-every="4"><span class="icl-dot" aria-hidden="true"></span><span class="icl-nm">Your model server <em class="icl-own icl-yours">yours · free</em><small>llama.cpp, Ollama, LM Studio or any OpenAI-compatible · 127.0.0.1:8080</small></span><span class="icl-st">up</span><span class="icl-ago">last beat 5s ago</span></li></ul>
 </div>
 <p class="icl-more"><a href="api.html#iolin-cli">Run your own host <span aria-hidden="true">→</span></a> <a href="join.html#h-api">See plans</a> <a href="api.html">Read the API docs <span aria-hidden="true">→</span></a></p>
