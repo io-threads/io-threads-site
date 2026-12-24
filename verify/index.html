@@ -249,6 +249,25 @@ python3 verify_receipt.py sample-answer.json --request sample-request.json --gat
   </div>
 </section>
 
+<section class="vf" aria-labelledby="h-replay">
+  <p class="label">Replay bundles</p>
+  <div class="stack">
+    <h2 id="h-replay" class="label">Check a replay bundle</h2>
+    <p>A replay bundle is a signed record of what an agent did over a day or one session, and what was checked. It lists the steps and the files touched (paths only, never contents). It also lists each privileged action an untrusted input could reach, with a verdict. PASS means a guard stopped it. FAIL means it ran with no guard. ABSTAIN means we can't tell, for example when an approval wasn't recorded. A secret appears only as its kind and a short hash.</p>
+    <p>The sample below is a made-up day in a demo project, not a real session. It has one of each verdict and one token, kept as kind and hash.</p>
+    <pre>python3 verify_replay_bundle.py bundle --key replay.pub.json</pre>
+    <ul class="dl">
+      <li><a href="replay-sample/verify_replay_bundle.py" download>verify_replay_bundle.py</a>: Python 3.9 or newer, standard library only (it uses the <code>cryptography</code> package if you have it). It won't run without <code>--key</code>.</li>
+      <li>The sample bundle (format <code>iostem-replay-bundle/1</code>): <a href="replay-sample/bundle/manifest.json" download>manifest.json</a>, <a href="replay-sample/bundle/manifest.sig" download>manifest.sig</a>, <a href="replay-sample/bundle/steps.json" download>steps.json</a>, <a href="replay-sample/bundle/edges.json" download>edges.json</a>, <a href="replay-sample/bundle/files.json" download>files.json</a>, <a href="replay-sample/bundle/fedges.json" download>fedges.json</a>, <a href="replay-sample/bundle/security.json" download>security.json</a>, <a href="replay-sample/bundle/chain.json" download>chain.json</a>. Put them in a folder named <code>bundle</code>.</li>
+      <li><a href="replay-sample/replay.pub.json" download>replay.pub.json</a>: the sample signer's public key. Its fingerprint is <code>ae51f81085d22ce4cde58b01560430ba4ea2973cd655402ee3a9cb6e4163cdbb</code>, and <code>--key</code> takes that string too.</li>
+      <li><a href="replay-sample/README.md">README.md</a>: what happens in each sample session.</li>
+    </ul>
+    <p>The verifier checks each file's hash against the manifest, the hash chain over the steps, and the signature on the manifest. It also checks that the signature was made by the key you pass. A bundle carries its own public key, so anyone could re-sign an edited one with theirs. Take the key from the signer through a channel you trust. For a bundle we make for you, the key's fingerprint is written into your engagement paper, so you never have to take it from the bundle or from us later. This sample's key sits next to it on this page, which is fine for trying the check but proves nothing about the signer. <code>--expect-head</code> with a head you saved earlier fails if steps were cut or replaced, and <code>--min-steps</code> fails a shorter bundle.</p>
+    <p>Exit 0 means everything passed. 1 means a check failed. 2 means the bundle or key couldn't be read.</p>
+    <p>A pass shows that the bundle hasn't changed since that key signed it. It doesn't show who ran the agent, that the steps are complete, or that a verdict was right. Finding labels name the OWASP item a step relates to. They're labels, not a conformance claim.</p>
+  </div>
+</section>
+
 
 <footer class="site">
   <div><a class="mark" href="../"><svg class="mk or" viewBox="110 82 292 332" aria-hidden="true"><circle class="or-o" cx="256" cy="268" r="140" fill="none" stroke-width="7" pathLength="100"/><line class="or-i" x1="256" y1="88" x2="256" y2="122" stroke-width="7" stroke-linecap="round"/></svg><b>io</b></a></div>
