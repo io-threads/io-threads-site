@@ -1401,7 +1401,7 @@ html:root body .eng .eng-steps>li:not(#ent-flight)>p{color:color-mix(in srgb,var
   var li=[].slice.call(ol.children).filter(function(x){return x.id!=="ent-flight"&&x.querySelector(".eng-full")});if(li.length<2)return;
   var N=li.length,SHORT=["Diagnostic","Scope","iolin runs","Report","Recheck"],cur=-1;
   function name(i){var b=li[i].querySelector(":scope > b");return b?b.textContent.trim():SHORT[i]}
-  function vt(i){return "Waypoint 0"+(i+1)+" · "+name(i)}
+  function vt(i){return "0"+(i+1)+" · "+name(i)}   /* 12-28 operator: the column below already says "Waypoint 0N"; the caption doesn't repeat it */
   var ev=document.createElement("div");ev.className="ev";
   var tr=document.createElement("div");tr.className="ev-track";tr.tabIndex=0;tr.setAttribute("role","slider");tr.setAttribute("aria-label","Stage, from first call to recheck");
   tr.setAttribute("aria-valuemin","1");tr.setAttribute("aria-valuemax",String(N));
