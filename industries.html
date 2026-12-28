@@ -654,13 +654,15 @@ html:root[data-site="light"] .fly:not(.fly2){background:radial-gradient(closest-
 .okick{display:none!important}
 @media (max-width:860px){.hero .stp{flex-basis:90%}.stp{scroll-margin-top:0}}
 </style>
-<script id="loop-h">(function(){
+<script id="loop-h">/* 12-27 operator: "remove the Waypoint 1 of, it's redundant": each card already says "Waypoint N · <role>", so the
+   counter is screen-reader only (still announced on ← →); the arrows stay. */
+(function(){
   var RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
   function run(){
     var t=document.querySelector(".hero .steps");if(!t)return;
     var st=[].slice.call(t.querySelectorAll(":scope > .stp"));if(!st.length)return;
     var nav=document.createElement("div");nav.className="loop-nav";
-    nav.innerHTML='<button type="button" aria-label="Previous waypoint">&#8592;</button><span aria-live="polite">Waypoint 1 of '+st.length+'</span><button type="button" aria-label="Next waypoint">&#8594;</button>';
+    nav.innerHTML='<button type="button" aria-label="Previous waypoint">&#8592;</button><span class="vh" aria-live="polite">Waypoint 1 of '+st.length+'</span><button type="button" aria-label="Next waypoint">&#8594;</button>';
     t.after(nav);var prev=nav.children[0],lab=nav.children[1],next=nav.children[2];
     function idx(){var l=t.getBoundingClientRect().left+(parseFloat(getComputedStyle(t).paddingLeft)||0),b=0,bd=1e9;st.forEach(function(e,i){var d=Math.abs(e.getBoundingClientRect().left-l);if(d<bd){bd=d;b=i}});return b}
     function go(i){i=Math.max(0,Math.min(st.length-1,i));t.scrollTo({left:st[i].offsetLeft-st[0].offsetLeft,behavior:RM?"auto":"smooth"})}
