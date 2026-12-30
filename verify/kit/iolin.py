@@ -346,6 +346,11 @@ BOARD_PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><met
 .lgrid{display:grid;grid-template-columns:300px 300px;gap:20px;align-items:start}
 .lgrid .gcol>h4{margin:0 0 10px;font:600 11px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .card.glive{position:relative;transform:none!important;width:100%}
+.edc{margin:0 0 18px}.edc .eh{display:flex;justify-content:space-between;align-items:baseline;font:600 11px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.edc .eh b{color:var(--ink);letter-spacing:0;font-size:12px}
+.ehrs{display:flex;align-items:flex-end;gap:3px;height:64px;margin-top:10px}.ehrs i{flex:1;display:flex;flex-direction:column-reverse;height:100%;min-width:0}.ehrs i s{display:block;text-decoration:none;border-radius:2px 2px 0 0}.ehrs i s+s{border-radius:0}
+.edc .hrl{display:flex;justify-content:space-between;font:400 11px/1 ui-monospace,Menlo,monospace;color:var(--muted);margin-top:6px}
+.elg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.elg span{display:inline-flex;align-items:center;gap:6px;font:400 11px/1.3 ui-monospace,Menlo,monospace;color:var(--ink);padding:3px 8px;border:1px solid var(--rule);border-radius:999px}.elg span i{width:8px;height:8px;border-radius:50%}
+.lv.ag .wsdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
 .livecol h3{margin:0;font:700 13px/1 "Helvetica Neue",Arial,sans-serif;color:var(--live);display:flex;align-items:center;gap:8px}
 .pulse{width:9px;height:9px;border-radius:50%;background:var(--live)}
 @media (prefers-reduced-motion:no-preference){.pulse{animation:pl 1.6s ease-in-out infinite}@keyframes pl{50%{opacity:.35}}}
@@ -743,7 +748,20 @@ function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}
     if(firstSeen[k]&&Date.now()-firstSeen[k]<30000)b.appendChild(el('span','tg','STARTED'));c.appendChild(b);return c}
   if(!D.serve){var age=W&&W.at?(Date.now()-new Date(W.at))/1000:1e9,sb=el('div','snapb'+(age>300?' old':''));
     sb.appendChild(document.createTextNode((W&&W.at?'Snapshot from '+new Date(W.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'. ':'No live data in this file. ')+'For live updates every 3 seconds, run '));sb.appendChild(el('code',null,'python3 iolin.py board'));lbox.appendChild(sb)}
+  // today's code edits by workspace, coloured to match the agent cards below
+  var ED=(W&&W.edits)||null,PAL=['#8FA8F0','#7FD6A4','#F2C46D','#F08A80','#C29BFF','#5FC9D6','#FF9FCB','#B8C77A'],WS=ED?ED.ws.slice(0,7):[],wcol=function(f){if(!f)return null;for(var i=0;i<WS.length;i++){var w=WS[i].cwd;if(f===w||f.indexOf(w+'/')===0||w.indexOf(f+'/')===0)return PAL[i]}return null};
+  if(ED&&ED.total){var ec=el('div','edc'),eh=el('div','eh');eh.appendChild(el('span',null,'Code edits today'));eh.appendChild(el('b',null,ED.total.toLocaleString()));ec.appendChild(eh);
+    var rest=ED.ws.slice(7),mx=1;for(var q=0;q<24;q++){var tot=0;ED.ws.forEach(function(w){tot+=w.h[q]});mx=Math.max(mx,tot)}
+    var hs=el('div','ehrs');hs.setAttribute('aria-label','Code edits by hour and workspace');for(var q2=0;q2<24;q2++){var col=el('i'),tt=[];
+      WS.forEach(function(w,i){var v=w.h[q2];if(!v)return;var sg=el('s');sg.style.height=(100*v/mx)+'%';sg.style.background=PAL[i];col.appendChild(sg);tt.push(shortPath(w.cwd)+' '+v)});
+      var ov=rest.reduce(function(a,w){return a+w.h[q2]},0);if(ov){var so=el('s');so.style.height=(100*ov/mx)+'%';so.style.background='var(--rule)';col.appendChild(so);tt.push('other '+ov)}
+      col.title=((q2%12)||12)+(q2<12?' am':' pm')+(tt.length?': '+tt.join(', '):': no edits');hs.appendChild(col)}ec.appendChild(hs);
+    var hl=el('div','hrl');['12a','6a','12p','6p',''].forEach(function(t){hl.appendChild(el('span',null,t))});ec.appendChild(hl);
+    var lg=el('div','elg');WS.forEach(function(w,i){var sp=el('span');var d=el('i');d.style.background=PAL[i];sp.appendChild(d);sp.appendChild(document.createTextNode(shortPath(w.cwd).split('/').pop()+' · '+w.n));sp.title=w.cwd;lg.appendChild(sp)});
+    if(rest.length){var sp2=el('span');var d2=el('i');d2.style.background='var(--rule)';sp2.appendChild(d2);sp2.appendChild(document.createTextNode('other · '+rest.reduce(function(a,w){return a+w.n},0)));lg.appendChild(sp2)}
+    ec.appendChild(lg);lbox.appendChild(ec)}
   if(W&&W.agents&&W.agents.length){lbox.appendChild(el('div','lvh','Coding agents'));W.agents.forEach(function(a){n++;var c=card('ag',keyOf('a',a),appName(a.name,a.term));
+    var wc=wcol(a.folder);if(wc){c.style.borderColor=wc;var dt=el('span','wsdot');dt.style.background=wc;c.firstChild.insertBefore(dt,c.firstChild.firstChild)}
     var mt=el('div','meta',shortPath(a.folder)+' · running '+dur(a.secs));if(a.folder)mt.title=a.folder;c.appendChild(mt);if(a.ports.length)c.appendChild(plinks(a.ports));lbox.appendChild(c)})}
   if(W&&W.apps&&W.apps.length){lbox.appendChild(el('div','lvh','AI apps and local models'));W.apps.forEach(function(a){n++;var c=card('app',keyOf('p',a),a.name);
     var m=a.models;c.appendChild(el('div','meta',(m?(m.length?m.length+' model'+(m.length>1?'s':'')+' loaded':'no model loaded')+' · ':'')+'running '+dur(a.secs)));
@@ -1312,6 +1330,52 @@ def agent_sessions(days=7):
     return sorted(out, key=lambda x: x["start"])
 
 
+_EDC = {"day": "", "files": {}}
+_ED_RX = re.compile(rb'"name":"(Edit|Write|MultiEdit|NotebookEdit)","input"')
+_ED_TS = re.compile(rb'"timestamp":"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)')
+_ED_CWD = re.compile(rb'"cwd":"([^"]+)"')
+
+
+def edits_today():
+    """Today's code edits by Claude Code agents: Edit / Write / MultiEdit / NotebookEdit tool calls per local hour, per workspace (the session's
+    folder). Each session file is read only from where the last read stopped, so a refresh costs only the new lines. Counts and folder names only."""
+    import calendar
+    today = time.strftime("%Y-%m-%d")
+    if _EDC["day"] != today: _EDC.update(day=today, files={})
+    root = Path.home() / ".claude" / "projects"
+    start = time.mktime(time.strptime(today, "%Y-%m-%d"))
+    for f in root.glob("*/*.jsonl") if root.is_dir() else []:
+        try: st = f.stat()
+        except OSError: continue
+        if st.st_mtime < start: continue
+        e = _EDC["files"].setdefault(str(f), {"off": 0, "cwd": "", "h": {}})
+        if st.st_size <= e["off"]: continue
+        try:
+            with open(f, "rb") as fh:
+                fh.seek(e["off"]); b = fh.read(st.st_size - e["off"])
+        except OSError: continue
+        cut = b.rfind(b"\n")
+        if cut < 0: continue
+        e["off"] += cut + 1
+        for line in b[:cut].split(b"\n"):
+            m = _ED_CWD.findall(line)
+            if m: e["cwd"] = m[-1].decode("utf-8", "replace")
+            n = len(_ED_RX.findall(line)) if b'"tool_use"' in line else 0
+            if not n: continue
+            t = _ED_TS.findall(line)
+            if not t: continue
+            lt = time.localtime(calendar.timegm(time.strptime(t[-1].decode(), "%Y-%m-%dT%H:%M:%S")))
+            if time.strftime("%Y-%m-%d", lt) != today: continue
+            hh = e["h"].setdefault(e["cwd"] or "?", [0] * 24); hh[lt.tm_hour] += n
+    ws = {}
+    for e in _EDC["files"].values():
+        for cwd, hh in e["h"].items():
+            w = ws.setdefault(cwd, [0] * 24)
+            for i in range(24): w[i] += hh[i]
+    out = sorted(({"cwd": k, "h": v, "n": sum(v)} for k, v in ws.items() if sum(v)), key=lambda x: -x["n"])
+    return {"day": today, "ws": out, "total": sum(x["n"] for x in out), "at": time.time()}
+
+
 def guardrails():
     """What governs the agents on this computer: Claude Code permission mode, allow/deny/ask rules (counted by tool), the auto-mode
     classifier setting, hooks (event, matcher, script name), project-level settings, MCP servers, Codex approval/sandbox. Counts and names only."""
@@ -1649,7 +1713,7 @@ def serve_board(bg=False):
             BOARD_HOME.mkdir(parents=True, exist_ok=True); fd = os.open(tf, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
             with os.fdopen(fd, "w") as f: f.write(tok)
         except OSError: pass
-    seen = [time.time()]; spool_at = [0]; guard_at = [0, None]   # guard_at: when the guardrails were last read, and what they were
+    seen = [time.time()]; spool_at = [0]; edit_at = [0, None, False]; guard_at = [0, None]   # edit_at: last read, result, read running; guard_at: when the guardrails were last read, and what they were
     page = lambda: BOARD_PAGE.replace("__DATA__", json.dumps({"sessions": all_sessions(), "live": live_list(), "account": account(True), "api": api_status(), "sample": sample_receipt(), "agents": agent_sessions(), "guard": guardrails(),
                                                                "watch": watch(), "serve": True, "v": hist_v()}, ensure_ascii=False).replace("</", "<\\/"))
     class H(http.server.BaseHTTPRequestHandler):
@@ -1670,7 +1734,14 @@ def serve_board(bg=False):
                 if time.time() - guard_at[0] > 30:
                     try: guard_at[1] = guardrails(); guard_at[0] = time.time()
                     except Exception: pass
-                body, ct = json.dumps(dict(watch(), v=hist_v(), guard=guard_at[1])).encode(), "application/json"
+                if time.time() - edit_at[0] > 30 and not edit_at[2]:
+                    edit_at[0] = time.time(); edit_at[2] = True
+                    def _ed():
+                        try: edit_at[1] = edits_today()
+                        except Exception: pass
+                        edit_at[2] = False
+                    threading.Thread(target=_ed, daemon=True).start()
+                body, ct = json.dumps(dict(watch(), v=hist_v(), guard=guard_at[1], edits=edit_at[1])).encode(), "application/json"
             else: body, ct = page().encode(), "text/html; charset=utf-8"
             self.send_response(200); self.send_header("Content-Type", ct); self.send_header("Cache-Control", "no-store")
             self.send_header("Referrer-Policy", "no-referrer"); self.send_header("X-Content-Type-Options", "nosniff"); self.end_headers(); self.wfile.write(body)
