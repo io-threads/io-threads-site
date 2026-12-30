@@ -414,7 +414,10 @@ body{animation:bin .22s ease-out both}body.out #surface{opacity:.55;transition:o
 .msg.me{justify-content:flex-end}.msg.me .bub{background:var(--ink);color:var(--paper);border-radius:12px 12px 3px 12px}
 .bub code{display:block;margin-top:6px;font:400 12px/1.4 "IBM Plex Mono",ui-monospace,monospace;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:6px 8px;border-radius:6px;overflow-wrap:anywhere}
 .bub button.lk{all:unset;cursor:pointer;display:block;margin-top:4px;color:var(--ring);font-weight:600}
-.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-top:1px solid var(--rule)}.chips[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){.chips:not([hidden]){animation:sgin .16s ease-out}@keyframes sgin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+.sug{all:unset;cursor:pointer;flex:none;width:36px;display:grid;place-items:center;border-radius:9px;border:1px solid var(--rule);color:var(--ink)}.sug svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sug[aria-expanded="true"] svg{transform:rotate(180deg)}.sug:hover{border-color:var(--ink)}.sug:focus-visible{outline:2px solid var(--ring)}
 .chips button{all:unset;cursor:pointer;font:500 12.5px/1 "Helvetica Neue",Arial,sans-serif;padding:8px 10px;border-radius:999px;border:1px solid var(--rule)}.chips button:hover{border-color:var(--ink)}
 .ask{display:flex;gap:6px;padding:10px 14px 14px;border-top:1px solid var(--rule)}
 .ask input{flex:1;min-width:0;font:400 14px/1.2 "Helvetica Neue",Arial,sans-serif;padding:9px 11px;border-radius:9px;border:1px solid var(--rule);background:var(--paper);color:var(--ink)}
@@ -485,7 +488,7 @@ body[data-zl="day"] .rdet,body[data-zl="day"] .card.agcard .agkv,body[data-zl="d
 <button class="thm" id="thm" type="button" aria-label="Change theme"><i></i><span id="thm-n">Auto</span></button>
 <button class="fab" id="fab" type="button" aria-label="Ask iolin" aria-expanded="false" aria-controls="chat" title="Ask iolin"><svg viewBox="110 82 292 332" aria-hidden="true"><circle cx="256" cy="268" r="140" fill="none" stroke="var(--ring)" stroke-width="34"/><line x1="256" y1="88" x2="256" y2="122" stroke="var(--ring)" stroke-width="34" stroke-linecap="round"/></svg></button>
 <section class="chat" id="chat" hidden aria-label="Ask iolin"><header><span class="av"><svg viewBox="110 82 292 332" aria-hidden="true"><circle cx="256" cy="268" r="140" fill="none" stroke="var(--ring)" stroke-width="34"/><line x1="256" y1="88" x2="256" y2="122" stroke="var(--ring)" stroke-width="34" stroke-linecap="round"/></svg></span><div><b>Ask iolin</b><small>Reads this board · runs in this page</small></div><div class="prov"><button id="pv" type="button" aria-haspopup="menu" aria-expanded="false"><i id="pvd"></i><span id="pvl">Board (offline)</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div id="pvm" class="pvm" role="menu" hidden></div></div></header><p class="pvn" id="pvn" hidden></p>
-<div class="log" id="log" aria-live="polite"></div><div class="chips" id="chips"></div><form class="ask" id="ask"><input id="q" autocomplete="off" placeholder="Ask about a run, a check or a plan" aria-label="Your question"><button type="submit">Ask</button></form></section>
+<div class="log" id="log" aria-live="polite"></div><div class="chips" id="chips" hidden role="menu" aria-label="Suggested questions"></div><form class="ask" id="ask"><button type="button" class="sug" id="sug" aria-expanded="false" aria-controls="chips" title="Suggested questions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><input id="q" autocomplete="off" placeholder="Ask about a run, a check or a plan" aria-label="Your question"><button type="submit">Ask</button></form></section>
 <section class="agview" id="ag" hidden aria-label="Agents on this computer"><div class="ag-in">
 <header class="ag-h"><div><p class="eb">Agents on this computer · last 7 days</p><h2 id="ag-t">Agent landscape</h2><p class="lede" id="ag-l"></p></div><button class="x" id="ag-x" type="button" aria-label="Close">×</button></header>
 <nav class="roles" id="roles" aria-label="View for"></nav><div class="kpis indk" id="indk" hidden></div><div class="kpis" id="kpis"></div><div class="grid" id="ag-g" role="table"></div>
@@ -966,7 +969,9 @@ function drag(card){
     tidy:function(){say('Putting every card back in its column.');setTimeout(window.__tidy,500)},
     help:function(){say(['I read this board and run signature checks in this page. I can’t see your files or call the API. Ask about failed checks, what to run next, what’s running now, your plan, or try to fake a receipt.'])}};
   var CH=[['Try to fake a receipt','fake'],['Re-check my live answer','mine'],['What failed?','failed'],['What should I run next?','next'],['What\u2019s running now?','now'],['Agent landscape','agents'],['My plan','plan'],['Put the cards back','tidy']];
-  CH.forEach(function(c){var b=el('button',null,c[0]);b.type='button';b.onclick=function(){say(c[0],true);A[c[1]]()};chips.appendChild(b)});
+  var sug=document.getElementById('sug');function sugs(on){chips.hidden=!on;sug.setAttribute('aria-expanded',on)}sug.onclick=function(){sugs(chips.hidden)};
+  chips.addEventListener('click',function(){sugs(false)});
+  CH.forEach(function(c){var b=el('button',null,c[0]);b.setAttribute('role','menuitem');b.type='button';b.onclick=function(){say(c[0],true);A[c[1]]()};chips.appendChild(b)});
   function route(t){t=t.toLowerCase();
     if(/fake|tamper|forge|edit|change|cheat/.test(t))return 'fake';if(/my (live|answer|receipt)|re-?check|saved/.test(t))return 'mine';
     if(/fail|broke|wrong|\bred\b/.test(t))return 'failed';if(/running|lm studio|ollama|\bports?\b|right now|\bopen\b/.test(t))return 'now';if(/\bnext\b|\brun\b|\bstart|todo|should/.test(t))return 'next';

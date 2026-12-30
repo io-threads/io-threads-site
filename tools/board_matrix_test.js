@@ -228,6 +228,8 @@ for (const saved of [null, JSON.stringify({[same + '|0']: {col: same, y: 210}})]
   const b = board(), n = 'chat';
   b.click(b.$('#fab'));
   ok(!b.$('#chat').hidden, n + ': opens from the pip');
+  ok(b.$('#chips').hidden, n + ': suggestions start hidden behind the arrow');
+  b.click(b.$('#sug')); ok(!b.$('#chips').hidden && b.$('#sug').getAttribute('aria-expanded') === 'true', n + ': the arrow opens the suggestions');
   const before = () => b.$$('#log .msg').length;
   for (const chip of b.$$('#chips button')) {
     if (/cards back/.test(chip.textContent)) continue;      // that one reloads the page
