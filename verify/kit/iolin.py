@@ -131,6 +131,21 @@ HISTORY = BOARD_HOME / "history.jsonl"
 BOARD = BOARD_HOME / "board.html"
 
 
+def _short(p):
+    p = str(p); h = str(Path.home())
+    if "/var/folders/" in p or p.startswith(("/private/tmp", "/tmp")): return "a temporary folder"
+    return "~" + p[len(h):] if p.startswith(h) else p
+
+
+def reads_for(rs, files=None, endpoint=None):
+    """What a run read, for the line on its report: the kit's samples, the files you passed (with their folder), or the API route."""
+    if endpoint: return {"where": "iolin API", "what": [endpoint]}
+    if files: return {"where": _short(Path(files[0]).resolve().parent), "what": [Path(f).name for f in files]}
+    return {"where": "kit samples", "what": sorted({{"Signed receipt": "receipt/sample-answer.json", "Agent log": "agent/receipts.jsonl",
+             "Replay bundle": "replay/bundle", "Tamper test": "receipt/sample-answer.json (one count changed)"}.get(r["title"], r["title"]) for r in rs}),
+            "kit": _short(HERE)}
+
+
 def record(rs, cmd, kind="offline", extra=None):
     """Append one session. Only what the verifiers printed is kept: no key, no request bodies."""
     rows = []
@@ -448,6 +463,8 @@ body[data-zl="week"] .card.agcard .body>*:not(.hrs):not(.hrl){display:none}body[
 body[data-zl="week"] .sess code,body[data-zl="week"] .sess>div{display:none}body[data-zl="week"] .sess b{font-size:34px}
 /* Day: reports keep their rows and pills; details and long text step back */
 body[data-zl="day"] .rdet,body[data-zl="day"] .card.agcard .agkv,body[data-zl="day"] .card.agcard .agbar{display:none}
+.rwhere{margin:0 0 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:12.5px;color:var(--muted);min-width:0}.rwhere .rw-k{font:500 10.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase}
+.rwhere b{font:600 13px/1.3 "Helvetica Neue",Arial,sans-serif;color:var(--ink);overflow-wrap:anywhere}.rwhere .rw-w{flex-basis:100%;font:400 11.5px/1.35 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
 .card.rpt .body{padding:12px 14px 14px}
 .rslip{position:relative;padding:10px 0 2px}.rslip::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px);opacity:.14}
 .rcap,.rcap *{overflow-wrap:normal;white-space:nowrap}.rcap .rtl{flex-basis:100%;display:flex;flex-wrap:wrap;gap:3px 0;margin-top:2px}.rcap .rtl span:not(:last-child)::after{content:'\00B7';margin:0 6px}.rcap{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:6px 0 6px;font:500 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--muted)}.rcap b{color:var(--ink);font-weight:600;font-size:12px}
@@ -683,6 +700,10 @@ cols.forEach(function(col,ci){
       var bar=el('div','bar'),mvb=el('span','ib mv');mvb.innerHTML=ICON.mv;mvb.setAttribute('aria-hidden','true');bar.appendChild(mvb);
       bar.appendChild(el('span','st',fails?'✗ '+fails+' FAIL':'✓ '+(s.checks.length>1?'ALL PASS':'PASS')));if(tam||s.kind==='live')bar.appendChild(el('span','tag',tam?'TAMPER TEST':'LIVE'));
       var fo=el('button','ib');fo.type='button';fo.innerHTML=ICON.fo;fo.title='Center this card';fo.addEventListener('click',function(){centerOn(card._x,card._y,card.offsetWidth)});bar.appendChild(fo);card.appendChild(bar);
+      var R=s.reads||(function(){var c=String(s.cmd),m=c.match(/call (\w+)/);if(s.kind==='live'&&m)return {where:'iolin API',what:[m[1]+(/--example/.test(c)?' (kit example)':'')]};
+        var f=c.match(/verify\s+(\S+\.json)/);if(f)return {where:shortPath(f[1].indexOf('/')>=0?f[1].replace(/\/[^/]*$/,''):'the folder it ran in'),what:[f[1].split('/').pop()]};return {where:'kit samples',what:s.checks.map(function(k){return k.title})}})();
+      var wr=el('p','rwhere');wr.appendChild(el('span','rw-k',s.kind==='live'?'sent to':'read'));wr.appendChild(el('b',null,R.where==='kit samples'?'kit samples':shortPath(R.where)));
+      if(R.what&&R.what.length)wr.appendChild(el('span','rw-w',R.what.join(', ')));wr.title=(R.kit?R.kit+' \u00B7 ':'')+(R.what||[]).join(', ');
       var slip=el('div','rslip'),cap=el('div','rcap');cap.appendChild(el('b',null,'report'));cap.appendChild(el('span','rs-v',s.kind==='live'?'live':'offline'));if(s.runs&&s.runs.length>1)cap.appendChild(el('span','rs-v','\u00D7'+s.runs.length+' runs'));
       cap.appendChild(el('span','rs-d',new Date(s.at).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'})));slip.appendChild(cap);
       var ol=el('ol');s.checks.forEach(function(c){var v=c.ok?'PASS':'FAIL',li=el('li');li.dataset.v=v;var row=el('button','rrw');row.type='button';row.setAttribute('aria-expanded','false');
@@ -691,7 +712,7 @@ cols.forEach(function(col,ci){
         row.addEventListener('click',function(){var on=det.hidden;det.hidden=!on;row.setAttribute('aria-expanded',on);reflow(card._x)});ol.appendChild(li)});
       var sq=el('div','sq');s.checks.forEach(function(c){var b=el('i',c.ok?'p':'f',c.ok?'\u2713':'\u2717');b.title=c.title+': '+(c.ok?'PASS':'FAIL');b.setAttribute('aria-label',b.title);sq.appendChild(b)});
       sq.setAttribute('role','button');sq.tabIndex=0;sq.addEventListener('click',function(e){e.stopPropagation();cam.z=readZ();centerOn(card._x,card._y,card.offsetWidth)});sq.addEventListener('keydown',function(e){if(e.key==='Enter')sq.click()});card.appendChild(sq);
-      slip.appendChild(ol);var bd=el('div','body');bd.appendChild(slip);card.appendChild(bd);surf.appendChild(card);
+      slip.appendChild(ol);var bd=el('div','body');bd.appendChild(wr);bd.appendChild(slip);card.appendChild(bd);surf.appendChild(card);
       y+=card.offsetHeight+16;maxH=Math.max(maxH,y);drag(card)})();
     x+=COLW;
   });
@@ -1496,11 +1517,11 @@ def chat_relay(req):
             if sp["kind"] == "anthropic":
                 hd = {"Content-Type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01"}
                 r = urllib.request.Request(sp["base"] + "/v1/messages", data=json.dumps({"model": model, "system": system, "messages": msgs, "max_tokens": 600}).encode(), headers=hd)
-                with urllib.request.urlopen(r, timeout=90) as x: d = json.loads(x.read())
+                with urllib.request.urlopen(r, timeout=45) as x: d = json.loads(x.read())
                 return 200, {"text": "".join(b.get("text", "") for b in d.get("content") or []), "provider": sp["name"], "model": model}
             hd = {"Content-Type": "application/json", **({"Authorization": "Bearer " + key} if key else {})}
             r = urllib.request.Request(sp["base"] + "/chat/completions", data=json.dumps({"model": model, "messages": [{"role": "system", "content": system}] + msgs, "max_tokens": 600, "temperature": 0.3}).encode(), headers=hd)
-            with urllib.request.urlopen(r, timeout=90) as x: d = json.loads(x.read())
+            with urllib.request.urlopen(r, timeout=45) as x: d = json.loads(x.read())
             return 200, {"text": d["choices"][0]["message"]["content"], "provider": sp["name"], "model": model}
         if pid in ("lmstudio", "ollama", "openai"):
             base = {"lmstudio": LMS_BASE + "/v1", "ollama": OLLAMA_BASE + "/v1", "openai": "https://api.openai.com/v1"}[pid]
@@ -1508,15 +1529,21 @@ def chat_relay(req):
             if pid == "openai": hd["Authorization"] = "Bearer " + os.environ["OPENAI_API_KEY"]
             body = {"model": model, "messages": [{"role": "system", "content": system}] + msgs, "max_tokens": 600, "temperature": 0.3}
             r = urllib.request.Request(base + "/chat/completions", data=json.dumps(body).encode(), headers=hd)
-            with urllib.request.urlopen(r, timeout=90) as x: d = json.loads(x.read())
+            with urllib.request.urlopen(r, timeout=45) as x: d = json.loads(x.read())
             return 200, {"text": d["choices"][0]["message"]["content"], "provider": have[pid]["name"], "model": model}
         hd = {"Content-Type": "application/json", "x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01"}
         body = {"model": model, "system": system, "messages": msgs, "max_tokens": 600}
         r = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(body).encode(), headers=hd)
-        with urllib.request.urlopen(r, timeout=90) as x: d = json.loads(x.read())
+        with urllib.request.urlopen(r, timeout=45) as x: d = json.loads(x.read())
         return 200, {"text": "".join(b.get("text", "") for b in d.get("content") or []), "provider": "Claude", "model": model}
     except Exception as e:
-        return 502, {"error": f"{have[pid]['name']} didn't answer ({type(e).__name__})."}
+        why = "took longer than 45 s" if isinstance(e, TimeoutError) or "timed out" in str(e) else type(e).__name__
+        try:   # the provider's own short reason (an old model name, a bad key, a quota), never the request or the key
+            body = json.loads(e.read() or b"{}"); err = body[0] if isinstance(body, list) else body
+            msg = (err.get("error") or {}).get("message") if isinstance(err.get("error"), dict) else err.get("error")
+            if msg: why = f"{getattr(e, 'code', '')} {str(msg)[:160]}".strip()
+        except Exception: pass
+        return 502, {"error": f"{have[pid]['name']} didn't answer ({why})."}
 
 
 def serve_board(bg=False):
@@ -1653,7 +1680,7 @@ def call(a):
         ans, req = stem.with_suffix(".answer.json"), stem.with_suffix(".request.json")
         ans.write_text(json.dumps(data, indent=1, ensure_ascii=False)); req.write_text(json.dumps(body, ensure_ascii=False))
         r = verify_file(ans, req)
-        record([r], "iolin.py call " + " ".join(a), "live", {"title": f"Live {a[0]}: {data.get('verdict', '?')}", "receipt": data["receipt"]})
+        record([r], "iolin.py call " + " ".join(a), "live", {"title": f"Live {a[0]}: {data.get('verdict', '?')}", "receipt": data["receipt"], "reads": reads_for([r], endpoint="POST " + t.CALLS[a[0]] + ("  ·  example: " + Path(src[1:]).name if example else ""))})
         print(); terminal([r], banner=False)
         print(c(DIM, f"  saved {ans} and {req}: check them again any time with python3 iolin.py verify {ans} --request {req}"))
         open_board()
@@ -1784,7 +1811,7 @@ def main(a):
     else:
         rs = results("--tamper" in a, only)
     if not rs: print("No verifiers found next to this file. Unzip the whole kit and run it from there."); return 2
-    record(rs, ("iolin.py " + " ".join(sys.argv[1:])).strip())
+    record(rs, ("iolin.py " + " ".join(sys.argv[1:])).strip(), extra={"reads": reads_for(rs, files=[f for f in files if f != req] if files else None)})
     terminal(rs)
     if "--open" in a or "--board" in a:
         report(rs, fetch=True); open_board()

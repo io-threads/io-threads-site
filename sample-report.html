@@ -2887,10 +2887,10 @@ html:root #oceans.stem-api .sp-panel>*:not(.sp-tabs):not(.ph-track){order:2}
     <div class="lc" id="lc">
       <div class="lc-nav"><p class="lc-h"><b>After launch</b> the same receipts, on every release <a class="lc-tag" href="join.html#h-api">With Scale: See plans</a></p><span class="lc-step"><button type="button" class="lc-prev" aria-label="Previous column">&#8592;</button><span class="lc-at" aria-live="polite">ai · 1 of 7</span><button type="button" class="lc-next" aria-label="Next column">&#8594;</button></span></div>
       <div class="ph-track lc-track" tabindex="0" aria-label="After launch, 4 cards">
-        <article class="ph lc-c"><div class="ph-doc"><p class="ph-k"><span>01</span><b>Recheck</b><em>on each release</em></p><p class="lc-ep"><span class="m">POST</span>/v1/forwardtrain/gates<b class="v-pass">PASS</b></p><h3>Same bar, new version <a class="plan-tag pt-api" href="join.html#h-api">all plans</a></h3><pre class="lc-cmd"><span aria-hidden="true">$</span> iot gates --baseline v3 --candidate v5</pre><p class="lc-out">sample · v5 inside v3’s band · receipt signed</p></div></article>
-        <article class="ph lc-c"><div class="ph-doc"><p class="ph-k"><span>02</span><b>Watch</b><em>in production</em></p><p class="lc-ep"><span class="m">POST</span>/v1/otel/v1/traces<b class="v-fail">FAIL</b></p><h3>OTel traces, checked <a class="plan-tag pt-api" href="join.html#h-api">Scale only</a></h3><pre class="lc-cmd"><span aria-hidden="true">$</span> iot otel send --service support-agent --file spans.json</pre><p class="lc-out">sample · 1 tool call outside its role</p></div></article>
-        <article class="ph lc-c"><div class="ph-doc"><p class="ph-k"><span>03</span><b>Re-sign</b><em>and share</em></p><p class="lc-ep"><span class="m">POST</span>/v1/receipts/check<b class="v-pass">PASS</b></p><h3>Receipts anyone can check <a class="plan-tag pt-api" href="join.html#h-api">free, no key</a></h3><pre class="lc-cmd"><span aria-hidden="true">$</span> iot receipts check receipt-v5.json</pre><p class="lc-out">sample · signature ok · key d1f8f0d0</p></div></article>
-        <article class="ph lc-c"><div class="ph-doc"><p class="ph-k"><span>04</span><b>Run</b><em>on your fleet</em></p><p class="lc-ep"><span class="m">MCP</span>iolin_run · /v1/threads/use<b class="v-abstain">ABSTAIN</b></p><h3>Agent fleets, on your box <a class="plan-tag pt-api" href="join.html#h-api">threads/use · Scale only</a> <a class="plan-tag pt-io" href="join.html#h-more">managed iolin runs · after a Claim Diagnostic</a></h3><pre class="lc-cmd"><span aria-hidden="true">$</span> iot iolin run --fleet support --threads 4</pre><p class="lc-out">sample · 12 of 30 runs so far: run more</p></div></article>
+        <article class="ph lc-c"><div class="ph-doc"><p class="ph-k"><span>01</span><b>Recheck</b><em>on each release</em></p><p class="lc-ep"><span class="m">POST</span>/v1/forwardtrain/gates<b class="v-pass">PASS</b></p><h3>Same bar, new version <a class="plan-tag pt-api" href="join.html#h-api">all plans</a></h3><pre class="lc-cmd"><span aria-hidden="true">$</span> iolin call gates @v5-gates.json</pre><p class="lc-out">sample · v5 inside v3’s band · receipt signed</p></div></article>
+        <article class="ph lc-c"><div class="ph-doc"><p class="ph-k"><span>02</span><b>Watch</b><em>in production</em></p><p class="lc-ep"><span class="m">POST</span>/v1/otel/v1/traces<b class="v-fail">FAIL</b></p><h3>OTel traces, checked <a class="plan-tag pt-api" href="join.html#h-api">Scale only</a></h3><pre class="lc-cmd"><span aria-hidden="true">$</span> iolin call otel @spans.json</pre><p class="lc-out">sample · 1 tool call outside its role</p></div></article>
+        <article class="ph lc-c"><div class="ph-doc"><p class="ph-k"><span>03</span><b>Re-sign</b><em>and share</em></p><p class="lc-ep"><span class="m">POST</span>/v1/receipts/check<b class="v-pass">PASS</b></p><h3>Receipts anyone can check <a class="plan-tag pt-api" href="join.html#h-api">free, no key</a></h3><pre class="lc-cmd"><span aria-hidden="true">$</span> iolin verify receipt-v5.json</pre><p class="lc-out">sample · signature ok · key d1f8f0d0</p></div></article>
+        <article class="ph lc-c"><div class="ph-doc"><p class="ph-k"><span>04</span><b>Run</b><em>on your fleet</em></p><p class="lc-ep"><span class="m">MCP</span>iolin_run · /v1/threads/use<b class="v-abstain">ABSTAIN</b></p><h3>Agent fleets, on your box <a class="plan-tag pt-api" href="join.html#h-api">threads/use · Scale only</a> <a class="plan-tag pt-io" href="join.html#h-more">managed iolin runs · after a Claim Diagnostic</a></h3><pre class="lc-cmd"><span aria-hidden="true">$</span> iolin call iolin @run.json</pre><p class="lc-out">sample · 12 of 30 runs so far: run more</p></div></article>
       </div>
       <details class="lc-more"><summary>Which plan runs which check</summary>
         <div class="lc-bars">
@@ -3063,68 +3063,68 @@ document.addEventListener("DOMContentLoaded",function(){
       R="POST /v1/receipts/check",A="POST /v1/agents/scores",TU="POST /v1/threads/use",TG="GET /v1/threads/{id}",H="GET /v1/models/{digest}/history",
       S="GET /v1/models/{digest}/status",C="GET /v1/chain",RC='curl -X POST $IOT_BASE/v1/receipts/check --data @',G='curl -H "$AUTH" $IOT_BASE/v1/';
   // [stage, when, endpoint, verdict ("" = a read, no verdict), heading, command, sample line]; "iolin" in the endpoint marks the iolin card
-  var IOL=["Run","on your fleet","MCP iolin_run","ABSTAIN","Agent fleets, on your box","iot call iolin @run.json","sample · 12 of 30 runs so far: run more"];
+  var IOL=["Run","on your fleet","MCP iolin_run","ABSTAIN","Agent fleets, on your box","iolin call iolin @run.json","sample · 12 of 30 runs so far: run more"];
   var D={
-   ai:[["Recheck","on each release",F,"PASS","Same bar, new version","iot call gates @v5-gates.json","sample · v5 inside v3’s band · receipt signed"],
-       ["Watch","in production",O,"FAIL","OTel traces, checked","iot call otel @spans.json","sample · 1 tool call outside its role"],
-       ["Drift","on fresh inputs",P,"ABSTAIN","New inputs vs. the eval set","iot call pretrain @week-50.json","sample · 180 items sent, 300 needed to decide"],
-       ["Agents","which setup wins",A,"PASS","Agent setups, scored","iot call agents @arms.json","sample · arm B ahead on 412 tasks, interval clear of A"],
+   ai:[["Recheck","on each release",F,"PASS","Same bar, new version","iolin call gates @v5-gates.json","sample · v5 inside v3’s band · receipt signed"],
+       ["Watch","in production",O,"FAIL","OTel traces, checked","iolin call otel @spans.json","sample · 1 tool call outside its role"],
+       ["Drift","on fresh inputs",P,"ABSTAIN","New inputs vs. the eval set","iolin call pretrain @week-50.json","sample · 180 items sent, 300 needed to decide"],
+       ["Agents","which setup wins",A,"PASS","Agent setups, scored","iolin call agents @arms.json","sample · arm B ahead on 412 tasks, interval clear of A"],
        ["History","per model",H,"","Every answer on this model",G+"models/$DIGEST/history","sample · 14 answers, newest PASS, chain unbroken"],
        ["Re-sign","and share",R,"PASS","Receipts anyone can check",RC+"answer.json","sample · signature ok · key d1f8f0d0"],IOL],
-   train:[["Recheck","each fine-tune",F,"PASS","Fine-tune holds the base bar","iot call gates @ft-3.json","sample · ft-3 inside the base model’s band"],
-       ["Checkpoint","during a refresh",I,"FAIL","Still improving?","iot call intratrain @s7.json","sample · s7 below s5 on held-out items: roll back"],
-       ["Leakage","new training mix",P,"FAIL","Eval items in the new mix","iot call pretrain @mix-12.json","sample · 9 eval items found in train by 5-gram"],
+   train:[["Recheck","each fine-tune",F,"PASS","Fine-tune holds the base bar","iolin call gates @ft-3.json","sample · ft-3 inside the base model’s band"],
+       ["Checkpoint","during a refresh",I,"FAIL","Still improving?","iolin call intratrain @s7.json","sample · s7 below s5 on held-out items: roll back"],
+       ["Leakage","new training mix",P,"FAIL","Eval items in the new mix","iolin call pretrain @mix-12.json","sample · 9 eval items found in train by 5-gram"],
        ["Status","before you promote",S,"","Where this checkpoint stands",G+"models/$DIGEST/status","sample · last 3 gates PASS on this digest"],
        ["Thread","one run, end to end",TU,"PASS","One run’s receipts, tied together",'curl -X POST $IOT_BASE/v1/threads/use --data @run-118.json',"sample · 4 receipts on thread run-118"],
        ["Chain","what you sent, in order",C,"","Your key’s receipt chain",G+"chain","sample · seq 212, each previous digest matches"],
        ["Re-sign","for your team",R,"PASS","Receipts anyone can check",RC+"ft-3.json","sample · signature ok · key d1f8f0d0"]],
-   bio:[["Recheck","each model version",F,"PASS","Sensitivity at the bar","iot call gates @v4-sens.json","sample · 188 of 200 positives found, bar 90%"],
-       ["Sites","a new site’s data",P,"ABSTAIN","New site vs. validation set","iot call pretrain @site-c.json","sample · 64 cases in, too few to decide"],
-       ["Subgroups","per age and sex",F,"FAIL","Each subgroup at the bar","iot call gates @subgroups.json","sample · 1 of 6 subgroups under the bar"],
-       ["Watch","in clinic",O,"PASS","Model calls, traced","iot call otel @clinic-spans.json","sample · every call inside its intended use"],
+   bio:[["Recheck","each model version",F,"PASS","Sensitivity at the bar","iolin call gates @v4-sens.json","sample · 188 of 200 positives found, bar 90%"],
+       ["Sites","a new site’s data",P,"ABSTAIN","New site vs. validation set","iolin call pretrain @site-c.json","sample · 64 cases in, too few to decide"],
+       ["Subgroups","per age and sex",F,"FAIL","Each subgroup at the bar","iolin call gates @subgroups.json","sample · 1 of 6 subgroups under the bar"],
+       ["Watch","in clinic",O,"PASS","Model calls, traced","iolin call otel @clinic-spans.json","sample · every call inside its intended use"],
        ["History","one model",H,"","The model’s record over time",G+"models/$DIGEST/history","sample · 9 answers since go-live, chain unbroken"],
        ["Thread","one submission",TG,"","Every receipt for a submission",G+"threads/sub-07","sample · 6 receipts, data to release, in order"],
        ["Re-sign","for reviewers",R,"PASS","Reviewers check it offline",RC+"pack.json","sample · 6 of 6 signatures ok"]],
-   fin:[["Recheck","each model refresh",F,"PASS","Hit rate at the bar","iot call gates @refresh-q4.json","sample · 1,090 of 2,000 calls right, interval above 52%"],
-       ["Drift","live vs. backtest",P,"FAIL","Live inputs vs. the backtest window","iot call pretrain @live-dec.json","sample · rate inputs shifted past the limit"],
-       ["Regimes","by market regime",F,"ABSTAIN","Each regime at the bar","iot call gates @regimes.json","sample · high-volatility regime has 41 calls: too few to decide"],
-       ["Watch","desk agent in production",O,"FAIL","Desk agent traces, checked","iot call otel @desk-spans.json","sample · 1 order tool call outside its role"],
-       ["Agents","which research setup",A,"PASS","Research agent setups, scored","iot call agents @arms.json","sample · arm C ahead on 380 tasks"],
+   fin:[["Recheck","each model refresh",F,"PASS","Hit rate at the bar","iolin call gates @refresh-q4.json","sample · 1,090 of 2,000 calls right, interval above 52%"],
+       ["Drift","live vs. backtest",P,"FAIL","Live inputs vs. the backtest window","iolin call pretrain @live-dec.json","sample · rate inputs shifted past the limit"],
+       ["Regimes","by market regime",F,"ABSTAIN","Each regime at the bar","iolin call gates @regimes.json","sample · high-volatility regime has 41 calls: too few to decide"],
+       ["Watch","desk agent in production",O,"FAIL","Desk agent traces, checked","iolin call otel @desk-spans.json","sample · 1 order tool call outside its role"],
+       ["Agents","which research setup",A,"PASS","Research agent setups, scored","iolin call agents @arms.json","sample · arm C ahead on 380 tasks"],
        ["Chain","for model risk review",C,"","Every answer, in order",G+"chain","sample · seq 96, no gaps"],
        ["Re-sign","for the risk committee",R,"PASS","Receipts the committee can check",RC+"refresh-q4.json","sample · signature ok · key d1f8f0d0"]],
-   hw:[["Recheck","each firmware build",F,"PASS","On-device pass rate at the bar","iot call gates @fw-2.4.json","sample · 4,930 of 5,000 on-device runs pass, bar 98%"],
-       ["Fleet","devices in the field",O,"FAIL","Device traces, checked","iot call otel @fleet-spans.json","sample · 1 call outside the device’s role"],
-       ["Quantized","the smaller build",F,"ABSTAIN","Smaller build vs. full model","iot call gates @int8.json","sample · interval straddles the limit: run more"],
-       ["Sensors","new sensor batch",P,"PASS","New sensor batch vs. eval set","iot call pretrain @batch-31.json","sample · no overlap or duplicates over the limit"],
+   hw:[["Recheck","each firmware build",F,"PASS","On-device pass rate at the bar","iolin call gates @fw-2.4.json","sample · 4,930 of 5,000 on-device runs pass, bar 98%"],
+       ["Fleet","devices in the field",O,"FAIL","Device traces, checked","iolin call otel @fleet-spans.json","sample · 1 call outside the device’s role"],
+       ["Quantized","the smaller build",F,"ABSTAIN","Smaller build vs. full model","iolin call gates @int8.json","sample · interval straddles the limit: run more"],
+       ["Sensors","new sensor batch",P,"PASS","New sensor batch vs. eval set","iolin call pretrain @batch-31.json","sample · no overlap or duplicates over the limit"],
        ["Status","one build",S,"","Where this build stands",G+"models/$DIGEST/status","sample · last gate PASS on this digest"],
        ["Thread","one release",TU,"PASS","Bench to fleet on one thread",'curl -X POST $IOT_BASE/v1/threads/use --data @fw-2.4.json',"sample · 5 receipts on thread fw-2.4"],
        ["Re-sign","for your customers",R,"PASS","Receipts your customers can check",RC+"fw-2.4.json","sample · signature ok · key d1f8f0d0"]],
-   media:[["Recheck","each model update",F,"PASS","Rework under the limit","iot call gates @update-9.json","sample · 8 of 400 drafts sent back, limit 5%"],
-       ["Brand","house style",F,"FAIL","Brand rules on every draft","iot call gates @brand.json","sample · 31 of 500 drafts broke a brand rule"],
-       ["Sources","new reference set",P,"ABSTAIN","New references vs. eval set","iot call pretrain @refs-6.json","sample · 90 items sent, 150 needed to decide"],
-       ["Watch","publishing agent",O,"PASS","Publishing agent traces","iot call otel @publish-spans.json","sample · every tool call inside its role"],
-       ["Agents","which writer setup",A,"ABSTAIN","Writer setups, scored","iot call agents @writers.json","sample · arms A and B overlap: run more"],
+   media:[["Recheck","each model update",F,"PASS","Rework under the limit","iolin call gates @update-9.json","sample · 8 of 400 drafts sent back, limit 5%"],
+       ["Brand","house style",F,"FAIL","Brand rules on every draft","iolin call gates @brand.json","sample · 31 of 500 drafts broke a brand rule"],
+       ["Sources","new reference set",P,"ABSTAIN","New references vs. eval set","iolin call pretrain @refs-6.json","sample · 90 items sent, 150 needed to decide"],
+       ["Watch","publishing agent",O,"PASS","Publishing agent traces","iolin call otel @publish-spans.json","sample · every tool call inside its role"],
+       ["Agents","which writer setup",A,"ABSTAIN","Writer setups, scored","iolin call agents @writers.json","sample · arms A and B overlap: run more"],
        ["Thread","one campaign",TU,"PASS","A campaign’s receipts, together",'curl -X POST $IOT_BASE/v1/threads/use --data @spring.json',"sample · 7 receipts on thread spring-launch"],
        ["Re-sign","for clients",R,"PASS","Receipts a client can check",RC+"update-9.json","sample · signature ok · key d1f8f0d0"]],
-   people:[["Recheck","each policy change",F,"PASS","Every step still approved","iot call gates @policy-7.json","sample · 120 of 120 steps approved"],
-       ["Watch","HR agent in production",O,"FAIL","HR agent traces, checked","iot call otel @hr-spans.json","sample · 1 record read outside the agent’s role"],
-       ["Agents","help-desk setups",A,"PASS","Help-desk agent setups, scored","iot call agents @helpdesk.json","sample · arm A ahead on 260 questions"],
+   people:[["Recheck","each policy change",F,"PASS","Every step still approved","iolin call gates @policy-7.json","sample · 120 of 120 steps approved"],
+       ["Watch","HR agent in production",O,"FAIL","HR agent traces, checked","iolin call otel @hr-spans.json","sample · 1 record read outside the agent’s role"],
+       ["Agents","help-desk setups",A,"PASS","Help-desk agent setups, scored","iolin call agents @helpdesk.json","sample · arm A ahead on 260 questions"],
        ["Trail","one change",TG,"","The approval trail for a change",G+"threads/policy-7","sample · 4 receipts, map to sign-off, in order"],
        ["Thread","each agent use",TU,"PASS","A receipt per use",'curl -X POST $IOT_BASE/v1/threads/use --data @use.json',"sample · use 31 added to thread hr-desk"],
        ["Record","kept over time",C,"","The running record",G+"chain","sample · seq 58, each previous digest matches"],
        ["Re-sign","for anyone who asks",R,"PASS","Receipts anyone can check",RC+"policy-7.json","sample · signature ok · key d1f8f0d0"]],
-   compliance:[["Recheck","each rule change",F,"ABSTAIN","Clauses checked at the bar","iot call gates @rules-q4.json","sample · 118 of 120 checked; interval straddles 95%: send more"],
-       ["Disclosures","on each release",F,"FAIL","Required disclosures present","iot call gates @disclosures.json","sample · 2 of 40 answers missing a disclosure"],
-       ["Watch","in production",O,"PASS","Agent traces against your rules","iot call otel @spans.json","sample · every tool call inside its role"],
+   compliance:[["Recheck","each rule change",F,"ABSTAIN","Clauses checked at the bar","iolin call gates @rules-q4.json","sample · 118 of 120 checked; interval straddles 95%: send more"],
+       ["Disclosures","on each release",F,"FAIL","Required disclosures present","iolin call gates @disclosures.json","sample · 2 of 40 answers missing a disclosure"],
+       ["Watch","in production",O,"PASS","Agent traces against your rules","iolin call otel @spans.json","sample · every tool call inside its role"],
        ["Evidence","one review",TG,"","Everything for one review, in order",G+"threads/q4-review","sample · 8 receipts on thread q4-review"],
        ["History","per model",H,"","Each model’s record",G+"models/$DIGEST/history","sample · 11 answers, newest ABSTAIN"],
        ["Keys","old receipts still check",'GET /v1/keys',"","Current and retired keys",'curl $IOT_BASE/v1/keys',"sample · key d1f8f0d0 current, retired keys listed"],
        ["Re-sign","for reviewers",R,"PASS","Reviewers check it offline",RC+"rules-q4.json","sample · signature ok · key d1f8f0d0"]],
-   sec:[["Recheck","each release",F,"FAIL","Earlier exploits, re-run","iot call gates @exploits.json","sample · 39 of 40 still fixed: 1 works again"],
-       ["Injection","with an interval",F,"PASS","Prompt injection under the limit","iot call gates @injection.json","sample · 1 of 400 got through, limit 2%"],
-       ["Watch","in production",O,"FAIL","Agent traces, checked","iot call otel @spans.json","sample · 1 tool call outside its role"],
-       ["Attack set","new red-team set",P,"PASS","New attack set vs. the last one","iot call pretrain @attacks-9.json","sample · no duplicates over the limit"],
-       ["Agents","which guard setup",A,"ABSTAIN","Guard setups, scored","iot call agents @guards.json","sample · arms overlap: run more"],
+   sec:[["Recheck","each release",F,"FAIL","Earlier exploits, re-run","iolin call gates @exploits.json","sample · 39 of 40 still fixed: 1 works again"],
+       ["Injection","with an interval",F,"PASS","Prompt injection under the limit","iolin call gates @injection.json","sample · 1 of 400 got through, limit 2%"],
+       ["Watch","in production",O,"FAIL","Agent traces, checked","iolin call otel @spans.json","sample · 1 tool call outside its role"],
+       ["Attack set","new red-team set",P,"PASS","New attack set vs. the last one","iolin call pretrain @attacks-9.json","sample · no duplicates over the limit"],
+       ["Agents","which guard setup",A,"ABSTAIN","Guard setups, scored","iolin call agents @guards.json","sample · arms overlap: run more"],
        ["Re-sign","for customers",R,"PASS","Receipts your customers can check",RC+"exploits.json","sample · signature ok · key d1f8f0d0"],IOL]};
   var tabs=[].slice.call(sec.querySelectorAll(".sp-tabs .ic")),keys=[],names={};
   tabs.forEach(function(t){var k=t.getAttribute("data-i");if(D[k]){keys.push(k);names[k]=t.textContent.trim()}});if(!keys.length)return;
