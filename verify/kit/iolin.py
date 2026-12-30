@@ -766,7 +766,7 @@ function fillLive(W,runs){window.__w=W;
 var liveCounts='';
 var legend=el('div','legend','Coding agents, AI apps and their loaded models, iolin runs and local servers, read on this computer. Nothing is sent.');lc.appendChild(legend);legend.style.marginTop='18px';
 function tick(){lsub.textContent='';var t=el('span','tick');
-  if(D.serve){var s=Math.round((Date.now()-lastOk)/1000);if(s>10)t.classList.add('stale');t.textContent=(s>10?'Reconnecting · last update '+s+' s ago':'Updated '+(s<2?'just now':s+' s ago'))}
+  if(D.serve){var s=Math.round((Date.now()-lastOk)/1000);if(s>10)t.classList.add('stale');t.textContent=(s>45?'Board stopped · run  iolin board  to restart it':s>10?'Reconnecting · last update '+s+' s ago':'Updated '+(s<2?'just now':s+' s ago'))}
   else t.textContent='Snapshot'+(D.watch&&D.watch.at?' · '+new Date(D.watch.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'');
   lsub.appendChild(t);if(liveCounts)lsub.appendChild(document.createTextNode('  ·  '+liveCounts))}
 if(D.serve)setInterval(tick,1000);
@@ -1120,7 +1120,7 @@ var goto=null;try{goto=sessionStorage.getItem('iolin-goto');sessionStorage.remov
 var gi=goto?cols.map(function(c){return c.label}).indexOf(goto):-1;
 if(gi>=0){if(saved){cam=saved.cam;apply()}requestAnimationFrame(function(){requestAnimationFrame(function(){place(gi);glide()})})}else if(saved){cam=saved.cam;cur=saved.cur;apply();chips.forEach(function(b,k){b.setAttribute('aria-current',k===cur)})}else{place(LV.length?cols.length-1:latest);apply()}
 addEventListener('beforeunload',function(){try{sessionStorage.setItem('iolin-cam',JSON.stringify({cam:cam,cur:cur}))}catch(e){}});
-if(D.serve){var TOK=new URLSearchParams(location.search).get('t');(function poll(){if(!document.hidden)fetch('/api/live',{headers:{'X-Iolin-Token':TOK},cache:'no-store'}).then(function(r){return r.json()}).then(function(w){lastOk=Date.now();if(w.v&&D.v&&w.v!==D.v&&Date.now()-(window.__t0||(window.__t0=Date.now()))>20000){location.reload();return}fillLive(w,w.runs)}).catch(function(){if(Date.now()-lastOk>10000)lsub.textContent='The live board stopped. Run python3 iolin.py board again.'});setTimeout(poll,3000)})()}
+if(D.serve){var TOK=new URLSearchParams(location.search).get('t');var pollN=0;(function poll(){pollN++;if(!document.hidden||pollN%20===0)fetch('/api/live',{headers:{'X-Iolin-Token':TOK},cache:'no-store'}).then(function(r){return r.json()}).then(function(w){lastOk=Date.now();if(w.v&&D.v&&w.v!==D.v&&Date.now()-(window.__t0||(window.__t0=Date.now()))>20000){location.reload();return}fillLive(w,w.runs)}).catch(function(){});setTimeout(poll,3000)})();addEventListener('visibilitychange',function(){if(!document.hidden)pollN=19})}
 else if(LV.length)setTimeout(function(){location.reload()},5000);   // the static file refreshes itself while an iolin run works
 })();
 </script></body></html>"""
@@ -1689,7 +1689,7 @@ def serve_board(bg=False):
     import signal; signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     if bg:
         def idle():
-            while time.time() - seen[0] < 1800: time.sleep(30)
+            while time.time() - seen[0] < 1800: time.sleep(30)   # an open tab pings at least once a minute, hidden or not; this ends a closed one
             srv.shutdown()
         threading.Thread(target=idle, daemon=True).start()
     print(c(TERRA, "  ◯") + c(BOLD, " iolin") + c(DIM, " · live, on this computer only"))
