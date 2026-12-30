@@ -754,7 +754,8 @@ document.addEventListener("DOMContentLoaded",function(){var t=document.querySele
   var bar=document.createElement("div");bar.className="sp-prog";bar.setAttribute("aria-hidden","true");var fill=document.createElement("i"),knob=document.createElement("b");
   T.forEach(function(t,k){var d=document.createElement("s");d.style.left=(100*k/(T.length-1))+"%";bar.appendChild(d)});bar.appendChild(fill);bar.appendChild(knob);tabs.after(bar);
   function cur(){for(var k=0;k<T.length;k++)if(T[k].getAttribute("aria-selected")==="true")return k;return 0}
-  function draw(){var f=100*cur()/(T.length-1);fill.style.width=f+"%";knob.style.left=f+"%"}
+  function draw(){if(bar.previousElementSibling!==tabs)tabs.after(bar);var f=100*cur()/(T.length-1);fill.style.width=f+"%";knob.style.left=f+"%"}   /* another script moves the tabs after load: the line follows them */
+  [300,1000,2500,5000].forEach(function(ms){setTimeout(draw,ms)});new MutationObserver(function(){if(bar.previousElementSibling!==tabs)draw()}).observe(document.getElementById("oceans")||document.body,{childList:true,subtree:true});
   function go(k){k=Math.max(0,Math.min(T.length-1,k));if(k!==cur())T[k].click();draw()}
   new MutationObserver(draw).observe(tabs,{subtree:true,attributes:true,attributeFilter:["aria-selected"]});draw();
   bar.addEventListener("click",function(e){var r=bar.getBoundingClientRect();go(Math.round((e.clientX-r.left)/r.width*(T.length-1)))});
