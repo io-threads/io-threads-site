@@ -2076,6 +2076,17 @@ html:root #oceans.stem-api .sp-panel>*:not(.sp-tabs):not(.ph-track){order:2}
 <style id="strip-no-dashes">/* 12-30 operator: "remove these borders": the decorative strip keeps its helix and dot grid; the dashed square-wave thread and the beads riding it are hidden */
 .sthread,.sbead{display:none!important}
 </style>
+<style id="plans-shown">/* 12-30 operator: under each tab's chart, show "which plan runs which check" as the three graph cards, open; the stage strip
+   and the after-launch carousel are removed (they repeated the chart and the cards) */
+#oceans .ph-gets>.ph-track:not(.lc-track),#lc .lc-nav,#lc .lc-track,#oceans .lc .lc-nav,#oceans .lc .lc-track{display:none!important}
+.lc-shown{display:block}.lc-shown-h{margin:6px 0 14px;font:600 15px/1.3 "Hanken Grotesk","Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+</style>
+<script id="plans-shown-js">(function(){   /* "which plan runs which check" becomes a plain block: a heading and the three graph cards, always shown */
+  function flat(){document.querySelectorAll("#oceans .sp-panel .ph-track:not(.lc-track)").forEach(function(t){t.remove()});   // the stage strip is gone from the design: removed, so the tab layout has nothing to rearrange
+    document.querySelectorAll("details.lc-more").forEach(function(d){if(!d.querySelector(".lc-bars"))return;var w=document.createElement("div");w.className="lc-more lc-shown";
+    var sm=d.querySelector(":scope>summary"),h=document.createElement("h4");h.className="lc-shown-h";h.textContent=sm?sm.textContent.trim():"Which plan runs which check";w.appendChild(h);
+    [].slice.call(d.childNodes).forEach(function(n){if(n!==sm)w.appendChild(n)});d.parentNode.replaceChild(w,d)})}
+  document.addEventListener("DOMContentLoaded",function(){flat();new MutationObserver(flat).observe(document.body,{childList:true,subtree:true})});addEventListener("load",flat)})();</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
