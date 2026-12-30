@@ -24,7 +24,7 @@ Python 3.9 or newer, standard library only. The offline checks send nothing anyw
 and agents talk to the API. The key comes from IOT_KEY and is never printed or saved.
 Exit 0 when every check passed, 1 when one failed. NO_COLOR turns colour off.
 """
-import html, importlib.util, json, os, re, shutil, subprocess, sys, tempfile, time, webbrowser
+import html, importlib.util, json, os, re, shlex, shutil, subprocess, sys, tempfile, time, webbrowser
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -347,6 +347,9 @@ BOARD_PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><met
 .lgrid{display:grid;grid-template-columns:300px 300px;gap:20px;align-items:start}
 .lgrid .gcol>h4{margin:0 0 10px;font:600 11px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .card.glive{position:relative;transform:none!important;width:100%}
+.ryw{margin:8px 0 4px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px}.rywh{display:flex;justify-content:space-between;font:600 11.5px/1.2 "Helvetica Neue",Arial,sans-serif;color:var(--muted);margin-bottom:6px}.rywh b{color:var(--ink)}.rywr{display:grid;grid-template-columns:minmax(0,1fr) repeat(7,16px);gap:3px;align-items:center;margin-top:3px}.rywl{font:500 11px/1.2 "Helvetica Neue",Arial,sans-serif;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rywr i{display:block;height:12px;border-radius:3px;background:color-mix(in srgb,var(--muted) 14%,transparent)}.rywr i.p{background:var(--pass)}.rywr i.f{background:var(--ring,#e5674f)}.rywr i.td{outline:1.5px solid color-mix(in srgb,var(--ink) 45%,transparent);outline-offset:1px}.rywd span{font:500 9.5px/1 "Helvetica Neue",Arial,sans-serif;color:var(--muted);text-align:center}.ryb:hover{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}.ryb:active{transform:scale(.96)}.ryb:focus-visible{outline:2px solid var(--ring);outline-offset:2px}.ryb{transition:background-color .15s,border-color .15s,transform .08s}.ryb.sending{border-color:color-mix(in srgb,var(--pass) 60%,var(--rule));color:var(--pass)}.ryb[disabled]{opacity:.8;cursor:default}
+.why{margin-top:8px;padding:7px 9px;border-radius:8px;border:1px solid var(--rule);font:400 12px/1.45 "Helvetica Neue",Arial,sans-serif}.why h5{margin:0 0 4px;font:600 11px/1.2 "Helvetica Neue",Arial,sans-serif;letter-spacing:.02em;color:var(--muted)}.why ul,.why ol{margin:0;padding-left:16px}.why ul{list-style:none;padding-left:0}.why ul li{display:flex;gap:6px}.why.cul{border-color:color-mix(in srgb,var(--ring,#e5674f) 55%,var(--rule));background:color-mix(in srgb,var(--ring,#e5674f) 7%,transparent)}.why.nxt ol li{margin:2px 0}.why dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;margin:0}.why dt{color:var(--muted)}.why dd{margin:0;font:400 11.5px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;cursor:copy}
+.rcul{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 8px;margin:8px 0 2px;padding:7px 9px;border-radius:8px;border-left:3px solid var(--ring,#e5674f);background:color-mix(in srgb,var(--ring,#e5674f) 8%,transparent);font:400 12px/1.4 "Helvetica Neue",Arial,sans-serif}.rcul b{font-weight:600;color:var(--ink)}
 .ryc{margin:0 0 18px}.ryc .eh{display:flex;justify-content:space-between;align-items:baseline;font:600 12.5px/1.2 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}.ryc .eh b{color:var(--ink);font-size:12.5px}
 .ryr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:10px;row-gap:3px;margin-top:6px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;transition:border-color .3s,background-color .3s,box-shadow .3s}.ryr.ran{border-color:color-mix(in srgb,var(--pass) 60%,var(--rule));background:color-mix(in srgb,var(--pass) 9%,transparent)}.ryr.flash{box-shadow:0 0 0 3px color-mix(in srgb,var(--pass) 35%,transparent);animation:ryf 1.2s ease-out 3}@keyframes ryf{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--pass) 18%,transparent)}}
 .ryt{min-width:0}.ryt b{display:block;font:600 13px/1.3 "Helvetica Neue",Arial,sans-serif;color:var(--ink)}.ryt code{display:block;font:400 11.5px/1.3 ui-monospace,Menlo,monospace;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -359,6 +362,8 @@ BOARD_PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><met
 .ehrs{display:flex;align-items:flex-end;gap:3px;height:64px;margin-top:10px}.ehrs i{flex:1;display:flex;flex-direction:column-reverse;height:100%;min-width:0}.ehrs i s{display:block;text-decoration:none;border-radius:2px 2px 0 0}.ehrs i s+s{border-radius:0}
 .edc .hrl{display:flex;justify-content:space-between;font:400 11px/1 ui-monospace,Menlo,monospace;color:var(--muted);margin-top:6px}
 .elg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.elg span{display:inline-flex;align-items:center;gap:6px;font:400 11px/1.3 ui-monospace,Menlo,monospace;color:var(--ink);padding:3px 8px;border:1px solid var(--rule);border-radius:999px}.elg span i{width:8px;height:8px;border-radius:50%}
+.agtr{display:flex;align-items:center;gap:10px;padding:6px 2px;border-top:1px solid color-mix(in srgb,var(--rule) 60%,transparent)}.agtr:first-child{border-top:0}.agpt{flex:none;display:flex;gap:4px}.agpt a{font:500 11px/1 "Helvetica Neue",Arial,sans-serif;color:var(--muted);text-decoration:none;border:1px solid var(--rule);border-radius:999px;padding:3px 7px}.agpt a:hover{color:var(--ink);border-color:var(--ink)}
+.agl{list-style:none;margin:8px 0 0;padding:0}.agl li{display:block;padding:0;border-top:1px solid var(--rule)}.agl li:first-child{border-top:0}.agr{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:7px 2px;cursor:pointer;border-radius:8px}.agr:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}.agr:focus-visible{outline:2px solid var(--ring)}.agr .wsdot{flex:none;width:8px;height:8px;border-radius:50%}.agrow-t{flex:1 1 auto;width:0;display:flex;flex-direction:column;min-width:0;text-align:left}.agrow-t b{font:600 12.5px/1.3 "Helvetica Neue",Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.agrow-t span{font:400 12px/1.35 "Helvetica Neue",Arial,sans-serif;color:var(--muted);overflow-wrap:anywhere}.agd{padding:0 2px 8px 18px;font:400 12px/1.4 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}.agterm{font:600 11.5px/1.2 "Helvetica Neue",Arial,sans-serif;color:var(--muted);margin-top:4px;border-top:1px solid var(--rule);border-radius:0;padding-top:8px}
 .lv.ag .wsdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
 .livecol h3{margin:0;font:700 13px/1 "Helvetica Neue",Arial,sans-serif;color:var(--live);display:flex;align-items:center;gap:8px}
 .pulse{width:9px;height:9px;border-radius:50%;background:var(--live)}
@@ -744,11 +749,16 @@ cols.forEach(function(col,ci){
       cap.appendChild(el('span','rs-d',new Date(s.at).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'})));slip.appendChild(cap);
       var ol=el('ol');s.checks.forEach(function(c){var v=c.v||(c.ok?'PASS':'FAIL'),li=el('li');li.dataset.v=v;var row=el('button','rrw');row.type='button';row.setAttribute('aria-expanded','false');
         row.appendChild(el('span',null,c.title+(c.tamper?' (edited on purpose)':'')));var pill=el('b','flip');pill.appendChild(el('i',null,v));row.appendChild(pill);li.appendChild(row);
-        var det=el('div','rdet');det.hidden=true;det.appendChild(el('p',null,c.what));var ul=el('ul');c.lines.forEach(function(l){var x2=el('li',l[0]?'':'n');x2.appendChild(el('span',V[l[0]]||'',G[V[l[0]]]||'·'));x2.appendChild(el('span',null,l[1]));ul.appendChild(x2)});det.appendChild(ul);li.appendChild(det);
+        var det=el('div','rdet');det.hidden=true;det.appendChild(el('p',null,c.what));var ul=el('ul');c.lines.forEach(function(l){var x2=el('li',l[0]?'':'n');x2.appendChild(el('span',V[l[0]]||'',G[V[l[0]]]||'·'));x2.appendChild(el('span',null,l[1]));ul.appendChild(x2)});det.appendChild(ul);
+        var W2=c.why||{};if(W2.culprit&&W2.culprit.length){var wc=el('div','why cul');wc.appendChild(el('h5',null,v==='ABSTAIN'?'Why it can\'t decide':'What failed'));var u2=el('ul');W2.culprit.forEach(function(l){var x3=el('li');x3.appendChild(el('span',V[l[0]]||'',G[V[l[0]]]||'·'));x3.appendChild(el('span',null,l[1]));u2.appendChild(x3)});wc.appendChild(u2);det.appendChild(wc)}
+        if(W2.next&&W2.next.length){var wn=el('div','why nxt');wn.appendChild(el('h5',null,'Do next'));var o2=el('ol');W2.next.forEach(function(t){o2.appendChild(el('li',null,t))});wn.appendChild(o2);det.appendChild(wn)}
+        if(W2.audit&&W2.audit.length){var wa=el('div','why aud');wa.appendChild(el('h5',null,'Audit trail'));var dl=el('dl');W2.audit.forEach(function(l){dl.appendChild(el('dt',null,l[0]));var dd=el('dd',null,l[1]);if(l[0]==='re-check'||l[0]==='request'){dd.title='Click to copy';dd.addEventListener('click',function(e){e.stopPropagation();try{navigator.clipboard.writeText(l[1])}catch(_){}})}dl.appendChild(dd)});wa.appendChild(dl);det.appendChild(wa)}
+        li.appendChild(det);
         row.addEventListener('click',function(){var on=det.hidden;det.hidden=!on;row.setAttribute('aria-expanded',on);reflow(card._x)});ol.appendChild(li)});
       var sq=el('div','sq');s.checks.forEach(function(c){var vv=c.v||(c.ok?'PASS':'FAIL'),b=el('i',vv==='PASS'?'p':vv==='ABSTAIN'?'a':'f',vv==='PASS'?'\u2713':vv==='ABSTAIN'?'?':'\u2717');b.title=c.title+': '+vv;b.setAttribute('aria-label',b.title);sq.appendChild(b)});
       sq.setAttribute('role','button');sq.tabIndex=0;sq.addEventListener('click',function(e){e.stopPropagation();cam.z=readZ();centerOn(card._x,card._y,card.offsetWidth)});sq.addEventListener('keydown',function(e){if(e.key==='Enter')sq.click()});card.appendChild(sq);
-      slip.appendChild(ol);var bd=el('div','body');bd.appendChild(wr);bd.appendChild(slip);card.appendChild(bd);surf.appendChild(card);
+      slip.appendChild(ol);var bd=el('div','body');bd.appendChild(wr);bd.appendChild(slip);
+      var fw=s.checks.filter(function(c){return c.why&&c.why.culprit&&c.why.culprit.length})[0];if(fw){var cl=el('div','rcul');cl.appendChild(el('b',null,'Culprit'));cl.appendChild(el('span',null,fw.why.culprit[0][1]));if(fw.why.next&&fw.why.next[0]){cl.appendChild(el('b',null,'Next'));cl.appendChild(el('span',null,fw.why.next[0]))}bd.appendChild(cl)}card.appendChild(bd);surf.appendChild(card);
       y+=card.offsetHeight+16;maxH=Math.max(maxH,y);drag(card)})();
     x+=COLW;
   });
@@ -766,7 +776,7 @@ var prevKeys=null,gone=[],lastOk=D.serve?Date.now():0,firstSeen={};
 function keyOf(kind,x){return kind+':'+(x.pid||x.port||x.name)}
 function patchToday(T){if(!T)return;Object.keys(T).forEach(function(a){var t=T[a],ti=a+' today: '+t.calls.toLocaleString()+' calls in '+t.sessions+' session'+(t.sessions===1?'':'s'),cm='$ '+a+' · '+t.calls+' calls in '+t.sessions+' sessions';
   [].forEach.call(document.querySelectorAll('.sess b,.sess div,.sess code,.sess span'),function(e){if(e.children.length)return;var x=e.textContent;if(x.indexOf(a+' today:')===0&&x!==ti)e.textContent=ti;else if(x.indexOf('$ '+a+' · ')===0&&x!==cm)e.textContent=cm})})}   // today's counts move without a reload
-function fillLive(W,runs){window.__w=W;mbox.textContent='';try{fillGuard(W&&W.guard)}catch(e){}try{patchToday(W&&W.today)}catch(e){}
+function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}try{patchToday(W&&W.today)}catch(e){}
   lbox.textContent='';var n=0,now={};
   function card(cls,k,title){now[k]=1;var isNew=prevKeys&&!prevKeys[k];if(isNew)firstSeen[k]=Date.now();var c=el('div','lv '+cls+(isNew?' new':''));var b=el('b',null,title);
     if(firstSeen[k]&&Date.now()-firstSeen[k]<30000)b.appendChild(el('span','tg','STARTED'));c.appendChild(b);return c}
@@ -774,13 +784,23 @@ function fillLive(W,runs){window.__w=W;mbox.textContent='';try{fillGuard(W&&W.gu
     sb.appendChild(document.createTextNode((W&&W.at?'Snapshot from '+new Date(W.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'. ':'No live data in this file. ')+'For live updates every 3 seconds, run '));sb.appendChild(el('code',null,'python3 iolin.py bridge'));lbox.appendChild(sb)}
   // Monitor (above the guardrails): the API commands from the site, each lit when a signed answer for it comes back today (any client: the kit, curl, MCP)
   var RUNS=(W&&W.ran)||[],CMDS=[['gates','Release gate','/v1/forwardtrain/gates'],['pretrain','Training data checks','/v1/pretrain/checks'],['intratrain','Checkpoint scores','/v1/intratrain/checkpoints'],['agents','Agent scores','/v1/agents/scores'],['otel','Production traces','/v1/otel/v1/traces'],['threads','Metered agent use','/v1/threads/use']];
-  if(D.serve||RUNS.length){var rc=el('div','ryc'),rh=el('div','eh');rh.appendChild(el('span',null,'Monitor'));var lit=CMDS.filter(function(c){return RUNS.some(function(r){return r.ep===c[2]})}).length;rh.appendChild(el('b',null,lit+' of '+CMDS.length+' today'));rc.appendChild(rh);
+  var now0=Date.now(),monSig=JSON.stringify([RUNS,W&&W.week,CMDS.map(function(c){return (window.__sentT&&window.__sentT[c[0]]||0)>now0}),!!D.serve]);   // redraw the Monitor only when something in it changed: no flicker, hover and focus stay put
+  if(!(D.serve||RUNS.length))mbox.textContent='';
+  if((D.serve||RUNS.length)&&!(monSig===window.__monSig&&mbox.firstChild)){window.__monSig=monSig;mbox.textContent='';var rc=el('div','ryc'),rh=el('div','eh');rh.appendChild(el('span',null,'Monitor'));var lit=CMDS.filter(function(c){return RUNS.some(function(r){return r.ep===c[2]})}).length;rh.appendChild(el('b',null,lit+' of '+CMDS.length+' today'));rc.appendChild(rh);
+    var WK=W&&W.week;if(WK&&WK.by){var mx=1,tn=0,tf=0;CMDS.forEach(function(c){(WK.by[c[2]]||[]).forEach(function(d){mx=Math.max(mx,d.n);tn+=d.n;tf+=d.f})});
+      var wg=el('div','ryw');wg.setAttribute('aria-label','Signed calls per command, last 7 days');var wh=el('div','rywh');wh.appendChild(el('span',null,'Last 7 days'));wh.appendChild(el('b',null,tn+' call'+(tn===1?'':'s')+(tf?' \u00B7 '+tf+' fail':'')));wg.appendChild(wh);
+      CMDS.forEach(function(c){var r=el('div','rywr');r.appendChild(el('span','rywl',c[1]));(WK.by[c[2]]||[]).forEach(function(d,i){var q=el('i',d.f?'f':d.n?'p':'');if(d.n)q.style.opacity=String(.35+.65*d.n/mx);if(i===6)q.classList.add('td');q.title=c[1]+' \u00B7 '+WK.days[i]+': '+d.n+' call'+(d.n===1?'':'s')+(d.f?', '+d.f+' fail':'');r.appendChild(q)});wg.appendChild(r)});
+      var dr=el('div','rywr rywd');dr.appendChild(el('span','rywl',''));WK.days.forEach(function(dd,i){dr.appendChild(el('span',null,i===6?'today':new Date(dd+'T12:00').toLocaleDateString([],{weekday:'narrow'})))});wg.appendChild(dr);rc.appendChild(wg)}
     window.__seenRun=window.__seenRun||{};var newRun='';CMDS.forEach(function(c){var r=RUNS.filter(function(x){return x.ep===c[2]})[0],row=el('div','ryr'+(r?' ran':''));
-      window.__flashT=window.__flashT||{};if(r&&window.__seenRun[c[2]]!==undefined&&window.__seenRun[c[2]]!==r.at){window.__flashT[c[2]]=Date.now()+12000;newRun=c[1]+' '+(r.v||'')}if((window.__flashT[c[2]]||0)>Date.now())row.classList.add('flash');   /* the column redraws every 3 s: keep the flash for 12 s */if(window.__seenRun[c[2]]===undefined)window.__seenRun[c[2]]=r?r.at:'';else if(r)window.__seenRun[c[2]]=r.at;
+      window.__flashT=window.__flashT||{};if(r&&window.__seenRun[c[2]]!==undefined&&window.__seenRun[c[2]]!==r.at){window.__flashT[c[2]]=Date.now()+12000;newRun=c[1]+' '+(r.v||'')}var fl=(window.__flashT[c[2]]||0)-Date.now();if(fl>0){row.classList.add('flash');setTimeout(function(){row.classList.remove('flash')},fl)}   /* the column redraws every 3 s: keep the flash for 12 s */if(window.__seenRun[c[2]]===undefined)window.__seenRun[c[2]]=r?r.at:'';else if(r)window.__seenRun[c[2]]=r.at;
       var tx=el('div','ryt');tx.appendChild(el('b',null,c[1]));var cmd='iolin call '+c[0]+' --example';tx.appendChild(el('code',null,cmd));row.appendChild(tx);
       var st=el('span','rys',r?((r.v?r.v+' · ':'')+'ran '+new Date(r.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · receipt saved'):'not run today');row.appendChild(st);
-      var cp=el('button','ryb','Copy');cp.type='button';cp.addEventListener('click',function(){try{navigator.clipboard.writeText(cmd).then(function(){cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy'},1200)})}catch(e){}});row.appendChild(cp);rc.appendChild(row)});
-    rc.appendChild(el('div','ryn','Run one in your terminal, or the curl from the site: its row lights up here when the signed answer comes back.'));mbox.appendChild(rc);
+      window.__sentT=window.__sentT||{};var sent=(window.__sentT[c[0]]||0)>Date.now()&&!(r&&new Date(r.at).getTime()>(window.__sentT[c[0]]-45000));
+      var cp=el('button','ryb'+(sent?' sending':''),D.serve?(sent?'Running\u2026':'Send'):'Copy');cp.type='button';cp.title=D.serve?'Opens Terminal and runs: '+cmd:'Copy: '+cmd;
+      cp.addEventListener('click',function(){if(!D.serve){try{navigator.clipboard.writeText(cmd).then(function(){cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy'},1200)})}catch(e){}return}
+        cp.disabled=true;cp.textContent='Opening\u2026';window.__sentT[c[0]]=Date.now()+45000;/* set now: the column redraws every 3 s, so the next button already reads Running */fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json','X-Iolin-Token':TOK},body:JSON.stringify({cmd:c[0],look:termLook()})}).then(function(x){return x.json().then(function(j){
+          if(x.ok){window.__sentT[c[0]]=Date.now()+45000;cp.textContent='Running\u2026';cp.classList.add('sending')}else{if(j.copy){try{navigator.clipboard.writeText(j.copy)}catch(e){}}window.__sentT[c[0]]=0;cp.textContent=j.copy?'Copied':'Not sent';cp.title=j.error||'';setTimeout(function(){cp.textContent='Send';cp.disabled=false},2500)}})}).catch(function(){window.__sentT[c[0]]=0;cp.textContent='Not sent';setTimeout(function(){cp.textContent='Send';cp.disabled=false},2500)})});row.appendChild(cp);rc.appendChild(row)});
+    rc.appendChild(el('div','ryn',D.serve?'Send opens Terminal and runs it on your key. A curl from the site works too: its row lights up here when the signed answer comes back.':'Run one in your terminal, or the curl from the site: its row lights up here when the signed answer comes back.'));mbox.appendChild(rc);
     if(newRun){var ch=window.__chips;if(ch&&ch.length&&!document.hidden)ch[ch.length-1].click();var t0=document.title;document.title='\u25CF '+newRun.trim()+' \u00B7 receipt saved';clearTimeout(window.__tt);window.__tt=setTimeout(function(){document.title=t0.replace(/^\u25CF .*$/,'iolin | io threads')},15000)}}
   // today's code edits by workspace, coloured to match the agent cards below
   var ED=(W&&W.edits)||null,PAL=['#8FA8F0','#7FD6A4','#F2C46D','#F08A80','#C29BFF','#5FC9D6','#FF9FCB','#B8C77A'],WS=ED?ED.ws.slice(0,7):[],wcol=function(f){if(!f)return null;var best=-1,bl=-1;for(var i=0;i<WS.length;i++){var w=WS[i].cwd;if(f===w)return PAL[i];if(w!=='~'&&f.indexOf(w+'/')===0&&w.length>bl){best=i;bl=w.length}}return best>=0?PAL[best]:null};   // exact folder first, then the closest enclosing workspace
@@ -794,9 +814,24 @@ function fillLive(W,runs){window.__w=W;mbox.textContent='';try{fillGuard(W&&W.gu
     var lg=el('div','elg');WS.forEach(function(w,i){var sp=el('span');var d=el('i');d.style.background=PAL[i];sp.appendChild(d);sp.appendChild(document.createTextNode(shortPath(w.cwd).split('/').pop()+' · '+w.n));sp.title=w.cwd;lg.appendChild(sp)});
     if(rest.length){var sp2=el('span');var d2=el('i');d2.style.background='var(--rule)';sp2.appendChild(d2);sp2.appendChild(document.createTextNode('other · '+rest.reduce(function(a,w){return a+w.n},0)));lg.appendChild(sp2)}
     ec.appendChild(lg);lbox.appendChild(ec)}
-  if(W&&W.agents&&W.agents.length){lbox.appendChild(el('div','lvh','Coding agents'));W.agents.forEach(function(a){n++;var c=card('ag',keyOf('a',a),appName(a.name,a.term));
-    var wc=wcol(a.folder);if(wc){c.style.borderColor=wc;var dt=el('span','wsdot');dt.style.background=wc;c.firstChild.insertBefore(dt,c.firstChild.firstChild)}
-    var mt=el('div','meta',shortPath(a.folder)+' · running '+dur(a.secs));if(a.folder)mt.title=a.folder;c.appendChild(mt);if(a.ports.length)c.appendChild(plinks(a.ports));lbox.appendChild(c)})}
+  // one card per agent (all the Claude Code terminals together): a row per recent session with its workspace and last edit; tap a row for more
+  if(W&&W.agents&&W.agents.length){lbox.appendChild(el('div','lvh','Coding agents'));var AG={},AO=[];W.agents.forEach(function(a){if(!AG[a.name]){AG[a.name]=[];AO.push(a.name)}AG[a.name].push(a)});
+    window.__agOpen=window.__agOpen||{};var ago=function(t){var m=Math.max(0,Math.round((Date.now()/1000-t)/60));return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+    AO.forEach(function(nm){var L=AG[nm];n+=L.length;var anyNew=false,c=card('ag',keyOf('a',{name:nm,folder:'',term:''}),L.length>1?nm+' \u00B7 '+L.length+' running':appName(L[0].name,L[0].term));
+      L.forEach(function(a){var k=keyOf('a',a);if(prevKeys&&!prevKeys[k])firstSeen[k]=Date.now();if(firstSeen[k]&&Date.now()-firstSeen[k]<30000)anyNew=true;now[k]=1});   /* STARTED for 30 s when a new terminal joins the group */if(anyNew&&!c.querySelector('.tg'))c.firstChild.appendChild(el('span','tg','STARTED'));
+      var SS=(/claude/i.test(nm)&&ED&&ED.sess)?ED.sess.slice(0,Math.max(L.length,1)):[],ul=el('ul','agl');
+      var rows=SS.length?SS.map(function(x){return {k:'s'+x.id,ws:x.cwd,last:x.last,n:x.n,seen:x.seen,id:x.id}}):L.map(function(a,i){return {k:'p'+(a.pid||i),ws:a.folder,run:a.secs,term:a.term,ports:a.ports||[]}});
+      rows.forEach(function(r){var li=el('li'),bt=el('button','agr');bt.type='button';var wc=wcol(r.ws);var dt=el('span','wsdot');dt.style.background=wc||'var(--muted)';bt.appendChild(dt);
+        var tx=el('span','agrow-t');tx.appendChild(el('b',null,r.ws?shortPath(r.ws):'?'));tx.appendChild(el('span',null,r.last?'last edit '+r.last.file+' \u00B7 '+ago(r.last.at):r.run!=null?(function(x){return x.charAt(0).toUpperCase()+x.slice(1)})(String(r.term||'terminal'))+' \u00B7 running '+dur(r.run):'no edits today'));bt.appendChild(tx);
+        bt.setAttribute('aria-expanded',window.__agOpen[r.k]?'true':'false');li.appendChild(bt);var dd=el('div','agd');dd.hidden=!window.__agOpen[r.k];
+        dd.appendChild(el('div',null,r.id?(r.n+' edit'+(r.n===1?'':'s')+' today \u00B7 active '+ago(r.seen)+' \u00B7 session '+r.id):(r.term?r.term+' \u00B7 ':'')+'folder '+(r.ws?shortPath(r.ws):'?')));if(r.ports&&r.ports.length)dd.appendChild(plinks(r.ports));li.appendChild(dd);
+        bt.addEventListener('click',function(){window.__agOpen[r.k]=!window.__agOpen[r.k];dd.hidden=!window.__agOpen[r.k];bt.setAttribute('aria-expanded',String(!!window.__agOpen[r.k]))});ul.appendChild(li)});
+      c.appendChild(ul);
+      if(SS.length){var tk='t'+nm,tb=el('button','agr agterm');tb.type='button';tb.textContent=L.length+' terminal'+(L.length>1?'s':'')+(window.__agOpen[tk]?' \u25B4':' \u25BE');var td=el('div','agd');td.hidden=!window.__agOpen[tk];
+        L.forEach(function(a){var tr=el('div','agtr'),tt=el('span','agrow-t');tt.appendChild(el('b',null,shortPath(a.folder)));var tm=String(a.term||'terminal');tt.appendChild(el('span',null,tm.charAt(0).toUpperCase()+tm.slice(1)+' \u00B7 running '+dur(a.secs)));if(a.folder)tt.title=a.folder;tr.appendChild(tt);   /* the same two lines as the session rows: folder, then terminal and how long */
+          if(a.ports.length){var pp=el('span','agpt');a.ports.forEach(function(p){var x=el('a',null,':'+p);x.href='http://127.0.0.1:'+p+'/';x.target='_blank';x.rel='noopener';pp.appendChild(x)});tr.appendChild(pp)}td.appendChild(tr)});
+        tb.addEventListener('click',function(){window.__agOpen[tk]=!window.__agOpen[tk];td.hidden=!window.__agOpen[tk];tb.textContent=L.length+' terminal'+(L.length>1?'s':'')+(window.__agOpen[tk]?' \u25B4':' \u25BE')});c.appendChild(tb);c.appendChild(td)}
+      lbox.appendChild(c)})}
   // iopearl lives here now: the iolin host on this computer, its health rows, the model probe and gate, and the guests
   var HS=W&&W.host;if(HS&&HS.up){lbox.appendChild(el('div','lvh','iolin host'));
     var hc=card('host',keyOf('h',{name:'host'}),'Host · up '+dur(HS.uptime_s||0));var sv=HS.services||{},hl=el('ul','hsv');
@@ -1156,7 +1191,7 @@ function reflow(colX){
 [].forEach.call(surf.querySelectorAll('.card'),function(c){var x=c._col&&ATX[c._col]!=null?ATX[c._col]:c._dx;if(x==null)return;c._x=x;c.style.transform='translate('+x+'px,'+c._y+'px)'});
 SLOTS.forEach(function(x){reflow(x)});
 window.__tidy=function(){pos={};try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
-view.addEventListener('pointerdown',function(e){if(e.target.closest('.card'))return;surf.classList.remove('snap');view.setPointerCapture(e.pointerId);view.classList.add('panning');
+view.addEventListener('pointerdown',function(e){if(e.target.closest('.card,button,a,input,select,textarea,label,summary,[role=button]'))return;   /* a press on a control is a click, not the start of a pan: capturing the pointer would swallow it */surf.classList.remove('snap');view.setPointerCapture(e.pointerId);view.classList.add('panning');
   var sx=e.clientX-cam.x,sy=e.clientY-cam.y,raf=0;function mv(ev){cam.x=ev.clientX-sx;cam.y=ev.clientY-sy;if(!raf)raf=requestAnimationFrame(function(){raf=0;apply()})}
   function up(){view.removeEventListener('pointermove',mv);view.removeEventListener('pointerup',up);view.classList.remove('panning')}
   view.addEventListener('pointermove',mv);view.addEventListener('pointerup',up)});
@@ -1198,7 +1233,11 @@ var goto=null;try{goto=sessionStorage.getItem('iolin-goto');sessionStorage.remov
 var gi=goto?cols.map(function(c){return c.label}).indexOf(goto):-1;
 if(gi>=0){if(saved){cam=saved.cam;apply()}requestAnimationFrame(function(){requestAnimationFrame(function(){place(gi);glide()})})}else if(saved){cam=saved.cam;cur=saved.cur;apply();chips.forEach(function(b,k){b.setAttribute('aria-current',k===cur)})}else{place(LV.length?cols.length-1:latest);apply()}
 addEventListener('beforeunload',function(){try{sessionStorage.setItem('iolin-cam',JSON.stringify({cam:cam,cur:cur}))}catch(e){}});
-if(D.serve){var TOK=new URLSearchParams(location.search).get('t');var pollN=0;(function poll(){pollN++;if(!document.hidden||pollN%20===0)fetch('/api/live',{headers:{'X-Iolin-Token':TOK},cache:'no-store'}).then(function(r){return r.json()}).then(function(w){lastOk=Date.now();if(w.v&&D.v&&w.v!==D.v&&Date.now()-(window.__t0||(window.__t0=Date.now()))>20000){location.reload();return}fillLive(w,w.runs)}).catch(function(){});setTimeout(poll,3000)})();addEventListener('visibilitychange',function(){if(!document.hidden)pollN=19})}
+function termLook(){   // the active theme's colours as #rrggbb, so Terminal opens in the same look (a 1px canvas resolves oklch and color-mix)
+  try{var cs=getComputedStyle(document.documentElement),cv=document.createElement('canvas');cv.width=cv.height=1;var x=cv.getContext('2d',{willReadFrequently:true}),o={};
+    [['bg','--paper'],['fg','--ink'],['accent','--ring'],['muted','--muted']].forEach(function(k){x.clearRect(0,0,1,1);x.fillStyle='#000';x.fillStyle=cs.getPropertyValue(k[1]).trim()||'#000';x.fillRect(0,0,1,1);var d=x.getImageData(0,0,1,1).data;o[k[0]]='#'+[d[0],d[1],d[2]].map(function(n){return ('0'+n.toString(16)).slice(-2)}).join('')});
+    o.theme=document.documentElement.getAttribute('data-theme')||'auto';return o}catch(e){return null}}
+if(D.serve){var TOK=new URLSearchParams(location.search).get('t');var pollN=0;(function poll(){pollN++;if(!document.hidden||pollN%20===0)fetch('/api/live',{headers:{'X-Iolin-Token':TOK},cache:'no-store'}).then(function(r){return r.json()}).then(function(w){lastOk=Date.now();if(w.v&&D.v&&w.v!==D.v&&Date.now()-(window.__t0||(window.__t0=Date.now()))>20000){location.reload();return}fillLive(w,w.runs)}).catch(function(){});var sending=Object.keys(window.__sentT||{}).some(function(k){return window.__sentT[k]>Date.now()});setTimeout(poll,sending?1000:3000)})();   /* every second while a Send is running, so its row lights as soon as the answer is signed */addEventListener('visibilitychange',function(){if(!document.hidden)pollN=19})}
 else if(LV.length)setTimeout(function(){location.reload()},5000);   // the static file refreshes itself while an iolin run works
 })();
 </script></body></html>"""
@@ -1441,7 +1480,7 @@ def ran_today():
         if time.strftime("%Y-%m-%d", time.localtime(ts)) != today: return
         if ep not in out or ts > out[ep]["ts"]: out[ep] = {"ep": ep, "at": at, "ts": ts, "v": v}
     try:
-        for c in chain_sessions(1, max_age=10): add(c["cmd"].split(" ", 1)[-1], c["at"], (c.get("title") or "").rsplit(": ", 1)[-1])
+        for c in chain_sessions(7, max_age=10): add(c["cmd"].split(" ", 1)[-1], c["at"], (c.get("title") or "").rsplit(": ", 1)[-1])
     except Exception: pass
     try:
         for hst in history():
@@ -1453,13 +1492,191 @@ def ran_today():
     return sorted(out.values(), key=lambda x: -x["ts"])
 
 
+def _num(x):
+    if isinstance(x, float): return f"{x:.4g}"
+    return str(x)
+
+
+def _gate_line(where, g):
+    m, v, t, rule = g.get("metric") or where, g.get("value"), g.get("threshold"), g.get("rule") or ""
+    s = f"{where + ': ' if where and where != m else ''}{m} {_num(v)}, needs {rule} {_num(t)}".replace("  ", " ")
+    ci = g.get("ci95")
+    if isinstance(ci, list) and len(ci) == 2: s += f" (95% interval {_num(ci[0])}–{_num(ci[1])})"
+    return s
+
+
+def explain(ans, ep=""):
+    """What failed and what to do next, from a saved answer: read straight off the signed answer (the API's own fields), no guessing.
+    Returns {"culprit": [...], "next": [...]} for a FAIL or ABSTAIN, {} for a PASS."""
+    if not isinstance(ans, dict): return {}
+    v = str(ans.get("verdict") or "").upper(); ep = ep or str((ans.get("receipt") or {}).get("endpoint") or "")
+    culprit, nxt, cand = [], [], ans.get("candidate") or ans.get("checkpoint") or ""
+    def gates(gs, where=""):
+        for name, g in (gs or {}).items():
+            if isinstance(g, dict) and str(g.get("verdict", "")).upper() in ("FAIL", "ABSTAIN"):
+                gv = str(g["verdict"]).upper(); culprit.append([gv, _gate_line(where, g)])
+                m, t, rule = g.get("metric") or name, _num(g.get("threshold")), g.get("rule") or ""
+                if gv == "ABSTAIN":
+                    nxt.append(f"Send more rows for {m} (as {{k, n}} counts) so the interval clears {t}: too little evidence is never a pass.")
+                elif rule == "at most":
+                    nxt.append(f"Bring {m} under {t}{' in ' + where if where else ''}, then run the gate again.")
+                else:
+                    nxt.append(f"Raise {m} to at least {t}{' in ' + where if where else ''}, then run the gate again.")
+    gates(ans.get("gates"))
+    for grp in ans.get("groups") or []:   # production traces: one block per model and operation
+        if isinstance(grp, dict) and str(grp.get("verdict", "")).upper() in ("FAIL", "ABSTAIN"):
+            gates(grp.get("gates"), f"{grp.get('model', '?')} {grp.get('operation', '')}".strip())
+    FIX = {"leakage": "Take the listed eval rows out of the training set, then run the checks again.",
+           "dedup": "Drop the duplicate training rows listed, then run the checks again.",
+           "pii": "Scrub the matches (or drop those rows) before training, then run the checks again."}
+    for ck in ans.get("checks") or []:   # before training: leakage, dedup, pii …
+        if isinstance(ck, dict) and str(ck.get("verdict", "")).upper() in ("FAIL", "ABSTAIN"):
+            nm = ck.get("check") or ck.get("name") or "check"
+            culprit.append([str(ck["verdict"]).upper(), f"{nm}: {ck.get('result') or ck.get('verdict')}"])
+            nxt.append(FIX.get(nm, f"Fix what {nm} lists, then run the checks again."))
+    if ep.endswith("/checkpoints") and v in ("FAIL", "ABSTAIN"):   # during training: a drop against the last checkpoint
+        d = ans.get("delta_vs_prev")
+        culprit.append([v, f"{ans.get('checkpoint', 'this checkpoint')} scored {_num(ans.get('score'))} on {ans.get('suite', 'the suite')}"
+                        + (f", {_num(d)} vs {ans.get('compared_to')}" if d is not None else "") + (f" ({ans.get('signal')})" if ans.get("signal") else "")])
+        nxt.append(f"Don't promote {ans.get('checkpoint', 'it')}: keep {ans.get('compared_to') or 'the last good checkpoint'} and look at what changed since it." if v == "FAIL"
+                   else "Score more items (n) so the change clears the noise, then check again.")
+    tr = ans.get("traps") or {}
+    if isinstance(tr, dict) and tr.get("total") and tr.get("caught", 0) < tr["total"]:
+        culprit.append(["FAIL", f"trap rows: caught {tr.get('caught')} of {tr['total']}, so the evidence sent doesn't hold up"])
+        nxt.append("Re-export the rows from the source system unchanged and send them again.")
+    for x in ans.get("next_run") or []:   # the API's own suggestion for the next run
+        if isinstance(x, str) and x not in nxt: nxt.append("API suggests: " + x)
+        elif isinstance(x, dict): nxt.append("API suggests: " + str(x.get("do") or x.get("text") or x.get("why") or json.dumps(x, ensure_ascii=False))[:240])
+    if v not in ("FAIL", "ABSTAIN") and not culprit: return {}
+    if not culprit: culprit.append([v or "FAIL", "the answer's verdict is " + (v or "FAIL") + "; open the saved answer for the full detail"])
+    if v == "FAIL" and cand and ep.endswith("/gates"): nxt.insert(0, f"Hold the release of {cand} until this gate passes.")
+    seen, out = set(), []
+    for n in nxt:
+        if n not in seen: seen.add(n); out.append(n)
+    return {"culprit": culprit[:8], "next": out[:6]}
+
+
+def audit_lines(ans, ans_path=None, req_path=None, seq=None, chain_ok=None):
+    """The trail an auditor asks for: who signed, when, which request, where on the chain, and how to re-check it with no account."""
+    rc = (ans or {}).get("receipt") or {}; ch = (ans or {}).get("chain") or {}
+    out = []
+    if rc.get("request_id") or (ans or {}).get("request_id"): out.append(["request", str(rc.get("request_id") or ans.get("request_id"))])
+    s = ch.get("seq") or seq
+    if s is not None: out.append(["chain", f"seq {s} on your key" + (" · chain checks out" if chain_ok else "")])
+    if rc.get("signed_at"): out.append(["signed", f"{rc['signed_at']} · {rc.get('alg', 'ed25519')} key {rc.get('key_id', '?')}"])
+    if rc.get("answer_sha256"): out.append(["answer", "sha256 " + rc["answer_sha256"][:16] + "…"])
+    if ans_path: out.append(["re-check", f"iolin verify {shortp(ans_path)}" + (f" --request {shortp(req_path)}" if req_path else "")])
+    return out
+
+
+def shortp(p):
+    p = str(p); h = str(Path.home())
+    return "~" + p[len(h):] if p.startswith(h) else p
+
+
+def answer_index():
+    """Saved answers by request id: the kit's own calls, and any answer you save into ~/iolin/answers (curl -o …) shows its culprit too."""
+    out, d = {}, BOARD_HOME / "answers"
+    try: files = sorted(d.glob("*.answer.json"), key=lambda f: f.stat().st_mtime)[-400:]
+    except OSError: return out
+    for f in files:
+        try: a = json.loads(f.read_text())
+        except (OSError, ValueError): continue
+        rid = (a.get("receipt") or {}).get("request_id") or a.get("request_id")
+        if rid:
+            rq = f.with_name(f.name.replace(".answer.json", ".request.json"))
+            out[str(rid)] = (a, f, rq if rq.exists() else None)
+    return out
+
+
+def why_for(s, idx):
+    """Adds `why` (culprit, next steps, audit) to a run's check: live runs and other clients' answers, when the answer is on this machine."""
+    try:
+        rid = str(((s.get("receipt") or {}).get("request_id")) or s.get("request_id") or "")
+        hit = idx.get(rid) if rid else None
+        if s.get("kind") == "chain":
+            c = s["checks"][0]; v = c.get("v") or ""
+            if hit:
+                a, f, rq = hit; w = explain(a); w["audit"] = audit_lines(a, f, rq, s.get("seq"), "checks out" in str(c.get("lines")))
+            else:
+                w = {"audit": [["request", rid or "?"], ["chain", f"seq {s.get('seq')} on your key" + (" · chain checks out" if "checks out" in str(c.get("lines")) else "")]]}
+                if v in ("FAIL", "ABSTAIN"):
+                    w["culprit"] = [[v, "the failing check is in the answer, and the answer went to the client that asked (curl, MCP, /iot), not this machine"]]
+                    w["next"] = ["Save the answer where the bridge reads it, and this card names the failing check: add  -o ~/iolin/answers/" + (rid or "ID") + ".answer.json  to the curl.",
+                                 "Or re-run it through the kit with your own rows: iolin call " + ({"/v1/forwardtrain/gates": "gates", "/v1/pretrain/checks": "pretrain", "/v1/intratrain/checkpoints": "intratrain", "/v1/agents/scores": "agents", "/v1/otel/v1/traces": "otel"}.get(str(s.get("cmd", "")).split(" ", 1)[-1], "gates")) + " @body.json"]
+            c["why"] = w
+        elif s.get("kind") == "live" and hit:
+            a, f, rq = hit; w = explain(a); w["audit"] = audit_lines(a, f, rq)
+            for c in s.get("checks") or []: c["why"] = w
+    except Exception: pass
+    return s
+
+
+def ran_week():
+    """Signed calls per command for the last 7 days (oldest first), for the Monitor chart: {ep: [{"n": calls, "f": fails}, …7]}.
+    Every client on your key (GET /v1/chain) plus the kit's own calls not on the chain yet."""
+    days = [time.strftime("%Y-%m-%d", time.localtime(time.time() - 86400 * i)) for i in range(6, -1, -1)]
+    out = {ep: [{"n": 0, "f": 0} for _ in days] for ep in CALL_EP.values() if ep != "/v1/receipts/check"}
+    seen = set()
+    def add(ep, at, v, rid=None):
+        if ep not in out or (rid and rid in seen): return
+        if rid: seen.add(rid)
+        try: d = time.strftime("%Y-%m-%d", time.localtime(_ts(at)))
+        except (ValueError, TypeError): return
+        if d in days:
+            cell = out[ep][days.index(d)]; cell["n"] += 1
+            if str(v).upper() == "FAIL": cell["f"] += 1
+    try:
+        for c in chain_sessions(7, max_age=10): add(c["cmd"].split(" ", 1)[-1], c["at"], (c.get("title") or "").rsplit(": ", 1)[-1], c.get("request_id"))
+    except Exception: pass
+    try:
+        for hst in history():
+            m = re.search(r"\bcall (\w+)", hst.get("cmd") or "")
+            if m and m.group(1) in CALL_EP:
+                v = str(hst.get("title") or "").rsplit(": ", 1)[-1]
+                add(CALL_EP[m.group(1)], hst.get("at"), v, (hst.get("receipt") or {}).get("request_id"))
+    except Exception: pass
+    return {"days": days, "by": out}
+
+
+_SEND_AT = [0.0]
+SEND_CMDS = ("gates", "pretrain", "intratrain", "agents", "otel", "threads")
+
+
+def run_in_terminal(req):
+    """Monitor's Send: open a Terminal window running one of the six example calls. Only those six, by name: the page never
+    sends a command line, so nothing else can run from here."""
+    name = str(req.get("cmd") or "")
+    _SEND_AT[0] = time.time()
+    if name not in SEND_CMDS: return 400, {"error": "That isn't one of the Monitor's commands."}
+    if sys.platform != "darwin": return 501, {"error": "Send opens Terminal on a Mac. Here, copy the command instead.", "copy": f"iolin call {name} --example"}
+    exe = shutil.which("iolin")
+    line = (shlex.quote(exe) if exe else f"{shlex.quote(sys.executable)} {shlex.quote(str(Path(__file__).resolve()))}") + f" call {name} --example"
+    look = req.get("look") if isinstance(req.get("look"), dict) else {}
+    hexok = lambda v: isinstance(v, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", v) is not None
+    rgb = lambda v: "{" + ", ".join(str(int(v[i:i + 2], 16) * 257) for i in (1, 3, 5)) + "}"   # Terminal takes 16-bit channels
+    paint = []
+    if hexok(look.get("bg")) and hexok(look.get("fg")):   # only colours, checked one by one: nothing from the page reaches the script as text
+        paint = [f"set background color of t to {rgb(look['bg'])}", f"set normal text color of t to {rgb(look['fg'])}", f"set bold text color of t to {rgb(look['fg'])}"]
+        if hexok(look.get("accent")): paint.append(f"set cursor color of t to {rgb(look['accent'])}")
+    title = "iolin · " + {"gates": "Release gate", "pretrain": "Training data checks", "intratrain": "Checkpoint scores", "agents": "Agent scores", "otel": "Production traces", "threads": "Metered agent use"}[name]
+    if os.environ.get("IOLIN_SEND_DRY"): return 200, {"ok": True, "ran": line, "dry": True, "paint": paint, "title": title}
+    q = line.replace("\\", "\\\\").replace('"', '\\"')
+    script = ["tell application \"Terminal\"", f'set t to do script "{q}"'] + paint + [f'set custom title of t to "{title}"', "set title displays custom title of t to true", "activate", "end tell"]
+    try:
+        subprocess.Popen(["osascript"] + [a for l in script for a in ("-e", l)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError as e: return 500, {"error": f"Couldn't open Terminal ({e})."}
+    return 200, {"ok": True, "ran": f"iolin call {name} --example"}
+
 def all_sessions():
     """The kit's own runs plus signed answers from other clients on your key (a request the kit made is shown once)."""
     h = history(); ck = checked_sessions()
     seen = ({str((x.get("receipt") or {}).get("request_id") or "") for x in h} | {r for x in ck for r in x.get("request_ids", []) if r}) - {""}
     try: hs = host_sessions()
     except Exception: hs = []
-    return sorted(h + ck + hs + [c for c in chain_sessions() if c["request_id"] not in seen], key=lambda x: x["at"])[-600:]
+    rows = sorted(h + ck + hs + [c for c in chain_sessions() if c["request_id"] not in seen], key=lambda x: x["at"])[-600:]
+    idx = answer_index()
+    return [why_for(r, idx) if r.get("kind") in ("live", "chain") else r for r in rows]
 
 
 def account(fetch=False):
@@ -1585,6 +1802,7 @@ _EDC = {"day": "", "files": {}}
 _ED_RX = re.compile(rb'"name":"(Edit|Write|MultiEdit|NotebookEdit)","input"')
 _ED_TS = re.compile(rb'"timestamp":"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)')
 _ED_CWD = re.compile(rb'"cwd":"([^"]+)"')
+_ED_FP = re.compile(rb'"(?:file_path|notebook_path)":"([^"]{1,600})"')
 
 
 def edits_today():
@@ -1599,7 +1817,8 @@ def edits_today():
         try: st = f.stat()
         except OSError: continue
         if st.st_mtime < start: continue
-        e = _EDC["files"].setdefault(str(f), {"off": 0, "cwd": "", "h": {}})
+        e = _EDC["files"].setdefault(str(f), {"off": 0, "cwd": "", "h": {}, "last": None, "n": 0})
+        e["seen"] = st.st_mtime
         if st.st_size <= e["off"]: continue
         try:
             with open(f, "rb") as fh:
@@ -1617,7 +1836,9 @@ def edits_today():
             if not t: continue
             lt = time.localtime(calendar.timegm(time.strptime(t[-1].decode(), "%Y-%m-%dT%H:%M:%S")))
             if time.strftime("%Y-%m-%d", lt) != today: continue
-            hh = e["h"].setdefault(e["cwd"] or "?", [0] * 24); hh[lt.tm_hour] += n
+            hh = e["h"].setdefault(e["cwd"] or "?", [0] * 24); hh[lt.tm_hour] += n; e["n"] = e.get("n", 0) + n
+            fp = _ED_FP.findall(line)   # the last file this session edited: its name only, for the agent card
+            if fp: e["last"] = {"at": calendar.timegm(time.strptime(t[-1].decode(), "%Y-%m-%dT%H:%M:%S")), "file": fp[-1].decode("utf-8", "replace").rsplit("/", 1)[-1][:80]}
     ws = {}
     for e in _EDC["files"].values():
         for cwd, hh in e["h"].items():
@@ -1625,7 +1846,10 @@ def edits_today():
             for i in range(24): w[i] += hh[i]
     home = str(Path.home())   # the same "~/..." form the live agent cards use, so the colours match
     out = sorted(({"cwd": "~" + k[len(home):] if k == home or k.startswith(home + "/") else k, "h": v, "n": sum(v)} for k, v in ws.items() if sum(v)), key=lambda x: -x["n"])
-    return {"day": today, "ws": out, "total": sum(x["n"] for x in out), "at": time.time()}
+    sh = lambda k: "~" + k[len(home):] if k == home or k.startswith(home + "/") else k
+    sess = sorted(({"id": Path(k).stem[:8], "cwd": sh(e["cwd"]) if e["cwd"] else "", "seen": e.get("seen", 0), "n": e.get("n", 0), "last": e.get("last")}
+                   for k, e in _EDC["files"].items() if e.get("cwd")), key=lambda x: -x["seen"])[:12]   # Claude Code sessions active today, newest first
+    return {"day": today, "ws": out, "total": sum(x["n"] for x in out), "at": time.time(), "sess": sess}
 
 
 def guardrails():
@@ -1965,7 +2189,7 @@ def serve_board(bg=False):
             BOARD_HOME.mkdir(parents=True, exist_ok=True); fd = os.open(tf, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
             with os.fdopen(fd, "w") as f: f.write(tok)
         except OSError: pass
-    seen = [time.time()]; spool_at = [0]; spool_busy = [False]; ran_at = [0, [], False, False]; host_at = [0, False]; edit_at = [0, None, False]; guard_at = [0, None]   # edit_at: last read, result, read running; guard_at: when the guardrails were last read, and what they were
+    seen = [time.time()]; spool_at = [0]; spool_busy = [False]; ran_at = [0, [], False, False, None]; host_at = [0, False]; edit_at = [0, None, False]; guard_at = [0, None]   # edit_at: last read, result, read running; guard_at: when the guardrails were last read, and what they were
     page = lambda: BOARD_PAGE.replace("__DATA__", json.dumps({"sessions": all_sessions(), "live": live_list(), "account": account(True), "api": api_status(), "sample": sample_receipt(), "agents": agent_sessions(), "guard": guardrails(),
                                                                "watch": watch(), "serve": True, "v": hist_v()}, ensure_ascii=False).replace("</", "<\\/"))
     class H(http.server.BaseHTTPRequestHandler):
@@ -2008,7 +2232,7 @@ def serve_board(bg=False):
                         host_at[1] = False
                     threading.Thread(target=_hs, daemon=True).start()
                 hst = _HOSTC["v"] or {"up": False, "checking": True}
-                if time.time() - ran_at[0] > 15 and not ran_at[2]:
+                if time.time() - ran_at[0] > (2 if time.time() - _SEND_AT[0] < 120 else 15) and not ran_at[2]:   # every 2 s for two minutes after a Send
                     ran_at[0] = time.time(); ran_at[2] = True
                     def _rn():
                         try:
@@ -2016,16 +2240,16 @@ def serve_board(bg=False):
                             if ran_at[3]:
                                 for r in new:
                                     if (r["ep"], r["at"]) not in old: notify("iolin bridge", f"{NAMES.get(r['ep'], r['ep'])} {r.get('v') or ''} · receipt saved".strip())
-                            ran_at[1] = new; ran_at[3] = True
+                            ran_at[1] = new; ran_at[3] = True; ran_at[4] = ran_week()
                         except Exception: pass
                         ran_at[2] = False
                     threading.Thread(target=_rn, daemon=True).start()
-                body, ct = json.dumps(dict(watch(), v=hist_v(), guard=guard_at[1], edits=edit_at[1], today=today, host=hst, ran=ran_at[1])).encode(), "application/json"
+                body, ct = json.dumps(dict(watch(), v=hist_v(), guard=guard_at[1], edits=edit_at[1], today=today, host=hst, ran=ran_at[1], week=ran_at[4])).encode(), "application/json"
             else: body, ct = page().encode(), "text/html; charset=utf-8"
             self.send_response(200); self.send_header("Content-Type", ct); self.send_header("Cache-Control", "no-store")
             self.send_header("Referrer-Policy", "no-referrer"); self.send_header("X-Content-Type-Options", "nosniff"); self.end_headers(); self.wfile.write(body)
     def do_POST(self):
-        if not self._ok() or not self.path.startswith(("/api/chat", "/api/providers/add", "/api/providers/remove", "/api/host/probe", "/api/host/guest")): self.send_response(403); self.end_headers(); return
+        if not self._ok() or not self.path.startswith(("/api/chat", "/api/providers/add", "/api/providers/remove", "/api/host/probe", "/api/host/guest", "/api/run")): self.send_response(403); self.end_headers(); return
         n = int(self.headers.get("Content-Length") or 0)
         if n > 64000:
             if n <= 1_000_000: self.rfile.read(n)   # read it so the caller gets a clean 413, not a reset
@@ -2033,7 +2257,7 @@ def serve_board(bg=False):
         try: req = json.loads(self.rfile.read(n) or b"{}")
         except ValueError: req = None
         if not isinstance(req, dict): self.send_response(400); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(b'{"error":"That request isn\'t JSON."}'); return
-        code, out = (add_provider(req) if self.path.startswith("/api/providers/add") else remove_provider(req) if self.path.startswith("/api/providers/remove") else host_probe(req) if self.path.startswith("/api/host/probe") else host_guest(req) if self.path.startswith("/api/host/guest") else chat_relay(req))
+        code, out = (add_provider(req) if self.path.startswith("/api/providers/add") else remove_provider(req) if self.path.startswith("/api/providers/remove") else host_probe(req) if self.path.startswith("/api/host/probe") else host_guest(req) if self.path.startswith("/api/host/guest") else run_in_terminal(req) if self.path.startswith("/api/run") else chat_relay(req))
         raw = json.dumps(out).encode()
         self.send_response(code); self.send_header("Content-Type", "application/json"); self.send_header("Cache-Control", "no-store"); self.end_headers(); self.wfile.write(raw)
     H.do_POST = do_POST
