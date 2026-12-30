@@ -362,6 +362,7 @@ BOARD_PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><met
 .ehrs{display:flex;align-items:flex-end;gap:3px;height:64px;margin-top:10px}.ehrs i{flex:1;display:flex;flex-direction:column-reverse;height:100%;min-width:0}.ehrs i s{display:block;text-decoration:none;border-radius:2px 2px 0 0}.ehrs i s+s{border-radius:0}
 .edc .hrl{display:flex;justify-content:space-between;font:400 11px/1 ui-monospace,Menlo,monospace;color:var(--muted);margin-top:6px}
 .elg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.elg span{display:inline-flex;align-items:center;gap:6px;font:400 11px/1.3 ui-monospace,Menlo,monospace;color:var(--ink);padding:3px 8px;border:1px solid var(--rule);border-radius:999px}.elg span i{width:8px;height:8px;border-radius:50%}
+.agl{list-style:none;margin:8px 0 0;padding:0}.agl li{border-top:1px solid var(--rule)}.agl li:first-child{border-top:0}.agr{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:7px 2px;cursor:pointer;border-radius:8px}.agr:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}.agr:focus-visible{outline:2px solid var(--ring)}.agr .wsdot{flex:none;width:8px;height:8px;border-radius:50%}.agt{display:flex;flex-direction:column;min-width:0}.agt b{font:600 12.5px/1.3 "Helvetica Neue",Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.agt span{font:400 12px/1.35 "Helvetica Neue",Arial,sans-serif;color:var(--muted);overflow-wrap:anywhere}.agd{padding:0 2px 8px 18px;font:400 12px/1.4 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}.agm{font:600 11.5px/1.2 "Helvetica Neue",Arial,sans-serif;color:var(--muted);margin-top:4px;border-top:1px solid var(--rule);border-radius:0;padding-top:8px}
 .lv.ag .wsdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
 .livecol h3{margin:0;font:700 13px/1 "Helvetica Neue",Arial,sans-serif;color:var(--live);display:flex;align-items:center;gap:8px}
 .pulse{width:9px;height:9px;border-radius:50%;background:var(--live)}
@@ -812,9 +813,23 @@ function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}try{p
     var lg=el('div','elg');WS.forEach(function(w,i){var sp=el('span');var d=el('i');d.style.background=PAL[i];sp.appendChild(d);sp.appendChild(document.createTextNode(shortPath(w.cwd).split('/').pop()+' · '+w.n));sp.title=w.cwd;lg.appendChild(sp)});
     if(rest.length){var sp2=el('span');var d2=el('i');d2.style.background='var(--rule)';sp2.appendChild(d2);sp2.appendChild(document.createTextNode('other · '+rest.reduce(function(a,w){return a+w.n},0)));lg.appendChild(sp2)}
     ec.appendChild(lg);lbox.appendChild(ec)}
-  if(W&&W.agents&&W.agents.length){lbox.appendChild(el('div','lvh','Coding agents'));W.agents.forEach(function(a){n++;var c=card('ag',keyOf('a',a),appName(a.name,a.term));
-    var wc=wcol(a.folder);if(wc){c.style.borderColor=wc;var dt=el('span','wsdot');dt.style.background=wc;c.firstChild.insertBefore(dt,c.firstChild.firstChild)}
-    var mt=el('div','meta',shortPath(a.folder)+' · running '+dur(a.secs));if(a.folder)mt.title=a.folder;c.appendChild(mt);if(a.ports.length)c.appendChild(plinks(a.ports));lbox.appendChild(c)})}
+  // one card per agent (all the Claude Code terminals together): a row per recent session with its workspace and last edit; tap a row for more
+  if(W&&W.agents&&W.agents.length){lbox.appendChild(el('div','lvh','Coding agents'));var AG={},AO=[];W.agents.forEach(function(a){if(!AG[a.name]){AG[a.name]=[];AO.push(a.name)}AG[a.name].push(a)});
+    window.__agOpen=window.__agOpen||{};var ago=function(t){var m=Math.max(0,Math.round((Date.now()/1000-t)/60));return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+    AO.forEach(function(nm){var L=AG[nm];n+=L.length;var anyNew=false,c=card('ag',keyOf('a',{name:nm,folder:'',term:''}),L.length>1?nm+' \u00B7 '+L.length+' running':appName(L[0].name,L[0].term));
+      L.forEach(function(a){var k=keyOf('a',a);if(prevKeys&&!prevKeys[k])firstSeen[k]=Date.now();if(firstSeen[k]&&Date.now()-firstSeen[k]<30000)anyNew=true;now[k]=1});   /* STARTED for 30 s when a new terminal joins the group */if(anyNew&&!c.querySelector('.tg'))c.firstChild.appendChild(el('span','tg','STARTED'));
+      var SS=(/claude/i.test(nm)&&ED&&ED.sess)?ED.sess.slice(0,Math.max(L.length,1)):[],ul=el('ul','agl');
+      var rows=SS.length?SS.map(function(x){return {k:'s'+x.id,ws:x.cwd,last:x.last,n:x.n,seen:x.seen,id:x.id}}):L.map(function(a,i){return {k:'p'+(a.pid||i),ws:a.folder,run:a.secs,term:a.term,ports:a.ports||[]}});
+      rows.forEach(function(r){var li=el('li'),bt=el('button','agr');bt.type='button';var wc=wcol(r.ws);var dt=el('span','wsdot');dt.style.background=wc||'var(--muted)';bt.appendChild(dt);
+        var tx=el('span','agt');tx.appendChild(el('b',null,r.ws?shortPath(r.ws):'?'));tx.appendChild(el('span',null,r.last?'last edit '+r.last.file+' \u00B7 '+ago(r.last.at):r.run!=null?'running '+dur(r.run):'no edits today'));bt.appendChild(tx);
+        bt.setAttribute('aria-expanded',window.__agOpen[r.k]?'true':'false');li.appendChild(bt);var dd=el('div','agd');dd.hidden=!window.__agOpen[r.k];
+        dd.appendChild(el('div',null,r.id?(r.n+' edit'+(r.n===1?'':'s')+' today \u00B7 active '+ago(r.seen)+' \u00B7 session '+r.id):(r.term?r.term+' \u00B7 ':'')+'folder '+(r.ws?shortPath(r.ws):'?')));if(r.ports&&r.ports.length)dd.appendChild(plinks(r.ports));li.appendChild(dd);
+        bt.addEventListener('click',function(){window.__agOpen[r.k]=!window.__agOpen[r.k];dd.hidden=!window.__agOpen[r.k];bt.setAttribute('aria-expanded',String(!!window.__agOpen[r.k]))});ul.appendChild(li)});
+      c.appendChild(ul);
+      if(SS.length){var tk='t'+nm,tb=el('button','agr agm');tb.type='button';tb.textContent=L.length+' terminal'+(L.length>1?'s':'')+(window.__agOpen[tk]?' \u25B4':' \u25BE');var td=el('div','agd');td.hidden=!window.__agOpen[tk];
+        L.forEach(function(a){var m=el('div','meta',shortPath(a.folder)+' \u00B7 running '+dur(a.secs));if(a.folder)m.title=a.folder;td.appendChild(m);if(a.ports.length)td.appendChild(plinks(a.ports))});
+        tb.addEventListener('click',function(){window.__agOpen[tk]=!window.__agOpen[tk];td.hidden=!window.__agOpen[tk];tb.textContent=L.length+' terminal'+(L.length>1?'s':'')+(window.__agOpen[tk]?' \u25B4':' \u25BE')});c.appendChild(tb);c.appendChild(td)}
+      lbox.appendChild(c)})}
   // iopearl lives here now: the iolin host on this computer, its health rows, the model probe and gate, and the guests
   var HS=W&&W.host;if(HS&&HS.up){lbox.appendChild(el('div','lvh','iolin host'));
     var hc=card('host',keyOf('h',{name:'host'}),'Host · up '+dur(HS.uptime_s||0));var sv=HS.services||{},hl=el('ul','hsv');
@@ -1785,6 +1800,7 @@ _EDC = {"day": "", "files": {}}
 _ED_RX = re.compile(rb'"name":"(Edit|Write|MultiEdit|NotebookEdit)","input"')
 _ED_TS = re.compile(rb'"timestamp":"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)')
 _ED_CWD = re.compile(rb'"cwd":"([^"]+)"')
+_ED_FP = re.compile(rb'"(?:file_path|notebook_path)":"([^"]{1,600})"')
 
 
 def edits_today():
@@ -1799,7 +1815,8 @@ def edits_today():
         try: st = f.stat()
         except OSError: continue
         if st.st_mtime < start: continue
-        e = _EDC["files"].setdefault(str(f), {"off": 0, "cwd": "", "h": {}})
+        e = _EDC["files"].setdefault(str(f), {"off": 0, "cwd": "", "h": {}, "last": None, "n": 0})
+        e["seen"] = st.st_mtime
         if st.st_size <= e["off"]: continue
         try:
             with open(f, "rb") as fh:
@@ -1817,7 +1834,9 @@ def edits_today():
             if not t: continue
             lt = time.localtime(calendar.timegm(time.strptime(t[-1].decode(), "%Y-%m-%dT%H:%M:%S")))
             if time.strftime("%Y-%m-%d", lt) != today: continue
-            hh = e["h"].setdefault(e["cwd"] or "?", [0] * 24); hh[lt.tm_hour] += n
+            hh = e["h"].setdefault(e["cwd"] or "?", [0] * 24); hh[lt.tm_hour] += n; e["n"] = e.get("n", 0) + n
+            fp = _ED_FP.findall(line)   # the last file this session edited: its name only, for the agent card
+            if fp: e["last"] = {"at": calendar.timegm(time.strptime(t[-1].decode(), "%Y-%m-%dT%H:%M:%S")), "file": fp[-1].decode("utf-8", "replace").rsplit("/", 1)[-1][:80]}
     ws = {}
     for e in _EDC["files"].values():
         for cwd, hh in e["h"].items():
@@ -1825,7 +1844,10 @@ def edits_today():
             for i in range(24): w[i] += hh[i]
     home = str(Path.home())   # the same "~/..." form the live agent cards use, so the colours match
     out = sorted(({"cwd": "~" + k[len(home):] if k == home or k.startswith(home + "/") else k, "h": v, "n": sum(v)} for k, v in ws.items() if sum(v)), key=lambda x: -x["n"])
-    return {"day": today, "ws": out, "total": sum(x["n"] for x in out), "at": time.time()}
+    sh = lambda k: "~" + k[len(home):] if k == home or k.startswith(home + "/") else k
+    sess = sorted(({"id": Path(k).stem[:8], "cwd": sh(e["cwd"]) if e["cwd"] else "", "seen": e.get("seen", 0), "n": e.get("n", 0), "last": e.get("last")}
+                   for k, e in _EDC["files"].items() if e.get("cwd")), key=lambda x: -x["seen"])[:12]   # Claude Code sessions active today, newest first
+    return {"day": today, "ws": out, "total": sum(x["n"] for x in out), "at": time.time(), "sess": sess}
 
 
 def guardrails():

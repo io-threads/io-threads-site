@@ -367,6 +367,32 @@ for (const saved of [null, JSON.stringify({[same + '|0']: {col: same, y: 210}})]
   noErr(b, n);
 }
 
+// 4c. Coding agents: one card per agent, a row per session with its workspace and last edit, rows expand
+{
+  const t = Date.now() / 1000, h = Array(24).fill(0); h[10] = 3;
+  const W3 = Object.assign({}, watch, {agents: [
+      {name: 'Claude Code', term: 'Terminal', folder: '/Users/someone', secs: 250000, ports: [8816], pid: 21}, {name: 'Claude Code', term: 'Terminal', folder: '/Users/someone', secs: 320000, ports: [], pid: 22},
+      {name: 'Claude Code', term: 'Terminal', folder: '/Users/someone/Projects/acme-app', secs: 60, ports: [], pid: 23}, {name: 'Codex CLI', term: '', folder: '/Users/someone/x', secs: 60, ports: [], pid: 24}],
+    edits: {day: '', total: 7, ws: [{cwd: '~/Projects/acme-app', h, n: 3}, {cwd: '~/Projects/site/.wt-kit', h, n: 4}],
+      sess: [{id: 'aaaa1111', cwd: '~/Projects/site/.wt-kit', seen: t - 30, n: 4, last: {at: t - 120, file: 'iolin.py'}}, {id: 'bbbb2222', cwd: '~/Projects/acme-app', seen: t - 300, n: 3, last: {at: t - 600, file: 'app.ts'}},
+             {id: 'cccc3333', cwd: '~', seen: t - 4000, n: 0, last: null}, {id: 'dddd4444', cwd: '~', seen: t - 9000, n: 0, last: null}]}});
+  const b = board({serve: true, watch: W3}), n = 'agents grouped';
+  const cards = b.$$('.livecol .lv.ag');
+  ok(cards.length === 2, n + ': one card for the three Claude Code terminals, one for Codex (got ' + cards.length + ')');
+  const cc = cards.find(c => /Claude Code/.test(c.textContent));
+  ok(cc && /Claude Code · 3 running/.test(cc.querySelector('b').textContent), n + ': the card says how many are running');
+  const rows = cc ? [...cc.querySelectorAll('.agl .agr')] : [];
+  ok(rows.length === 3 && /last edit iolin\.py · 2 min ago/.test(rows[0].textContent) && /\.wt-kit/.test(rows[0].textContent), n + ': a row per session, newest first, with its workspace and last edit');
+  ok(rows[2] && /no edits today/.test(rows[2].textContent), n + ': a session with no edits says so');
+  ok(!/PASS/.test(cc ? cc.textContent : 'PASS'), n + ': no verdict on the agent card');
+  if (rows[0]) b.click(rows[0]);
+  const d0 = rows[0] && rows[0].nextSibling;
+  ok(d0 && !d0.hidden && /4 edits today/.test(d0.textContent) && /session aaaa1111/.test(d0.textContent), n + ': tapping a row opens its detail');
+  const tb = cc && cc.querySelector('.agm'); if (tb) b.click(tb);
+  ok(tb && !tb.nextSibling.hidden && /running/.test(tb.nextSibling.textContent) && tb.nextSibling.querySelector('a,button,.pl,span'), n + ': the terminals and their ports are one tap away');
+  noErr(b, n); noTemp(b, n);
+}
+
 // 5. Theme cycle
 {
   const b = board(), seq = [];
