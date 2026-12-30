@@ -574,7 +574,7 @@ function guardCard(x,A){var G=D.guard;if(!G||!G.claude)return;var C=G.claude,ag=
   var y=ag?ag._y+ag.offsetHeight+16:LANE+TOP+300,c=el('div','card rpt guard');c._x=c._dx=x;c._y=y;c.style.transform='translate('+x+'px,'+y+'px)';c.dataset.id='gd|'+x;
   var bar=el('div','bar'),ic=el('span','ib');ic.innerHTML=ICON.ag;bar.appendChild(ic);bar.appendChild(el('span','st','GUARDRAILS'));if(!C.deny)bar.appendChild(el('span','tag','NO DENY RULES'));c.appendChild(bar);
   var slip=el('div','rslip'),cap=el('div','rcap');cap.appendChild(el('b',null,'guardrails'));cap.appendChild(el('span','rs-v','this computer'));cap.appendChild(el('span','rs-d','Claude Code'));slip.appendChild(cap);
-  var rel=A.filter(function(a){return (a.perms||[]).some(function(p){return /bypass|accept|auto|dontAsk/i.test(p)})}).length,modes={};A.forEach(function(a){(a.perms||[]).forEach(function(p){modes[p]=(modes[p]||0)+1})});
+  var rel=(D.agents||A).filter(function(a){return (a.perms||[]).some(function(p){return /bypass|accept|auto|dontAsk/i.test(p)})}).length,modes={};(D.agents||A).forEach(function(a){(a.perms||[]).forEach(function(p){modes[p]=(modes[p]||0)+1})});
   function kv(o){return Object.keys(o).map(function(k){return k+' '+o[k]})}
   var ROWS=[
     ['Permission mode',C.mode.toUpperCase(),C.mode==='default'?'n':'w',['Default for new sessions: '+C.mode,'Used this week: '+(kv(modes).join(', ')||'none recorded')]],
@@ -585,14 +585,15 @@ function guardCard(x,A){var G=D.guard;if(!G||!G.claude)return;var C=G.claude,ag=
     ['Hooks',String(C.hooks.length),C.hooks.length?'p':'n',C.hooks.map(function(h){return h.event+' · '+h.matcher+' · '+h.script})],
     ['Project settings',String(G.projects.length),'n',G.projects.slice(0,8).map(function(p){return p.name+' · '+p.hooks+' hooks'+(p.rules?', '+p.rules+' rules':'')+(p.events.length?' ('+p.events.join(', ')+')':'')})],
     ['MCP servers',String(G.mcp.length),'n',G.mcp],
-    ['Relaxed sessions this week',String(rel),rel?'w':'p',['Sessions that ran in bypass, accept-edits or auto mode: '+rel+' of '+A.length]]];
+    ['Relaxed sessions this week',String(rel),rel?'w':'p',['Sessions that ran in bypass, accept-edits or auto mode: '+rel+' of '+(D.agents||A).length]]];
   // 1. what happened at the permission gate, per day
-  function perDay(f){var o={};A.forEach(function(a){var n=f(a);if(n){var d=new Date(a.start).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});o[d]=(o[d]||0)+n}});return kv(o)}
-  var ref=A.reduce(function(n,a){return n+(a.refused||0)},0),blk=A.reduce(function(n,a){return n+(a.blocked||0)},0),rul=A.reduce(function(n,a){return n+(a.ruled||0)},0),RS={};
-  A.forEach(function(a){Object.keys(a.reasons||{}).forEach(function(r){RS[r]=(RS[r]||0)+a.reasons[r]})});
-  ROWS.splice(1,0,['Prompts you declined',String(ref),'n',perDay(function(a){return a.refused||0}).concat(ref?[]:['none this week'])],
-    ['Blocked by the classifier',String(blk),blk?'p':'n',kv(RS).map(function(t){return 'reason: '+t}).concat(perDay(function(a){return a.blocked||0}))],
-    ['Blocked by rules',String(rul),'n',perDay(function(a){return a.ruled||0}).concat(rul?[]:['none this week'])]);
+  var WK=D.agents||A;   // the gate rows cover the whole week, not only the latest day
+  function perDay(f){var o={};WK.forEach(function(a){var n=f(a);if(n){var d=new Date(a.start).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});o[d]=(o[d]||0)+n}});return kv(o)}
+  var ref=WK.reduce(function(n,a){return n+(a.refused||0)},0),blk=WK.reduce(function(n,a){return n+(a.blocked||0)},0),rul=WK.reduce(function(n,a){return n+(a.ruled||0)},0),RS={};
+  WK.forEach(function(a){Object.keys(a.reasons||{}).forEach(function(r){RS[r]=(RS[r]||0)+a.reasons[r]})});
+  ROWS.splice(1,0,['Prompts you declined this week',String(ref),'n',perDay(function(a){return a.refused||0}).concat(ref?[]:['none this week'])],
+    ['Blocked by the classifier this week',String(blk),blk?'p':'n',kv(RS).map(function(t){return 'reason: '+t}).concat(perDay(function(a){return a.blocked||0}))],
+    ['Blocked by rules this week',String(rul),'n',perDay(function(a){return a.ruled||0}).concat(rul?[]:['none this week'])]);
   // 2. .env files agents could read (names only; the files are never opened)
   var EV=G.envs||[],evn=EV.reduce(function(n,e){return n+e.files.length},0);
   ROWS.push(['.env files agents can reach',evn?String(evn):'NONE',evn?'w':'p',EV.length?EV.map(function(e){return e.folder+' · '+e.files.join(', ')}).concat(['A deny rule such as Read(**/.env*) keeps agents out of them']):['No .env files in the folders agents worked in this week']]);
@@ -1015,7 +1016,7 @@ function drag(card){
       .then(function(r){return r.json()}).then(function(d){b.classList.remove('wait');b.textContent=d.text||d.error||'No answer.';if(d.text)TURNS.push({role:'assistant',content:d.text});log.scrollTop=log.scrollHeight})
       .catch(function(){b.classList.remove('wait');b.textContent='The board server didn’t answer. Is iolin board still running?'})};
   function hello(){var n=S.length,p=S.reduce(function(a,s){return a+s.checks.filter(function(c){return c.ok}).length},0),all=S.reduce(function(a,s){return a+s.checks.length},0);
-    say(n?('Hi. This board has '+n+' session'+(n>1?'s':'')+', '+p+' of '+all+' checks passed. Pick one below, or ask.'):'Hi. Nothing has run yet. Try faking a receipt, or run python3 iolin.py in the kit folder.')}
+    say(n?('Hi. This board has '+n+' session'+(n>1?'s':'')+', '+p+' of '+all+' checks passed. Ask, or tap the arrow by the box for suggestions.'):'Hi. Nothing has run yet. Try faking a receipt, or run python3 iolin.py in the kit folder.')}
   // hover a card while the chat is open: the pip offers to explain it
   surf.addEventListener('pointerover',function(e){if(box.hidden)return;var cd=e.target.closest&&e.target.closest('.card');if(!cd||cd===surf.__hv)return;surf.__hv=cd;
     clearTimeout(surf.__ht);surf.__ht=setTimeout(function(){var id=cd.dataset.id.split('|'),s=S.filter(function(x){return x.at===id[0]})[0],c=s&&s.checks[+id[1]];if(!c)return;
