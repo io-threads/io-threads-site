@@ -581,6 +581,38 @@ html:root body #oceans .sc>.stag{font-size:12px!important;font-weight:600!import
 html:root body #oceans .g>.v-pass,html:root body #oceans .g>.v-fail,html:root body #oceans .g>.v-abstain{font-family:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif!important;font-weight:650!important;letter-spacing:.04em!important}
 html:root body #oceans .ocean.bn-on .bn-panel .sc>.stag,html:root body #oceans .ocean .sols .sc>.stag{font-family:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif!important;text-transform:none!important;letter-spacing:.005em!important;font-size:12px!important;font-weight:600!important}
 </style>
+<style id="bn-compact">/* 12-29 operator: compact bento, same content about half the height: the globe and the graph share a 260px row, "Who it's for"
+   is a row of pills, "Checks run" and the receipts share one row */
+html:root body #oceans .ocean .bn{grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-template-areas:"env env env out out out" "flow flow flow cli cli cli" "cats cats cats cats cats cats" "panel panel panel panel panel panel" "act act act act act act"!important;align-items:stretch}
+html:root body #oceans .ocean .bn-env,html:root body #oceans .ocean .bn-out{height:276px!important;min-height:0!important;overflow:hidden}
+html:root body #oceans .ocean .bn-out .okg{margin:0!important;height:calc(100% - 52px)!important;display:flex;flex-direction:column}
+html:root body #oceans .ocean .bn-out .okg-g{flex:1;min-height:0!important;height:auto!important}
+html:root body #oceans .ocean .bn-out .okg-key{display:none!important}
+html:root body #oceans .ocean .bn-out .okg-cap{margin:6px 0 0!important;font-size:12px!important}
+html:root body #oceans .ocean .bn-cats .bn-rows{display:flex!important;flex-wrap:wrap;gap:8px!important;grid-template-columns:none!important}
+html:root body #oceans .ocean .bn-cats .bn-rows>li{flex:0 0 auto!important;width:auto!important;min-width:0!important}
+html:root body #oceans .ocean .bn-cats .bn-rows>li>*{padding:7px 12px!important;border-radius:999px!important;min-height:0!important;gap:8px!important;font-size:13px!important;line-height:1.25!important}
+html:root body #oceans .ocean .bn-cats .bn-rows>li svg{width:14px!important;height:14px!important}
+html:root body #oceans .ocean .bn-act .bn-acts{display:flex!important;flex-wrap:wrap;gap:6px!important;grid-template-columns:none!important}
+html:root body #oceans .ocean .bn-act .bn-acts>button{flex-direction:row!important;align-items:center!important;gap:7px!important;padding:6px 10px!important;min-height:0!important;width:auto!important;border-radius:999px!important;font-size:12.5px!important;text-align:left!important}
+html:root body #oceans .ocean .bn-act .bn-acts>button svg{width:14px!important;height:14px!important;margin:0!important}
+html:root body #oceans .ocean .bn-act .bn-acts>button small{margin:0 0 0 2px!important;opacity:.7}
+html:root body #oceans .ocean .bn-act .bn-acts>button br{display:none}
+html:root body #oceans .ocean .bn-act .bn-acts>button{display:inline-flex!important;grid-template-rows:none!important;grid-template-columns:none!important;height:auto!important}html:root body #oceans .ocean .bn-act .bn-acts>button>span,html:root body #oceans .ocean .bn-act .bn-acts>button>small{display:inline!important;white-space:nowrap}html:root body #oceans .ocean .bn-act .bn-acts>button>small::before{content:"· ";opacity:.6}
+html:root body #oceans .ocean .bn-act .bn-acts{padding:2px 0 4px}
+/* the receipts sit in the Checks run header, top right, instead of a box of their own */
+html:root body #oceans .ocean .bn-res{grid-area:act!important;justify-self:end;align-self:start;z-index:1;width:auto!important;height:auto!important;min-height:0!important;background:none!important;border:0!important;box-shadow:none!important;padding:12px 18px 0 0!important;display:flex!important;flex-direction:row!important;align-items:center;gap:10px}
+html:root body #oceans .ocean .bn-res>.bn-h{margin:0!important;padding:0!important;border:0!important;background:none!important;display:flex!important;align-items:center;gap:6px;font-size:12.5px!important;font-weight:500!important;color:var(--muted,#A9B3C7)!important}
+html:root body #oceans .ocean .bn-res>.bn-h svg{width:13px;height:13px}
+html:root body #oceans .ocean .bn-res .bn-r{order:-1;font:600 13px/1 "Hanken Grotesk","Helvetica Neue",Arial,sans-serif!important;color:var(--ink,#F4E9E3)!important}
+html:root body #oceans .ocean .bn-res .bn-bar{display:block!important;width:90px;height:5px!important;border-radius:999px;background:color-mix(in srgb,var(--ink,#F4E9E3) 12%,transparent)!important;overflow:hidden}
+html:root body #oceans .ocean .bn-res .bn-bar>i{display:block!important;height:100%!important;border-radius:999px;background:var(--pass,#7FD6A4)}
+html:root body #oceans .ocean .bn-res .bn-note{display:none!important}
+html:root body #oceans .ocean .bn-t.bn-res{height:45px!important;margin-top:1px!important;padding:0 18px 0 0!important;align-items:center!important;background:transparent!important}
+html:root body #oceans .ocean .bn-t.bn-res>*,html:root body #oceans .ocean .bn-t.bn-res>.bn-h{background:transparent!important;box-shadow:none!important;border:0!important}
+html:root body #oceans .ocean .bn-t.bn-res>.bn-h{padding:0!important;margin:0!important;height:auto!important}
+html:root body #oceans .ocean .bn-t.bn-res::before,html:root body #oceans .ocean .bn-t.bn-res::after{display:none!important}html:root body #oceans .ocean .bn-t.bn-res{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important;outline:0!important}html:root body #oceans .ocean .bn-t.bn-res>.bn-h{color:var(--muted,#A9B3C7)!important}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
