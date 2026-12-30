@@ -2127,7 +2127,7 @@ html:root #oceans.stem-api .sp-panel>*:not(.sp-tabs):not(.ph-track){order:2}
 <a href="api.html#keys" style="display: flex; gap: 8px; align-items: center; color: var(--kC2B0A6); text-decoration: none"><span style="font: 600 10px/1 'IBM Plex Mono', monospace; color: var(--k9DBBFF)">GET</span>keys</a>
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px">
-<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--kA8958B)">iolin CLI · Scale only</span>
+<span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--kA8958B)">iolin host · Scale only</span>
 <a href="#iolin-cli" style="color: var(--kC2B0A6); text-decoration: none">iopearl</a>
 <a href="api.html#iolin-cli" style="color: var(--kC2B0A6); text-decoration: none">Run your own host →</a>
 </div>
@@ -2895,9 +2895,10 @@ html:root #oceans.stem-api .sp-panel>*:not(.sp-tabs):not(.ph-track){order:2}
       <details class="lc-more"><summary>Which plan runs which check</summary>
         <div class="lc-bars">
         <div class="lc-bar pre"><p class="lc-bh"><b>Before launch</b><a class="plan-tag pt-api" href="join.html#h-api">Starter and Pro</a></p><ul><li class="lc-wn"><span class="lc-nm">Training data checks</span><code>/v1/pretrain/checks</code></li><li class="lc-wn"><span class="lc-nm">Checkpoint scores</span><code>/v1/intratrain/checkpoints</code></li><li class="lc-wn"><span class="lc-nm">Release gate</span><code>/v1/forwardtrain/gates</code><span class="lc-note">Rechecks every release, on every plan.</span></li><li class="lc-wn"><span class="lc-nm">Agent scores</span><code>/v1/agents/scores</code></li><li class="lc-wn"><span class="lc-nm">Model status</span><code>/v1/models/{digest}/status</code></li><li class="lc-wn"><span class="lc-nm">Model history</span><code>/v1/models/{digest}/history</code></li><li class="lc-wn"><span class="lc-nm">MCP feed</span></li><li class="lc-wn"><span class="lc-nm">Benchmarks feed</span></li></ul></div>
-        <div class="lc-bar post"><p class="lc-bh"><b>After launch</b><a class="plan-tag pt-api" href="join.html#h-api">Scale</a></p><ul><li class="lc-wn"><span class="lc-nm">Production traces</span><code>/v1/otel/v1/traces</code><span class="lc-note">Checked against your bar while you run.</span></li><li class="lc-wn"><span class="lc-nm">Metered agent use</span><code>/v1/threads/use</code><span class="lc-note">Each use signed, plus thread reads.</span></li><li class="lc-wn"><span class="lc-nm">iolin CLI on your own host</span></li><li class="lc-wn"><span class="lc-nm">Receipt check</span><code>/v1/receipts/check</code><span class="lc-note">Free and needs no key. 10 an hour.</span></li></ul></div>
+        <div class="lc-bar post"><p class="lc-bh"><b>After launch</b><a class="plan-tag pt-api" href="join.html#h-api">Scale</a></p><ul><li class="lc-wn"><span class="lc-nm">Production traces</span><code>/v1/otel/v1/traces</code><span class="lc-note">Checked against your bar while you run.</span></li><li class="lc-wn"><span class="lc-nm">Metered agent use</span><code>/v1/threads/use</code><span class="lc-note">Each use signed, plus thread reads.</span></li><li class="lc-wn"><span class="lc-nm">iolin host, on your own machine</span></li><li class="lc-wn"><span class="lc-nm">Receipt check</span><code>/v1/receipts/check</code><span class="lc-note">Free and needs no key. 10 an hour.</span></li></ul></div>
         <div class="lc-bar fits"><p class="lc-bh"><b>Works with what you use</b></p><ul><li class="lc-wn"><span class="lc-nm">Your OTel exporter</span><span class="lc-note">Add ours as a second one.</span></li><li class="lc-wn"><span class="lc-nm">Your CI</span><span class="lc-note">A gate step that fails the build.</span></li><li class="lc-wn"><span class="lc-nm">Your MCP client</span></li><li class="lc-wn"><span class="lc-nm">Your coding agent</span><span class="lc-note">The agent skill.</span></li><li class="lc-wn"><span class="lc-nm">The offline verifier</span><span class="lc-note">Check receipts without us.</span></li></ul></div>
       </div>
+        <p class="pg-board">Your own plan, and what you've already run, are on your board: <code>iolin board</code>, then Account. Get the board on <a href="verify/">/verify/</a>.</p>
       </details>
     </div>
     <!-- 12-21 operator: the after-launch block (#lc) moves into the shown tab's .pg-lc slot under the chart (stem-api-js place()); its "What each plan runs" is cloned per tab (pg-cmd-js); "Run it yourself" stays here -->
@@ -3251,7 +3252,7 @@ document.addEventListener("DOMContentLoaded",function(){
 
 <section id="iolin-cli" class="icli icli-teaser" aria-labelledby="icl-h">
 <div class="icl-head">
-<p class="icl-k">iolin CLI <a class="icl-chip" href="join.html#h-api">Scale only</a></p>
+<p class="icl-k">iolin host <a class="icl-chip" href="join.html#h-api">Scale only</a></p>
 <h2 id="icl-h">Run your own host from a terminal</h2>
 <p class="icl-lede">A host API on 127.0.0.1 with policy, one sandbox per agent and signed receipts. Start it, watch it in iopearl, add the next guest while the others keep running.</p>
 </div>
@@ -4334,9 +4335,35 @@ function run(){var TPL=document.querySelector("#lc>details.lc-more"),n=0;
  if(n&&TPL&&TPL.parentNode)TPL.parentNode.removeChild(TPL)}
 if(document.readyState==="complete")run();else window.addEventListener("load",run)})();</script>
 <style id="ph-under-css">/* 12-29 operator: the stage strip sits under the chart, right above "After launch" */
-html:root #oceans.stem-api .ph-gets>.ph-track{order:0;margin:18px 0 4px}</style>
+html:root #oceans.stem-api .ph-gets>.ph-track{order:0;margin:30px -12px 22px!important;padding:16px 12px 18px!important;gap:20px!important}
+html:root #oceans.stem-api .ph-gets>.ph-track>article.ph{padding:14px 16px!important;gap:8px!important}
+/* one axis with the after-launch row: same column widths, the strip follows that row's scroll (ph-under-js) */
+html:root #oceans.stem-api .ph-gets>.ph-track.ax{overflow-x:hidden!important;scroll-snap-type:none!important;scroll-behavior:auto}
+html:root #oceans.stem-api .ph-gets>.ph-track.ax>article.ph{cursor:pointer;transition:box-shadow .2s,border-color .2s}html:root #oceans.stem-api .ph-gets>.ph-track.ax>article.ph.ax-on{border-color:#9DBBFF!important;box-shadow:0 0 0 1px #9DBBFF}
+html:root #oceans.stem-api .sp-panel .ph-gets>.ph-track:not(.lc-track)>article.ph .ph-k{flex-wrap:wrap!important;white-space:normal!important;row-gap:6px}
+html:root #oceans.stem-api .sp-panel .ph-gets>.ph-track:not(.lc-track)>article.ph .ph-k>*{flex:none!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important;white-space:nowrap!important}
+html:root #oceans.stem-api .ph-gets>.ph-track>article.ph .ph-run{all:unset;cursor:copy;margin-top:2px;font:500 .66rem/1.3 var(--f-mono);letter-spacing:.02em;color:var(--muted);border-bottom:1px dashed currentColor;width:max-content}
+html:root #oceans.stem-api .ph-gets>.ph-track>article.ph .ph-run:hover{color:var(--ink)}html:root #oceans.stem-api .ph-gets>.ph-track>article.ph .ph-run:focus-visible{outline:2px solid #9DBBFF;outline-offset:2px}
+html:root #oceans.stem-api .pg-board{margin:10px 0 0;font:400 .85rem/1.45 var(--f-body);color:var(--muted)}html:root #oceans.stem-api .pg-board code{font:500 .78rem/1 var(--f-mono);color:var(--ink)}</style>
 <script id="ph-under-js">/* 12-29 operator: move each tab's stage strip from the top of the tab to under its chart, just above the after-launch slot (made by pg-cmd-js on load) */
-(function(){function run(){document.querySelectorAll("#oceans .sp-panel").forEach(function(p){var t=p.querySelector(":scope>.ph-track:not(.lc-track)"),s=p.querySelector(".ph-gets>.pg-lc");if(t&&s)s.parentNode.insertBefore(t,s)})}
+(function(){var CLI=["pretrain","intratrain","gates","gates"];function run(){document.querySelectorAll("#oceans .sp-panel").forEach(function(p){var t=p.querySelector(":scope>.ph-track:not(.lc-track)"),s=p.querySelector(".ph-gets>.pg-lc");if(t&&s)s.parentNode.insertBefore(t,s);
+  if(t)[].forEach.call(t.querySelectorAll(":scope>article.ph"),function(a,i){if(a.querySelector(".ph-run"))return;var cmd="iolin call "+(CLI[i]||"gates")+" --example",b=document.createElement("button");b.type="button";b.className="ph-run";b.textContent="$ "+cmd;b.title="Copy: runs it on your machine; the answer lands on your board";
+    b.addEventListener("click",function(){try{navigator.clipboard.writeText(cmd).then(function(){b.textContent="copied: "+cmd;setTimeout(function(){b.textContent="$ "+cmd},1400)})}catch(e){}});var sig=a.querySelector(".ph-sig");(sig||a.querySelector(".ph-doc")||a).appendChild(b)})})}
+// one axis: the stage strip takes the after-launch row's column width and gap, lines up with it, and follows its scroll; a stage click moves both
+  var GEO=null,LAST={};function strip(key){var p=document.querySelector('#oceans .sp-panel[data-i="'+key+'"]');return p&&p.querySelector(".ph-gets>.ph-track:not(.lc-track)")}
+  function geo(){var B=document.querySelector("#lc .lc-track"),cs=B&&B.querySelectorAll(":scope>article.ph");if(!cs||cs.length<2)return null;var w=cs[0].getBoundingClientRect().width,g=cs[1].getBoundingClientRect().left-cs[0].getBoundingClientRect().left-w;return {B:B,w:w,g:g}}
+  function imp(el,k,v){el.style.setProperty(k,v,"important")}   // the page's stage-card rules are !important; these sizes must win
+  function fit(t){GEO=geo();if(!GEO||!t)return;t.classList.add("ax");imp(t,"gap",GEO.g+"px");imp(t,"column-gap",GEO.g+"px");
+    [].forEach.call(t.querySelectorAll(":scope>article.ph"),function(a){imp(a,"flex","0 0 "+GEO.w+"px");imp(a,"width",GEO.w+"px");imp(a,"min-width",GEO.w+"px");imp(a,"max-width",GEO.w+"px")});
+    imp(t,"margin-left","0px");imp(t,"padding-left",getComputedStyle(GEO.B).paddingLeft);imp(t,"padding-right",getComputedStyle(GEO.B).paddingRight);
+    var dx=GEO.B.getBoundingClientRect().left-t.getBoundingClientRect().left;imp(t,"margin-left",dx+"px");imp(t,"width",GEO.B.getBoundingClientRect().width+"px");imp(t,"max-width","none")}
+  function follow(key,pos){var t=strip(key);if(!t)return;if(!t.classList.contains("ax")||!GEO)fit(t);if(!GEO)return;t.scrollLeft=pos*(GEO.w+GEO.g);
+    var on=Math.round(pos);[].forEach.call(t.querySelectorAll(":scope>article.ph"),function(a,i){a.classList.toggle("ax-on",i===on)})}
+  document.addEventListener("lc:pos",function(e){var d=e.detail||{};if(!d.key)return;LAST=d;follow(d.key,+d.pos||0)});
+  document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("#oceans .ph-gets>.ph-track.ax>article.ph");if(!a||e.target.closest("a,button"))return;
+    var t=a.parentNode,i=[].indexOf.call(t.querySelectorAll(":scope>article.ph"),a),p=t.closest(".sp-panel"),lc=document.getElementById("lc");if(!lc||!p)return;
+    lc.dispatchEvent(new CustomEvent("lc:seek",{detail:{key:p.getAttribute("data-i"),pos:i,end:true}}))});
+  addEventListener("resize",function(){GEO=null;document.querySelectorAll("#oceans .ph-track.ax").forEach(function(t){t.classList.remove("ax")});if(LAST.key)follow(LAST.key,+LAST.pos||0)});
 if(document.readyState==="complete")run();else window.addEventListener("load",run)})();</script>
 <style id="plan-graph-css">/* 12-21 operator: inside each "What each plan runs" box the pill list becomes a small rotating 3D node graph, a self-contained copy of
    the iolin app's knowledge graph (iolin/index.html #kgraph: drag to rotate, idle spin, tilt .42, depth-shaded node size and opacity,
