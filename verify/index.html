@@ -177,7 +177,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 <style>
 /* /verify/: one job (run the check yourself); one bold element (the seal). Site tokens only. */
 .vf pre{white-space:pre-wrap;word-break:break-word;font:400 .84rem/1.5 var(--f-mono);padding:12px 14px;border-radius:8px;background:color-mix(in oklab,var(--ink) 6%,transparent);margin:0}
-.vf ul.dl{list-style:none;padding:0;display:grid;gap:6px;margin:10px 0 0}
+.vf ul.dl{list-style:none;padding:0;display:grid;gap:6px;margin:10px 0 0;grid-template-columns:minmax(0,1fr)}.dl li{min-width:0;overflow-wrap:anywhere}
 .vf details{border-top:1px solid var(--rule);padding-block:14px}
 .vf details p,.vf details ol,.vf details ul{color:var(--muted);margin-top:10px}
 .vx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head card" "steps card";column-gap:56px;row-gap:28px;padding-block:56px;border-bottom:1px solid var(--rule);align-items:start}

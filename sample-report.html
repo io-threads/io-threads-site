@@ -2106,6 +2106,21 @@ html:root #oceans.stem-api .sp-panel>*:not(.sp-tabs):not(.ph-track){order:2}
   document.addEventListener("focusin",function(e){on(who(e.target))});document.addEventListener("focusout",function(e){off(who(e.target))});
   function tab(){document.querySelectorAll(".pg-bd-x>span:not([tabindex]),.pg-bd-bands>span:not([tabindex])").forEach(function(sp){sp.tabIndex=0})}
   document.addEventListener("DOMContentLoaded",function(){tab();new MutationObserver(tab).observe(document.body,{childList:true,subtree:true})})})();</script>
+<style id="mobile-fit">/* 12-30 operator phone screenshots: body 16px + main 32px + the chart section 14px left ~62px each side at 390 wide, and the
+   pinned Contents button sat over headings and cards. Phones: one 16px gutter, the chart section full width, Contents at the bottom left */
+@media (max-width:640px){
+  html body main#main{padding-left:0!important;padding-right:0!important}
+  html body #oceans.stem-api{padding-left:12px!important;padding-right:12px!important}   /* clear of its 12px edge fade */
+  html body .apinav-btn{top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 16px)!important;left:16px!important}
+  html body pre{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  html body p.pg-h{display:block!important}html body p.pg-h>b{display:block;margin:0 0 4px}   /* a flex row split the sentence and "from one API" into two columns */
+  /* plan graph cards: the outer box got its heading flush to the border and the inner cards an extra 18px indent */
+  html body .lc-more.lc-shown{padding:14px 12px 0!important;box-sizing:border-box}
+  html body .lc-more.lc-shown .lc-bars{padding:0 0 12px!important;gap:12px}
+  html body .lc-more.lc-shown .lc-bar{padding:12px!important}
+  html body .lc-more.lc-shown .lc-bar .lc-bh{margin-bottom:4px!important}
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
