@@ -1222,20 +1222,7 @@ html:root[data-site="light"] .fly:not(.fly2){background:radial-gradient(closest-
     if(!still&&T.scrollLeft<4){var touched=false;["pointerdown","keydown","wheel","touchstart"].forEach(function(ev){sec.addEventListener(ev,function(){touched=true},{passive:true,once:true})});setTimeout(function(){if(touched||T.scrollLeft>4)return;T.scrollTo({left:70,behavior:"smooth"});setTimeout(function(){if(touched)return;T.scrollTo({left:0,behavior:"smooth"})},650)},700)}}})},{threshold:.25});io.observe(sec)}else{sec.classList.add("awake")}
 });</script>
 
-<section class="eng" aria-labelledby="h-eng">
-  <p class="label">How it runs</p>
-  <div class="stack">
-    <h2 id="h-eng">From first call to recheck</h2>
-    <ol class="eng-steps">
-      <li><span>Waypoint 01</span><b>Diagnostic</b><p class="eng-short">One claim, which checks</p><p class="eng-full">1–2 weeks on one claim. It tells you which checks you need, if any.</p></li>
-      <li><span>Waypoint 02</span><b>Scope in writing</b><p class="eng-short">Bars and fee, agreed</p><p class="eng-full">What we check, what we don't, who sets each bar, and the fee. We test on a copy first; anything destructive is simulated, never run.</p></li>
-      <li><span>Waypoint 03</span><b>iolin runs</b><p class="eng-short">Users and attackers, scored</p><p class="eng-full">For agents, iolin stands in for your users and your attackers. Every task is scored on the iolin API, with a receipt you can check yourself.</p></li>
-      <li class="eng-rep"><span>Waypoint 04</span><b>The report</b><p class="eng-short">PASS · FAIL · ABSTAIN</p><p class="eng-full">Every check ends in one word you can quote: PASS, FAIL or ABSTAIN. Versioned, dated, and honest about what it didn't test. We read it out with your team. Test sets, bars and results come in open formats you can re-run without us.</p><figure class="rslip" aria-label="Sample report: five checks with verdicts"><figcaption><b>report</b><span class="rs-v">v3</span><span class="rs-d">Nov 12, 2026</span></figcaption><ol><li data-v="PASS"><span>Refund answers cite policy</span><b class="flip" aria-label="PASS"><i>PASS</i></b></li><li data-v="PASS"><span>No customer data in logs</span><b class="flip" aria-label="PASS"><i>PASS</i></b></li><li data-v="FAIL"><span>Drift under 2% since v2</span><b class="flip" aria-label="FAIL"><i>FAIL</i></b></li><li data-v="ABSTAIN"><span>Holds in Spanish</span><b class="flip" aria-label="ABSTAIN"><i>ABSTAIN</i></b></li><li data-v="FAIL"><span>10 iolin runs, no rule broken</span><b class="flip" aria-label="FAIL"><i>FAIL</i></b></li></ol><span class="rs-stamp" aria-hidden="true"><svg viewBox="0 0 80 80"><defs><path id="rsarc" d="M40 40 m-29 0 a29 29 0 1 1 58 0 a29 29 0 1 1 -58 0"/></defs><circle cx="40" cy="40" r="36" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="40" cy="40" r="22" fill="none" stroke="currentColor" stroke-width="1"/><text font-size="7.2" letter-spacing="1.6"><textPath href="#rsarc">CHECKED · IO THREADS · DATED ·</textPath></text><text x="40" y="44" text-anchor="middle" font-size="10" font-weight="700" class="rs-sv">v3</text></svg></span></figure></li>
-      <li><span>Waypoint 05</span><b>Recheck</b><p class="eng-short">Every release, same baseline</p><p class="eng-full">Every failure from the first run becomes a check. It reruns on each release, against the same baseline. The record shows what stayed fixed and what came back.</p></li>
-      <li id="ent-flight" class="eng-flight"><div class="fl-map" role="group" aria-label="Flight tracker: five waypoints from first call to recheck"><canvas class="fl-bg" aria-hidden="true"></canvas><canvas class="fl-gl" aria-hidden="true"></canvas><svg class="fl-rt" aria-hidden="true" focusable="false"></svg></div></li>
-    </ol>
-  </div>
-</section>
+<!-- 12-29 operator: the "From first call to recheck" waypoint section was redundant with the hero globe; removed -->
 <style id="ent-flight-css">/* 12-22 operator: "building off the waypoints make this an animation that explores the [5 stages] but in the phrase of the waypoint as well,
    for high level view like a flight tracker over different iolin globes visual". The single #ent-globe (12-21) becomes a flight tracker: five small
    copies of the home dotted globe (same Fibonacci sphere, land mask and per-theme filters) sit like airports on a high-level dot map, one per waypoint.
@@ -1873,8 +1860,14 @@ F.addEventListener("click",function(){if(!busy){if(runs>=SETS.length-1){runs=0;v
     var X=Math.floor((l-NL)/NQ),Y=Math.floor((b-NB)/NQ);return X<0||Y<0||X>=NW||Y>=NH?0:NA[Y*NW+X]}
   var USD=null;function usLine(){if(USD)return USD;USD=[];for(var i=0;i<US.length;i+=2){var a=[US[i],US[i+1]],b=[US[(i+2)%US.length],US[(i+3)%US.length]],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.5));
     for(var k=0;k<n;k++)USD.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}return USD}
-  var C0=[-105.4,39.1],OFF=[[-4.4,5.0],[-0.6,4.4],[1.8,2.2],[-3.0,1.0],[0.6,-0.9],[1.9,-3.4],[-2.0,-4.6],[-5.0,-2.1],[0.8,-5.9],[-1.2,2.2]];
-  function pin(k){var o=OFF[k%OFF.length];return [C0[0]+o[0],C0[1]+o[1]]}
+  // 12-29 operator: the route follows how an enterprise check actually travels, west to east along the data backbone: the claim where the
+  // product is built (Bay Area), through Salt Lake City and Denver, compute in Dallas, Chicago, the Ashburn data-centre corridor, sign-off in New York.
+  // The steps sit evenly along it, whatever their number.
+  var BB=[[-122.1,37.4],[-111.9,40.8],[-105.0,39.7],[-96.8,32.8],[-87.6,41.9],[-77.5,39.0],[-74.0,40.7]],BL=[0];
+  for(var bi=1;bi<BB.length;bi++)BL.push(BL[bi-1]+Math.hypot((BB[bi][0]-BB[bi-1][0])*Math.cos(39*RAD),BB[bi][1]-BB[bi-1][1]));
+  function along(f){var d=f*BL[BL.length-1];for(var i=1;i<BB.length;i++)if(d<=BL[i]||i===BB.length-1){var u=(d-BL[i-1])/((BL[i]-BL[i-1])||1);u=Math.max(0,Math.min(1,u));return [BB[i-1][0]+(BB[i][0]-BB[i-1][0])*u,BB[i-1][1]+(BB[i][1]-BB[i-1][1])*u]}}
+  function pin(k){return along(N>1?k/(N-1):.5)}
+  var C0=[-98,39.5];
   var CO=[[194,155,255],[255,125,192],[255,212,92]],Z=[[127,167,232],[114,227,203],[255,166,201],[240,178,58]];
   function rgb(c){var p=document.createElement("i");p.style.color=c;wrap.appendChild(p);var m=getComputedStyle(p).color.match(/[\d.]+/g)||[0,0,0];p.remove();return m.slice(0,3).map(Number)}
   function mix(a,b,f){return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]}
@@ -1903,9 +1896,13 @@ F.addEventListener("click",function(){if(!busy){if(runs>=SETS.length-1){runs=0;v
       for(var i=0;i<=UL.length;i++){var u=UL[i%UL.length],q3=proj(u[0],u[1]);if(q3[2]<.02){pen=false;continue}if(pen)cx.lineTo(q3[0],q3[1]);else{cx.moveTo(q3[0],q3[1]);pen=true}}cx.stroke()});
     // the route and the pins
     PIN=[];for(var k=0;k<N;k++){var pk=pin(k),q2=proj(pk[0],pk[1]);PIN.push({x:q2[0],y:q2[1],z:q2[2],vc:rgb(VC[st[k].getAttribute("data-v")]||VC.pass)})}
-    cx.lineCap="round";for(var k2=0;k2<N-1;k2++){var A=PIN[k2],B2=PIN[k2+1];if(A.z<.02||B2.z<.02)continue;var lit=kOn>k2;cx.setLineDash(lit?[]:[2,5]);
-      cx.strokeStyle=lit?css(COL.acc,.85):css(COL.ink,.32);cx.lineWidth=lit?1.6:1;var mx=(A.x+B2.x)/2,my=(A.y+B2.y)/2-Math.hypot(B2.x-A.x,B2.y-A.y)*.18;
-      cx.beginPath();cx.moveTo(A.x,A.y);cx.quadraticCurveTo(mx,my,B2.x,B2.y);cx.stroke()}cx.setLineDash([]);
+    cx.lineCap="round";var RT=[],fOn=kOn>=0&&N>1?kOn/(N-1):0;for(var ri=0;ri<=160;ri++){var gp=along(ri/160),qp=proj(gp[0],gp[1]);RT.push([qp[0],qp[1],qp[2],ri/160])}
+    function seg(a,b,w,col,dash){cx.setLineDash(dash||[]);cx.lineWidth=w;cx.strokeStyle=col;cx.beginPath();var pen=false;for(var i=0;i<RT.length;i++){var r=RT[i];if(r[3]<a-1e-6||r[3]>b+1e-6||r[2]<.02){pen=false;continue}
+      if(!pen){cx.moveTo(r[0],r[1]);pen=true}else{var m=RT[i-1];cx.quadraticCurveTo(m[0],m[1],(m[0]+r[0])/2,(m[1]+r[1])/2)}}cx.stroke()}
+    seg(fOn,1,1,css(COL.ink,.28),[2,5]);if(fOn>0){seg(0,fOn,5,css(COL.acc,.12));seg(0,fOn,1.6,css(COL.acc,.85))}
+    var NP=Math.max(2,Math.round(fOn*7));if(fOn>0&&!still)for(var pk2=0;pk2<NP;pk2++){var ff=((t*.06+pk2/NP)%1)*fOn,gq=RT[Math.min(RT.length-1,Math.round(ff*160))];   // data packets flowing along the finished part
+      if(gq[2]<.02)continue;cx.fillStyle=css(COL.acc,.35);cx.beginPath();cx.arc(gq[0],gq[1],4,0,6.2832);cx.fill();cx.fillStyle=css(COL.ink,.95);cx.beginPath();cx.arc(gq[0],gq[1],1.7,0,6.2832);cx.fill()}
+    cx.setLineDash([]);
     // leader lines from each pin to its label in the stack
     lbX=Math.max(WW*.52,WW-178);var gap=Math.min(40,(WH-60)/Math.max(1,N-1)),top0=WH*.52-gap*(N-1)/2;
     lab.forEach(function(el,k){var P=PIN[k],y=top0+k*gap,on=k===kOn,vis=P&&P.z>.02&&P.x>-10&&P.x<W+10&&P.x<OX+lbX-8;
@@ -2387,10 +2384,10 @@ html:root .hero .steps.vt-mode>.stp:not(.vt-open){opacity:.1!important;filter:bl
     var hd=el("div","wpt-hd"),ti=el("span","wpt-t","Version tree · "+(d.tab||d.name));ti.tabIndex=-1;
     var play=el("button","wpt-play","Replay");play.type="button";play.setAttribute("aria-label","Replay the version tree node by node");
     var x=el("button","wpt-x","×");x.type="button";x.setAttribute("aria-label","Close version tree");
-    hd.append(ti,play,x);var ol=el("ol","wpt-tree"),now=el("p","wpt-now");now.setAttribute("aria-live","polite");
+    hd.append(ti,x);   /* 12-29 operator: no replay; the tree opens fully drawn */var ol=el("ol","wpt-tree"),now=el("p","wpt-now");now.setAttribute("aria-live","polite");
     var list=N.map(function(n){var li=el("li","nd"+(n.cls?" "+n.cls:""));li.setAttribute("data-v",n.v);var row=el("div","row");
       row.append(el("span","stg",n.stg),el("span","ver",n.ver),el("span","bd",VB[n.v]));li.append(row,el("span","ln",n.ln));ol.appendChild(li);return li});
-    p.append(hd,ol,now);c.appendChild(p);
+    p.append(hd,ol);c.appendChild(p);
     p.addEventListener("click",function(e){e.stopPropagation()});   // clicks in the tree don't step the card on (stp-button)
     var pos=-1;
     function say(k){now.textContent=k<0?"":"Replay · node "+(k+1)+" of "+list.length+" · "+N[k].stg+" "+N[k].ver}
@@ -2398,7 +2395,7 @@ html:root .hero .steps.vt-mode>.stp:not(.vt-open){opacity:.1!important;filter:bl
       pos=0;light(list,0);say(0);timer=setInterval(function(){pos++;if(pos>=list.length){clearInterval(timer);timer=0;return}light(list,pos);say(pos)},700)}
     play.addEventListener("click",run);x.addEventListener("click",function(){close(true)});
     c.classList.add("vt-open");t.classList.add("vt-mode");var b=c.querySelector(":scope > .vt-btn");if(b){b.setAttribute("aria-expanded","true");b.setAttribute("aria-controls",id);b.textContent="Hide version tree"}
-    if(RM()){light(list,list.length-1);list.forEach(function(n){n.classList.remove("now")})}else run();   // opening plays it once
+    light(list,list.length-1);list.forEach(function(n){n.classList.remove("now")});
     if(focus)ti.focus({preventScroll:true})}
   function close(back){if(!open)return;var c=open;open=null;clearInterval(timer);timer=0;quietTill=Date.now()+600;acc=0;
     var p=c.querySelector(":scope > .wpt"),had=p&&p.contains(document.activeElement);if(p)p.remove();
