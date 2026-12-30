@@ -184,9 +184,12 @@ for (const saved of [null, JSON.stringify({[same + '|0']: {col: same, y: 210}})]
   const b = board(), n = 'guardrails', g = b.$('.card.guard');
   ok(!!g, n + ': card under the latest day\'s Agents card');
   const rows = g ? [...g.querySelectorAll('.rrw')].map(r => r.textContent) : [];
-  for (const want of ['Permission mode', 'Prompts you declined', 'Blocked by the classifier', 'Blocked by rules', 'Auto-mode classifier', 'Allow rules', 'Deny rules', 'Hooks', 'MCP servers', '.env files agents can reach', 'Rule changes', 'Codex: asks before commands'])
+  for (const want of ['Permission mode', 'Prompts you declined', 'Blocked by the classifier', 'Blocked by rules', 'LM Studio', 'Auto-mode classifier', 'Allow rules', 'Deny rules', 'Hooks', 'MCP servers', '.env files agents can reach', 'Rule changes', 'Codex: asks before commands'])
     ok(rows.some(r => r.startsWith(want)), n + ': row ' + want);
   ok(rows.some(r => /Deny rules\s*NONE/.test(r)), n + ': no deny rules shows NONE');
+  const groups = g ? [...g.querySelectorAll('.rgrp')].map(x => x.textContent) : [];
+  ok(groups[0] === 'All agents' && groups.includes('Claude Code') && groups.includes('Codex') && groups.includes('Local models'), n + ': rows grouped by tool, every agent covered (got ' + groups + ')');
+  ok(/Claude Code/.test(g.querySelector('.rcap .rs-d').textContent) && /Codex/.test(g.querySelector('.rcap .rs-d').textContent), n + ': caption lists the tools covered');
   const env = g && [...g.querySelectorAll('.rrw')].find(r => /\.env/.test(r.textContent)); b.click(env);
   ok(env && /acme-app/.test(env.nextSibling.textContent) && !/SECRET/.test(env.nextSibling.textContent), n + ': .env row lists folders and names only');
   noTemp(b, n); noErr(b, n);

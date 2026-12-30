@@ -449,6 +449,7 @@ body[data-zl="day"] .rdet,body[data-zl="day"] .card.agcard .agkv,body[data-zl="d
 .flip{display:inline-block;min-width:66px;height:22px;border-radius:5px;font:600 11px/22px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-align:center}.flip i{font-style:normal}
 .rslip li[data-v="PASS"] .flip{background:color-mix(in srgb,var(--pass) 14%,transparent);color:var(--pass)}.rslip li[data-v="FAIL"] .flip{background:color-mix(in srgb,var(--fail) 14%,transparent);color:var(--fail)}
 .rslip li[data-v="WARN"] .flip{background:color-mix(in srgb,var(--abstain) 16%,transparent);color:var(--abstain)}.rslip li[data-v="INFO"] .flip{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+.rslip>ol>li.rgrp{padding:10px 0 2px;border-top:0;font:500 10.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .card.guard .bar{background:color-mix(in srgb,var(--live) 16%,transparent);color:var(--live)}
 .rdet{padding:0 0 10px}.rdet[hidden]{display:none}.rdet p{margin:0 0 6px;color:var(--muted);font-size:13px}
 .card.hov{outline:2px solid var(--ring);outline-offset:3px}
@@ -573,7 +574,7 @@ function agCard(A,x,label){
 function guardCard(x,A){var G=D.guard;if(!G||!G.claude)return;var C=G.claude,ag=surf.querySelector('.card.agcard[data-id="ag|'+x+'"]');
   var y=ag?ag._y+ag.offsetHeight+16:LANE+TOP+300,c=el('div','card rpt guard');c._x=c._dx=x;c._y=y;c.style.transform='translate('+x+'px,'+y+'px)';c.dataset.id='gd|'+x;
   var bar=el('div','bar'),ic=el('span','ib');ic.innerHTML=ICON.ag;bar.appendChild(ic);bar.appendChild(el('span','st','GUARDRAILS'));if(!C.deny)bar.appendChild(el('span','tag','NO DENY RULES'));c.appendChild(bar);
-  var slip=el('div','rslip'),cap=el('div','rcap');cap.appendChild(el('b',null,'guardrails'));cap.appendChild(el('span','rs-v','this computer'));cap.appendChild(el('span','rs-d','Claude Code'));slip.appendChild(cap);
+  var slip=el('div','rslip'),cap=el('div','rcap');cap.appendChild(el('b',null,'guardrails'));cap.appendChild(el('span','rs-v','every agent here'));slip.appendChild(cap);
   var rel=(D.agents||A).filter(function(a){return (a.perms||[]).some(function(p){return /bypass|accept|auto|dontAsk/i.test(p)})}).length,modes={};(D.agents||A).forEach(function(a){(a.perms||[]).forEach(function(p){modes[p]=(modes[p]||0)+1})});
   function kv(o){return Object.keys(o).map(function(k){return k+' '+o[k]})}
   var ROWS=[
@@ -603,7 +604,16 @@ function guardCard(x,A){var G=D.guard;if(!G||!G.claude)return;var C=G.claude,ag=
       ['rules added: '+CH.rules_added,'rules removed: '+CH.rules_removed].concat(CH.hooks_added.map(function(h){return 'hook added: '+h.split('|').join(' · ')}),CH.hooks_removed.map(function(h){return 'hook removed: '+h.split('|').join(' · ')}),CH.mode?['permission mode: '+CH.mode[0]+' → '+CH.mode[1]]:[])]
     :['Rule changes','FIRST LOOK','n',['The board keeps one snapshot a day (rule fingerprints, hooks, mode). Changes show from tomorrow; the week view after 7 days.']]);
   if(G.codex)ROWS.push(['Codex: asks before commands',G.codex.approval_policy==='default'?'DEFAULT':G.codex.approval_policy.toUpperCase(),'n',['When Codex stops to ask before running a command: untrusted, on-request, on-failure or never. '+(G.codex.approval_policy==='default'?'Not set in ~/.codex/config.toml, so Codex uses its own default.':'Set to '+G.codex.approval_policy+'.'),'What its commands can touch (sandbox): '+(G.codex.sandbox_mode==='default'?'not set, Codex default':G.codex.sandbox_mode)+'. Options: read-only, workspace-write, danger-full-access.']]);
-  var ol=el('ol');ROWS.forEach(function(r){var li=el('li');li.dataset.v=r[2]==='p'?'PASS':r[2]==='w'?'WARN':'INFO';var row=el('button','rrw');row.type='button';row.setAttribute('aria-expanded','false');
+  // which tool each row is about; rows that span every agent come first
+  var GRP={'Relaxed sessions this week':'All agents','.env files agents can reach':'All agents'};ROWS.forEach(function(r){r[4]=GRP[r[0]]||(/^Rule changes/.test(r[0])?'All agents':/^Codex/.test(r[0])?'Codex':'Claude Code')});
+  if(G.gemini)ROWS.push(['Asks before running tools',G.gemini.approval.toUpperCase(),'n',['Gemini CLI approval mode: '+G.gemini.approval+(G.gemini.approval==='default'?' (not set in ~/.gemini/settings.json; Gemini asks before tools that change things)':''),'sandbox: '+G.gemini.sandbox,'tools turned off: '+G.gemini.excluded,'MCP servers: '+G.gemini.mcp],'Gemini CLI']);
+  if(G.cursor)ROWS.push(['Agent permissions file',G.cursor.permissions?'SET':'NONE','n',['Cursor keeps its agent permissions in the app; no permissions file here','MCP servers: '+G.cursor.mcp],'Cursor']);
+  var LM=((window.__w||D.watch||{}).apps||[]).filter(function(a){return /LM Studio|Ollama|Jan|Msty|GPT4All|llama/.test(a.name)});
+  LM.forEach(function(a){ROWS.push([a.name,(a.models||[]).length+' LOADED','n',(a.models||[]).map(function(m){return 'model: '+(m.id||m)}).concat(['A local model server: it answers prompts and has no tool permissions of its own; the agents that call it follow their own rules above']),'Local models'])});
+  var ORDER=['All agents','Claude Code','Codex','Gemini CLI','Cursor','Local models'],tools=ORDER.filter(function(g){return g!=='All agents'&&ROWS.some(function(r){return r[4]===g})});
+  cap.appendChild(el('span','rs-d',tools.join(' \u00B7 ')));
+  ROWS.sort(function(a,b){return ORDER.indexOf(a[4])-ORDER.indexOf(b[4])});
+  var ol=el('ol'),lastG='';ROWS.forEach(function(r){if(r[4]!==lastG){lastG=r[4];ol.appendChild(el('li','rgrp',r[4]))}var li=el('li');li.dataset.v=r[2]==='p'?'PASS':r[2]==='w'?'WARN':'INFO';var row=el('button','rrw');row.type='button';row.setAttribute('aria-expanded','false');
     row.appendChild(el('span',null,r[0]));var pill=el('b','flip');pill.appendChild(el('i',null,r[1]));row.appendChild(pill);li.appendChild(row);
     var det=el('div','rdet');det.hidden=true;var ul=el('ul');(r[3].length?r[3]:['none']).forEach(function(t){var x2=el('li','n');x2.appendChild(el('span',null,'·'));x2.appendChild(el('span',null,shortPath(t).indexOf('Temporary')===0?'Temporary folder':t));ul.appendChild(x2)});det.appendChild(ul);li.appendChild(det);
     row.addEventListener('click',function(){var on=det.hidden;det.hidden=!on;row.setAttribute('aria-expanded',on)});ol.appendChild(li)});
@@ -1228,6 +1238,16 @@ def guardrails():
         except OSError: names = []
         if names: envs[f] = names[:8]
     out["envs"] = [{"folder": k.replace(str(H), "~"), "files": v} for k, v in sorted(envs.items())][:12]
+    # other agents' own settings, when they keep any
+    gs = load(H / ".gemini/settings.json")
+    if gs is not None:
+        tools = gs.get("tools") or {}
+        out["gemini"] = {"approval": str(gs.get("approvalMode") or tools.get("approvalMode") or ("auto" if gs.get("autoAccept") else "default")),
+                         "sandbox": str(gs.get("sandbox") if gs.get("sandbox") is not None else tools.get("sandbox", "default")),
+                         "excluded": len(gs.get("excludeTools") or tools.get("exclude") or []), "mcp": len(gs.get("mcpServers") or {})}
+    if (H / ".cursor").is_dir():
+        cm = load(H / ".cursor/mcp.json") or {}
+        out["cursor"] = {"mcp": len(cm.get("mcpServers") or {}), "permissions": (H / ".cursor/cli-config.json").exists() or (H / ".cursor/permissions.json").exists()}
     # 4. rule changes: one snapshot a day (rule fingerprints, hooks, mode) in ~/iolin/guard-history.jsonl; compare with a week ago, else the oldest
     import hashlib
     c = out["claude"] or {}
