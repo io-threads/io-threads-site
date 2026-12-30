@@ -524,6 +524,19 @@ body[data-zl="day"] .rdet,body[data-zl="day"] .card.agcard .agkv,body[data-zl="d
 .ag-f{margin-top:26px}
 .agview .eb .wk{all:unset;cursor:pointer;margin-left:10px;padding:4px 8px;border-radius:999px;border:1px solid var(--rule);color:var(--ink);letter-spacing:.06em}.agview .eb .wk:hover{border-color:var(--ink)}
 @media (max-width:760px){.gr{grid-template-columns:minmax(100px,1fr) repeat(7,minmax(22px,1fr)) 54px}.cell{font-size:0}.sl div{grid-template-columns:1fr}}
+
+/* 12-29 designer pass (operator): labels read in the title sans, in sentence case; caps only for the three verdict words; code and paths stay mono */
+.agc .agk,.agused .agk2,.agx .agk,.agf button,.agc em,.dsum em,.lgrid .gcol>h4,.edc .eh,.drawer .eb,.drawer h3,.chat header small,.pvm em,.rwhere .rw-k,.rslip>ol>li.rgrp,.agview .eb,.rl,.kpi span,.gr.hd,.dcol{font-family:"Helvetica Neue",Arial,sans-serif!important;text-transform:none!important;letter-spacing:0!important;font-size:12.5px!important;font-weight:600!important}
+.rwhere .rw-k{display:inline-block;color:var(--muted)}.rwhere .rw-k::first-letter{text-transform:uppercase}
+.rslip>ol>li.rgrp{color:var(--muted);padding-top:12px}
+.edc .eh b{font-family:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;font-weight:500;font-size:15px}
+.bar{font:650 13px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.01em}
+.card.guard .bar .st,.card.agcard .bar .st,.bar .tag{display:inline-block;text-transform:lowercase}
+.card.guard .bar .st::first-letter,.card.agcard .bar .st::first-letter,.bar .tag::first-letter{text-transform:uppercase}
+.bar .tag{font-weight:500;font-size:12px}
+.rcap{font:500 12.5px/1.2 "Helvetica Neue",Arial,sans-serif;letter-spacing:0}.rcap b{font-size:13px}.rcap .rs-v{font-size:12px}
+.flip{font:650 11px/22px "Helvetica Neue",Arial,sans-serif;letter-spacing:.04em}
+.stg .st{font-family:"Helvetica Neue",Arial,sans-serif;letter-spacing:.03em}
 </style></head><body>
 <div class="hud"><span class="mk"><svg viewBox="110 82 292 332" aria-hidden="true"><circle cx="256" cy="268" r="140" fill="none" stroke="var(--ring)" stroke-width="30"/><line x1="256" y1="88" x2="256" y2="122" stroke="var(--ring)" stroke-width="30" stroke-linecap="round"/></svg>iolin</span><nav class="days" id="days" aria-label="Days"></nav><button class="acct-b" id="ag-b" type="button" aria-expanded="false" aria-controls="ag"><i></i>Agents</button><button class="acct-b" id="acct-b" type="button" aria-expanded="false" aria-controls="drawer"><i></i>Account</button></div>
 <button class="thm" id="thm" type="button" aria-label="Change theme"><i></i><span id="thm-n">Auto</span></button>
