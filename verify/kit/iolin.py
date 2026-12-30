@@ -413,6 +413,16 @@ body{animation:bin .22s ease-out both}body.out #surface{opacity:.55;transition:o
 .lr input{width:7ch;font:600 13px/1 "IBM Plex Mono",ui-monospace,monospace;padding:5px 6px;border-radius:6px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);text-align:right;-moz-appearance:textfield}
 .lr input::-webkit-inner-spin-button,.lr input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .lr input.ed{border-color:var(--fail)}
+.card.rpt .body{padding:12px 14px 14px}
+.rslip{position:relative;padding:10px 0 2px}.rslip::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px);opacity:.14}
+.rcap{display:flex;align-items:baseline;gap:8px;margin:6px 0 6px;font:500 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--muted)}.rcap b{color:var(--ink);font-weight:600;font-size:12px}
+.rcap .rs-v{padding:2px 6px;border-radius:5px;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}.rcap .rs-d{margin-left:auto}
+.rslip ol{list-style:none;margin:0;padding:0}.rslip>ol>li{display:block;padding:0;border-top:1px dashed var(--rule)}
+.rrw{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 0;font:400 14px/1.3 "Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+.rrw:hover span{text-decoration:underline;text-underline-offset:3px}.rrw:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.flip{display:inline-block;min-width:66px;height:22px;border-radius:5px;font:600 11px/22px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-align:center}.flip i{font-style:normal}
+.rslip li[data-v="PASS"] .flip{background:color-mix(in srgb,var(--pass) 14%,transparent);color:var(--pass)}.rslip li[data-v="FAIL"] .flip{background:color-mix(in srgb,var(--fail) 14%,transparent);color:var(--fail)}
+.rdet{padding:0 0 10px}.rdet[hidden]{display:none}.rdet p{margin:0 0 6px;color:var(--muted);font-size:13px}
 .card.hov{outline:2px solid var(--ring);outline-offset:3px}
 .agview{position:fixed;inset:0;z-index:28;background:var(--paper);overflow:auto;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--f-head:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif}.agview[hidden]{display:none}
 .ag-in{max-width:1180px;margin:0 auto;padding:28px 24px 64px;font:400 14px/1.45 "Helvetica Neue",Arial,sans-serif}
@@ -425,6 +435,7 @@ body{animation:bin .22s ease-out both}body.out #surface{opacity:.55;transition:o
 .rrow .chg{display:inline-flex;align-items:center;gap:6px;padding:9px 12px;border-style:dashed;color:var(--muted)}.rrow .chg:hover{color:var(--ink);border-color:var(--ink)}
 .rrow .chg svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transform:rotate(-90deg)}.rrow .chg[aria-expanded="true"] svg{transform:rotate(90deg)}
 @media (prefers-reduced-motion:no-preference){.rrow .chg svg{transition:transform .18s}.rrow.ind button[data-r]{animation:rin .2s ease both}@keyframes rin{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}}
+.kpis.indk{margin-bottom:12px}.kpis[hidden]{display:none}
 .kpi.stg-k b{font-size:19px;line-height:1.2}.kpi.stg-k.on{border-color:color-mix(in srgb,var(--pass) 50%,var(--rule))}.kpi.stg-k.on small{color:var(--pass)}
 .kpi code{display:block;margin-top:8px;font:400 11.5px/1.4 "IBM Plex Mono",ui-monospace,monospace;background:color-mix(in srgb,var(--ink) 6%,transparent);padding:6px 8px;border-radius:6px;cursor:copy;overflow-wrap:anywhere}.roles button{all:unset;cursor:pointer;padding:9px 13px;border-radius:999px;border:1px solid var(--rule);font:600 13px/1 "Helvetica Neue",Arial,sans-serif}
 .roles button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}.roles button:focus-visible{outline:2px solid var(--ring)}
@@ -452,7 +463,7 @@ body{animation:bin .22s ease-out both}body.out #surface{opacity:.55;transition:o
 <div class="log" id="log" aria-live="polite"></div><div class="chips" id="chips"></div><form class="ask" id="ask"><input id="q" autocomplete="off" placeholder="Ask about a run, a check or a plan" aria-label="Your question"><button type="submit">Ask</button></form></section>
 <section class="agview" id="ag" hidden aria-label="Agents on this computer"><div class="ag-in">
 <header class="ag-h"><div><p class="eb">Agents on this computer · last 7 days</p><h2 id="ag-t">Agent landscape</h2><p class="lede" id="ag-l"></p></div><button class="x" id="ag-x" type="button" aria-label="Close">×</button></header>
-<nav class="roles" id="roles" aria-label="View for"></nav><div class="kpis" id="kpis"></div><div class="grid" id="ag-g" role="table"></div>
+<nav class="roles" id="roles" aria-label="View for"></nav><div class="kpis indk" id="indk" hidden></div><div class="kpis" id="kpis"></div><div class="grid" id="ag-g" role="table"></div>
 <p class="covsum ag-f">Read from this computer's own session files: times, folder, model, tool names, token counts and permission mode. No prompt or answer text is read. Nothing is sent anywhere.</p></div></section>
 <aside class="drawer" id="drawer" aria-label="Account and coverage"><button class="x" id="dx" type="button" aria-label="Close">×</button><div id="dbody"></div></aside>
 <div id="view" aria-label="Your check sessions, newest on the right"><div id="surface"></div></div>
@@ -488,7 +499,11 @@ if(older.length)cols.push({label:'Earlier',sub:older.length+' session'+(older.le
 // agent and model sessions from this computer (D.agents) join their day, so a day with agent work isn't empty
 var agDay={};(D.agents||[]).forEach(function(a){(agDay[dkey(a.start)]=agDay[dkey(a.start)]||[]).push(a)});
 function plural(n,w){return n+' '+w+(n===1?'':'s')}
-days.forEach(function(d){var l=byDay[dkey(d)]||[],ag=agDay[dkey(d)]||[],sub=[];if(l.length)sub.push(plural(l.length,'check run'));if(ag.length)sub.push(plural(ag.length,'agent session'));
+// a day's identical offline runs (same command, same checks, all passed) fold into one report that keeps every run's time
+function fold(L){var out=[],by={};L.forEach(function(s){var ok=s.checks.every(function(c){return c.ok});
+  if(s.kind!=='offline'||!ok){out.push(s);return}var k=String(s.cmd).trim()+'|'+s.checks.map(function(c){return c.title+(c.tamper?'*':'')}).join(',');
+  if(by[k]){by[k].runs.push(s.at);by[k].at=s.at;by[k].checks=s.checks}else{var m=Object.assign({},s,{runs:[s.at]});by[k]=m;out.push(m)}});return out}
+days.forEach(function(d){var l=fold(byDay[dkey(d)]||[]),ag=agDay[dkey(d)]||[],sub=[];var raw=(byDay[dkey(d)]||[]).length;if(raw)sub.push(plural(raw,'check run'));if(ag.length)sub.push(plural(ag.length,'agent session'));
   cols.push({label:d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}),sub:sub.join(' \u00B7 ')||'no runs',list:l,ag:ag,none:!l.length&&!ag.length})});
 var x=0,lane=el('div','lane');surf.appendChild(lane);
 // past days start collapsed to one summary card; the latest day with runs is open. A day you open stays open in this tab.
@@ -565,27 +580,27 @@ cols.forEach(function(col,ci){
     SLOTS.push(x);SLOTAT[x]=s.at;ATX[s.at]=x;
     var ok=s.checks.every(function(c){return c.ok});
     var h=el('div','sess'+(ok?'':' bad')+(s.kind==='live'?' live':''));h.style.left=x+'px';h.style.top=(LANE+30)+'px';
-    h.appendChild(el('span','dotm'));h.appendChild(document.createTextNode(new Date(s.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+(s.kind==='live'?' · live call':'')));
-    h.appendChild(el('b',null,(s.title||(ok?'All checks passed':'A check failed'))));
+    var tm=function(t){return new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})},many=s.runs&&s.runs.length>1;
+    h.appendChild(el('span','dotm'));h.appendChild(document.createTextNode(many?tm(s.runs[0])+' \u2013 '+tm(s.runs[s.runs.length-1])+' \u00B7 '+s.runs.length+' runs':tm(s.at)+(s.kind==='live'?' · live call':'')));
+    h.appendChild(el('b',null,(s.title||(ok?'All checks passed':'A check failed'))+(many?' \u00D7'+s.runs.length:'')));if(many)h.title=s.runs.map(tm).join(', ');
     var c0=el('div',null,'$ '+String(s.cmd).trim());c0.style.cssText='font:400 12px/1.4 ui-monospace,Menlo,monospace;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';c0.title=String(s.cmd).trim();h.appendChild(c0);
     surf.appendChild(h);
     var y=LANE+TOP;
-    s.checks.forEach(function(c,j){
-      var id=s.at+'|'+j,card=el('div','card'+(c.ok?'':' bad')+(c.tamper?' tamper':'')+(s.kind==='live'?' live':''));
+    // one report card per run, like the enterprise report slip: a row per check with its verdict pill; tap a row for its lines
+    (function(){var id=s.at+'|0',fails=s.checks.filter(function(c){return !c.ok}).length,tam=s.checks.some(function(c){return c.tamper});
+      var card=el('div','card rpt'+(fails?' bad':'')+(tam?' tamper':'')+(s.kind==='live'?' live':''));
       var p=pos[id]&&pos[id].col?pos[id]:{y:y};card._dx=x;card._col=p.col;card._x=x;card._y=p.y;card.style.transform='translate('+x+'px,'+p.y+'px)';card.dataset.id=id;
-      var bar=el('div','bar'),mvb=el('span','ib mv');mvb.innerHTML=ICON.mv;mvb.title='Drag to move';mvb.setAttribute('aria-hidden','true');bar.appendChild(mvb);
-      bar.appendChild(el('span','st',(c.ok?'✓ PASS':'✗ FAIL')));if(c.tamper||s.kind==='live')bar.appendChild(el('span','tag',c.tamper?'TAMPER TEST':'LIVE'));
-      var fo=el('button','ib');fo.type='button';fo.innerHTML=ICON.fo;fo.title='Center this card';fo.setAttribute('aria-label','Center this card');fo.addEventListener('click',function(){centerOn(card._x,card._y,card.offsetWidth)});bar.appendChild(fo);
-      card.appendChild(bar);
-      var bd=el('div','body');bd.appendChild(el('h2',null,c.title));bd.appendChild(el('p',null,c.what));
-      var ul=el('ul');c.lines.forEach(function(l,k){var li=el('li',l[0]?'':'n');li.appendChild(el('span',V[l[0]]||'',G[V[l[0]]]||'·'));li.appendChild(el('span',null,l[1]));if(k>=4)li.hidden=true;ul.appendChild(li)});
-      bd.appendChild(ul);
-      if(c.lines.length>4){var ex=el('button','ib');ex.type='button';ex.innerHTML=ICON.ex;ex.title='Show all '+c.lines.length+' lines';ex.setAttribute('aria-label','Show all lines');ex.setAttribute('aria-expanded','false');
-        ex.addEventListener('click',function(){var on=ex.getAttribute('aria-expanded')!=='true';ex.setAttribute('aria-expanded',on);ex.style.transform=on?'rotate(180deg)':'';[].forEach.call(ul.children,function(li,k){li.hidden=!on&&k>=4});reflow(card._x)});bar.insertBefore(ex,fo)}
-      card.appendChild(bd);surf.appendChild(card);
-      y+=card.offsetHeight+16;maxH=Math.max(maxH,y);
-      drag(card);
-    });
+      var bar=el('div','bar'),mvb=el('span','ib mv');mvb.innerHTML=ICON.mv;mvb.setAttribute('aria-hidden','true');bar.appendChild(mvb);
+      bar.appendChild(el('span','st',fails?'✗ '+fails+' FAIL':'✓ '+(s.checks.length>1?'ALL PASS':'PASS')));if(tam||s.kind==='live')bar.appendChild(el('span','tag',tam?'TAMPER TEST':'LIVE'));
+      var fo=el('button','ib');fo.type='button';fo.innerHTML=ICON.fo;fo.title='Center this card';fo.addEventListener('click',function(){centerOn(card._x,card._y,card.offsetWidth)});bar.appendChild(fo);card.appendChild(bar);
+      var slip=el('div','rslip'),cap=el('div','rcap');cap.appendChild(el('b',null,'report'));cap.appendChild(el('span','rs-v',s.kind==='live'?'live':'offline'));if(s.runs&&s.runs.length>1)cap.appendChild(el('span','rs-v','\u00D7'+s.runs.length+' runs'));
+      cap.appendChild(el('span','rs-d',new Date(s.at).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'})));slip.appendChild(cap);
+      var ol=el('ol');s.checks.forEach(function(c){var v=c.ok?'PASS':'FAIL',li=el('li');li.dataset.v=v;var row=el('button','rrw');row.type='button';row.setAttribute('aria-expanded','false');
+        row.appendChild(el('span',null,c.title+(c.tamper?' (edited on purpose)':'')));var pill=el('b','flip');pill.appendChild(el('i',null,v));row.appendChild(pill);li.appendChild(row);
+        var det=el('div','rdet');det.hidden=true;det.appendChild(el('p',null,c.what));var ul=el('ul');c.lines.forEach(function(l){var x2=el('li',l[0]?'':'n');x2.appendChild(el('span',V[l[0]]||'',G[V[l[0]]]||'·'));x2.appendChild(el('span',null,l[1]));ul.appendChild(x2)});det.appendChild(ul);li.appendChild(det);
+        row.addEventListener('click',function(){var on=det.hidden;det.hidden=!on;row.setAttribute('aria-expanded',on);reflow(card._x)});ol.appendChild(li)});
+      slip.appendChild(ol);var bd=el('div','body');bd.appendChild(slip);card.appendChild(bd);surf.appendChild(card);
+      y+=card.offsetHeight+16;maxH=Math.max(maxH,y);drag(card)})();
     x+=COLW;
   });
   col.w=x-col.x;
@@ -781,36 +796,37 @@ function drag(card){
   var IND={"ai": ["End to End AI", [["Pre-train", "Data and the bar"], ["Intra-train", "Checkpoints and cost"], ["Forward-train", "Ship safely"], ["Recheck", "True after launch"]]], "train": ["Training", [["Pre-train", "Clean data first"], ["Intra-train", "Real drop or noise"], ["Forward-train", "Release against the bar"], ["Recheck", "Same checks, every week"]]], "bio": ["Biomedical", [["Data", "Data you can defend"], ["Validation", "Holds on the unseen"], ["Deployment", "Safe in the clinic"], ["Review", "Ready for review"]]], "fin": ["Finance", [["Backtest", "An edge that's real"], ["Drift", "Live, not paper"], ["Rules", "Inside the rules"]]], "hw": ["Hardware and IoT", [["Bench", "The bench matches the field"], ["Builds", "On-device, under limits"], ["Release", "Ten thousand units later"], ["Fleet", "The fleet, over time"]]], "media": ["Media and growth", [["Bar", "Set the bar"], ["Production", "Volume without rework"], ["Launch", "Ship on a bar"]]], "people": ["People", [["Map", "Approvals set before launch"], ["Trail", "Approvals that hold up"], ["Record", "On the record"], ["Current", "Approvals still current"]]], "compliance": ["Compliance", [["Rules", "Rules mapped before launch"], ["Disclosures", "Notices that match the system"], ["Evidence", "Evidence filed per release"], ["Review", "Ready for review"]]], "sec": ["Cybersecurity", [["Surface", "Know what you test with"], ["Red team", "Attack rounds, read right"], ["Release", "Ship under the limits"], ["Recheck", "Earlier exploits, re-run"]]]},CLI=['pretrain','intratrain','gates','gates'];
   Object.keys(IND).forEach(function(k){var I=IND[k];ROLES['i-'+k]={n:I[0],ind:I,t:I[0]+': checks by stage',m:function(){return 1},u:'sessions'}});
   function ranLive(st){return S.filter(function(s){return s.kind==='live'&&new RegExp('call '+st+'\\b').test(s.cmd)})}
-  var role='all';try{role=localStorage.getItem('iolin-role')||'all'}catch(e){}if(!ROLES[role])role='all';
+  // two separate choices: an industry (stays put) and a team; tapping the chosen industry again clears it
+  var team='all',ind=null;try{team=localStorage.getItem('iolin-team')||'all';ind=localStorage.getItem('iolin-ind')||null}catch(e){}if(!ROLES[team]||/^i-/.test(team))team='all';if(ind&&!ROLES[ind])ind=null;
+  function save(){try{localStorage.setItem('iolin-team',team);if(ind)localStorage.setItem('iolin-ind',ind);else localStorage.removeItem('iolin-ind')}catch(e){}}
   var nav=document.getElementById('roles');
   var indOpen=false;
-  function addRow(label,keys,cls){var r=el('div','rrow'+(cls?' '+cls:''));r.appendChild(el('span','rl',label));keys.forEach(function(k){var x=el('button',null,ROLES[k].n);x.type='button';x.dataset.r=k;x.onclick=function(){role=k;if(cls)indOpen=false;try{localStorage.setItem('iolin-role',k)}catch(e){}draw()};r.appendChild(x)});nav.appendChild(r);return r}
+  function addRow(label,keys,cls){var r=el('div','rrow'+(cls?' '+cls:''));r.appendChild(el('span','rl',label));keys.forEach(function(k){var x=el('button',null,ROLES[k].n);x.type='button';x.dataset.r=k;x.onclick=function(){if(cls){ind=ind===k&&!indOpen?null:k;indOpen=false}else team=k;save();draw()};r.appendChild(x)});nav.appendChild(r);return r}
   // Industry first; once one is picked the row folds to that one and a Change button
   var indRow=addRow('Industry',Object.keys(IND).map(function(k){return 'i-'+k}),'ind');
   var chg=el('button','chg');chg.type='button';chg.innerHTML=ICON.ex+'<span></span>';chg.onclick=function(){indOpen=!indOpen;draw()};indRow.appendChild(chg);
   addRow('Team',['all','eng','ml','sec','lead','fin']);
-  function foldInd(){var picked=/^i-/.test(role),fold=picked&&!indOpen;indRow.classList.toggle('fold',fold);chg.hidden=!picked;chg.setAttribute('aria-expanded',!fold);
+  function foldInd(){var picked=!!ind,fold=picked&&!indOpen;indRow.classList.toggle('fold',fold);chg.hidden=!picked;chg.setAttribute('aria-expanded',!fold);
     chg.querySelector('span').textContent=fold?'Change industry':'Close';
-    [].forEach.call(indRow.querySelectorAll('button[data-r]'),function(b){b.hidden=fold&&b.dataset.r!==role})}
-  function draw(){var R=ROLES[role],A=AG.filter(function(a){return DAY?dkey(a.start)===DAY:di(a)>=0});
+    [].forEach.call(indRow.querySelectorAll('button[data-r]'),function(b){b.hidden=fold&&b.dataset.r!==ind})}
+  function draw(){var R=ROLES[team],A=AG.filter(function(a){return DAY?dkey(a.start)===DAY:di(a)>=0});
     var eb=box.querySelector('.ag-h .eb');eb.textContent=DAY?'Agents on this computer \u00B7 '+DAYD.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'}):'Agents on this computer \u00B7 last 7 days';
     if(DAY&&!eb.querySelector('button')){var wk=el('button','wk','Show the whole week');wk.type='button';wk.onclick=function(){DAY=null;draw()};eb.appendChild(document.createTextNode(' '));eb.appendChild(wk)}
-    [].forEach.call(nav.querySelectorAll('button[data-r]'),function(x){x.setAttribute('aria-pressed',x.dataset.r===role)});foldInd();
-    if(R.ind){var st=R.ind[1],done=0,K0=document.getElementById('kpis');K0.innerHTML='';
+    [].forEach.call(nav.querySelectorAll('button[data-r]'),function(x){x.setAttribute('aria-pressed',x.dataset.r===ind||x.dataset.r===team)});foldInd();
+    var K0=document.getElementById('indk'),indLine='';K0.innerHTML='';K0.hidden=!ind;
+    if(ind){var st=ROLES[ind].ind[1],done=0;
       st.concat([['After launch','Production traces against your bar']]).forEach(function(x,i){var cli=i<st.length?CLI[Math.min(i,3)]:'otel',hit=ranLive(cli);if(hit.length)done++;
         var c=el('div','kpi stg-k'+(hit.length?' on':''));c.appendChild(el('span',null,(i<9?'0':'')+(i+1)+' \u00B7 '+x[0]+(cli==='otel'?' \u00B7 Scale':'')));c.appendChild(el('b',null,x[1]));
         c.appendChild(el('small',null,hit.length?'Ran '+hit.length+'\u00D7, last '+new Date(hit[hit.length-1].at).toLocaleDateString([],{weekday:'short'}):'Not run on this computer yet'));
         var cd=el('code',null,'iolin call '+cli+' --example');cd.title='Click to copy';cd.onclick=function(){try{navigator.clipboard.writeText(cd.textContent);cd.textContent='Copied'}catch(e){}};c.appendChild(cd);K0.appendChild(c)});
-      document.getElementById('ag-t').textContent=R.t;
-      document.getElementById('ag-l').textContent=done+' of '+(st.length+1)+' stages have a live run on this board. Each card has the line that runs it; the answer lands here, signed. First time on this computer: iolin login. Below: the agents that worked this week.';
-      drawGrid(R,A);return}
-    document.getElementById('ag-t').textContent=R.t;document.getElementById('ag-l').textContent=A.length?R.l(A):'No agent sessions found this week. Claude Code and LM Studio sessions show up here once you use them.';
+      indLine=ROLES[ind].n+': '+done+' of '+(st.length+1)+' stages have a live run on this board; each card has the line that runs it. '}
+    document.getElementById('ag-t').textContent=(ind?ROLES[ind].n+' \u00B7 ':'')+R.t;document.getElementById('ag-l').textContent=indLine+(A.length?R.l(A):'No agent sessions found this week. Claude Code and LM Studio sessions show up here once you use them.');
     var K=document.getElementById('kpis');K.innerHTML='';if(A.length)R.k(A).forEach(function(k){var c=el('div','kpi'+(k[3]?' warn':''));c.appendChild(el('b',null,String(k[0])));c.appendChild(el('span',null,k[1]));if(k[2])c.appendChild(el('small',null,k[2]));K.appendChild(c)});
     drawGrid(R,A)}
   function drawGrid(R,A){
     var G=document.getElementById('ag-g');G.innerHTML='';if(!A.length)return;
     var h=el('div','gr hd');h.setAttribute('role','row');h.appendChild(el('span',null,'Workspace'));days.forEach(function(d){h.appendChild(el('span',null,d.toLocaleDateString([],{weekday:'short'})))});h.appendChild(el('span','tot',R.u));G.appendChild(h);
-    var rows=groups(A).map(function(g){var v=[0,0,0,0,0,0,0];g[1].forEach(function(a){var i=di(a);if(i>=0)v[i]+=+R.m(a)||0});return [g[0],g[1],v,v.reduce(function(x,y){return x+y},0)]}).filter(function(r){return r[3]>0||role==='all'}).sort(function(x,y){return y[3]-x[3]});
+    var rows=groups(A).map(function(g){var v=[0,0,0,0,0,0,0];g[1].forEach(function(a){var i=di(a);if(i>=0)v[i]+=+R.m(a)||0});return [g[0],g[1],v,v.reduce(function(x,y){return x+y},0)]}).filter(function(r){return r[3]>0||team==='all'}).sort(function(x,y){return y[3]-x[3]});
     var mx=Math.max.apply(null,rows.map(function(r){return Math.max.apply(null,r[2])}).concat([1]));
     rows.forEach(function(r){var row=el('div','gr');row.setAttribute('role','row');var w=el('button','w',r[0]);w.type='button';w.title='Show these sessions';
       var ag=uniq(r[1],function(a){return a.agent}),ms=models(r[1]).slice(0,2).map(function(m){return m[0].replace(/^claude-/,'')});w.appendChild(el('small',null,ag.join(', ')+(ms.length?' · '+ms.join(', '):'')));row.appendChild(w);
@@ -926,7 +942,7 @@ var nav=document.getElementById('days');
 cols.forEach(function(c,i){
   var b=el('button',c.none?'none':''),parts=c.label.split(', ');
   b.appendChild(document.createTextNode(parts.length>1?parts[0]+' '+(parts[1].match(/\d+/)||[''])[0]:c.label));
-  b.appendChild(el('small',null,c.live?(LV.length?LV.length+' running':'now'):c.none?'no runs':[c.list.length?c.list.length+' run'+(c.list.length>1?'s':''):'',c.ag&&c.ag.length?c.ag.length+' agent'+(c.ag.length>1?'s':''):''].filter(Boolean).join(' \u00B7 ')));
+  b.appendChild(el('small',null,c.live?(LV.length?LV.length+' running':'now'):c.none?'no runs':[c.list.length?(function(n){return n+' run'+(n>1?'s':'')})(c.list.reduce(function(a,x){return a+(x.runs?x.runs.length:1)},0)):'',c.ag&&c.ag.length?c.ag.length+' agent'+(c.ag.length>1?'s':''):''].filter(Boolean).join(' \u00B7 ')));
   if(c.none)b.disabled=true;else b.addEventListener('click',function(){snapDay(i)});
   nav.appendChild(b);chips.push(b);
   if(!c.none){c.el.style.cursor='pointer';c.el.addEventListener('pointerdown',function(e){e.stopPropagation()});c.el.addEventListener('click',function(){snapDay(i)})}});

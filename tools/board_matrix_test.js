@@ -19,6 +19,7 @@ for (let d = 6; d >= 0; d--) {
   if (d === 2) sessions.push({at: iso(now - d * DAY - 1800e3), cmd: 'iolin.py --tamper', kind: 'offline', checks: [chk('Tamper test', true, true)]});
   if (d === 3) sessions.push({at: iso(now - d * DAY - 1700e3), cmd: 'iolin.py verify answer.json', kind: 'offline', checks: [{title: 'Signed receipt', what: 'x', ok: false, tamper: false, lines: [['', "couldn't read the input: FileNotFoundError"]]}]});
 }
+sessions.push({at: iso(now - 3000e3), cmd: 'iolin.py --open', kind: 'offline', checks: [chk('Signed receipt', true), chk('Agent log', true), chk('Replay bundle', true)]});   // a repeat of today's run
 ['pretrain --example', 'intratrain --example', 'gates --example', 'gates --example per-provider', 'otel --example'].forEach((c, i) =>
   sessions.push({at: iso(now - 600e3 + i * 1000), cmd: 'iolin.py call ' + c, kind: 'live', title: 'Live ' + c.split(' ')[0] + ': PASS', checks: [chk('Signed receipt', true)]}));
 const temp = '/private/var/folders/47/' + 'q'.repeat(90) + '/T';
@@ -97,18 +98,22 @@ const INDS = ['ai', 'train', 'bio', 'fin', 'hw', 'media', 'people', 'compliance'
     b.click(b.$(`#roles button[data-r="i-${ind}"]`));
     const vis = b.$$('#roles .rrow.ind button[data-r]').filter(x => !x.hidden);
     ok(vis.length === 1 && vis[0].dataset.r === 'i-' + ind, `industry ${ind}: row folds to the chosen one`);
-    ok(/checks by stage/.test(b.$('#ag-t').textContent), `industry ${ind}: title`);
-    const cards = b.$$('#kpis .stg-k');
+    ok(b.$('#ag-t').textContent.includes(b.$(`#roles button[data-r="i-${ind}"]`).textContent), `industry ${ind}: title names the industry`);
+    const cards = b.$$('#indk .stg-k');
     ok(cards.length >= 4 && cards.every(c => /iolin call (pretrain|intratrain|gates|otel) --example/.test(c.querySelector('code').textContent)), `industry ${ind}: every stage has its command`);
     ok(cards.some(c => c.classList.contains('on')), `industry ${ind}: live runs counted on the stage cards`);
     for (const team of TEAMS) {
       b.click(b.$(`#roles button[data-r="${team}"]`));
       ok(b.$$('#kpis .kpi').length > 0 && b.$$('#ag-g .gr').length > 1, `industry ${ind} -> team ${team}: numbers and workspace grid drawn`);
-      b.click(b.$(`#roles button[data-r="i-${ind}"]`));
+      ok(b.$$('#indk .stg-k').length >= 4 && b.$(`#roles button[data-r="i-${ind}"]`).getAttribute('aria-pressed') === 'true', `industry ${ind} -> team ${team}: the industry stays chosen, its stages on top`);
+      ok(b.$('#ag-t').textContent.startsWith(b.$(`#roles button[data-r="i-${ind}"]`).textContent + ' \u00B7'), `industry ${ind} -> team ${team}: title names both`);
     }
     b.click(b.$('#roles .chg'));
     ok(b.$$('#roles .rrow.ind button[data-r]').filter(x => !x.hidden).length === 9, `industry ${ind}: Change industry shows all nine`);
   }
+  b.click(b.$('#roles button[data-r="i-sec"]'));   // the list was left open: this picks Cybersecurity and folds the row
+  b.click(b.$('#roles button[data-r="i-sec"]'));   // tapping the chosen one again clears it
+  ok(b.$('#indk').hidden && !b.$$('#roles .rrow.ind button[aria-pressed="true"]').length, 'agents: tapping the chosen industry again clears it');
   noTemp(b, 'agents'); noErr(b, 'agents');
 }
 
@@ -140,6 +145,20 @@ const INDS = ['ai', 'train', 'bio', 'fin', 'hw', 'media', 'people', 'compliance'
 {
   const b = board({local: {'iolin-board-pos': JSON.stringify({'x|0': {x: 99999, y: 5}})}}), n = 'old saved positions';
   ok(b.$$('.card:not(.agcard)').every(c => c._x < 99999), n + ': ignored, cards stay in their columns');
+}
+
+// 3b. Report cards and folding
+{
+  const b = board(), n = 'report cards';
+  const today = b.$$('.sess:not(.ags-h)').filter(h => /\u00D72/.test(h.textContent));
+  ok(today.length === 1 && /2 runs/.test(today[0].textContent), n + ": today's two identical --open runs fold into one report (x2, 2 runs)");
+  const card = b.$$('.card.rpt').find(c => /\u00D72 runs/.test(c.textContent));
+  ok(!!card, n + ': the folded report says x2 runs');
+  ok(b.$$('.card.rpt').every(c => c.querySelectorAll('.rslip > ol > li').length >= 1), n + ': every run is one report with a row per check');
+  const row = card && card.querySelector('.rrw'); b.click(row);
+  ok(row && row.getAttribute('aria-expanded') === 'true' && !row.nextSibling.hidden, n + ': a row opens its lines');
+  ok(b.$$('.card.rpt.live').length === 5, n + ': live calls stay one report each (got ' + b.$$('.card.rpt.live').length + ')');
+  noErr(b, n);
 }
 
 // 4. Ask iolin: every chip and free-text route
