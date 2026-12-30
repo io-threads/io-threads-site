@@ -59,7 +59,7 @@ def main():
             st, out = call("/api/chat", {"provider": "openai", "model": "x", "messages": []})
             check(st == 400, "chat: a provider that isn't listed is refused")
             # add a provider: a 'local' server on this computer with a key, then use and remove it
-            st, out = call("/api/providers/add", {"preset": "local", "base": fb + "/v1", "name": "Studio", "model": "loaded-7b", "key": "sk-test-SECRET-123"})
+            st, out = call("/api/providers/add", {"preset": "local", "base": fb + "/v1", "name": "Studio", "model": "loaded-7b", "key": "fake-test-key-SECRET-123"})
             check(st == 200 and out.get("ok"), "add: local server saved")
             st, out = call("/api/providers/add", {"preset": "claude", "model": "claude-x"})
             check(st == 400 and "key" in out.get("error", "").lower(), "add: a cloud provider without a key is refused")
@@ -76,12 +76,12 @@ def main():
             kf = Path(home) / "iolin" / ".provider-keys.json"
             check(kf.exists() and oct(kf.stat().st_mode & 0o777) == "0o600", "add: the key file is readable only by you")
             st, out = call("/api/chat", {"provider": added[0]["id"], "model": "loaded-7b", "messages": [{"role": "user", "content": "hi"}]})
-            check(st == 200 and SEEN.get("auth") == "Bearer sk-test-SECRET-123", "chat: the added provider's key is used on its calls")
+            check(st == 200 and SEEN.get("auth") == "Bearer fake-test-key-SECRET-123", "chat: the added provider's key is used on its calls")
             st, page = 0, ""
             with urllib.request.urlopen(f"{base}/?t={tok}", timeout=20) as x: page = x.read().decode()
             check("SECRET" not in page, "page: the key is not in the board page")
             st, out = call("/api/providers/remove", {"id": added[0]["id"]})
-            check(st == 200 and "sk-test" not in kf.read_text(), "remove: provider and key deleted")
+            check(st == 200 and "fake-test-key" not in kf.read_text(), "remove: provider and key deleted")
         finally:
             srv.terminate(); srv.wait(timeout=10)
     fake.shutdown()
