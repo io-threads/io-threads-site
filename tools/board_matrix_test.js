@@ -384,11 +384,12 @@ for (const saved of [null, JSON.stringify({[same + '|0']: {col: same, y: 210}})]
   const rows = cc ? [...cc.querySelectorAll('.agl .agr')] : [];
   ok(rows.length === 3 && /last edit iolin\.py · 2 min ago/.test(rows[0].textContent) && /\.wt-kit/.test(rows[0].textContent), n + ': a row per session, newest first, with its workspace and last edit');
   ok(rows[2] && /no edits today/.test(rows[2].textContent), n + ': a session with no edits says so');
+  { const css = [...b.w.document.querySelectorAll('style')].map(x => x.textContent).join(''), m = css.match(/\.agrow-t\{[^}]*\}/); ok(m && /flex:1/.test(m[0]), n + ': the row text takes the free width (it collapsed to one letter per line)'); ok((css.match(/\.agrow-t\{/g) || []).length === 1, n + ': its class name is used once (a shared .agt name squeezed it)'); }
   ok(!/PASS/.test(cc ? cc.textContent : 'PASS'), n + ': no verdict on the agent card');
   if (rows[0]) b.click(rows[0]);
   const d0 = rows[0] && rows[0].nextSibling;
   ok(d0 && !d0.hidden && /4 edits today/.test(d0.textContent) && /session aaaa1111/.test(d0.textContent), n + ': tapping a row opens its detail');
-  const tb = cc && cc.querySelector('.agm'); if (tb) b.click(tb);
+  const tb = cc && cc.querySelector('.agterm'); if (tb) b.click(tb);
   ok(tb && !tb.nextSibling.hidden && /running/.test(tb.nextSibling.textContent) && tb.nextSibling.querySelector('a,button,.pl,span'), n + ': the terminals and their ports are one tap away');
   noErr(b, n); noTemp(b, n);
 }
