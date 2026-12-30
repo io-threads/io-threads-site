@@ -335,6 +335,7 @@ for (const saved of [null, JSON.stringify({[same + '|0']: {col: same, y: 210}})]
   ok(/1 fail/.test(b.$('.rywh').textContent), n + ': the week total counts the fail');
   { const first = b.$('.ryc'); await new Promise(r => setTimeout(r, 150)); ok(b.$('.ryc') === first, n + ': an unchanged live poll leaves the Monitor in place (no redraw)'); }
   const btns = b.$$('.ryr .ryb');
+  { const pd = new b.w.MouseEvent('pointerdown', {bubbles: true}); b.$$('.ryr .ryb')[0].dispatchEvent(pd); ok(!b.$('#view').classList.contains('panning'), n + ': pressing Send does not start a pan (the pan would capture the pointer and swallow the click)'); }
   ok(btns.length === 6 && btns.every(x => x.textContent === 'Send'), n + ': every command has Send, not Copy');
   let posted = null; b.w.fetch = (u, o) => { posted = {u, body: JSON.parse(o.body)}; return Promise.resolve({ok: true, json: () => Promise.resolve({ok: true})}); };
   b.click(btns[1]); await new Promise(r => setTimeout(r, 20));
