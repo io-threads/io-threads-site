@@ -612,10 +612,45 @@ html:root body #oceans .ocean .bn-t.bn-res{height:45px!important;margin-top:1px!
 html:root body #oceans .ocean .bn-t.bn-res>*,html:root body #oceans .ocean .bn-t.bn-res>.bn-h{background:transparent!important;box-shadow:none!important;border:0!important}
 html:root body #oceans .ocean .bn-t.bn-res>.bn-h{padding:0!important;margin:0!important;height:auto!important}
 html:root body #oceans .ocean .bn-t.bn-res::before,html:root body #oceans .ocean .bn-t.bn-res::after{display:none!important}html:root body #oceans .ocean .bn-t.bn-res{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important;outline:0!important}html:root body #oceans .ocean .bn-t.bn-res>.bn-h{color:var(--muted,#A9B3C7)!important}
+/* the node graph's underwater backdrop fills its whole card, with an accent backlight like the iolin cards; the drawing keeps its shape in the middle */
+html:root body #oceans .ocean .bn-t.bn-out{position:relative;isolation:isolate;overflow:hidden;background-image:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--oac) 18%,transparent),transparent 62%),linear-gradient(180deg,rgba(255,255,255,.035),rgba(0,0,0,.28))!important;border-color:color-mix(in srgb,var(--oac) 40%,rgba(255,255,255,.1))!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--oac) 14%,transparent),0 0 46px -12px color-mix(in srgb,var(--oac) 55%,transparent),0 22px 44px -30px rgba(0,0,0,.6)!important}
+html:root body #oceans .ocean .bn-t.bn-out::after{content:"";position:absolute;inset:-20%;z-index:-1;pointer-events:none;opacity:.16;background:radial-gradient(closest-side,color-mix(in srgb,var(--oac) 60%,#fff) 0,transparent 70%) 0 0/90px 60px,radial-gradient(closest-side,rgba(255,255,255,.7) 0,transparent 70%) 40px 30px/130px 80px;animation:okgc 18s linear infinite}
+@media (prefers-reduced-motion:reduce){html:root body #oceans .ocean .bn-t.bn-out::after{animation:none}}
+html:root body #oceans .ocean .bn-out .okg-g{background:none!important;border:0!important;height:184px!important}
+html:root body #oceans .ocean .bn-out .okg-g::before{display:none!important}
+html:root body #oceans .ocean .bn-out .okg-g{-webkit-mask-image:radial-gradient(ellipse 58% 60% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 58% 60% at 50% 50%,#000 62%,transparent 100%)}   /* nodes fade out at the edges instead of being cut */
+html:root body #oceans .ocean .bn-out>.bn-h{background:none!important;border-bottom-color:color-mix(in srgb,var(--oac) 22%,transparent)!important}
 </style>
 <style id="pager-circles">/* 12-29 operator: uniform circles for the step arrows and the path numbers */
 html:root body .hero .loop-nav>button,html:root body .hero .steps-for .sf-n{box-sizing:border-box!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0!important;border-radius:50%!important;display:inline-grid!important;place-items:center!important;line-height:1!important;flex:0 0 40px!important;aspect-ratio:1!important}
 html:root body .hero .loop-nav{align-items:center!important}html:root body .hero .steps-for{align-items:center!important}
+</style>
+<style id="ocean-theme">/* 12-29 operator: the three industry panels take a lighter shade of the active theme instead of fixed navy / teal / plum; each keeps a hint of its accent */
+html:root body #oceans .ocean{--obg:color-mix(in srgb,color-mix(in srgb,var(--paper) 90%,var(--ink) 10%) 92%,var(--oac) 8%)!important;background-color:var(--obg)!important}
+html:root body #oceans .ocean .bn-t{background-color:color-mix(in srgb,var(--sheet) 94%,var(--oac) 6%)!important}
+/* text follows the theme too (the panels were styled for a fixed dark navy); the sample terminal stays a dark code screen */
+html:root body #oceans .ocean {color:var(--ink)}
+html:root body #oceans .ocean [id^="oh-"],html:root body #oceans .ocean h2,html:root body #oceans .ocean h3{color:var(--ink)!important}
+html:root body #oceans .ocean .oin{color:color-mix(in srgb,var(--oac) 50%,var(--ink))!important}
+html:root body #oceans .ocean .bn-t:not(.bn-cli){color:var(--ink)!important;border-color:color-mix(in srgb,var(--ink) 12%,transparent)!important}
+html:root body #oceans .ocean .bn-t:not(.bn-cli) :is(p,span,b,strong,li,dt,dd,small,em,h4,h5,figcaption,label,button,i,ol,ul,dl,div,figure,nav,aside,section):not([class*="v-"]):not(.vbadge):not(.okg-tip):not(.okg-tip *){color:inherit!important}
+html:root body #oceans .ocean .bn-t:not(.bn-cli) :is(small,.sc-rc,.okg-cap,.okg-cap *,.bn-grp,.vs,.bn-note){color:color-mix(in srgb,var(--ink) 62%,transparent)!important}
+html:root body #oceans .ocean .bn-t>.bn-h,html:root body #oceans .ocean .bn-t>.bn-h *,html:root body #oceans .ocean .bn-t:not(.bn-cli) a,html:root body #oceans .ocean .bn-step{color:color-mix(in srgb,var(--oac) 50%,var(--ink))!important}
+html:root body #oceans .ocean .bn-rows>li>*,html:root body #oceans .ocean .bn-acts>button{border-color:color-mix(in srgb,var(--ink) 16%,transparent)!important;background-color:color-mix(in srgb,var(--ink) 3%,transparent)!important}
+html:root body #oceans .ocean .bn-flow .vt ol::before{background:linear-gradient(var(--ink),color-mix(in srgb,var(--oac) 70%,transparent))!important;box-shadow:none!important}
+html:root body #oceans .ocean .bn-flow .vt ol>li::before{border-color:var(--ink)!important;background:var(--sheet)!important}
+html:root body #oceans .ocean .bn-flow .vt ol>li:last-child::before{border-color:var(--oac)!important;background:var(--oac)!important}
+html:root body #oceans .ocean .bn-t>.bn-h{border-bottom-color:color-mix(in srgb,var(--ink) 10%,transparent)!important}
+html:root body #oceans .ocean .bn-flow .vt li,html:root body #oceans .ocean .bn-flow .vt li :is(b,span,strong,em,i):not([class*="v-"]){color:var(--ink)!important}
+html:root body #oceans .ocean .bn-flow .vt li a{color:color-mix(in srgb,var(--oac) 50%,var(--ink))!important}
+html:root body #oceans .ocean .bn-cli .cli-bar{color:color-mix(in srgb,var(--oac) 50%,var(--ink))!important}
+html:root body #oceans .ocean .bn-t.bn-out{background-image:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--oac) 18%,transparent),transparent 62%),linear-gradient(180deg,transparent,color-mix(in srgb,var(--ink) 9%,transparent))!important}
+/* light themes: the globe's dots are drawn light, so darken them there */
+:is(html[data-site="light"],html[data-site="dawn"]) body #oceans .ocean .oglobe canvas{filter:brightness(.55) saturate(1.5) contrast(1.15)}
+/* the node graph card: no caption under the graph (operator: not needed); the graph takes the space */
+html:root body #oceans .ocean .bn-out .okg-cap,html:root body #oceans .ocean .bn-out .bn-ctx{display:none!important}
+html:root body #oceans .ocean .bn-out .okg-g{height:214px!important;margin-top:6px!important}
+html:root body #oceans .ocean .bn-flow .vt{color:var(--ink)!important;--gl-mute:color-mix(in srgb,var(--ink) 62%,transparent)}
 </style>
 </head>
 <body>
@@ -1509,7 +1544,7 @@ html:root body .eng .eng-steps>li:not(#ent-flight)>p{color:color-mix(in srgb,var
       <article class="way lead">
         <span class="who">→ Start here</span><h3>Claim Diagnostic</h3>
         <ul class="opens"><li>One claim, one written report</li><li>iolin web set up for your team afterwards</li><li>Every check marked PASS, FAIL or ABSTAIN, with the reason</li><li>A walkthrough of the findings with you</li></ul>
-        <p class="extra">The entry point: one disputed claim, checked with evidence. Credited in full toward your first year of iolin.</p>
+        <p class="extra">One disputed claim, checked with evidence. Credited in full to your first year of iolin.</p>
         <a class="btn solid" href="mailto:team@io-threads.com?subject=Claim%20Diagnostic&amp;body=Company%3A%0A%0AThe%20claim%3A%0A%0AWho%20is%20asking%2C%20and%20by%20when%3A%0A">Book a Diagnostic</a>
       </article>
       <article class="way" id="way-iolin-teams">
@@ -2235,7 +2270,7 @@ html:root .spire .spire-lab.on:hover,html:root .spire .spire-lab.on:focus-visibl
       else if(ph==="hold"){if(!user&&clk-hs>HOLD){ph="out";hs=clk;pth.classList.remove("on");dot.setAttribute("r","0")}}
       else if(ph==="out"&&clk-hs>OUT){turnTo((kOn+1)%N,false)}}
     function loop(){if(running||RM)return;running=true;var prev=0;(function fr(now){if(!vis||document.hidden){running=false;return}
-      step(prev?Math.min(.1,(now-prev)/1000):0);prev=now;globe(clk);setTimeout(function(){requestAnimationFrame(fr)},40)})(performance.now())}   // ~25 fps, only while on screen
+      step(prev?Math.min(.1,(now-prev)/1000):0);prev=now;globe(clk);if(ph==="hold")beam();   /* the graph keeps turning toward the node after the line lands: follow it every frame */setTimeout(function(){requestAnimationFrame(fr)},40)})(performance.now())}   // ~25 fps, only while on screen
     function kick(){if(vis)loop()}
     // ocean-deep: a chip or card pick holds (user); ocean-deep lets go after 7 s idle away from the panel, then the tour carries on
     oc._ogSelect=function(k){select(k)};
