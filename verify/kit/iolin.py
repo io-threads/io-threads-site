@@ -210,7 +210,8 @@ def hist_v():
     """Changes when a run is added or a checked agent session moves on: the open board window redraws (at most every 20 s)."""
     try: st = HISTORY.stat(); v = f"{st.st_size}:{int(st.st_mtime)}"
     except OSError: v = "0"
-    try: v += ":" + str(max((int(f.stat().st_mtime) for f in CHECKED.glob("*.json")), default=0))
+    # day files change every few seconds while agents work; they move the version at most every 10 minutes (the live poll updates the counts in place)
+    try: v += ":" + str(max((int(f.stat().st_mtime) // (600 if f.name.startswith("day-") else 1) for f in CHECKED.glob("*.json")), default=0))
     except OSError: pass
     return v
 
@@ -755,7 +756,9 @@ function dur(s){return s<3600?Math.max(1,Math.round(s/60))+' min':s<86400?Math.f
 function plinks(list){var w=el('div','pl');list.forEach(function(p){var a=el('a',null,':'+p.port+' '+p.proc);a.href='http://127.0.0.1:'+p.port+'/';a.target='_blank';a.rel='noopener noreferrer';a.title=(p.local?'This computer only':'Open to your network')+' · pid '+p.pid;w.appendChild(a)});return w}
 var prevKeys=null,gone=[],lastOk=D.serve?Date.now():0,firstSeen={};
 function keyOf(kind,x){return kind+':'+(x.pid||x.port||x.name)}
-function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}
+function patchToday(T){if(!T)return;Object.keys(T).forEach(function(a){var t=T[a],ti=a+' today: '+t.calls.toLocaleString()+' calls in '+t.sessions+' session'+(t.sessions===1?'':'s'),cm='$ '+a+' · '+t.calls+' calls in '+t.sessions+' sessions';
+  [].forEach.call(document.querySelectorAll('.sess b,.sess div,.sess code,.sess span'),function(e){if(e.children.length)return;var x=e.textContent;if(x.indexOf(a+' today:')===0&&x!==ti)e.textContent=ti;else if(x.indexOf('$ '+a+' · ')===0&&x!==cm)e.textContent=cm})})}   // today's counts move without a reload
+function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}try{patchToday(W&&W.today)}catch(e){}
   lbox.textContent='';var n=0,now={};
   function card(cls,k,title){now[k]=1;var isNew=prevKeys&&!prevKeys[k];if(isNew)firstSeen[k]=Date.now();var c=el('div','lv '+cls+(isNew?' new':''));var b=el('b',null,title);
     if(firstSeen[k]&&Date.now()-firstSeen[k]<30000)b.appendChild(el('span','tg','STARTED'));c.appendChild(b);return c}
@@ -1755,7 +1758,11 @@ def serve_board(bg=False):
                         except Exception: pass
                         edit_at[2] = False
                     threading.Thread(target=_ed, daemon=True).start()
-                body, ct = json.dumps(dict(watch(), v=hist_v(), guard=guard_at[1], edits=edit_at[1])).encode(), "application/json"
+                today = {}
+                for df in CHECKED.glob("day-*-" + time.strftime("%Y-%m-%d") + ".json"):
+                    try: dd = json.loads(df.read_text()); today[dd["agent"]] = {"calls": dd.get("calls", 0), "sessions": len(dd.get("sessions") or []), "verdict": dd.get("last_verdict")}
+                    except (OSError, ValueError, KeyError): pass
+                body, ct = json.dumps(dict(watch(), v=hist_v(), guard=guard_at[1], edits=edit_at[1], today=today)).encode(), "application/json"
             else: body, ct = page().encode(), "text/html; charset=utf-8"
             self.send_response(200); self.send_header("Content-Type", ct); self.send_header("Cache-Control", "no-store")
             self.send_header("Referrer-Policy", "no-referrer"); self.send_header("X-Content-Type-Options", "nosniff"); self.end_headers(); self.wfile.write(body)
@@ -2164,7 +2171,8 @@ def sync_days(days=7):
         except (OSError, ValueError): old = {}
         g.update({k: old[k] for k in ("api", "request_ids", "last_verdict", "checked_at") if k in old}); g.setdefault("api", {}); g.setdefault("request_ids", [])
         g["source"] = "session files"
-        df.write_text(json.dumps(g))
+        new = json.dumps(g)
+        if new != json.dumps(old): df.write_text(new)   # unchanged counts leave the file (and the board version) alone
     return groups
 
 
