@@ -348,7 +348,7 @@ BOARD_PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><met
 .lgrid .gcol>h4{margin:0 0 10px;font:600 11px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .card.glive{position:relative;transform:none!important;width:100%}
 .ryc{margin:0 0 18px}.ryc .eh{display:flex;justify-content:space-between;align-items:baseline;font:600 12.5px/1.2 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}.ryc .eh b{color:var(--ink);font-size:12.5px}
-.ryr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:10px;row-gap:3px;margin-top:6px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;transition:border-color .3s,background-color .3s,box-shadow .3s}.ryr.ran{border-color:color-mix(in srgb,var(--pass) 60%,var(--rule));background:color-mix(in srgb,var(--pass) 9%,transparent)}.ryr.flash{box-shadow:0 0 0 3px color-mix(in srgb,var(--pass) 35%,transparent)}
+.ryr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:10px;row-gap:3px;margin-top:6px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;transition:border-color .3s,background-color .3s,box-shadow .3s}.ryr.ran{border-color:color-mix(in srgb,var(--pass) 60%,var(--rule));background:color-mix(in srgb,var(--pass) 9%,transparent)}.ryr.flash{box-shadow:0 0 0 3px color-mix(in srgb,var(--pass) 35%,transparent);animation:ryf 1.2s ease-out 3}@keyframes ryf{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--pass) 18%,transparent)}}
 .ryt{min-width:0}.ryt b{display:block;font:600 13px/1.3 "Helvetica Neue",Arial,sans-serif;color:var(--ink)}.ryt code{display:block;font:400 11.5px/1.3 ui-monospace,Menlo,monospace;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rys{grid-column:1;grid-row:2;font:500 11.5px/1.3 "Helvetica Neue",Arial,sans-serif;color:var(--muted);text-align:left}.ryt{grid-column:1;grid-row:1}.ryb{grid-column:2;grid-row:1/3;align-self:center}.ryr.ran .rys{color:var(--pass)}.ryb{all:unset;cursor:pointer;font:600 11.5px/1 "Helvetica Neue",Arial,sans-serif;padding:6px 9px;border-radius:999px;border:1px solid var(--rule);color:var(--ink)}.ryn{margin-top:6px;font:400 11.5px/1.4 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}
 .hsv{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}.hsv li{display:grid;grid-template-columns:10px auto 1fr;align-items:baseline;gap:7px;font:400 12.5px/1.35 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}.hsv li b{color:var(--ink);font-weight:600}.hsv li span{min-width:0;overflow-wrap:anywhere}
@@ -775,12 +775,13 @@ function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}try{p
   // Run it yourself: the API commands from the site, each lit when a signed answer for it comes back today (any client: the kit, curl, MCP)
   var RUNS=(W&&W.ran)||[],CMDS=[['gates','Release gate','/v1/forwardtrain/gates'],['pretrain','Training data checks','/v1/pretrain/checks'],['intratrain','Checkpoint scores','/v1/intratrain/checkpoints'],['agents','Agent scores','/v1/agents/scores'],['otel','Production traces','/v1/otel/v1/traces'],['threads','Metered agent use','/v1/threads/use']];
   if(D.serve||RUNS.length){var rc=el('div','ryc'),rh=el('div','eh');rh.appendChild(el('span',null,'Run it yourself'));var lit=CMDS.filter(function(c){return RUNS.some(function(r){return r.ep===c[2]})}).length;rh.appendChild(el('b',null,lit+' of '+CMDS.length+' today'));rc.appendChild(rh);
-    window.__seenRun=window.__seenRun||{};CMDS.forEach(function(c){var r=RUNS.filter(function(x){return x.ep===c[2]})[0],row=el('div','ryr'+(r?' ran':''));
-      if(r&&window.__seenRun[c[2]]&&window.__seenRun[c[2]]!==r.at)row.classList.add('flash');if(r)window.__seenRun[c[2]]=r.at;
+    window.__seenRun=window.__seenRun||{};var newRun='';CMDS.forEach(function(c){var r=RUNS.filter(function(x){return x.ep===c[2]})[0],row=el('div','ryr'+(r?' ran':''));
+      if(r&&window.__seenRun[c[2]]!==undefined&&window.__seenRun[c[2]]!==r.at){row.classList.add('flash');newRun=c[1]+' '+(r.v||'')}if(window.__seenRun[c[2]]===undefined)window.__seenRun[c[2]]=r?r.at:'';else if(r)window.__seenRun[c[2]]=r.at;
       var tx=el('div','ryt');tx.appendChild(el('b',null,c[1]));var cmd='iolin call '+c[0]+' --example';tx.appendChild(el('code',null,cmd));row.appendChild(tx);
       var st=el('span','rys',r?((r.v?r.v+' · ':'')+'ran '+new Date(r.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · receipt saved'):'not run today');row.appendChild(st);
       var cp=el('button','ryb','Copy');cp.type='button';cp.addEventListener('click',function(){try{navigator.clipboard.writeText(cmd).then(function(){cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy'},1200)})}catch(e){}});row.appendChild(cp);rc.appendChild(row)});
-    rc.appendChild(el('div','ryn','Run one in your terminal, or the curl from the site: its row lights up here when the signed answer comes back.'));lbox.appendChild(rc)}
+    rc.appendChild(el('div','ryn','Run one in your terminal, or the curl from the site: its row lights up here when the signed answer comes back.'));lbox.appendChild(rc);
+    if(newRun){var ch=window.__chips;if(ch&&ch.length&&!document.hidden)ch[ch.length-1].click();var t0=document.title;document.title='\u25CF '+newRun.trim()+' \u00B7 receipt saved';clearTimeout(window.__tt);window.__tt=setTimeout(function(){document.title=t0.replace(/^\u25CF .*$/,'iolin | io threads')},15000)}}
   // today's code edits by workspace, coloured to match the agent cards below
   var ED=(W&&W.edits)||null,PAL=['#8FA8F0','#7FD6A4','#F2C46D','#F08A80','#C29BFF','#5FC9D6','#FF9FCB','#B8C77A'],WS=ED?ED.ws.slice(0,7):[],wcol=function(f){if(!f)return null;var best=-1,bl=-1;for(var i=0;i<WS.length;i++){var w=WS[i].cwd;if(f===w)return PAL[i];if(w!=='~'&&f.indexOf(w+'/')===0&&w.length>bl){best=i;bl=w.length}}return best>=0?PAL[best]:null};   // exact folder first, then the closest enclosing workspace
   if(ED&&ED.total){var ec=el('div','edc'),eh=el('div','eh');eh.appendChild(el('span',null,'Code edits today'));eh.appendChild(el('b',null,ED.total.toLocaleString()));ec.appendChild(eh);
@@ -1219,14 +1220,14 @@ def _ts(at):
     return calendar.timegm(time.strptime(m.group(1), "%Y-%m-%dT%H:%M:%S")) + float(m.group(2) or 0)
 
 
-def chain_sessions(days=7):
+def chain_sessions(days=7, max_age=30):
     """Every signed answer on your key in the last `days`, from GET /v1/chain (not counted): calls made by any client (the kit, MCP tools,
     the /iot skill, curl). Rows carry time, endpoint, verdict and request id, never the request or the answer. Cached 5 minutes."""
     key = os.environ.get("IOT_KEY", "").strip()
     if not key: return []
     try:
         c = json.loads(CHAIN.read_text())
-        if time.time() - c.get("_t", 0) < 30: return c.get("rows", [])
+        if time.time() - c.get("_t", 0) < max_age: return c.get("rows", [])
     except (OSError, ValueError): pass
     since = time.time() - days * 86400; rows, before = [], None
     try:
@@ -1422,6 +1423,14 @@ CALL_EP = {"gates": "/v1/forwardtrain/gates", "pretrain": "/v1/pretrain/checks",
            "otel": "/v1/otel/v1/traces", "threads": "/v1/threads/use", "receipts": "/v1/receipts/check"}
 
 
+def notify(title, text):
+    """A desktop notification (macOS), so an answer signed by curl in another terminal shows up even with the browser behind."""
+    if sys.platform != "darwin" or os.environ.get("IOLIN_NO_NOTIFY"): return
+    q = lambda x: str(x).replace("\\", "").replace('"', "'")[:120]
+    try: subprocess.Popen(["osascript", "-e", f'display notification "{q(text)}" with title "{q(title)}"'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError: pass
+
+
 def ran_today():
     """Today's signed API calls by endpoint, for the bridge's "Run it yourself" card: every client on your key (GET /v1/chain,
     so a curl from the site lights it up too) plus the kit's own calls. Newest first per endpoint."""
@@ -1432,7 +1441,7 @@ def ran_today():
         if time.strftime("%Y-%m-%d", time.localtime(ts)) != today: return
         if ep not in out or ts > out[ep]["ts"]: out[ep] = {"ep": ep, "at": at, "ts": ts, "v": v}
     try:
-        for c in chain_sessions(1): add(c["cmd"].split(" ", 1)[-1], c["at"], (c.get("title") or "").rsplit(": ", 1)[-1])
+        for c in chain_sessions(1, max_age=10): add(c["cmd"].split(" ", 1)[-1], c["at"], (c.get("title") or "").rsplit(": ", 1)[-1])
     except Exception: pass
     try:
         for hst in history():
@@ -1956,7 +1965,7 @@ def serve_board(bg=False):
             BOARD_HOME.mkdir(parents=True, exist_ok=True); fd = os.open(tf, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
             with os.fdopen(fd, "w") as f: f.write(tok)
         except OSError: pass
-    seen = [time.time()]; spool_at = [0]; spool_busy = [False]; ran_at = [0, [], False]; host_at = [0, False]; edit_at = [0, None, False]; guard_at = [0, None]   # edit_at: last read, result, read running; guard_at: when the guardrails were last read, and what they were
+    seen = [time.time()]; spool_at = [0]; spool_busy = [False]; ran_at = [0, [], False, False]; host_at = [0, False]; edit_at = [0, None, False]; guard_at = [0, None]   # edit_at: last read, result, read running; guard_at: when the guardrails were last read, and what they were
     page = lambda: BOARD_PAGE.replace("__DATA__", json.dumps({"sessions": all_sessions(), "live": live_list(), "account": account(True), "api": api_status(), "sample": sample_receipt(), "agents": agent_sessions(), "guard": guardrails(),
                                                                "watch": watch(), "serve": True, "v": hist_v()}, ensure_ascii=False).replace("</", "<\\/"))
     class H(http.server.BaseHTTPRequestHandler):
@@ -2002,7 +2011,12 @@ def serve_board(bg=False):
                 if time.time() - ran_at[0] > 15 and not ran_at[2]:
                     ran_at[0] = time.time(); ran_at[2] = True
                     def _rn():
-                        try: ran_at[1] = ran_today()
+                        try:
+                            new = ran_today(); old = {(r["ep"], r["at"]) for r in ran_at[1]}
+                            if ran_at[3]:
+                                for r in new:
+                                    if (r["ep"], r["at"]) not in old: notify("iolin bridge", f"{NAMES.get(r['ep'], r['ep'])} {r.get('v') or ''} · receipt saved".strip())
+                            ran_at[1] = new; ran_at[3] = True
                         except Exception: pass
                         ran_at[2] = False
                     threading.Thread(target=_rn, daemon=True).start()
