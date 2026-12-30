@@ -2079,13 +2079,13 @@ html:root #oceans.stem-api .sp-panel>*:not(.sp-tabs):not(.ph-track){order:2}
 <style id="plans-shown">/* 12-30 operator: under each tab's chart, show "which plan runs which check" as the three graph cards, open; the stage strip
    and the after-launch carousel are removed (they repeated the chart and the cards) */
 #oceans .ph-gets>.ph-track:not(.lc-track),#lc .lc-nav,#lc .lc-track,#oceans .lc .lc-nav,#oceans .lc .lc-track{display:none!important}
-.lc-shown{display:block}.lc-shown-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 14px}.lc-shown-row .lc-shown-h{margin:0!important}.lc-shown-board{font:400 13px/1.3 "Hanken Grotesk","Helvetica Neue",Arial,sans-serif;color:var(--muted,color-mix(in srgb,var(--ink) 60%,transparent))}.lc-shown-board a{color:inherit;text-decoration:underline;text-underline-offset:3px}.pgn-cap{display:none!important}.lc-shown-h{margin:6px 0 14px;font:600 15px/1.3 "Hanken Grotesk","Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+.lc-shown{display:block}.try-steps{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent);display:grid;gap:8px;font:400 13.5px/1.4 "Hanken Grotesk","Helvetica Neue",Arial,sans-serif;color:var(--ink)}.try-steps li{display:flex;align-items:center;gap:10px}.try-steps b{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);font:600 11.5px/1 "Hanken Grotesk","Helvetica Neue",Arial,sans-serif}.try-steps code{font-size:12.5px}.try-verify{display:inline-flex;align-items:center;padding:7px 14px;border-radius:999px;background:var(--ink);color:var(--paper)!important;text-decoration:none!important;font-weight:600}.try-verify:hover{opacity:.9}.lc-shown-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 14px}.lc-shown-row .lc-shown-h{margin:0!important}.lc-shown-board{font:400 13px/1.3 "Hanken Grotesk","Helvetica Neue",Arial,sans-serif;color:var(--muted,color-mix(in srgb,var(--ink) 60%,transparent))}.lc-shown-board a{color:inherit;text-decoration:underline;text-underline-offset:3px}.pgn-cap{display:none!important}.lc-shown-h{margin:6px 0 14px;font:600 15px/1.3 "Hanken Grotesk","Helvetica Neue",Arial,sans-serif;color:var(--ink)}
 </style>
 <script id="plans-shown-js">(function(){   /* "which plan runs which check" becomes a plain block: a heading and the three graph cards, always shown */
   function flat(){document.querySelectorAll("#oceans .sp-panel .ph-track:not(.lc-track)").forEach(function(t){t.remove()});   // the stage strip is gone from the design: removed, so the tab layout has nothing to rearrange
     document.querySelectorAll("details.lc-more").forEach(function(d){if(!d.querySelector(".lc-bars")){d.style.display="none";return}var w=document.createElement("div");w.className="lc-more lc-shown";
     var sm=d.querySelector(":scope>summary"),h=document.createElement("h4");h.className="lc-shown-h";h.textContent=sm?sm.textContent.trim():"Which plan runs which check";var hr=document.createElement("div");hr.className="lc-shown-row";hr.appendChild(h);
-    var bl=document.createElement("span");bl.className="lc-shown-board";bl.appendChild(document.createTextNode("Your plan and past runs are on your board · "));var ba=document.createElement("a");ba.href="verify/";ba.textContent="Get the board";bl.appendChild(ba);hr.appendChild(bl);w.appendChild(hr);
+    var bl=document.createElement("span");bl.className="lc-shown-board";bl.appendChild(document.createTextNode("Your plan and past runs are on your bridge · "));var ba=document.createElement("a");ba.href="verify/";ba.textContent="Get the bridge";bl.appendChild(ba);hr.appendChild(bl);w.appendChild(hr);
     [].slice.call(d.childNodes).forEach(function(n){if(n!==sm&&!(n.classList&&n.classList.contains("pg-board")))w.appendChild(n)});d.parentNode.replaceChild(w,d)})}
   document.addEventListener("DOMContentLoaded",function(){flat();new MutationObserver(flat).observe(document.body,{childList:true,subtree:true})});addEventListener("load",flat)})();</script>
 </head>
@@ -2143,7 +2143,7 @@ html:root #oceans.stem-api .sp-panel>*:not(.sp-tabs):not(.ph-track){order:2}
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px">
 <span style="font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--kA8958B)">iolin host · Scale only</span>
-<a href="#iolin-cli" style="color: var(--kC2B0A6); text-decoration: none">Host on your board</a>
+<a href="#iolin-cli" style="color: var(--kC2B0A6); text-decoration: none">Host on your bridge</a>
 <a href="api.html#iolin-cli" style="color: var(--kC2B0A6); text-decoration: none">Run your own host →</a>
 </div>
 </nav>
@@ -2913,7 +2913,7 @@ html:root #oceans.stem-api .sp-panel>*:not(.sp-tabs):not(.ph-track){order:2}
         <div class="lc-bar post"><p class="lc-bh"><b>After launch</b><a class="plan-tag pt-api" href="join.html#h-api">Scale</a></p><ul><li class="lc-wn"><span class="lc-nm">Production traces</span><code>/v1/otel/v1/traces</code><span class="lc-note">Checked against your bar while you run.</span></li><li class="lc-wn"><span class="lc-nm">Metered agent use</span><code>/v1/threads/use</code><span class="lc-note">Each use signed, plus thread reads.</span></li><li class="lc-wn"><span class="lc-nm">iolin host, on your own machine</span></li><li class="lc-wn"><span class="lc-nm">Receipt check</span><code>/v1/receipts/check</code><span class="lc-note">Free and needs no key. 10 an hour.</span></li></ul></div>
         <div class="lc-bar fits"><p class="lc-bh"><b>Works with what you use</b></p><ul><li class="lc-wn"><span class="lc-nm">Your OTel exporter</span><span class="lc-note">Add ours as a second one.</span></li><li class="lc-wn"><span class="lc-nm">Your CI</span><span class="lc-note">A gate step that fails the build.</span></li><li class="lc-wn"><span class="lc-nm">Your MCP client</span></li><li class="lc-wn"><span class="lc-nm">Your coding agent</span><span class="lc-note">The agent skill.</span></li><li class="lc-wn"><span class="lc-nm">The offline verifier</span><span class="lc-note">Check receipts without us.</span></li></ul></div>
       </div>
-        <p class="pg-board">Your own plan, and what you've already run, are on your board: <code>iolin board</code>, then Account. Get the board on <a href="verify/">/verify/</a>.</p>
+        <p class="pg-board">Your own plan, and what you've already run, are on your bridge: <code>iolin bridge</code>, then Account. Get the bridge on <a href="verify/">/verify/</a>.</p>
       </details>
     </div>
     <!-- 12-21 operator: the after-launch block (#lc) moves into the shown tab's .pg-lc slot under the chart (stem-api-js place()); its "What each plan runs" is cloned per tab (pg-cmd-js); "Run it yourself" stays here -->
@@ -2923,7 +2923,7 @@ html:root #oceans.stem-api .sp-panel>*:not(.sp-tabs):not(.ph-track){order:2}
           <figure class="try-c"><figcaption><b>Your first call</b><span class="try-ind">End to End AI</span></figcaption><pre class="try-first"><code>curl https://api.io-threads.com/functions/v1/iot/v1/forwardtrain/gates \
   -H "Authorization: Bearer $IOT_KEY" \
   -H "Content-Type: application/json" \
-  -d '<span class="try-body">{"gates":{"accuracy_min":0.85,"injection_max":0.02},"metrics":{"accuracy":{"k":451,"n":500},"injection":{"k":1,"n":400}}}</span>'</code></pre></figure>
+  -d '<span class="try-body">{"gates":{"accuracy_min":0.85,"injection_max":0.02},"metrics":{"accuracy":{"k":451,"n":500},"injection":{"k":1,"n":400}}}</span>'</code></pre><ol class="try-steps"><li><b>1</b>Run it in your terminal</li><li><b>2</b>Your bridge lights up this command's card and saves the signed answer (<code>iolin bridge</code>)</li><li><b>3</b><a class="try-verify" href="verify/">Verify the receipt &rarr;</a></li></ol></figure>
         </div>
       </div>
     <div class="ostrip ostrip-below" id="ostrip" aria-hidden="true"><svg viewBox="0 0 6400 140" preserveAspectRatio="xMinYMid slice"><g id="sx1">
@@ -3247,7 +3247,7 @@ document.addEventListener("DOMContentLoaded",function(){
 </div>
 <div style="position: relative; z-index: 1; display: flex; flex-direction: column; gap: 14px">
 <span style="font: 500 12px/1 'IBM Plex Mono', monospace; color: var(--kF0A27E)">API reference</span>
-<h1 style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 600; letter-spacing: -.015em">Ship on proof, pull the thread.</h1><p style="margin: -4px 0 0; font-size: 17px; line-height: 1.45; color: var(--kD9CBC2); max-width: 46ch">One call scores your release against the bar you set and hands back a signed <b style="color: var(--pass)">PASS</b>, <b style="color: var(--fail)">FAIL</b> or <b style="color: var(--abstain)">ABSTAIN</b>, a receipt your buyer or your board can check offline, without taking our word for it.</p>
+<h1 style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 600; letter-spacing: -.015em">Ship on proof, pull the thread.</h1><p style="margin: -4px 0 0; font-size: 17px; line-height: 1.45; color: var(--kD9CBC2); max-width: 46ch">One call scores your release against the bar you set and hands back a signed <b style="color: var(--pass)">PASS</b>, <b style="color: var(--fail)">FAIL</b> or <b style="color: var(--abstain)">ABSTAIN</b>, a receipt your buyer or your bridge can check offline, without taking our word for it.</p>
 <div id="auth" style="display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin-top: 6px; font: 400 13px/1.5 'IBM Plex Mono', monospace; color: var(--kC2B0A6); overflow-wrap: anywhere">
 <span style="color: var(--kF3EAE4)">Base URL</span><span>https://api.io-threads.com/functions/v1/iot/v1</span>
 <span style="color: var(--kF3EAE4)">Auth</span><span>Authorization: Bearer $IOT_KEY</span>
@@ -3269,10 +3269,10 @@ document.addEventListener("DOMContentLoaded",function(){
 <div class="icl-head">
 <p class="icl-k">iolin host <a class="icl-chip" href="join.html#h-api">Scale only</a></p>
 <h2 id="icl-h">Run your own host from a terminal</h2>
-<p class="icl-lede">A host API on 127.0.0.1 with policy, one sandbox per agent and signed receipts. Start it, then watch it and add the next guest from your board (<code>iolin board</code>) while the others keep running.</p>
+<p class="icl-lede">A host API on 127.0.0.1 with policy, one sandbox per agent and signed receipts. Start it, then watch it and add the next guest from your bridge (<code>iolin bridge</code>) while the others keep running.</p>
 </div>
 <div class="icl-beat" role="group" aria-labelledby="icl-bh">
-<p class="icl-bh" id="icl-bh"><b>iolin host on your board</b><span class="icl-tag">sample</span></p>
+<p class="icl-bh" id="icl-bh"><b>iolin host on your bridge</b><span class="icl-tag">sample</span></p>
 <ul class="icl-rows"><li class="icl-row" data-svc="api" data-every="5"><span class="icl-dot" aria-hidden="true"></span><span class="icl-nm">Host API <em class="icl-own">iolin</em><small>GET /v1/health · up 3h</small></span><span class="icl-st">up</span><span class="icl-ago">last beat 1s ago</span></li><li class="icl-row" data-svc="pol" data-every="7"><span class="icl-dot" aria-hidden="true"></span><span class="icl-nm">Policy and egress <em class="icl-own">iolin</em><small>policy v3 · 3 zones · private ranges blocked</small></span><span class="icl-st">up</span><span class="icl-ago">last beat 2s ago</span></li><li class="icl-row" data-svc="box" data-every="6"><span class="icl-dot" aria-hidden="true"></span><span class="icl-nm">Sandbox runtime <em class="icl-own">iolin</em><small>docker · 2 of 3 agents running</small></span><span class="icl-st">up</span><span class="icl-ago">last beat 3s ago</span></li><li class="icl-row" data-svc="sig" data-every="9"><span class="icl-dot" aria-hidden="true"></span><span class="icl-nm">Receipts signer <em class="icl-own">iolin</em><small>ed25519 · self-test signed and verified</small></span><span class="icl-st">up</span><span class="icl-ago">last beat 4s ago</span></li><li class="icl-row" data-svc="llm" data-every="4"><span class="icl-dot" aria-hidden="true"></span><span class="icl-nm">Your model server <em class="icl-own icl-yours">yours · free</em><small>llama.cpp, Ollama, LM Studio or any OpenAI-compatible · 127.0.0.1:8080</small></span><span class="icl-st">up</span><span class="icl-ago">last beat 5s ago</span></li></ul>
 </div>
 <p class="icl-more"><a href="api.html#iolin-cli">Run your own host <span aria-hidden="true">→</span></a> <a href="join.html#h-api">See plans</a> <a href="api.html">Read the API docs <span aria-hidden="true">→</span></a></p>
@@ -3822,7 +3822,7 @@ if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)ret
       lim="one signed call per row · the public key "+esc(key)+" checks every one"}
     else if(i===5){h="modules";rows=[row("CI gate","<code>gates</code>"),row("MCP feed","<code>iot tools</code>"),row("agent skill","<code>same rules</code>")];
       lim="the same checks as the API, run from your repo · not a certification"}
-    else if(i===6){h="verifier";rows=[row("verify_receipt.py","<code>Python stdlib</code>"),row("public key","<code>"+esc(key)+"</code>"),row('sample and download','<a href="verify/">verify/</a>')];
+    else if(i===6){h="verifier";rows=[row("verify_receipt.py","<code>Python stdlib</code>"),row("public key","<code>"+esc(key)+"</code>"),row('sample and download','<a href="verify/">Verify a receipt</a>')];
       lim="checks the signature offline, without us · a receipt shows the key signed the record, not that the answer is right"}
     else{h="gap list";var g=S.filter(function(s){return /FAIL|ABSTAIN/.test(s.verdict)});
       rows=g.length?g.map(function(s){return row(esc(s.n+" "+s.name+" · "+s.check),pill(esc(s.verdict)))}):[row("nothing failed or undecided",pill("PASS"))];
@@ -4328,7 +4328,7 @@ function cmd(key,rows,n){var c=document.createElement("div");c.className="pg-cmd
    var s=document.createElement("span");s.setAttribute("data-p",x[0]);s.textContent=x[1];w.appendChild(s)});w.appendChild(document.createTextNode("."));w.title=w.textContent.replace(/\s+/g," ").trim();h.appendChild(w)}
  var ac=document.createElement("span");ac.className="cm-acct";if(SIGNED)AC.push(ac);h.appendChild(ac);
  var wd=Math.max.apply(null,rows.map(function(r){return r[1].length}));
- var a=document.createElement("span");a.className="cm-c";a.textContent="# once: the first line installs iolin and opens your board; iolin login asks for your key (io-threads.com/app.html) and keeps it\n# then every line below runs in any terminal and lands on the board, signed\n";pre.appendChild(a);pre.appendChild(document.createTextNode(HELP+"\n"));
+ var a=document.createElement("span");a.className="cm-c";a.textContent="# once: the first line installs iolin and opens your bridge; iolin login asks for your key (io-threads.com/app.html) and keeps it\n# then every line below runs in any terminal and lands on the bridge, signed\n";pre.appendChild(a);pre.appendChild(document.createTextNode(HELP+"\n"));
  rows.forEach(function(r){pre.appendChild(document.createTextNode(r[1]+" ".repeat(wd-r[1].length+2)));var s=document.createElement("span");s.className="cm-c";s.textContent=r[2]+(r[0]?" ("+r[0]+")":"")+"\n";pre.appendChild(s)});
  var b=document.createElement("button");b.type="button";b.className="cm-cp";b.textContent="Copy";b.setAttribute("aria-label","Copy your first commands");
  b.addEventListener("click",function(){var txt=pre.textContent.split("\n").map(function(l){return l.replace(/\s+#.*$/,"")}).filter(function(l){return l&&l.charAt(0)!=="#"}).join("\n");
@@ -4362,7 +4362,7 @@ html:root #oceans.stem-api .ph-gets>.ph-track>article.ph .ph-run:hover{color:var
 html:root #oceans.stem-api .pg-board{margin:10px 0 0;font:400 .85rem/1.45 var(--f-body);color:var(--muted)}html:root #oceans.stem-api .pg-board code{font:500 .78rem/1 var(--f-mono);color:var(--ink)}</style>
 <script id="ph-under-js">/* 12-29 operator: move each tab's stage strip from the top of the tab to under its chart, just above the after-launch slot (made by pg-cmd-js on load) */
 (function(){var CLI=["pretrain","intratrain","gates","gates"];function run(){document.querySelectorAll("#oceans .sp-panel").forEach(function(p){var t=p.querySelector(":scope>.ph-track:not(.lc-track)"),s=p.querySelector(".ph-gets>.pg-lc");if(t&&s)s.parentNode.insertBefore(t,s);
-  if(t)[].forEach.call(t.querySelectorAll(":scope>article.ph"),function(a,i){if(a.querySelector(".ph-run"))return;var cmd="iolin call "+(CLI[i]||"gates")+" --example",b=document.createElement("button");b.type="button";b.className="ph-run";b.textContent="$ "+cmd;b.title="Copy: runs it on your machine; the answer lands on your board";
+  if(t)[].forEach.call(t.querySelectorAll(":scope>article.ph"),function(a,i){if(a.querySelector(".ph-run"))return;var cmd="iolin call "+(CLI[i]||"gates")+" --example",b=document.createElement("button");b.type="button";b.className="ph-run";b.textContent="$ "+cmd;b.title="Copy: runs it on your machine; the answer lands on your bridge";
     b.addEventListener("click",function(){try{navigator.clipboard.writeText(cmd).then(function(){b.textContent="copied: "+cmd;setTimeout(function(){b.textContent="$ "+cmd},1400)})}catch(e){}});var sig=a.querySelector(".ph-sig");(sig||a.querySelector(".ph-doc")||a).appendChild(b)})})}
 // one axis: the stage strip takes the after-launch row's column width and gap, lines up with it, and follows its scroll; a stage click moves both
   var GEO=null,LAST={};function strip(key){var p=document.querySelector('#oceans .sp-panel[data-i="'+key+'"]');return p&&p.querySelector(".ph-gets>.ph-track:not(.lc-track)")}
