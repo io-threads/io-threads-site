@@ -333,11 +333,14 @@ for (const saved of [null, JSON.stringify({[same + '|0']: {col: same, y: 210}})]
   ok(b.$$('.ryw .rywr:not(.rywd)').length === 6 && b.$$('.ryw .rywr:not(.rywd)')[0].querySelectorAll('i').length === 7, n + ': six rows of seven days');
   ok(b.$$('.ryw i.f').length === 1 && b.$('.ryw i.f').classList.contains('td'), n + ': today\'s fail marked in today\'s column');
   ok(/1 fail/.test(b.$('.rywh').textContent), n + ': the week total counts the fail');
+  { const first = b.$('.ryc'); await new Promise(r => setTimeout(r, 150)); ok(b.$('.ryc') === first, n + ': an unchanged live poll leaves the Monitor in place (no redraw)'); }
   const btns = b.$$('.ryr .ryb');
   ok(btns.length === 6 && btns.every(x => x.textContent === 'Send'), n + ': every command has Send, not Copy');
   let posted = null; b.w.fetch = (u, o) => { posted = {u, body: JSON.parse(o.body)}; return Promise.resolve({ok: true, json: () => Promise.resolve({ok: true})}); };
   b.click(btns[1]); await new Promise(r => setTimeout(r, 20));
-  ok(posted && posted.u === '/api/run' && posted.body.cmd === 'pretrain' && Object.keys(posted.body).length === 1, n + ': Send posts only the command name');
+  ok(posted && posted.u === '/api/run' && posted.body.cmd === 'pretrain' && Object.keys(posted.body).sort().join() === 'cmd,look', n + ': Send posts the command name and the theme colours, nothing else');
+  ok(!posted.body.look || ['bg', 'fg'].every(k => /^#[0-9a-f]{6}$/.test(posted.body.look[k] || '#000000')), n + ': colours are #rrggbb');
+  
   ok(/Running/.test(btns[1].textContent), n + ': the button says it is running');
   noErr(b, n);
   b = board({serve: false, watch: Object.assign({}, W2)}); n = 'monitor, file';

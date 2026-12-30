@@ -774,7 +774,7 @@ var prevKeys=null,gone=[],lastOk=D.serve?Date.now():0,firstSeen={};
 function keyOf(kind,x){return kind+':'+(x.pid||x.port||x.name)}
 function patchToday(T){if(!T)return;Object.keys(T).forEach(function(a){var t=T[a],ti=a+' today: '+t.calls.toLocaleString()+' calls in '+t.sessions+' session'+(t.sessions===1?'':'s'),cm='$ '+a+' · '+t.calls+' calls in '+t.sessions+' sessions';
   [].forEach.call(document.querySelectorAll('.sess b,.sess div,.sess code,.sess span'),function(e){if(e.children.length)return;var x=e.textContent;if(x.indexOf(a+' today:')===0&&x!==ti)e.textContent=ti;else if(x.indexOf('$ '+a+' · ')===0&&x!==cm)e.textContent=cm})})}   // today's counts move without a reload
-function fillLive(W,runs){window.__w=W;mbox.textContent='';try{fillGuard(W&&W.guard)}catch(e){}try{patchToday(W&&W.today)}catch(e){}
+function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}try{patchToday(W&&W.today)}catch(e){}
   lbox.textContent='';var n=0,now={};
   function card(cls,k,title){now[k]=1;var isNew=prevKeys&&!prevKeys[k];if(isNew)firstSeen[k]=Date.now();var c=el('div','lv '+cls+(isNew?' new':''));var b=el('b',null,title);
     if(firstSeen[k]&&Date.now()-firstSeen[k]<30000)b.appendChild(el('span','tg','STARTED'));c.appendChild(b);return c}
@@ -782,19 +782,21 @@ function fillLive(W,runs){window.__w=W;mbox.textContent='';try{fillGuard(W&&W.gu
     sb.appendChild(document.createTextNode((W&&W.at?'Snapshot from '+new Date(W.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'. ':'No live data in this file. ')+'For live updates every 3 seconds, run '));sb.appendChild(el('code',null,'python3 iolin.py bridge'));lbox.appendChild(sb)}
   // Monitor (above the guardrails): the API commands from the site, each lit when a signed answer for it comes back today (any client: the kit, curl, MCP)
   var RUNS=(W&&W.ran)||[],CMDS=[['gates','Release gate','/v1/forwardtrain/gates'],['pretrain','Training data checks','/v1/pretrain/checks'],['intratrain','Checkpoint scores','/v1/intratrain/checkpoints'],['agents','Agent scores','/v1/agents/scores'],['otel','Production traces','/v1/otel/v1/traces'],['threads','Metered agent use','/v1/threads/use']];
-  if(D.serve||RUNS.length){var rc=el('div','ryc'),rh=el('div','eh');rh.appendChild(el('span',null,'Monitor'));var lit=CMDS.filter(function(c){return RUNS.some(function(r){return r.ep===c[2]})}).length;rh.appendChild(el('b',null,lit+' of '+CMDS.length+' today'));rc.appendChild(rh);
+  var now0=Date.now(),monSig=JSON.stringify([RUNS,W&&W.week,CMDS.map(function(c){return (window.__sentT&&window.__sentT[c[0]]||0)>now0}),!!D.serve]);   // redraw the Monitor only when something in it changed: no flicker, hover and focus stay put
+  if(!(D.serve||RUNS.length))mbox.textContent='';
+  if((D.serve||RUNS.length)&&!(monSig===window.__monSig&&mbox.firstChild)){window.__monSig=monSig;mbox.textContent='';var rc=el('div','ryc'),rh=el('div','eh');rh.appendChild(el('span',null,'Monitor'));var lit=CMDS.filter(function(c){return RUNS.some(function(r){return r.ep===c[2]})}).length;rh.appendChild(el('b',null,lit+' of '+CMDS.length+' today'));rc.appendChild(rh);
     var WK=W&&W.week;if(WK&&WK.by){var mx=1,tn=0,tf=0;CMDS.forEach(function(c){(WK.by[c[2]]||[]).forEach(function(d){mx=Math.max(mx,d.n);tn+=d.n;tf+=d.f})});
       var wg=el('div','ryw');wg.setAttribute('aria-label','Signed calls per command, last 7 days');var wh=el('div','rywh');wh.appendChild(el('span',null,'Last 7 days'));wh.appendChild(el('b',null,tn+' call'+(tn===1?'':'s')+(tf?' \u00B7 '+tf+' fail':'')));wg.appendChild(wh);
       CMDS.forEach(function(c){var r=el('div','rywr');r.appendChild(el('span','rywl',c[1]));(WK.by[c[2]]||[]).forEach(function(d,i){var q=el('i',d.f?'f':d.n?'p':'');if(d.n)q.style.opacity=String(.35+.65*d.n/mx);if(i===6)q.classList.add('td');q.title=c[1]+' \u00B7 '+WK.days[i]+': '+d.n+' call'+(d.n===1?'':'s')+(d.f?', '+d.f+' fail':'');r.appendChild(q)});wg.appendChild(r)});
       var dr=el('div','rywr rywd');dr.appendChild(el('span','rywl',''));WK.days.forEach(function(dd,i){dr.appendChild(el('span',null,i===6?'today':new Date(dd+'T12:00').toLocaleDateString([],{weekday:'narrow'})))});wg.appendChild(dr);rc.appendChild(wg)}
     window.__seenRun=window.__seenRun||{};var newRun='';CMDS.forEach(function(c){var r=RUNS.filter(function(x){return x.ep===c[2]})[0],row=el('div','ryr'+(r?' ran':''));
-      window.__flashT=window.__flashT||{};if(r&&window.__seenRun[c[2]]!==undefined&&window.__seenRun[c[2]]!==r.at){window.__flashT[c[2]]=Date.now()+12000;newRun=c[1]+' '+(r.v||'')}if((window.__flashT[c[2]]||0)>Date.now())row.classList.add('flash');   /* the column redraws every 3 s: keep the flash for 12 s */if(window.__seenRun[c[2]]===undefined)window.__seenRun[c[2]]=r?r.at:'';else if(r)window.__seenRun[c[2]]=r.at;
+      window.__flashT=window.__flashT||{};if(r&&window.__seenRun[c[2]]!==undefined&&window.__seenRun[c[2]]!==r.at){window.__flashT[c[2]]=Date.now()+12000;newRun=c[1]+' '+(r.v||'')}var fl=(window.__flashT[c[2]]||0)-Date.now();if(fl>0){row.classList.add('flash');setTimeout(function(){row.classList.remove('flash')},fl)}   /* the column redraws every 3 s: keep the flash for 12 s */if(window.__seenRun[c[2]]===undefined)window.__seenRun[c[2]]=r?r.at:'';else if(r)window.__seenRun[c[2]]=r.at;
       var tx=el('div','ryt');tx.appendChild(el('b',null,c[1]));var cmd='iolin call '+c[0]+' --example';tx.appendChild(el('code',null,cmd));row.appendChild(tx);
       var st=el('span','rys',r?((r.v?r.v+' · ':'')+'ran '+new Date(r.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · receipt saved'):'not run today');row.appendChild(st);
       window.__sentT=window.__sentT||{};var sent=(window.__sentT[c[0]]||0)>Date.now()&&!(r&&new Date(r.at).getTime()>(window.__sentT[c[0]]-45000));
       var cp=el('button','ryb'+(sent?' sending':''),D.serve?(sent?'Running\u2026':'Send'):'Copy');cp.type='button';cp.title=D.serve?'Opens Terminal and runs: '+cmd:'Copy: '+cmd;
       cp.addEventListener('click',function(){if(!D.serve){try{navigator.clipboard.writeText(cmd).then(function(){cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy'},1200)})}catch(e){}return}
-        cp.disabled=true;cp.textContent='Opening\u2026';window.__sentT[c[0]]=Date.now()+45000;/* set now: the column redraws every 3 s, so the next button already reads Running */fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json','X-Iolin-Token':TOK},body:JSON.stringify({cmd:c[0]})}).then(function(x){return x.json().then(function(j){
+        cp.disabled=true;cp.textContent='Opening\u2026';window.__sentT[c[0]]=Date.now()+45000;/* set now: the column redraws every 3 s, so the next button already reads Running */fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json','X-Iolin-Token':TOK},body:JSON.stringify({cmd:c[0],look:termLook()})}).then(function(x){return x.json().then(function(j){
           if(x.ok){window.__sentT[c[0]]=Date.now()+45000;cp.textContent='Running\u2026';cp.classList.add('sending')}else{if(j.copy){try{navigator.clipboard.writeText(j.copy)}catch(e){}}window.__sentT[c[0]]=0;cp.textContent=j.copy?'Copied':'Not sent';cp.title=j.error||'';setTimeout(function(){cp.textContent='Send';cp.disabled=false},2500)}})}).catch(function(){window.__sentT[c[0]]=0;cp.textContent='Not sent';setTimeout(function(){cp.textContent='Send';cp.disabled=false},2500)})});row.appendChild(cp);rc.appendChild(row)});
     rc.appendChild(el('div','ryn',D.serve?'Send opens Terminal and runs it on your key. A curl from the site works too: its row lights up here when the signed answer comes back.':'Run one in your terminal, or the curl from the site: its row lights up here when the signed answer comes back.'));mbox.appendChild(rc);
     if(newRun){var ch=window.__chips;if(ch&&ch.length&&!document.hidden)ch[ch.length-1].click();var t0=document.title;document.title='\u25CF '+newRun.trim()+' \u00B7 receipt saved';clearTimeout(window.__tt);window.__tt=setTimeout(function(){document.title=t0.replace(/^\u25CF .*$/,'iolin | io threads')},15000)}}
@@ -1214,7 +1216,11 @@ var goto=null;try{goto=sessionStorage.getItem('iolin-goto');sessionStorage.remov
 var gi=goto?cols.map(function(c){return c.label}).indexOf(goto):-1;
 if(gi>=0){if(saved){cam=saved.cam;apply()}requestAnimationFrame(function(){requestAnimationFrame(function(){place(gi);glide()})})}else if(saved){cam=saved.cam;cur=saved.cur;apply();chips.forEach(function(b,k){b.setAttribute('aria-current',k===cur)})}else{place(LV.length?cols.length-1:latest);apply()}
 addEventListener('beforeunload',function(){try{sessionStorage.setItem('iolin-cam',JSON.stringify({cam:cam,cur:cur}))}catch(e){}});
-if(D.serve){var TOK=new URLSearchParams(location.search).get('t');var pollN=0;(function poll(){pollN++;if(!document.hidden||pollN%20===0)fetch('/api/live',{headers:{'X-Iolin-Token':TOK},cache:'no-store'}).then(function(r){return r.json()}).then(function(w){lastOk=Date.now();if(w.v&&D.v&&w.v!==D.v&&Date.now()-(window.__t0||(window.__t0=Date.now()))>20000){location.reload();return}fillLive(w,w.runs)}).catch(function(){});setTimeout(poll,3000)})();addEventListener('visibilitychange',function(){if(!document.hidden)pollN=19})}
+function termLook(){   // the active theme's colours as #rrggbb, so Terminal opens in the same look (a 1px canvas resolves oklch and color-mix)
+  try{var cs=getComputedStyle(document.documentElement),cv=document.createElement('canvas');cv.width=cv.height=1;var x=cv.getContext('2d',{willReadFrequently:true}),o={};
+    [['bg','--paper'],['fg','--ink'],['accent','--ring'],['muted','--muted']].forEach(function(k){x.clearRect(0,0,1,1);x.fillStyle='#000';x.fillStyle=cs.getPropertyValue(k[1]).trim()||'#000';x.fillRect(0,0,1,1);var d=x.getImageData(0,0,1,1).data;o[k[0]]='#'+[d[0],d[1],d[2]].map(function(n){return ('0'+n.toString(16)).slice(-2)}).join('')});
+    o.theme=document.documentElement.getAttribute('data-theme')||'auto';return o}catch(e){return null}}
+if(D.serve){var TOK=new URLSearchParams(location.search).get('t');var pollN=0;(function poll(){pollN++;if(!document.hidden||pollN%20===0)fetch('/api/live',{headers:{'X-Iolin-Token':TOK},cache:'no-store'}).then(function(r){return r.json()}).then(function(w){lastOk=Date.now();if(w.v&&D.v&&w.v!==D.v&&Date.now()-(window.__t0||(window.__t0=Date.now()))>20000){location.reload();return}fillLive(w,w.runs)}).catch(function(){});var sending=Object.keys(window.__sentT||{}).some(function(k){return window.__sentT[k]>Date.now()});setTimeout(poll,sending?1000:3000)})();   /* every second while a Send is running, so its row lights as soon as the answer is signed */addEventListener('visibilitychange',function(){if(!document.hidden)pollN=19})}
 else if(LV.length)setTimeout(function(){location.reload()},5000);   // the static file refreshes itself while an iolin run works
 })();
 </script></body></html>"""
@@ -1616,6 +1622,7 @@ def ran_week():
     return {"days": days, "by": out}
 
 
+_SEND_AT = [0.0]
 SEND_CMDS = ("gates", "pretrain", "intratrain", "agents", "otel", "threads")
 
 
@@ -1623,15 +1630,24 @@ def run_in_terminal(req):
     """Monitor's Send: open a Terminal window running one of the six example calls. Only those six, by name: the page never
     sends a command line, so nothing else can run from here."""
     name = str(req.get("cmd") or "")
+    _SEND_AT[0] = time.time()
     if name not in SEND_CMDS: return 400, {"error": "That isn't one of the Monitor's commands."}
     if sys.platform != "darwin": return 501, {"error": "Send opens Terminal on a Mac. Here, copy the command instead.", "copy": f"iolin call {name} --example"}
     exe = shutil.which("iolin")
     line = (shlex.quote(exe) if exe else f"{shlex.quote(sys.executable)} {shlex.quote(str(Path(__file__).resolve()))}") + f" call {name} --example"
-    if os.environ.get("IOLIN_SEND_DRY"): return 200, {"ok": True, "ran": line, "dry": True}
+    look = req.get("look") if isinstance(req.get("look"), dict) else {}
+    hexok = lambda v: isinstance(v, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", v) is not None
+    rgb = lambda v: "{" + ", ".join(str(int(v[i:i + 2], 16) * 257) for i in (1, 3, 5)) + "}"   # Terminal takes 16-bit channels
+    paint = []
+    if hexok(look.get("bg")) and hexok(look.get("fg")):   # only colours, checked one by one: nothing from the page reaches the script as text
+        paint = [f"set background color of t to {rgb(look['bg'])}", f"set normal text color of t to {rgb(look['fg'])}", f"set bold text color of t to {rgb(look['fg'])}"]
+        if hexok(look.get("accent")): paint.append(f"set cursor color of t to {rgb(look['accent'])}")
+    title = "iolin · " + {"gates": "Release gate", "pretrain": "Training data checks", "intratrain": "Checkpoint scores", "agents": "Agent scores", "otel": "Production traces", "threads": "Metered agent use"}[name]
+    if os.environ.get("IOLIN_SEND_DRY"): return 200, {"ok": True, "ran": line, "dry": True, "paint": paint, "title": title}
     q = line.replace("\\", "\\\\").replace('"', '\\"')
+    script = ["tell application \"Terminal\"", f'set t to do script "{q}"'] + paint + [f'set custom title of t to "{title}"', "set title displays custom title of t to true", "activate", "end tell"]
     try:
-        subprocess.Popen(["osascript", "-e", f'tell application "Terminal" to do script "{q}"', "-e", 'tell application "Terminal" to activate'],
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.Popen(["osascript"] + [a for l in script for a in ("-e", l)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except OSError as e: return 500, {"error": f"Couldn't open Terminal ({e})."}
     return 200, {"ok": True, "ran": f"iolin call {name} --example"}
 
@@ -2192,7 +2208,7 @@ def serve_board(bg=False):
                         host_at[1] = False
                     threading.Thread(target=_hs, daemon=True).start()
                 hst = _HOSTC["v"] or {"up": False, "checking": True}
-                if time.time() - ran_at[0] > 15 and not ran_at[2]:
+                if time.time() - ran_at[0] > (2 if time.time() - _SEND_AT[0] < 120 else 15) and not ran_at[2]:   # every 2 s for two minutes after a Send
                     ran_at[0] = time.time(); ran_at[2] = True
                     def _rn():
                         try:
