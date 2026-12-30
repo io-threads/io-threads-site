@@ -161,7 +161,13 @@ const INDS = ['ai', 'train', 'bio', 'fin', 'hw', 'media', 'people', 'compliance'
 }
 {
   const b = board({local: {'iolin-board-pos': JSON.stringify({'x|0': {x: 99999, y: 5}})}}), n = 'old saved positions';
-  ok(b.$$('.card:not(.agcard)').every(c => c._x < 99999), n + ': ignored, cards stay in their columns');
+  ok(b.$$('.card:not(.agcard):not(.glive)').every(c => c._x < 99999), n + ': ignored, cards stay in their columns');
+}
+{
+  const b = board(), n = 'live guardrails';
+  const g = b.$$('.livecol .gcol .card.guard');
+  ok(g.length === 1 && g[0].classList.contains('glive'), n + ': the guardrails card sits in the Live column, beside the agents');
+  ok(b.$$('.card.guard:not(.glive)').length === 0, n + ': not repeated under the day\'s Agents card');
 }
 
 // 3b. Report cards and folding

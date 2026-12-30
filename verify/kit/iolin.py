@@ -342,7 +342,10 @@ BOARD_PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><met
 .ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ib.mv{cursor:grab}.card.moving .ib.mv{cursor:grabbing}
 .bar .st{flex:1}.bar .tag{opacity:.85;margin-right:2px}
-.livecol{position:absolute;width:300px}
+.livecol{position:absolute;width:620px}
+.lgrid{display:grid;grid-template-columns:300px 300px;gap:20px;align-items:start}
+.lgrid .gcol>h4{margin:0 0 10px;font:600 11px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.card.glive{position:relative;transform:none!important;width:100%}
 .livecol h3{margin:0;font:700 13px/1 "Helvetica Neue",Arial,sans-serif;color:var(--live);display:flex;align-items:center;gap:8px}
 .pulse{width:9px;height:9px;border-radius:50%;background:var(--live)}
 @media (prefers-reduced-motion:no-preference){.pulse{animation:pl 1.6s ease-in-out infinite}@keyframes pl{50%{opacity:.35}}}
@@ -603,8 +606,8 @@ function agCard(A,x,label){
   var more=el('button','more',ins?'Close this day’s sessions':'Show this day’s sessions →');more.type='button';more.addEventListener('click',function(){setIns(label,!ins)});bd.appendChild(more);
   c.appendChild(bd);c.addEventListener('pointerdown',function(e){e.stopPropagation()});surf.appendChild(c)}
 // guardrails: what governs the agents here (permission mode, the auto-mode classifier, rules, hooks, MCP servers), in the report style
-function guardCard(x,A){var G=D.guard;if(!G||!G.claude)return;var C=G.claude,ag=surf.querySelector('.card.agcard[data-id="ag|'+x+'"]');
-  var y=ag?ag._y+ag.offsetHeight+16:LANE+TOP+300,c=el('div','card rpt guard');c._x=c._dx=x;c._y=y;c.style.transform='translate('+x+'px,'+y+'px)';c.dataset.id='gd|'+x;
+function guardCard(x,A,host){var G=(host&&window.__guard)||D.guard;if(!G||!G.claude)return;var C=G.claude,ag=surf.querySelector('.card.agcard[data-id="ag|'+x+'"]');
+  var y=ag?ag._y+ag.offsetHeight+16:LANE+TOP+300,c=el('div','card rpt guard'+(host?' glive':''));if(!host){c._x=c._dx=x;c._y=y;c.style.transform='translate('+x+'px,'+y+'px)';c.dataset.id='gd|'+x}
   var bar=el('div','bar'),ic=el('span','ib');ic.innerHTML=ICON.ag;bar.appendChild(ic);bar.appendChild(el('span','st','GUARDRAILS'));if(!C.deny)bar.appendChild(el('span','tag','NO DENY RULES'));c.appendChild(bar);
   var slip=el('div','rslip'),cap=el('div','rcap');cap.appendChild(el('b',null,'guardrails'));cap.appendChild(el('span','rs-v','every agent here'));slip.appendChild(cap);
   var rel=(D.agents||A).filter(function(a){return (a.perms||[]).some(function(p){return /bypass|accept|auto|dontAsk/i.test(p)})}).length,modes={};(D.agents||A).forEach(function(a){(a.perms||[]).forEach(function(p){modes[p]=(modes[p]||0)+1})});
@@ -649,7 +652,7 @@ function guardCard(x,A){var G=D.guard;if(!G||!G.claude)return;var C=G.claude,ag=
     row.appendChild(el('span',null,r[0]));var pill=el('b','flip');pill.appendChild(el('i',null,r[1]));row.appendChild(pill);li.appendChild(row);
     var det=el('div','rdet');det.hidden=true;var ul=el('ul');(r[3].length?r[3]:['none']).forEach(function(t){var x2=el('li','n');x2.appendChild(el('span',null,'·'));x2.appendChild(el('span',null,shortPath(t).indexOf('Temporary')===0?'Temporary folder':t));ul.appendChild(x2)});det.appendChild(ul);li.appendChild(det);
     row.addEventListener('click',function(){var on=det.hidden;det.hidden=!on;row.setAttribute('aria-expanded',on)});ol.appendChild(li)});
-  slip.appendChild(ol);var bd=el('div','body');bd.appendChild(slip);c.appendChild(bd);c.addEventListener('pointerdown',function(e){e.stopPropagation()});surf.appendChild(c)}
+  slip.appendChild(ol);var bd=el('div','body');bd.appendChild(slip);c.appendChild(bd);c.addEventListener('pointerdown',function(e){e.stopPropagation()});(host||surf).appendChild(c)}
 // an inspected day: its sessions as columns, each with its time, title and card, like a day of check runs
 function agCols(A,x){var tk=function(a){return (a.tokens_in||0)+(a.tokens_out||0)};
   var top=A.slice().sort(function(p,q){return tk(q)-tk(p)}).slice(0,12).sort(function(p,q){return p.start<q.start?-1:1});
@@ -688,7 +691,7 @@ cols.forEach(function(col,ci){
     if(col.list.length>4)ul.appendChild(el('li','more','and '+(col.list.length-4)+' more'));
     sm.appendChild(ul);sm.appendChild(el('em',null,'Show runs'));sm.addEventListener('pointerdown',function(e){e.stopPropagation()});sm.addEventListener('click',function(){setOpen(col.label,true)});
     surf.appendChild(sm);x+=COLW;col.w=290;return}
-  if(col.ag&&col.ag.length){agCard(col.ag,x,col.label);if(ci===lastRun)guardCard(x,col.ag);x+=COLW;if(INS.indexOf(col.label)>=0)x=agCols(col.ag,x)}
+  if(col.ag&&col.ag.length){agCard(col.ag,x,col.label);x+=COLW;if(INS.indexOf(col.label)>=0)x=agCols(col.ag,x)}
   col.list.forEach(function(s){
     SLOTS.push(x);SLOTAT[x]=s.at;ATX[s.at]=x;
     var ok=s.checks.every(function(c){return c.ok});
@@ -728,12 +731,13 @@ cols.forEach(function(col,ci){
 // Live: coding agents running here (terminal, folder, ports), iolin runs, local servers, then the last 15 minutes
 var LX=x,lc=el('div','livecol');lc.style.left=LX+'px';lc.style.top='0px';var lh=el('h3');lh.appendChild(el('span','pulse'));lh.appendChild(document.createTextNode('Live now'));lc.appendChild(lh);
 var lsub=el('div');lsub.style.cssText='font:400 12px/1.3 Helvetica Neue,Arial,sans-serif;color:var(--muted);margin-top:4px';lc.appendChild(lsub);
-var lbox=el('div');lbox.style.marginTop=(LANE+30-40)+'px';lc.appendChild(lbox);
+var lgrid=el('div','lgrid');lgrid.style.marginTop=(LANE+30-40)+'px';var lbox=el('div');var gcol=el('div','gcol');gcol.appendChild(el('h4',null,'Guardrails · live'));var gbox=el('div');gcol.appendChild(gbox);lgrid.appendChild(lbox);lgrid.appendChild(gcol);lc.appendChild(lgrid);
+var gSig='';function fillGuard(G){if(G)window.__guard=G;var sig=JSON.stringify(window.__guard||D.guard||null)+'|'+((window.__w||{}).apps||[]).length;if(sig===gSig)return;gSig=sig;gbox.textContent='';guardCard(0,D.agents||[],gbox)}   // redrawn only when the figures change, so an open row stays open
 function dur(s){return s<3600?Math.max(1,Math.round(s/60))+' min':s<86400?Math.floor(s/3600)+' h '+Math.round(s%3600/60)+' min':Math.floor(s/86400)+' d '+Math.floor(s%86400/3600)+' h'}
 function plinks(list){var w=el('div','pl');list.forEach(function(p){var a=el('a',null,':'+p.port+' '+p.proc);a.href='http://127.0.0.1:'+p.port+'/';a.target='_blank';a.rel='noopener noreferrer';a.title=(p.local?'This computer only':'Open to your network')+' · pid '+p.pid;w.appendChild(a)});return w}
 var prevKeys=null,gone=[],lastOk=D.serve?Date.now():0,firstSeen={};
 function keyOf(kind,x){return kind+':'+(x.pid||x.port||x.name)}
-function fillLive(W,runs){window.__w=W;
+function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}
   lbox.textContent='';var n=0,now={};
   function card(cls,k,title){now[k]=1;var isNew=prevKeys&&!prevKeys[k];if(isNew)firstSeen[k]=Date.now();var c=el('div','lv '+cls+(isNew?' new':''));var b=el('b',null,title);
     if(firstSeen[k]&&Date.now()-firstSeen[k]<30000)b.appendChild(el('span','tg','STARTED'));c.appendChild(b);return c}
@@ -1645,7 +1649,7 @@ def serve_board(bg=False):
             BOARD_HOME.mkdir(parents=True, exist_ok=True); fd = os.open(tf, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
             with os.fdopen(fd, "w") as f: f.write(tok)
         except OSError: pass
-    seen = [time.time()]; spool_at = [0]
+    seen = [time.time()]; spool_at = [0]; guard_at = [0, None]   # guard_at: when the guardrails were last read, and what they were
     page = lambda: BOARD_PAGE.replace("__DATA__", json.dumps({"sessions": all_sessions(), "live": live_list(), "account": account(True), "api": api_status(), "sample": sample_receipt(), "agents": agent_sessions(), "guard": guardrails(),
                                                                "watch": watch(), "serve": True, "v": hist_v()}, ensure_ascii=False).replace("</", "<\\/"))
     class H(http.server.BaseHTTPRequestHandler):
@@ -1663,7 +1667,10 @@ def serve_board(bg=False):
                     spool_at[0] = time.time()
                     try: process_spool(); board_day_checks()
                     except Exception: pass
-                body, ct = json.dumps(dict(watch(), v=hist_v())).encode(), "application/json"
+                if time.time() - guard_at[0] > 30:
+                    try: guard_at[1] = guardrails(); guard_at[0] = time.time()
+                    except Exception: pass
+                body, ct = json.dumps(dict(watch(), v=hist_v(), guard=guard_at[1])).encode(), "application/json"
             else: body, ct = page().encode(), "text/html; charset=utf-8"
             self.send_response(200); self.send_header("Content-Type", ct); self.send_header("Cache-Control", "no-store")
             self.send_header("Referrer-Policy", "no-referrer"); self.send_header("X-Content-Type-Options", "nosniff"); self.end_headers(); self.wfile.write(body)
