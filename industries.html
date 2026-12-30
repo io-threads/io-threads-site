@@ -520,6 +520,13 @@ html:root .spire .spire-lab{opacity:1!important;color:var(--ink)!important;backg
 html:root .spire .spire-lab i{width:8px;height:8px}
 html:root .spire .spire-lab.on{font-weight:650;font-size:.78rem!important;padding:6px 12px}</style>
 <style id="oin-css">#oceans .ocean .oin{margin:0 0 6px;font:500 .8rem/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--oac,#F0A27E)}</style>
+<style id="eng-readable">/* 12-30 operator: "fix these fonts, it's hard to read". The waypoint lines and the step text were a tracked serif on dark;
+   they use the sans of the waypoint titles, normal spacing and more contrast. The PASS · FAIL · ABSTAIN line keeps its mono. */
+html:root body .eng-steps .eng-short,html:root body .eng-full{font-family:"Schibsted Grotesk","Schibsted Fallback","Helvetica Neue",Arial,sans-serif!important;letter-spacing:0!important;font-weight:400!important;font-size:15.5px!important;line-height:1.45!important;color:color-mix(in srgb,var(--ink) 86%,var(--muted))!important}
+html:root body .eng-full{font-size:16px!important;line-height:1.55!important;max-width:60ch}
+html:root body .ev-panel .ev-txt{font-family:"Schibsted Grotesk","Schibsted Fallback","Helvetica Neue",Arial,sans-serif!important;letter-spacing:0!important;font-size:16px!important;line-height:1.55!important;color:color-mix(in srgb,var(--ink) 86%,var(--muted))!important}
+html:root body .eng-steps>li.eng-rep .eng-short{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace!important;font-size:13px!important;letter-spacing:.04em!important}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -2994,7 +3001,7 @@ html:root body h2{font-weight:400!important;letter-spacing:-.02em!important}
 html:root body h1{letter-spacing:-.028em!important}
 html:root body :is(h1,h2,h3){text-wrap:balance}
 html:root body main p,html:root body .hero p{text-wrap:pretty}
-html:root body :is(.stp .sn,.label,.way .who,.loop-nav,.eng-short){letter-spacing:.08em!important}
+html:root body :is(.stp .sn,.label,.way .who,.loop-nav){letter-spacing:.08em!important}
 html:root body :is(.num,td,.n,.sf-n){font-variant-numeric:tabular-nums}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}}
 :root[data-theme="dark"] body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
