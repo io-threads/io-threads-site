@@ -61,7 +61,7 @@ let pass = 0, fail = 0; const fails = [];
 function ok(cond, name) { if (cond) pass++; else { fail++; fails.push(name); } }
 function board(opts) {
   opts = opts || {};
-  const data = {sessions, live: [], account: ACCOUNTS[opts.account || 'none'], api: {ok: true, version: '2026-12-07', at: iso(now)}, watch, sample: null, agents, guard, serve: !!opts.serve};
+  const W = opts.watch || watch, data = {sessions: sessions.concat(opts.extra || []), live: [], account: ACCOUNTS[opts.account || 'none'], api: {ok: true, version: '2026-12-07', at: iso(now)}, watch: W, sample: null, agents, guard, serve: !!opts.serve};
   const html = PAGE.replace('__DATA__', JSON.stringify(data).replace(/<\//g, '<\\/'));
   const errors = [];
   const dom = new JSDOM(html, {runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://127.0.0.1/', beforeParse(w) {
@@ -71,7 +71,7 @@ function board(opts) {
     w.HTMLElement.prototype.focus = function () {};
     w.navigator.clipboard = {writeText: () => Promise.resolve()};
     const PROV = [{id: 'board', name: 'Board (offline)', where: 'local', models: ['']}, {id: 'lmstudio', name: 'LM Studio', where: 'local', models: ['fake-7b']}, {id: 'anthropic', name: 'Claude', where: 'cloud', models: ['claude-haiku-5-5']}];
-    w.fetch = (u, o) => Promise.resolve({json: () => Promise.resolve(/providers$/.test(u) ? PROV : /\/api\/live/.test(u) ? watch : {text: 'fake answer from ' + JSON.parse(o.body).provider})});
+    w.fetch = (u, o) => Promise.resolve({json: () => Promise.resolve(/providers$/.test(u) ? PROV : /\/api\/live/.test(u) ? W : {text: 'fake answer from ' + JSON.parse(o.body).provider})});
     for (const [k, v] of Object.entries(opts.session || {})) w.sessionStorage.setItem(k, JSON.stringify(v));
     for (const [k, v] of Object.entries(opts.local || {})) w.localStorage.setItem(k, v);
     w.location.reload = () => { w.__reloaded = (w.__reloaded || 0) + 1; };
@@ -169,6 +169,36 @@ const INDS = ['ai', 'train', 'bio', 'fin', 'hw', 'media', 'people', 'compliance'
   const g = b.$$('.livecol .gcol .card.guard');
   ok(g.length === 1 && g[0].classList.contains('glive'), n + ': the guardrails card sits in the Live column, beside the agents');
   ok(b.$$('.card.guard:not(.glive)').length === 0, n + ': not repeated under the day\'s Agents card');
+}
+
+// 3a. The iolin host on the board (iopearl folded in): Live lane, actions, and the signed admin log as day cards
+{
+  const svc = st => ({status: st, checked_at: iso(now), summary: 'version 0.1'});
+  const host = admin => ({up: true, admin, uptime_s: 3600, policy_version: 'p1', services: {host: svc('up'), policy: svc('up'), sandbox: svc('down'), receipts: svc('up'), model: svc('down')},
+    probe: {verdict: 'PASS', passed: 5, n: 5, p95_ms: 840, gate: 'open', reason: 'not worse'}, guests: [{id: 'agent-1', template: 'shell', state: 'running', size: 'xs'}], templates: admin ? ['python', 'shell'] : []});
+  const lane = b => b.$$('.livecol .lvh').some(h => h.textContent === 'iolin host');
+  let b = board({watch: Object.assign({}, watch, {host: host(true)})}), n = 'host up, console token';
+  ok(lane(b), n + ': an iolin host group in Live');
+  ok(b.$$('.livecol .lv.host .hsv li').length === 5 + 1, n + ': five health rows and the guest');
+  ok(b.$$('.livecol .hd.bad').length === 2, n + ': the two down services read down');
+  ok(b.$$('.livecol .hpill.ok').length === 1 && /PASS/.test(b.$('.livecol .hpill').textContent), n + ': probe verdict PASS');
+  const btn = b.$$('.livecol .hbtn').map(x => x.textContent);
+  ok(btn.includes('Run probe now') && btn.includes('Accept as last-known-good') && btn.includes('Add a guest'), n + ': the three actions');
+  ok(b.$$('.livecol .hsel option').map(o => o.value).join() === 'python,shell', n + ': guest templates listed');
+  noErr(b, n);
+  b = board({watch: Object.assign({}, watch, {host: host(false)})}); n = 'host up, no console token';
+  ok(lane(b) && b.$$('.livecol .hbtn').length === 0, n + ': rows shown, no actions');
+  ok(/console token/.test(b.$('.livecol').textContent), n + ': says what actions need');
+  b = board({watch: Object.assign({}, watch, {host: {up: false}})}); n = 'no host';
+  ok(!lane(b), n + ': no iolin host group');
+  const hd = (v, at) => ({at: iso(at), kind: 'host', cmd: 'iolin host · 2 signed events · 0 run receipts', title: 'iolin host: 2 signed events, 0 run receipts',
+    reads: {where: 'iolin host', what: ['chain intact', 'checked offline']}, checks: [{title: 'Signed admin log', what: 'x', ok: v === 'PASS', v, tamper: v !== 'PASS', lines: [[v, '#1 offline_mode_change · operator']]}]});
+  b = board({extra: [hd('PASS', now - 120e3)]}); n = 'host day card';
+  const hc = b.$$('.card.rpt').find(c => /Signed admin log/.test(c.textContent));
+  ok(hc && /signed by/.test(hc.textContent) && !hc.classList.contains('bad'), n + ': signed by your host, PASS');
+  b = board({extra: [hd('FAIL', now - 120e3)]});
+  const hf = b.$$('.card.rpt').find(c => /Signed admin log/.test(c.textContent));
+  ok(hf && hf.classList.contains('bad'), n + ': a failed signature turns the card FAIL');
 }
 
 // 3b. Report cards and folding

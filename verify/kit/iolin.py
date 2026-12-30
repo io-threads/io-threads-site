@@ -1293,10 +1293,10 @@ def host_status(fresh=False):
     """iopearl, on the board: the host's /v1/health rows (host, policy, sandbox, receipts, model), the model probe and
     gate, and the board's guests. Read every live poll, cached 8 s. Nothing here when no host is running."""
     if not fresh and _HOSTC["v"] is not None and time.time() - _HOSTC["at"] < 8: return _HOSTC["v"]
-    st, hl = _host_call("/v1/health", admin=True, timeout=1.5)
+    st, hl = _host_call("/v1/health", admin=True, timeout=6)   # the host's health checks the internet and the model server: give it time
     if st != 200 or not isinstance(hl, dict): v = {"up": False, "base": HOST_BASE}
     else:
-        _, pr = _host_call("/v1/health/model-probe", admin=True, timeout=1.5); pr = pr if isinstance(pr, dict) else {}
+        _, pr = _host_call("/v1/health/model-probe", admin=True, timeout=6); pr = pr if isinstance(pr, dict) else {}
         svcs = {}
         for n, sv in (hl.get("services") or {}).items():
             if isinstance(sv, dict): svcs[n] = {"status": str(sv.get("status") or "?"), "checked_at": sv.get("checked_at"), "summary": _svc_summary(sv.get("detail") if isinstance(sv.get("detail"), dict) else {})}
@@ -1917,7 +1917,7 @@ def serve_board(bg=False):
             BOARD_HOME.mkdir(parents=True, exist_ok=True); fd = os.open(tf, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
             with os.fdopen(fd, "w") as f: f.write(tok)
         except OSError: pass
-    seen = [time.time()]; spool_at = [0]; edit_at = [0, None, False]; guard_at = [0, None]   # edit_at: last read, result, read running; guard_at: when the guardrails were last read, and what they were
+    seen = [time.time()]; spool_at = [0]; host_at = [0, False]; edit_at = [0, None, False]; guard_at = [0, None]   # edit_at: last read, result, read running; guard_at: when the guardrails were last read, and what they were
     page = lambda: BOARD_PAGE.replace("__DATA__", json.dumps({"sessions": all_sessions(), "live": live_list(), "account": account(True), "api": api_status(), "sample": sample_receipt(), "agents": agent_sessions(), "guard": guardrails(),
                                                                "watch": watch(), "serve": True, "v": hist_v()}, ensure_ascii=False).replace("</", "<\\/"))
     class H(http.server.BaseHTTPRequestHandler):
@@ -1949,8 +1949,14 @@ def serve_board(bg=False):
                 for df in CHECKED.glob("day-*-" + time.strftime("%Y-%m-%d") + ".json"):
                     try: dd = json.loads(df.read_text()); today[dd["agent"]] = {"calls": dd.get("calls", 0), "sessions": len(dd.get("sessions") or []), "verdict": dd.get("last_verdict")}
                     except (OSError, ValueError, KeyError): pass
-                try: hst = host_status()
-                except Exception: hst = {"up": False}
+                if time.time() - host_at[0] > 8 and not host_at[1]:   # read the host in the background: a slow health check never holds up the live poll
+                    host_at[0] = time.time(); host_at[1] = True
+                    def _hs():
+                        try: host_status(fresh=True)
+                        except Exception: pass
+                        host_at[1] = False
+                    threading.Thread(target=_hs, daemon=True).start()
+                hst = _HOSTC["v"] or {"up": False, "checking": True}
                 body, ct = json.dumps(dict(watch(), v=hist_v(), guard=guard_at[1], edits=edit_at[1], today=today, host=hst)).encode(), "application/json"
             else: body, ct = page().encode(), "text/html; charset=utf-8"
             self.send_response(200); self.send_header("Content-Type", ct); self.send_header("Cache-Control", "no-store")

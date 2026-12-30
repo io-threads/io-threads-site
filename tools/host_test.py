@@ -70,6 +70,7 @@ class Host(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         p = self.path.split("?")[0]
         if p == "/v1/health":
+            time.sleep(2.2)   # like the real host: its health checks the internet and the model server, slower than a quick timeout
             svc = {n: {"status": "up", "checked_at": "2026-12-30T00:00:00Z", "detail": {"version": "0.1"}} for n in ("host", "policy", "sandbox", "receipts")}
             svc["model"] = {"status": "down", "checked_at": "2026-12-30T00:00:00Z", "detail": {"reason": "no model server"}}
             return self._j({"host": "up", "uptime_s": 3600, "policy_version": "v3", "offline_mode": False, "services": svc})
@@ -133,7 +134,11 @@ def main():
                 try:
                     with urllib.request.urlopen(r, timeout=60) as x: return x.status, x.read().decode()
                 except urllib.error.HTTPError as e: return e.code, e.read().decode()
-            st, raw = call("/api/live"); live = json.loads(raw); h = live.get("host") or {}
+            h = {}
+            for _ in range(30):   # the board reads the host in the background; the first poll may say "checking"
+                st, raw = call("/api/live"); h = json.loads(raw).get("host") or {}
+                if h.get("up"): break
+                time.sleep(.5)
             check(st == 200 and h.get("up") and set(h.get("services", {})) == {"host", "policy", "sandbox", "receipts", "model"}, "live: the host's five health rows")
             check(h.get("services", {}).get("model", {}).get("status") == "down", "live: a down service reads down")
             check((h.get("probe") or {}).get("verdict") == "PASS" and (h.get("probe") or {}).get("gate") == "open", "live: probe verdict and gate")
@@ -145,7 +150,11 @@ def main():
             check(tf.exists() and oct(tf.stat().st_mode & 0o777) == "0o600", "tenant key file is owner-only")
             call("/api/host/guest", {"template": "python"})
             check(len(STATE["agents"]) == 2, "action: a second guest reuses the tenant")
-            time.sleep(8.5); st, raw = call("/api/live"); g = (json.loads(raw).get("host") or {}).get("guests") or []
+            g = []
+            for _ in range(40):
+                st, raw = call("/api/live"); g = (json.loads(raw).get("host") or {}).get("guests") or []
+                if len(g) == 2: break
+                time.sleep(.5)
             check([x["template"] for x in g] == ["shell", "python"], "live: guests listed from the host")
             with urllib.request.urlopen(f"{base}/?t={tok}", timeout=60) as x: page = x.read().decode()
             m = page.find('"kind": "host"'); check(m > 0 and '"v": "PASS"' in page[m:m + 4000], "day card: signed admin log checks PASS")
