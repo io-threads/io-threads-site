@@ -19,6 +19,9 @@ for (let d = 6; d >= 0; d--) {
   if (d === 2) sessions.push({at: iso(now - d * DAY - 1800e3), cmd: 'iolin.py --tamper', kind: 'offline', checks: [chk('Tamper test', true, true)]});
   if (d === 3) sessions.push({at: iso(now - d * DAY - 1700e3), cmd: 'iolin.py verify answer.json', kind: 'offline', checks: [{title: 'Signed receipt', what: 'x', ok: false, tamper: false, lines: [['', "couldn't read the input: FileNotFoundError"]]}]});
 }
+const XSS = '<img src=x onerror="window.__pwned=1"><script>window.__pwned=2</script>';
+sessions.push({at: iso(now - 7000e3), cmd: 'iolin.py verify ' + XSS, kind: 'offline', title: 'Hostile ' + XSS,
+  checks: [{title: 'Signed receipt ' + XSS, what: XSS, ok: true, tamper: false, lines: [['PASS', XSS]]}]});
 const same = iso(now - 400e3);   // two runs recorded in the same second (older history keeps whole seconds)
 sessions.push({at: same, cmd: 'iolin.py call otel --example', kind: 'live', title: 'Live otel: PASS', checks: [chk('Signed receipt', true)]});
 sessions.push({at: same, cmd: 'iolin.py verify answers/x.answer.json --request answers/x.request.json', kind: 'offline', checks: [chk('Signed receipt', true)]});
@@ -34,6 +37,7 @@ for (let d = 6; d >= 0; d--) for (let i = 0; i < 18; i++) {
     tools: {Bash: 5 + i, Read: 2, Edit: i % 4}, tool_calls: 7 + i, prompts: 1 + (i % 3), tokens_in: 1000 * i, tokens_out: 400 * i,
     perms: i % 7 === 0 ? ['acceptEdits'] : ['default'], branch: i % 5 === 0 ? 'feature/x' : 'HEAD', auto: i % 4 !== 0, subagents: i % 6 === 0 ? 2 : 0});
 }
+agents.push({agent: 'Claude Code', id: 'xss', start: iso(now - 9000e3), end: iso(now - 8000e3), active_s: 60, folder: '/Users/someone/Projects/' + '<img src=x onerror="window.__pwned=3">', models: {'<b>m</b>': 1}, tools: {'<i>t</i>': 1}, tool_calls: 1, prompts: 1, tokens_in: 1, tokens_out: 1, perms: ['<script>'], branch: '<u>b</u>', auto: false, subagents: 0, refused: 0, blocked: 0, ruled: 0, reasons: {'<img>': 1}});
 agents.push({agent: 'LM Studio', id: 'lm1', start: iso(now - DAY), end: iso(now - DAY + 900e3), active_s: 0, folder: 'LM Studio chat', models: {'google/gemma-3-4b': 6}, tools: {}, tool_calls: 0, prompts: 3, tokens_in: 900, tokens_out: 0, perms: [], branch: '', auto: false, subagents: 0, local: true});
 const watch = {ok: true, at: iso(now), runs: [], ports: [{port: 8816, name: 'Python'}],
   agents: [{name: 'Claude Code', term: 'Terminal', folder: temp, secs: 300, ports: [8816], pid: 11}, {name: 'Codex CLI', term: '', folder: '/Users/someone/x', secs: 60, ports: [], pid: 12}],
@@ -223,6 +227,21 @@ for (const saved of [null, JSON.stringify({[same + '|0']: {col: same, y: 210}})]
   ok(!!b.$('#pvm .pvf select') && b.$$('#pvm .pvf option').length === 5, n + ': add form offers Claude, OpenAI, Gemini, OpenRouter and a local server');
   const s2 = board(); s2.click(s2.$('#fab')); s2.click(s2.$('#pv'));
   ok(s2.$$('#pvm button[role="menuitemradio"]').length === 1 && !s2.$('#pvm .pva'), n + ': the saved file offers the board only');
+  noErr(b, n);
+}
+
+// 3g. Hostile text in history and agent data is shown as text, never run or turned into elements
+{
+  const b = board({session: {}}), n = 'hostile text';
+  const ds = b.$$('.day').filter(d => d.querySelector('.dar')), today = ds[ds.length - 1].firstChild.nextSibling.textContent;
+  const b2 = board({session: {'iolin-ins': [today], 'iolin-open': [today]}});
+  for (const x of [b, b2]) {
+    x.click(x.$('#ag-b')); x.$$('.rrw').forEach(r => x.click(r)); x.click(x.$('#fab'));
+    ok(!x.w.__pwned, n + ': nothing injected ran (window.__pwned unset)');
+    const imgs = x.$$('img').length, scr = x.$$('body script:not(#data)').filter(sc => /__pwned/.test(sc.textContent)).length;
+    ok(!imgs && !scr, n + ': no injected img or script elements (img ' + imgs + ', script ' + scr + ')');
+    ok(/onerror/.test(x.text()), n + ': the hostile text is visible as plain text');
+  }
   noErr(b, n);
 }
 

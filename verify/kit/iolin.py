@@ -177,8 +177,17 @@ def live_set(on, cmd=""):
 
 
 def history(limit=60):
-    try: rows = [json.loads(l) for l in HISTORY.read_text(encoding="utf-8").splitlines() if l.strip()]
-    except (OSError, ValueError): rows = []
+    """Runs from ~/iolin/history.jsonl, newest last. A damaged or odd line is skipped, never the whole history."""
+    try: text = HISTORY.read_text(encoding="utf-8", errors="replace")
+    except OSError: return []
+    rows = []
+    for l in text.splitlines():
+        try: r = json.loads(l) if l.strip() else None
+        except ValueError: continue
+        if isinstance(r, dict) and isinstance(r.get("checks"), list) and isinstance(r.get("at"), str):
+            r["checks"] = [c for c in r["checks"] if isinstance(c, dict) and "title" in c]
+            for c in r["checks"]: c.setdefault("lines", []); c.setdefault("what", ""); c.setdefault("ok", False)
+            rows.append(r)
     return rows[-limit:]
 
 
@@ -1424,6 +1433,7 @@ def add_provider(req):
     preset = str(req.get("preset", ""))
     if preset not in PRESETS: return 400, {"error": "Pick one of: " + ", ".join(PRESETS)}
     name, kind, base = PRESETS[preset]
+    base = os.environ.get("IOLIN_PRESET_BASE_" + preset.upper(), base)   # tests point a preset at a fake server
     model = str(req.get("model", "")).strip()[:120]
     if not model: return 400, {"error": "Which model? For example the name your provider lists."}
     if preset == "local":
@@ -1532,9 +1542,12 @@ def serve_board(bg=False):
     def do_POST(self):
         if not self._ok() or not self.path.startswith(("/api/chat", "/api/providers/add", "/api/providers/remove")): self.send_response(403); self.end_headers(); return
         n = int(self.headers.get("Content-Length") or 0)
-        if n > 64000: self.send_response(413); self.end_headers(); return
+        if n > 64000:
+            if n <= 1_000_000: self.rfile.read(n)   # read it so the caller gets a clean 413, not a reset
+            self.send_response(413); self.send_header("Connection", "close"); self.end_headers(); self.close_connection = True; return
         try: req = json.loads(self.rfile.read(n) or b"{}")
-        except ValueError: req = {}
+        except ValueError: req = None
+        if not isinstance(req, dict): self.send_response(400); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(b'{"error":"That request isn\'t JSON."}'); return
         code, out = (add_provider(req) if self.path.startswith("/api/providers/add") else remove_provider(req) if self.path.startswith("/api/providers/remove") else chat_relay(req))
         raw = json.dumps(out).encode()
         self.send_response(code); self.send_header("Content-Type", "application/json"); self.send_header("Cache-Control", "no-store"); self.end_headers(); self.wfile.write(raw)
