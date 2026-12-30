@@ -322,6 +322,47 @@ for (const saved of [null, JSON.stringify({[same + '|0']: {col: same, y: 210}})]
   noTemp(b, n); noErr(b, n);
 }
 
+// 4b. Monitor: a 7-day chart above the commands, Send opens Terminal (served bridge) or Copy (file); failing receipts name the culprit, next step and audit trail
+{
+  const days = [6, 5, 4, 3, 2, 1, 0].map(d => new Date(now - d * DAY).toISOString().slice(0, 10)), by = {};
+  ['/v1/forwardtrain/gates', '/v1/pretrain/checks', '/v1/intratrain/checkpoints', '/v1/agents/scores', '/v1/otel/v1/traces', '/v1/threads/use'].forEach((ep, i) => { by[ep] = days.map((_, j) => ({n: (i + j) % 3, f: ep === '/v1/forwardtrain/gates' && j === 6 ? 1 : 0})); });
+  const W2 = Object.assign({}, watch, {ran: [{ep: '/v1/forwardtrain/gates', at: iso(now - 60e3), v: 'FAIL'}], week: {days, by}});
+  let b = board({serve: true, watch: W2}), n = 'monitor, served';
+  const mon = b.$('.ryc');
+  ok(mon && mon.querySelector('.ryw') && mon.querySelector('.ryw').compareDocumentPosition(mon.querySelector('.ryr')) & 4, n + ': the 7-day chart sits above the commands');
+  ok(b.$$('.ryw .rywr:not(.rywd)').length === 6 && b.$$('.ryw .rywr:not(.rywd)')[0].querySelectorAll('i').length === 7, n + ': six rows of seven days');
+  ok(b.$$('.ryw i.f').length === 1 && b.$('.ryw i.f').classList.contains('td'), n + ': today\'s fail marked in today\'s column');
+  ok(/1 fail/.test(b.$('.rywh').textContent), n + ': the week total counts the fail');
+  const btns = b.$$('.ryr .ryb');
+  ok(btns.length === 6 && btns.every(x => x.textContent === 'Send'), n + ': every command has Send, not Copy');
+  let posted = null; b.w.fetch = (u, o) => { posted = {u, body: JSON.parse(o.body)}; return Promise.resolve({ok: true, json: () => Promise.resolve({ok: true})}); };
+  b.click(btns[1]); await new Promise(r => setTimeout(r, 20));
+  ok(posted && posted.u === '/api/run' && posted.body.cmd === 'pretrain' && Object.keys(posted.body).length === 1, n + ': Send posts only the command name');
+  ok(/Running/.test(btns[1].textContent), n + ': the button says it is running');
+  noErr(b, n);
+  b = board({serve: false, watch: Object.assign({}, W2)}); n = 'monitor, file';
+  ok(b.$$('.ryr .ryb').every(x => x.textContent === 'Copy'), n + ': a saved file keeps Copy (no bridge to open Terminal)');
+  // failing receipts
+  const why = {culprit: [['FAIL', 'accuracy 0.81, needs at least 0.85 (95% interval 0.79–0.83)']], next: ['Hold the release of bot-v6 until this gate passes.', 'Raise accuracy to at least 0.85, then run the gate again.'],
+    audit: [['request', 'req-1'], ['chain', 'seq 475 on your key · chain checks out'], ['re-check', 'iolin verify ~/iolin/answers/req-1.answer.json']]};
+  const lf = {at: iso(now - 90e3), cmd: 'iolin.py call gates @body.json', kind: 'live', title: 'Live gates: FAIL', receipt: {request_id: 'req-1'}, checks: [{title: 'Signed receipt', what: 'x', ok: false, v: 'FAIL', tamper: false, lines: [['FAIL', 'verdict FAIL']], why}]};
+  b = board({extra: [lf]}); n = 'failing receipt';
+  const fc = b.$$('.card.rpt').find(c => c.querySelector('.rcul') && /accuracy 0.81/.test(c.textContent));
+  ok(fc && fc.querySelector('.rcul') && /accuracy 0.81/.test(fc.querySelector('.rcul').textContent) && /Hold the release/.test(fc.querySelector('.rcul').textContent), n + ': culprit and next step on the card, unopened');
+  const row = fc && fc.querySelector('.rrw'); if (row) b.click(row);
+  const det = fc && fc.querySelector('.rdet');
+  ok(det && !det.hidden && det.querySelector('.why.cul') && det.querySelectorAll('.why.nxt li').length === 2, n + ': opened: what failed and two steps');
+  ok(det && det.querySelector('.why.aud') && /seq 475/.test(det.querySelector('.why.aud').textContent) && /iolin verify/.test(det.textContent), n + ': opened: audit trail with a re-check command');
+  const cf = {at: iso(now - 80e3), kind: 'chain', cmd: 'POST /v1/forwardtrain/gates', title: 'Release gate: FAIL', request_id: 'c9', seq: 476, reads: {where: 'iolin API', what: ['/v1/forwardtrain/gates']},
+    checks: [{title: 'Release gate', what: 'x', ok: false, v: 'FAIL', tamper: false, lines: [['FAIL', 'seq 476']], why: {culprit: [['FAIL', 'the failing check is in the answer, and the answer went to the client that asked']], next: ['Save the answer: add -o ~/iolin/answers/c9.answer.json to the curl.'], audit: [['request', 'c9']]}}]};
+  b = board({extra: [cf]}); n = 'failing receipt from curl';
+  const cc = b.$$('.card.rpt').find(c => c.querySelector('.rcul') && /client that asked/.test(c.textContent));
+  ok(cc && /client that asked/.test(cc.querySelector('.rcul').textContent) && /-o ~\/iolin\/answers/.test(cc.textContent), n + ': says where the answer went and how to keep it');
+  b = board(); n = 'passing receipts';
+  ok(b.$$('.card.rpt .rcul').length === 0, n + ': no culprit block on a pass');
+  noErr(b, n);
+}
+
 // 5. Theme cycle
 {
   const b = board(), seq = [];

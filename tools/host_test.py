@@ -120,7 +120,14 @@ def main():
     with tempfile.TemporaryDirectory() as home:
         hh = Path(home) / "hosthome"; hh.mkdir(); (hh / "console.token").write_text(CONSOLE)
         env = {**os.environ, "HOME": home, "IOLIN_HOME": home + "/iolin", "IOLIN_HOST_BASE": f"http://127.0.0.1:{fake.server_address[1]}", "IOLIN_HOST_HOME": str(hh),
-               "IOLIN_NO_KEYCHAIN": "1", "BROWSER": "true", "IOT_KEY": "", "IOLIN_LMS_BASE": "http://127.0.0.1:9", "IOLIN_OLLAMA_BASE": "http://127.0.0.1:9"}
+               "IOLIN_NO_KEYCHAIN": "1", "IOLIN_SEND_DRY": "1", "BROWSER": "true", "IOT_KEY": "", "IOLIN_LMS_BASE": "http://127.0.0.1:9", "IOLIN_OLLAMA_BASE": "http://127.0.0.1:9"}
+        # a saved failing gate answer and its run: the bridge must name the culprit and the next step
+        ih = Path(home) / "iolin"; (ih / "answers").mkdir(parents=True)
+        fa = {"verdict": "FAIL", "candidate": "bot-v6", "request_id": "req-fail-1", "gates": {"accuracy_min": {"verdict": "FAIL", "metric": "accuracy", "value": 0.81, "threshold": 0.85, "rule": "at least"}},
+              "chain": {"seq": 475}, "receipt": {"request_id": "req-fail-1", "endpoint": "/v1/forwardtrain/gates", "signed_at": "2026-12-30T10:00:00Z", "key_id": "k1"}}
+        (ih / "answers" / "req-fail-1.answer.json").write_text(json.dumps(fa))
+        (ih / "history.jsonl").write_text(json.dumps({"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "cmd": "iolin.py call gates @body.json", "kind": "live", "title": "Live gates: FAIL",
+                                                      "receipt": fa["receipt"], "checks": [{"title": "Signed receipt", "what": "x", "ok": True, "lines": []}]}) + "\n")
         srv = subprocess.Popen([sys.executable, str(KIT), "board", "--bg"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             sj = Path(home) / "iolin" / "serve.json"
@@ -158,6 +165,10 @@ def main():
             check([x["template"] for x in g] == ["shell", "python"], "live: guests listed from the host")
             with urllib.request.urlopen(f"{base}/?t={tok}", timeout=60) as x: page = x.read().decode()
             m = page.find('"kind": "host"'); check(m > 0 and '"v": "PASS"' in page[m:m + 4000], "day card: signed admin log checks PASS")
+            check("accuracy 0.81, needs at least 0.85" in page and "Hold the release of bot-v6" in page and "seq 475" in page, "failing answer: culprit, next step and audit trail reach the page")
+            st, raw2 = call("/api/run", {"cmd": "gates"}); check(st == 200 and "call gates --example" in raw2, "send: an allowed command opens Terminal (dry run)")
+            st, _ = call("/api/run", {"cmd": "gates; echo injected"}); st2, _ = call("/api/run", {"cmd": "receipts"})
+            check(st == 400 and st2 == 400, "send: anything but the six Monitor commands is refused")
             check("SECRET" not in page and "SECRET" not in raw, "secrets: console token and tenant key never in the page or /api/live")
         finally:
             srv.terminate(); srv.wait(timeout=10)

@@ -24,7 +24,7 @@ Python 3.9 or newer, standard library only. The offline checks send nothing anyw
 and agents talk to the API. The key comes from IOT_KEY and is never printed or saved.
 Exit 0 when every check passed, 1 when one failed. NO_COLOR turns colour off.
 """
-import html, importlib.util, json, os, re, shutil, subprocess, sys, tempfile, time, webbrowser
+import html, importlib.util, json, os, re, shlex, shutil, subprocess, sys, tempfile, time, webbrowser
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -347,6 +347,9 @@ BOARD_PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><met
 .lgrid{display:grid;grid-template-columns:300px 300px;gap:20px;align-items:start}
 .lgrid .gcol>h4{margin:0 0 10px;font:600 11px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .card.glive{position:relative;transform:none!important;width:100%}
+.ryw{margin:8px 0 4px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px}.rywh{display:flex;justify-content:space-between;font:600 11.5px/1.2 "Helvetica Neue",Arial,sans-serif;color:var(--muted);margin-bottom:6px}.rywh b{color:var(--ink)}.rywr{display:grid;grid-template-columns:minmax(0,1fr) repeat(7,16px);gap:3px;align-items:center;margin-top:3px}.rywl{font:500 11px/1.2 "Helvetica Neue",Arial,sans-serif;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rywr i{display:block;height:12px;border-radius:3px;background:color-mix(in srgb,var(--muted) 14%,transparent)}.rywr i.p{background:var(--pass)}.rywr i.f{background:var(--ring,#e5674f)}.rywr i.td{outline:1.5px solid color-mix(in srgb,var(--ink) 45%,transparent);outline-offset:1px}.rywd span{font:500 9.5px/1 "Helvetica Neue",Arial,sans-serif;color:var(--muted);text-align:center}.ryb.sending{border-color:color-mix(in srgb,var(--pass) 60%,var(--rule));color:var(--pass)}.ryb[disabled]{opacity:.8;cursor:default}
+.why{margin-top:8px;padding:7px 9px;border-radius:8px;border:1px solid var(--rule);font:400 12px/1.45 "Helvetica Neue",Arial,sans-serif}.why h5{margin:0 0 4px;font:600 11px/1.2 "Helvetica Neue",Arial,sans-serif;letter-spacing:.02em;color:var(--muted)}.why ul,.why ol{margin:0;padding-left:16px}.why ul{list-style:none;padding-left:0}.why ul li{display:flex;gap:6px}.why.cul{border-color:color-mix(in srgb,var(--ring,#e5674f) 55%,var(--rule));background:color-mix(in srgb,var(--ring,#e5674f) 7%,transparent)}.why.nxt ol li{margin:2px 0}.why dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;margin:0}.why dt{color:var(--muted)}.why dd{margin:0;font:400 11.5px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;cursor:copy}
+.rcul{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 8px;margin:8px 0 2px;padding:7px 9px;border-radius:8px;border-left:3px solid var(--ring,#e5674f);background:color-mix(in srgb,var(--ring,#e5674f) 8%,transparent);font:400 12px/1.4 "Helvetica Neue",Arial,sans-serif}.rcul b{font-weight:600;color:var(--ink)}
 .ryc{margin:0 0 18px}.ryc .eh{display:flex;justify-content:space-between;align-items:baseline;font:600 12.5px/1.2 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}.ryc .eh b{color:var(--ink);font-size:12.5px}
 .ryr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:10px;row-gap:3px;margin-top:6px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;transition:border-color .3s,background-color .3s,box-shadow .3s}.ryr.ran{border-color:color-mix(in srgb,var(--pass) 60%,var(--rule));background:color-mix(in srgb,var(--pass) 9%,transparent)}.ryr.flash{box-shadow:0 0 0 3px color-mix(in srgb,var(--pass) 35%,transparent);animation:ryf 1.2s ease-out 3}@keyframes ryf{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--pass) 18%,transparent)}}
 .ryt{min-width:0}.ryt b{display:block;font:600 13px/1.3 "Helvetica Neue",Arial,sans-serif;color:var(--ink)}.ryt code{display:block;font:400 11.5px/1.3 ui-monospace,Menlo,monospace;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -744,11 +747,16 @@ cols.forEach(function(col,ci){
       cap.appendChild(el('span','rs-d',new Date(s.at).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'})));slip.appendChild(cap);
       var ol=el('ol');s.checks.forEach(function(c){var v=c.v||(c.ok?'PASS':'FAIL'),li=el('li');li.dataset.v=v;var row=el('button','rrw');row.type='button';row.setAttribute('aria-expanded','false');
         row.appendChild(el('span',null,c.title+(c.tamper?' (edited on purpose)':'')));var pill=el('b','flip');pill.appendChild(el('i',null,v));row.appendChild(pill);li.appendChild(row);
-        var det=el('div','rdet');det.hidden=true;det.appendChild(el('p',null,c.what));var ul=el('ul');c.lines.forEach(function(l){var x2=el('li',l[0]?'':'n');x2.appendChild(el('span',V[l[0]]||'',G[V[l[0]]]||'·'));x2.appendChild(el('span',null,l[1]));ul.appendChild(x2)});det.appendChild(ul);li.appendChild(det);
+        var det=el('div','rdet');det.hidden=true;det.appendChild(el('p',null,c.what));var ul=el('ul');c.lines.forEach(function(l){var x2=el('li',l[0]?'':'n');x2.appendChild(el('span',V[l[0]]||'',G[V[l[0]]]||'·'));x2.appendChild(el('span',null,l[1]));ul.appendChild(x2)});det.appendChild(ul);
+        var W2=c.why||{};if(W2.culprit&&W2.culprit.length){var wc=el('div','why cul');wc.appendChild(el('h5',null,v==='ABSTAIN'?'Why it can\'t decide':'What failed'));var u2=el('ul');W2.culprit.forEach(function(l){var x3=el('li');x3.appendChild(el('span',V[l[0]]||'',G[V[l[0]]]||'·'));x3.appendChild(el('span',null,l[1]));u2.appendChild(x3)});wc.appendChild(u2);det.appendChild(wc)}
+        if(W2.next&&W2.next.length){var wn=el('div','why nxt');wn.appendChild(el('h5',null,'Do next'));var o2=el('ol');W2.next.forEach(function(t){o2.appendChild(el('li',null,t))});wn.appendChild(o2);det.appendChild(wn)}
+        if(W2.audit&&W2.audit.length){var wa=el('div','why aud');wa.appendChild(el('h5',null,'Audit trail'));var dl=el('dl');W2.audit.forEach(function(l){dl.appendChild(el('dt',null,l[0]));var dd=el('dd',null,l[1]);if(l[0]==='re-check'||l[0]==='request'){dd.title='Click to copy';dd.addEventListener('click',function(e){e.stopPropagation();try{navigator.clipboard.writeText(l[1])}catch(_){}})}dl.appendChild(dd)});wa.appendChild(dl);det.appendChild(wa)}
+        li.appendChild(det);
         row.addEventListener('click',function(){var on=det.hidden;det.hidden=!on;row.setAttribute('aria-expanded',on);reflow(card._x)});ol.appendChild(li)});
       var sq=el('div','sq');s.checks.forEach(function(c){var vv=c.v||(c.ok?'PASS':'FAIL'),b=el('i',vv==='PASS'?'p':vv==='ABSTAIN'?'a':'f',vv==='PASS'?'\u2713':vv==='ABSTAIN'?'?':'\u2717');b.title=c.title+': '+vv;b.setAttribute('aria-label',b.title);sq.appendChild(b)});
       sq.setAttribute('role','button');sq.tabIndex=0;sq.addEventListener('click',function(e){e.stopPropagation();cam.z=readZ();centerOn(card._x,card._y,card.offsetWidth)});sq.addEventListener('keydown',function(e){if(e.key==='Enter')sq.click()});card.appendChild(sq);
-      slip.appendChild(ol);var bd=el('div','body');bd.appendChild(wr);bd.appendChild(slip);card.appendChild(bd);surf.appendChild(card);
+      slip.appendChild(ol);var bd=el('div','body');bd.appendChild(wr);bd.appendChild(slip);
+      var fw=s.checks.filter(function(c){return c.why&&c.why.culprit&&c.why.culprit.length})[0];if(fw){var cl=el('div','rcul');cl.appendChild(el('b',null,'Culprit'));cl.appendChild(el('span',null,fw.why.culprit[0][1]));if(fw.why.next&&fw.why.next[0]){cl.appendChild(el('b',null,'Next'));cl.appendChild(el('span',null,fw.why.next[0]))}bd.appendChild(cl)}card.appendChild(bd);surf.appendChild(card);
       y+=card.offsetHeight+16;maxH=Math.max(maxH,y);drag(card)})();
     x+=COLW;
   });
@@ -775,12 +783,20 @@ function fillLive(W,runs){window.__w=W;mbox.textContent='';try{fillGuard(W&&W.gu
   // Monitor (above the guardrails): the API commands from the site, each lit when a signed answer for it comes back today (any client: the kit, curl, MCP)
   var RUNS=(W&&W.ran)||[],CMDS=[['gates','Release gate','/v1/forwardtrain/gates'],['pretrain','Training data checks','/v1/pretrain/checks'],['intratrain','Checkpoint scores','/v1/intratrain/checkpoints'],['agents','Agent scores','/v1/agents/scores'],['otel','Production traces','/v1/otel/v1/traces'],['threads','Metered agent use','/v1/threads/use']];
   if(D.serve||RUNS.length){var rc=el('div','ryc'),rh=el('div','eh');rh.appendChild(el('span',null,'Monitor'));var lit=CMDS.filter(function(c){return RUNS.some(function(r){return r.ep===c[2]})}).length;rh.appendChild(el('b',null,lit+' of '+CMDS.length+' today'));rc.appendChild(rh);
+    var WK=W&&W.week;if(WK&&WK.by){var mx=1,tn=0,tf=0;CMDS.forEach(function(c){(WK.by[c[2]]||[]).forEach(function(d){mx=Math.max(mx,d.n);tn+=d.n;tf+=d.f})});
+      var wg=el('div','ryw');wg.setAttribute('aria-label','Signed calls per command, last 7 days');var wh=el('div','rywh');wh.appendChild(el('span',null,'Last 7 days'));wh.appendChild(el('b',null,tn+' call'+(tn===1?'':'s')+(tf?' \u00B7 '+tf+' fail':'')));wg.appendChild(wh);
+      CMDS.forEach(function(c){var r=el('div','rywr');r.appendChild(el('span','rywl',c[1]));(WK.by[c[2]]||[]).forEach(function(d,i){var q=el('i',d.f?'f':d.n?'p':'');if(d.n)q.style.opacity=String(.35+.65*d.n/mx);if(i===6)q.classList.add('td');q.title=c[1]+' \u00B7 '+WK.days[i]+': '+d.n+' call'+(d.n===1?'':'s')+(d.f?', '+d.f+' fail':'');r.appendChild(q)});wg.appendChild(r)});
+      var dr=el('div','rywr rywd');dr.appendChild(el('span','rywl',''));WK.days.forEach(function(dd,i){dr.appendChild(el('span',null,i===6?'today':new Date(dd+'T12:00').toLocaleDateString([],{weekday:'narrow'})))});wg.appendChild(dr);rc.appendChild(wg)}
     window.__seenRun=window.__seenRun||{};var newRun='';CMDS.forEach(function(c){var r=RUNS.filter(function(x){return x.ep===c[2]})[0],row=el('div','ryr'+(r?' ran':''));
       window.__flashT=window.__flashT||{};if(r&&window.__seenRun[c[2]]!==undefined&&window.__seenRun[c[2]]!==r.at){window.__flashT[c[2]]=Date.now()+12000;newRun=c[1]+' '+(r.v||'')}if((window.__flashT[c[2]]||0)>Date.now())row.classList.add('flash');   /* the column redraws every 3 s: keep the flash for 12 s */if(window.__seenRun[c[2]]===undefined)window.__seenRun[c[2]]=r?r.at:'';else if(r)window.__seenRun[c[2]]=r.at;
       var tx=el('div','ryt');tx.appendChild(el('b',null,c[1]));var cmd='iolin call '+c[0]+' --example';tx.appendChild(el('code',null,cmd));row.appendChild(tx);
       var st=el('span','rys',r?((r.v?r.v+' · ':'')+'ran '+new Date(r.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · receipt saved'):'not run today');row.appendChild(st);
-      var cp=el('button','ryb','Copy');cp.type='button';cp.addEventListener('click',function(){try{navigator.clipboard.writeText(cmd).then(function(){cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy'},1200)})}catch(e){}});row.appendChild(cp);rc.appendChild(row)});
-    rc.appendChild(el('div','ryn','Run one in your terminal, or the curl from the site: its row lights up here when the signed answer comes back.'));mbox.appendChild(rc);
+      window.__sentT=window.__sentT||{};var sent=(window.__sentT[c[0]]||0)>Date.now()&&!(r&&new Date(r.at).getTime()>(window.__sentT[c[0]]-45000));
+      var cp=el('button','ryb'+(sent?' sending':''),D.serve?(sent?'Running\u2026':'Send'):'Copy');cp.type='button';cp.title=D.serve?'Opens Terminal and runs: '+cmd:'Copy: '+cmd;
+      cp.addEventListener('click',function(){if(!D.serve){try{navigator.clipboard.writeText(cmd).then(function(){cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy'},1200)})}catch(e){}return}
+        cp.disabled=true;cp.textContent='Opening\u2026';fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json','X-Iolin-Token':TOK},body:JSON.stringify({cmd:c[0]})}).then(function(x){return x.json().then(function(j){
+          if(x.ok){window.__sentT[c[0]]=Date.now()+45000;cp.textContent='Running\u2026';cp.classList.add('sending')}else{if(j.copy){try{navigator.clipboard.writeText(j.copy)}catch(e){}}cp.textContent=j.copy?'Copied':'Not sent';cp.title=j.error||'';setTimeout(function(){cp.textContent='Send';cp.disabled=false},2500)}})}).catch(function(){cp.textContent='Not sent';setTimeout(function(){cp.textContent='Send';cp.disabled=false},2500)})});row.appendChild(cp);rc.appendChild(row)});
+    rc.appendChild(el('div','ryn',D.serve?'Send opens Terminal and runs it on your key. A curl from the site works too: its row lights up here when the signed answer comes back.':'Run one in your terminal, or the curl from the site: its row lights up here when the signed answer comes back.'));mbox.appendChild(rc);
     if(newRun){var ch=window.__chips;if(ch&&ch.length&&!document.hidden)ch[ch.length-1].click();var t0=document.title;document.title='\u25CF '+newRun.trim()+' \u00B7 receipt saved';clearTimeout(window.__tt);window.__tt=setTimeout(function(){document.title=t0.replace(/^\u25CF .*$/,'iolin | io threads')},15000)}}
   // today's code edits by workspace, coloured to match the agent cards below
   var ED=(W&&W.edits)||null,PAL=['#8FA8F0','#7FD6A4','#F2C46D','#F08A80','#C29BFF','#5FC9D6','#FF9FCB','#B8C77A'],WS=ED?ED.ws.slice(0,7):[],wcol=function(f){if(!f)return null;var best=-1,bl=-1;for(var i=0;i<WS.length;i++){var w=WS[i].cwd;if(f===w)return PAL[i];if(w!=='~'&&f.indexOf(w+'/')===0&&w.length>bl){best=i;bl=w.length}}return best>=0?PAL[best]:null};   // exact folder first, then the closest enclosing workspace
@@ -1441,7 +1457,7 @@ def ran_today():
         if time.strftime("%Y-%m-%d", time.localtime(ts)) != today: return
         if ep not in out or ts > out[ep]["ts"]: out[ep] = {"ep": ep, "at": at, "ts": ts, "v": v}
     try:
-        for c in chain_sessions(1, max_age=10): add(c["cmd"].split(" ", 1)[-1], c["at"], (c.get("title") or "").rsplit(": ", 1)[-1])
+        for c in chain_sessions(7, max_age=10): add(c["cmd"].split(" ", 1)[-1], c["at"], (c.get("title") or "").rsplit(": ", 1)[-1])
     except Exception: pass
     try:
         for hst in history():
@@ -1453,13 +1469,181 @@ def ran_today():
     return sorted(out.values(), key=lambda x: -x["ts"])
 
 
+def _num(x):
+    if isinstance(x, float): return f"{x:.4g}"
+    return str(x)
+
+
+def _gate_line(where, g):
+    m, v, t, rule = g.get("metric") or where, g.get("value"), g.get("threshold"), g.get("rule") or ""
+    s = f"{where + ': ' if where and where != m else ''}{m} {_num(v)}, needs {rule} {_num(t)}".replace("  ", " ")
+    ci = g.get("ci95")
+    if isinstance(ci, list) and len(ci) == 2: s += f" (95% interval {_num(ci[0])}–{_num(ci[1])})"
+    return s
+
+
+def explain(ans, ep=""):
+    """What failed and what to do next, from a saved answer: read straight off the signed answer (the API's own fields), no guessing.
+    Returns {"culprit": [...], "next": [...]} for a FAIL or ABSTAIN, {} for a PASS."""
+    if not isinstance(ans, dict): return {}
+    v = str(ans.get("verdict") or "").upper(); ep = ep or str((ans.get("receipt") or {}).get("endpoint") or "")
+    culprit, nxt, cand = [], [], ans.get("candidate") or ans.get("checkpoint") or ""
+    def gates(gs, where=""):
+        for name, g in (gs or {}).items():
+            if isinstance(g, dict) and str(g.get("verdict", "")).upper() in ("FAIL", "ABSTAIN"):
+                gv = str(g["verdict"]).upper(); culprit.append([gv, _gate_line(where, g)])
+                m, t, rule = g.get("metric") or name, _num(g.get("threshold")), g.get("rule") or ""
+                if gv == "ABSTAIN":
+                    nxt.append(f"Send more rows for {m} (as {{k, n}} counts) so the interval clears {t}: too little evidence is never a pass.")
+                elif rule == "at most":
+                    nxt.append(f"Bring {m} under {t}{' in ' + where if where else ''}, then run the gate again.")
+                else:
+                    nxt.append(f"Raise {m} to at least {t}{' in ' + where if where else ''}, then run the gate again.")
+    gates(ans.get("gates"))
+    for grp in ans.get("groups") or []:   # production traces: one block per model and operation
+        if isinstance(grp, dict) and str(grp.get("verdict", "")).upper() in ("FAIL", "ABSTAIN"):
+            gates(grp.get("gates"), f"{grp.get('model', '?')} {grp.get('operation', '')}".strip())
+    FIX = {"leakage": "Take the listed eval rows out of the training set, then run the checks again.",
+           "dedup": "Drop the duplicate training rows listed, then run the checks again.",
+           "pii": "Scrub the matches (or drop those rows) before training, then run the checks again."}
+    for ck in ans.get("checks") or []:   # before training: leakage, dedup, pii …
+        if isinstance(ck, dict) and str(ck.get("verdict", "")).upper() in ("FAIL", "ABSTAIN"):
+            nm = ck.get("check") or ck.get("name") or "check"
+            culprit.append([str(ck["verdict"]).upper(), f"{nm}: {ck.get('result') or ck.get('verdict')}"])
+            nxt.append(FIX.get(nm, f"Fix what {nm} lists, then run the checks again."))
+    if ep.endswith("/checkpoints") and v in ("FAIL", "ABSTAIN"):   # during training: a drop against the last checkpoint
+        d = ans.get("delta_vs_prev")
+        culprit.append([v, f"{ans.get('checkpoint', 'this checkpoint')} scored {_num(ans.get('score'))} on {ans.get('suite', 'the suite')}"
+                        + (f", {_num(d)} vs {ans.get('compared_to')}" if d is not None else "") + (f" ({ans.get('signal')})" if ans.get("signal") else "")])
+        nxt.append(f"Don't promote {ans.get('checkpoint', 'it')}: keep {ans.get('compared_to') or 'the last good checkpoint'} and look at what changed since it." if v == "FAIL"
+                   else "Score more items (n) so the change clears the noise, then check again.")
+    tr = ans.get("traps") or {}
+    if isinstance(tr, dict) and tr.get("total") and tr.get("caught", 0) < tr["total"]:
+        culprit.append(["FAIL", f"trap rows: caught {tr.get('caught')} of {tr['total']}, so the evidence sent doesn't hold up"])
+        nxt.append("Re-export the rows from the source system unchanged and send them again.")
+    for x in ans.get("next_run") or []:   # the API's own suggestion for the next run
+        if isinstance(x, str) and x not in nxt: nxt.append("API suggests: " + x)
+        elif isinstance(x, dict): nxt.append("API suggests: " + str(x.get("do") or x.get("text") or x.get("why") or json.dumps(x, ensure_ascii=False))[:240])
+    if v not in ("FAIL", "ABSTAIN") and not culprit: return {}
+    if not culprit: culprit.append([v or "FAIL", "the answer's verdict is " + (v or "FAIL") + "; open the saved answer for the full detail"])
+    if v == "FAIL" and cand and ep.endswith("/gates"): nxt.insert(0, f"Hold the release of {cand} until this gate passes.")
+    seen, out = set(), []
+    for n in nxt:
+        if n not in seen: seen.add(n); out.append(n)
+    return {"culprit": culprit[:8], "next": out[:6]}
+
+
+def audit_lines(ans, ans_path=None, req_path=None, seq=None, chain_ok=None):
+    """The trail an auditor asks for: who signed, when, which request, where on the chain, and how to re-check it with no account."""
+    rc = (ans or {}).get("receipt") or {}; ch = (ans or {}).get("chain") or {}
+    out = []
+    if rc.get("request_id") or (ans or {}).get("request_id"): out.append(["request", str(rc.get("request_id") or ans.get("request_id"))])
+    s = ch.get("seq") or seq
+    if s is not None: out.append(["chain", f"seq {s} on your key" + (" · chain checks out" if chain_ok else "")])
+    if rc.get("signed_at"): out.append(["signed", f"{rc['signed_at']} · {rc.get('alg', 'ed25519')} key {rc.get('key_id', '?')}"])
+    if rc.get("answer_sha256"): out.append(["answer", "sha256 " + rc["answer_sha256"][:16] + "…"])
+    if ans_path: out.append(["re-check", f"iolin verify {shortp(ans_path)}" + (f" --request {shortp(req_path)}" if req_path else "")])
+    return out
+
+
+def shortp(p):
+    p = str(p); h = str(Path.home())
+    return "~" + p[len(h):] if p.startswith(h) else p
+
+
+def answer_index():
+    """Saved answers by request id: the kit's own calls, and any answer you save into ~/iolin/answers (curl -o …) shows its culprit too."""
+    out, d = {}, BOARD_HOME / "answers"
+    try: files = sorted(d.glob("*.answer.json"), key=lambda f: f.stat().st_mtime)[-400:]
+    except OSError: return out
+    for f in files:
+        try: a = json.loads(f.read_text())
+        except (OSError, ValueError): continue
+        rid = (a.get("receipt") or {}).get("request_id") or a.get("request_id")
+        if rid:
+            rq = f.with_name(f.name.replace(".answer.json", ".request.json"))
+            out[str(rid)] = (a, f, rq if rq.exists() else None)
+    return out
+
+
+def why_for(s, idx):
+    """Adds `why` (culprit, next steps, audit) to a run's check: live runs and other clients' answers, when the answer is on this machine."""
+    try:
+        rid = str(((s.get("receipt") or {}).get("request_id")) or s.get("request_id") or "")
+        hit = idx.get(rid) if rid else None
+        if s.get("kind") == "chain":
+            c = s["checks"][0]; v = c.get("v") or ""
+            if hit:
+                a, f, rq = hit; w = explain(a); w["audit"] = audit_lines(a, f, rq, s.get("seq"), "checks out" in str(c.get("lines")))
+            else:
+                w = {"audit": [["request", rid or "?"], ["chain", f"seq {s.get('seq')} on your key" + (" · chain checks out" if "checks out" in str(c.get("lines")) else "")]]}
+                if v in ("FAIL", "ABSTAIN"):
+                    w["culprit"] = [[v, "the failing check is in the answer, and the answer went to the client that asked (curl, MCP, /iot), not this machine"]]
+                    w["next"] = ["Save the answer where the bridge reads it, and this card names the failing check: add  -o ~/iolin/answers/" + (rid or "ID") + ".answer.json  to the curl.",
+                                 "Or re-run it through the kit with your own rows: iolin call " + ({"/v1/forwardtrain/gates": "gates", "/v1/pretrain/checks": "pretrain", "/v1/intratrain/checkpoints": "intratrain", "/v1/agents/scores": "agents", "/v1/otel/v1/traces": "otel"}.get(str(s.get("cmd", "")).split(" ", 1)[-1], "gates")) + " @body.json"]
+            c["why"] = w
+        elif s.get("kind") == "live" and hit:
+            a, f, rq = hit; w = explain(a); w["audit"] = audit_lines(a, f, rq)
+            for c in s.get("checks") or []: c["why"] = w
+    except Exception: pass
+    return s
+
+
+def ran_week():
+    """Signed calls per command for the last 7 days (oldest first), for the Monitor chart: {ep: [{"n": calls, "f": fails}, …7]}.
+    Every client on your key (GET /v1/chain) plus the kit's own calls not on the chain yet."""
+    days = [time.strftime("%Y-%m-%d", time.localtime(time.time() - 86400 * i)) for i in range(6, -1, -1)]
+    out = {ep: [{"n": 0, "f": 0} for _ in days] for ep in CALL_EP.values() if ep != "/v1/receipts/check"}
+    seen = set()
+    def add(ep, at, v, rid=None):
+        if ep not in out or (rid and rid in seen): return
+        if rid: seen.add(rid)
+        try: d = time.strftime("%Y-%m-%d", time.localtime(_ts(at)))
+        except (ValueError, TypeError): return
+        if d in days:
+            cell = out[ep][days.index(d)]; cell["n"] += 1
+            if str(v).upper() == "FAIL": cell["f"] += 1
+    try:
+        for c in chain_sessions(7, max_age=10): add(c["cmd"].split(" ", 1)[-1], c["at"], (c.get("title") or "").rsplit(": ", 1)[-1], c.get("request_id"))
+    except Exception: pass
+    try:
+        for hst in history():
+            m = re.search(r"\bcall (\w+)", hst.get("cmd") or "")
+            if m and m.group(1) in CALL_EP:
+                v = str(hst.get("title") or "").rsplit(": ", 1)[-1]
+                add(CALL_EP[m.group(1)], hst.get("at"), v, (hst.get("receipt") or {}).get("request_id"))
+    except Exception: pass
+    return {"days": days, "by": out}
+
+
+SEND_CMDS = ("gates", "pretrain", "intratrain", "agents", "otel", "threads")
+
+
+def run_in_terminal(req):
+    """Monitor's Send: open a Terminal window running one of the six example calls. Only those six, by name: the page never
+    sends a command line, so nothing else can run from here."""
+    name = str(req.get("cmd") or "")
+    if name not in SEND_CMDS: return 400, {"error": "That isn't one of the Monitor's commands."}
+    if sys.platform != "darwin": return 501, {"error": "Send opens Terminal on a Mac. Here, copy the command instead.", "copy": f"iolin call {name} --example"}
+    exe = shutil.which("iolin")
+    line = (shlex.quote(exe) if exe else f"{shlex.quote(sys.executable)} {shlex.quote(str(Path(__file__).resolve()))}") + f" call {name} --example"
+    if os.environ.get("IOLIN_SEND_DRY"): return 200, {"ok": True, "ran": line, "dry": True}
+    q = line.replace("\\", "\\\\").replace('"', '\\"')
+    try:
+        subprocess.Popen(["osascript", "-e", f'tell application "Terminal" to do script "{q}"', "-e", 'tell application "Terminal" to activate'],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError as e: return 500, {"error": f"Couldn't open Terminal ({e})."}
+    return 200, {"ok": True, "ran": f"iolin call {name} --example"}
+
 def all_sessions():
     """The kit's own runs plus signed answers from other clients on your key (a request the kit made is shown once)."""
     h = history(); ck = checked_sessions()
     seen = ({str((x.get("receipt") or {}).get("request_id") or "") for x in h} | {r for x in ck for r in x.get("request_ids", []) if r}) - {""}
     try: hs = host_sessions()
     except Exception: hs = []
-    return sorted(h + ck + hs + [c for c in chain_sessions() if c["request_id"] not in seen], key=lambda x: x["at"])[-600:]
+    rows = sorted(h + ck + hs + [c for c in chain_sessions() if c["request_id"] not in seen], key=lambda x: x["at"])[-600:]
+    idx = answer_index()
+    return [why_for(r, idx) if r.get("kind") in ("live", "chain") else r for r in rows]
 
 
 def account(fetch=False):
@@ -1965,7 +2149,7 @@ def serve_board(bg=False):
             BOARD_HOME.mkdir(parents=True, exist_ok=True); fd = os.open(tf, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
             with os.fdopen(fd, "w") as f: f.write(tok)
         except OSError: pass
-    seen = [time.time()]; spool_at = [0]; spool_busy = [False]; ran_at = [0, [], False, False]; host_at = [0, False]; edit_at = [0, None, False]; guard_at = [0, None]   # edit_at: last read, result, read running; guard_at: when the guardrails were last read, and what they were
+    seen = [time.time()]; spool_at = [0]; spool_busy = [False]; ran_at = [0, [], False, False, None]; host_at = [0, False]; edit_at = [0, None, False]; guard_at = [0, None]   # edit_at: last read, result, read running; guard_at: when the guardrails were last read, and what they were
     page = lambda: BOARD_PAGE.replace("__DATA__", json.dumps({"sessions": all_sessions(), "live": live_list(), "account": account(True), "api": api_status(), "sample": sample_receipt(), "agents": agent_sessions(), "guard": guardrails(),
                                                                "watch": watch(), "serve": True, "v": hist_v()}, ensure_ascii=False).replace("</", "<\\/"))
     class H(http.server.BaseHTTPRequestHandler):
@@ -2016,16 +2200,16 @@ def serve_board(bg=False):
                             if ran_at[3]:
                                 for r in new:
                                     if (r["ep"], r["at"]) not in old: notify("iolin bridge", f"{NAMES.get(r['ep'], r['ep'])} {r.get('v') or ''} · receipt saved".strip())
-                            ran_at[1] = new; ran_at[3] = True
+                            ran_at[1] = new; ran_at[3] = True; ran_at[4] = ran_week()
                         except Exception: pass
                         ran_at[2] = False
                     threading.Thread(target=_rn, daemon=True).start()
-                body, ct = json.dumps(dict(watch(), v=hist_v(), guard=guard_at[1], edits=edit_at[1], today=today, host=hst, ran=ran_at[1])).encode(), "application/json"
+                body, ct = json.dumps(dict(watch(), v=hist_v(), guard=guard_at[1], edits=edit_at[1], today=today, host=hst, ran=ran_at[1], week=ran_at[4])).encode(), "application/json"
             else: body, ct = page().encode(), "text/html; charset=utf-8"
             self.send_response(200); self.send_header("Content-Type", ct); self.send_header("Cache-Control", "no-store")
             self.send_header("Referrer-Policy", "no-referrer"); self.send_header("X-Content-Type-Options", "nosniff"); self.end_headers(); self.wfile.write(body)
     def do_POST(self):
-        if not self._ok() or not self.path.startswith(("/api/chat", "/api/providers/add", "/api/providers/remove", "/api/host/probe", "/api/host/guest")): self.send_response(403); self.end_headers(); return
+        if not self._ok() or not self.path.startswith(("/api/chat", "/api/providers/add", "/api/providers/remove", "/api/host/probe", "/api/host/guest", "/api/run")): self.send_response(403); self.end_headers(); return
         n = int(self.headers.get("Content-Length") or 0)
         if n > 64000:
             if n <= 1_000_000: self.rfile.read(n)   # read it so the caller gets a clean 413, not a reset
@@ -2033,7 +2217,7 @@ def serve_board(bg=False):
         try: req = json.loads(self.rfile.read(n) or b"{}")
         except ValueError: req = None
         if not isinstance(req, dict): self.send_response(400); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(b'{"error":"That request isn\'t JSON."}'); return
-        code, out = (add_provider(req) if self.path.startswith("/api/providers/add") else remove_provider(req) if self.path.startswith("/api/providers/remove") else host_probe(req) if self.path.startswith("/api/host/probe") else host_guest(req) if self.path.startswith("/api/host/guest") else chat_relay(req))
+        code, out = (add_provider(req) if self.path.startswith("/api/providers/add") else remove_provider(req) if self.path.startswith("/api/providers/remove") else host_probe(req) if self.path.startswith("/api/host/probe") else host_guest(req) if self.path.startswith("/api/host/guest") else run_in_terminal(req) if self.path.startswith("/api/run") else chat_relay(req))
         raw = json.dumps(out).encode()
         self.send_response(code); self.send_header("Content-Type", "application/json"); self.send_header("Cache-Control", "no-store"); self.end_headers(); self.wfile.write(raw)
     H.do_POST = do_POST
