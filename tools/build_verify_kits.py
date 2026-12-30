@@ -74,3 +74,6 @@ if __name__ == "__main__":
     for n, f in KITS.items():
         p = build(n, f)
         print(f"{p.relative_to(V.parent)}  {p.stat().st_size // 1024 + 1} KB")
+    # then the two matrices against what was just built: the terminal (fake API, every answer and mistake) and the board (jsdom, if installed)
+    if subprocess.run([sys.executable, str(Path(__file__).with_name("cli_matrix_test.py"))]).returncode: sys.exit("cli matrix failed")
+    if shutil.which("node") and subprocess.run(["node", str(Path(__file__).with_name("board_matrix_test.js"))]).returncode: sys.exit("board matrix failed")

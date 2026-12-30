@@ -205,6 +205,7 @@ def board_window():
 
 def open_board():
     """One window for every run: reuse the open board (it redraws itself), else start the board in the background and open it once."""
+    if os.environ.get("IOLIN_NO_BOARD"): return   # tests and scripts
     w = board_window()
     if w and w["seen"] < 15:
         print(c(DIM, "  board: updated in your open iolin window")); return
@@ -883,7 +884,7 @@ function drag(card){
   CH.forEach(function(c){var b=el('button',null,c[0]);b.type='button';b.onclick=function(){say(c[0],true);A[c[1]]()};chips.appendChild(b)});
   function route(t){t=t.toLowerCase();
     if(/fake|tamper|forge|edit|change|cheat/.test(t))return 'fake';if(/my (live|answer|receipt)|re-?check|saved/.test(t))return 'mine';
-    if(/fail|broke|wrong|red/.test(t))return 'failed';if(/next|run|start|todo|should/.test(t))return 'next';
+    if(/fail|broke|wrong|\bred\b/.test(t))return 'failed';if(/running|lm studio|ollama|\bports?\b|right now|\bopen\b/.test(t))return 'now';if(/\bnext\b|\brun\b|\bstart|todo|should/.test(t))return 'next';
     if(/landscape|role|team|department|claude|codex|gemini|sessions|workspace|compan/.test(t))return 'agents';if(/now|running|live|agent|model|lm studio|ollama|port/.test(t))return 'now';if(/plan|account|key|endpoint|scale|pro|starter|price|limit/.test(t))return 'plan';
     if(/tidy|order|reset|mess/.test(t))return 'tidy';return 'help'}
   form.onsubmit=function(e){e.preventDefault();var t=q.value.trim();if(!t)return;q.value='';say(t,true);A[route(t)]()};
@@ -1257,6 +1258,13 @@ def call(a):
     code, data, hd, ms = t.http("POST", t.CALLS[a[0]], body, key=t.KEY)
     print(c(DIM, f"POST {t.CALLS[a[0]]} · {ms} ms · {data.get('request_id', '')}"))
     rc = t.render_result(code, data, hd)
+    rid = data.get("request_id") or (data.get("error") or {}).get("request_id") or hd.get("x-request-id") or ""
+    hint = {0: "Couldn't reach the API. Check your connection; offline checks still work: iolin verify",
+            401: "Your key was refused. Sign in again with a current key: iolin login --again",
+            403: "Your plan doesn't include this check. Plans: https://io-threads.com/join.html#h-api",
+            429: "Too many calls for now: wait as above, then run it again."}.get(code)
+    if code >= 500: hint = "The API had a problem. Run it again; if it repeats, quote this request id: " + (rid or "(none sent)")
+    if hint: print(c(DIM, "  " + hint)); return 3
     if code == 200 and isinstance(data.get("receipt"), dict):
         out = BOARD_HOME / "answers"; out.mkdir(parents=True, exist_ok=True)
         stem = out / (str(data.get("request_id") or time.strftime("%Y%m%dT%H%M%S")))
@@ -1299,8 +1307,8 @@ KEYFILE = BOARD_HOME / ".key"   # elsewhere: a file only you can read (mode 600)
 
 
 def stored_key():
-    """The key saved by `iolin login`: the macOS Keychain, else ~/iolin/.key. Never printed."""
-    if sys.platform == "darwin":
+    """The key saved by `iolin login`: the macOS Keychain, else ~/iolin/.key. Never printed. IOLIN_NO_KEYCHAIN=1 skips the Keychain (tests)."""
+    if sys.platform == "darwin" and not os.environ.get("IOLIN_NO_KEYCHAIN"):
         try:
             k = subprocess.run(["security", "find-generic-password", "-s", KC_SERVICE, "-w"], capture_output=True, text=True, timeout=5).stdout.strip()
             if k: return k
