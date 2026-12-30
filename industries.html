@@ -529,6 +529,18 @@ html:root body .eng-steps>li.eng-rep .eng-short{font-family:"IBM Plex Mono",ui-m
 </style>
 <style id="strip-no-dashes">/* 12-30 operator: "remove these borders": the decorative strip keeps its helix and dot grid; the dashed square-wave thread and the beads riding it are hidden */
 .sthread,.sbead{display:none!important}
+<style id="bn-board">/* 12-30 operator: "make the windows look more like the boards from the new iolin board": each panel is a board card
+   (solid surface, 16px corners, soft shadow) with its heading as the card's top bar; the terminal loses its window chrome and "iolin" title */
+html:root body #oceans .bn-t{border-radius:16px!important;background:color-mix(in srgb,var(--sheet,#341A1C) 94%,transparent)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  border:1px solid color-mix(in srgb,var(--ink,#F4E9E3) 14%,transparent)!important;box-shadow:0 16px 36px -24px rgba(0,0,0,.55)!important;padding:0 16px 16px!important;gap:12px!important}
+html:root body #oceans .bn-t>.bn-h{margin:0 -16px 4px!important;padding:12px 16px!important;align-self:stretch;border-bottom:1px solid color-mix(in srgb,var(--oac) 30%,transparent);
+  background:color-mix(in srgb,var(--oac) 14%,transparent);font:700 11px/1 ui-monospace,Menlo,monospace!important;letter-spacing:.08em!important}
+html:root body #oceans .bn-t.bn-tiles,html:root body #oceans .bn-t.bn-panel{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+html:root body #oceans .bn-row{border-radius:8px}
+html:root body #oceans .bn-cli{padding:0!important}
+html:root body #oceans .cli-bar{padding:12px 16px!important;background:color-mix(in srgb,var(--oac) 14%,transparent)!important;border-bottom:1px solid color-mix(in srgb,var(--oac) 30%,transparent);
+  font:700 11px/1 ui-monospace,Menlo,monospace!important;letter-spacing:.08em;text-transform:uppercase;color:var(--oac)!important}
+html:root body #oceans .cli-bar i{display:none!important}html:root body #oceans .cli-bar span{margin-left:0!important}
 </style>
 </head>
 <body>
@@ -2941,9 +2953,9 @@ html:root[data-theme="light"]:not([data-site="twilight"]) #oceans .cli-ans b,htm
     // the sample terminal window: the current category's sample runs as a terminal session (same checks, same numbers, from the cards)
     var TOOL={"Release gate":"iot_forwardtrain_gates","Data checks":"iot_pretrain_checks","Checkpoint":"iot_intratrain_checkpoint","Agent scores":"iot_agent_scores","Benchmarks feed":"iot_benchmarks"};
     var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var cl=tile("bn-cli",""),cb=el("div","cli-bar");cb.setAttribute("aria-hidden","true");cb.appendChild(el("i"));cb.appendChild(el("i"));cb.appendChild(el("i"));cb.appendChild(el("span","","iolin"));cl.appendChild(cb);
+    var cl=tile("bn-cli",""),cb=el("div","cli-bar");cb.setAttribute("aria-hidden","true");cb.appendChild(el("span","","Sample session"));cl.appendChild(cb);
     cl.setAttribute("role","group");cl.setAttribute("aria-label","Sample terminal session: the same checks on the iolin API");
-    var ct=el("div","cli-tabs");ct.setAttribute("aria-hidden","true");ct.appendChild(el("b","","✻ iolin"));["◉ status","◎ agents","♥ health","↻ improve"].forEach(function(t){ct.appendChild(el("span","",t))});ct.appendChild(el("em","","model · ask"));cl.appendChild(ct);
+    var ct=el("div","cli-tabs");ct.setAttribute("aria-hidden","true");["◉ status","◎ agents","♥ health","↻ improve"].forEach(function(t){ct.appendChild(el("span","",t))});ct.appendChild(el("em","","model · ask"));cl.appendChild(ct);
     var cbd=el("div","cli-body"),cin=el("p","cli-in"),cit=el("span"),cur0=el("i","cur"),cc=el("ul","cli-calls"),ca=el("div","cli-ans");cur0.setAttribute("aria-hidden","true");cin.appendChild(cit);cin.appendChild(cur0);
     cbd.appendChild(cin);cbd.appendChild(cc);cbd.appendChild(ca);cl.appendChild(cbd);
     var cap=el("p","cli-cap"),cal=el("a","","Same checks on the iolin API →");cal.href="api.html#endpoints";cap.appendChild(cal);cl.appendChild(cap);
