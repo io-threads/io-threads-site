@@ -318,7 +318,7 @@ for (const saved of [null, JSON.stringify({[same + '|0']: {col: same, y: 210}})]
   ok(/Not run|every kind/.test(ask('what should I run next')), 'chat: run next');
   ok(/agent|Nothing is running/.test(ask('is lm studio running')), 'chat: running now');
   ok(/Agents/.test(ask('show the agent landscape by team')), 'chat: landscape');
-  ok(/read this board/.test(ask('tell me a joke')), 'chat: unknown question gets the help line');
+  ok(/read this bridge/.test(ask('tell me a joke')), 'chat: unknown question gets the help line');
   noTemp(b, n); noErr(b, n);
 }
 

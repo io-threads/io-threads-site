@@ -3,9 +3,9 @@
 
     python3 iolin.py                    check every signed sample in this kit, offline (no account)
     python3 iolin.py verify --tamper    also change one signed count: that copy should fail
-    python3 iolin.py verify --open      also open the board: every session so far, in your browser
-    python3 iolin.py board              open the live board (127.0.0.1 only): agents, terminals and ports right now
-    python3 iolin.py board --static     write the board file and open it, without the live watcher
+    python3 iolin.py verify --open      also open the bridge: every session so far, in your browser
+    python3 iolin.py bridge              open the live bridge (127.0.0.1 only): agents, terminals and ports right now
+    python3 iolin.py bridge --static     write the bridge file and open it, without the live watcher
     python3 iolin.py export [DIR]       one zip: history, saved live answers and the verifiers, re-checkable without us
     python3 iolin.py verify FILE [--request REQ]   check a receipt you were sent, offline
     python3 iolin.py receipt|agent|replay   check only that sample
@@ -125,7 +125,7 @@ def terminal(rs, banner=True):
     print(f"\n  {c(OK if n == len(rs) else BAD, f'{n} of {len(rs)} checks passed')}" + (c(DIM, "  ·  checked offline, nothing sent") if banner else ""))
 
 
-# ---- the board: every run is appended to ~/iolin/history.jsonl and drawn as a session on one freeform canvas ----
+# ---- the bridge: every run is appended to ~/iolin/history.jsonl and drawn as a session on one freeform canvas ----
 BOARD_HOME = Path(os.environ.get("IOLIN_HOME") or Path.home() / "iolin")
 HISTORY = BOARD_HOME / "history.jsonl"
 BOARD = BOARD_HOME / "board.html"
@@ -157,7 +157,7 @@ def record(rs, cmd, kind="offline", extra=None):
             if r.get("tamper") and v == "FAIL": v = "PASS"
             lines.append([v or "", t[:200]])
         rows.append({"title": r["title"], "what": r["what"], "ok": r["ok"], "tamper": bool(r.get("tamper")), "lines": lines[:16]})
-    t = time.time()   # milliseconds: two runs in the same second must stay two sessions on the board
+    t = time.time()   # milliseconds: two runs in the same second must stay two sessions on the bridge
     s = {"at": time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(t)) + ".%03dZ" % int(t % 1 * 1000), "cmd": cmd, "kind": kind, "checks": rows, **(extra or {})}
     try:
         BOARD_HOME.mkdir(parents=True, exist_ok=True)
@@ -207,7 +207,7 @@ def history(limit=60):
 
 
 def hist_v():
-    """Changes when a run is added or a checked agent session moves on: the open board window redraws (at most every 20 s)."""
+    """Changes when a run is added or a checked agent session moves on: the open bridge window redraws (at most every 20 s)."""
     try: st = HISTORY.stat(); v = f"{st.st_size}:{int(st.st_mtime)}"
     except OSError: v = "0"
     # day files change every few seconds while agents work; they move the version at most every 10 minutes (the live poll updates the counts in place)
@@ -216,11 +216,11 @@ def hist_v():
     return v
 
 
-SERVE = BOARD_HOME / "serve.json"   # the one open board window: port, token, pid, last time its page asked for news
+SERVE = BOARD_HOME / "serve.json"   # the one open bridge window: port, token, pid, last time its page asked for news
 
 
 def board_window():
-    """The running board server, if any: {"url", "seen"} (seen = seconds since its page last polled)."""
+    """The running bridge server, if any: {"url", "seen"} (seen = seconds since its page last polled)."""
     try: d = json.loads(SERVE.read_text())
     except (OSError, ValueError): return None
     if not _alive(d.get("pid", 0)): return None
@@ -233,20 +233,20 @@ def board_window():
 
 
 def open_board():
-    """One window for every run: reuse the open board (it redraws itself), else start the board in the background and open it once."""
+    """One window for every run: reuse the open bridge (it redraws itself), else start the bridge in the background and open it once."""
     if os.environ.get("IOLIN_NO_BOARD"): return   # tests and scripts
     w = board_window()
     if w and w["seen"] < 15:
-        print(c(DIM, "  board: updated in your open iolin window")); return
-    if w: webbrowser.open(w["url"]); print(c(DIM, f"  board: {w['url']}")); return
+        print(c(DIM, "  bridge: updated in your open iolin window")); return
+    if w: webbrowser.open(w["url"]); print(c(DIM, f"  bridge: {w['url']}")); return
     try:
         subprocess.Popen([sys.executable, str(HERE / "iolin.py"), "board", "--bg"], cwd=str(HERE), stdin=subprocess.DEVNULL,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-    except OSError: p = report(fetch=True); webbrowser.open(p.as_uri()); print(c(DIM, f"  board: {p}")); return
+    except OSError: p = report(fetch=True); webbrowser.open(p.as_uri()); print(c(DIM, f"  bridge: {p}")); return
     for _ in range(30):
         time.sleep(.1); w = board_window()
-        if w: print(c(DIM, f"  board: {w['url']} (one window; later runs update it)")); return
-    p = report(fetch=True); webbrowser.open(p.as_uri()); print(c(DIM, f"  board: {p}"))
+        if w: print(c(DIM, f"  bridge: {w['url']} (one window; later runs update it)")); return
+    p = report(fetch=True); webbrowser.open(p.as_uri()); print(c(DIM, f"  bridge: {p}"))
 
 
 BOARD_PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -347,6 +347,10 @@ BOARD_PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><met
 .lgrid{display:grid;grid-template-columns:300px 300px;gap:20px;align-items:start}
 .lgrid .gcol>h4{margin:0 0 10px;font:600 11px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .card.glive{position:relative;transform:none!important;width:100%}
+.ryc{margin:0 0 18px}.ryc .eh{display:flex;justify-content:space-between;align-items:baseline;font:600 12.5px/1.2 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}.ryc .eh b{color:var(--ink);font-size:12.5px}
+.ryr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;margin-top:6px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;transition:border-color .3s,background-color .3s,box-shadow .3s}.ryr.ran{border-color:color-mix(in srgb,var(--pass) 60%,var(--rule));background:color-mix(in srgb,var(--pass) 9%,transparent)}.ryr.flash{box-shadow:0 0 0 3px color-mix(in srgb,var(--pass) 35%,transparent)}
+.ryt{min-width:0}.ryt b{display:block;font:600 13px/1.3 "Helvetica Neue",Arial,sans-serif;color:var(--ink)}.ryt code{display:block;font:400 11.5px/1.3 ui-monospace,Menlo,monospace;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rys{font:500 11.5px/1.3 "Helvetica Neue",Arial,sans-serif;color:var(--muted);text-align:right}.ryr.ran .rys{color:var(--pass)}.ryb{all:unset;cursor:pointer;font:600 11.5px/1 "Helvetica Neue",Arial,sans-serif;padding:6px 9px;border-radius:999px;border:1px solid var(--rule);color:var(--ink)}.ryn{margin-top:6px;font:400 11.5px/1.4 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}
 .hsv{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}.hsv li{display:grid;grid-template-columns:10px auto 1fr;align-items:baseline;gap:7px;font:400 12.5px/1.35 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}.hsv li b{color:var(--ink);font-weight:600}.hsv li span{min-width:0;overflow-wrap:anywhere}
 .hd{width:8px;height:8px;border-radius:50%;background:var(--abstain)}.hd.ok{background:var(--pass)}.hd.bad{background:var(--fail)}
 .hpv{display:flex;align-items:center;gap:8px;margin-top:8px;font:400 12.5px/1.35 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}.hpill{font:650 11px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.04em;padding:5px 8px;border-radius:5px;background:color-mix(in srgb,var(--abstain) 18%,transparent);color:var(--abstain)}.hpill.ok{background:color-mix(in srgb,var(--pass) 18%,transparent);color:var(--pass)}.hpill.bad{background:color-mix(in srgb,var(--fail) 18%,transparent);color:var(--fail)}
@@ -546,7 +550,7 @@ body[data-zl="day"] .rdet,body[data-zl="day"] .card.agcard .agkv,body[data-zl="d
 <div class="hud"><span class="mk"><svg viewBox="110 82 292 332" aria-hidden="true"><circle cx="256" cy="268" r="140" fill="none" stroke="var(--ring)" stroke-width="30"/><line x1="256" y1="88" x2="256" y2="122" stroke="var(--ring)" stroke-width="30" stroke-linecap="round"/></svg>iolin</span><nav class="days" id="days" aria-label="Days"></nav><button class="acct-b" id="ag-b" type="button" aria-expanded="false" aria-controls="ag"><i></i>Agents</button><button class="acct-b" id="acct-b" type="button" aria-expanded="false" aria-controls="drawer"><i></i>Account</button></div>
 <button class="thm" id="thm" type="button" aria-label="Change theme"><i></i><span id="thm-n">Auto</span></button>
 <button class="fab" id="fab" type="button" aria-label="Ask iolin" aria-expanded="false" aria-controls="chat" title="Ask iolin"><svg viewBox="110 82 292 332" aria-hidden="true"><circle cx="256" cy="268" r="140" fill="none" stroke="var(--ring)" stroke-width="34"/><line x1="256" y1="88" x2="256" y2="122" stroke="var(--ring)" stroke-width="34" stroke-linecap="round"/></svg></button>
-<section class="chat" id="chat" hidden aria-label="Ask iolin"><header><span class="av"><svg viewBox="110 82 292 332" aria-hidden="true"><circle cx="256" cy="268" r="140" fill="none" stroke="var(--ring)" stroke-width="34"/><line x1="256" y1="88" x2="256" y2="122" stroke="var(--ring)" stroke-width="34" stroke-linecap="round"/></svg></span><div><b>Ask iolin</b><small>Reads this board · runs in this page</small></div><div class="prov"><button id="pv" type="button" aria-haspopup="menu" aria-expanded="false"><i id="pvd"></i><span id="pvl">Board (offline)</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div id="pvm" class="pvm" role="menu" hidden></div></div></header><p class="pvn" id="pvn" hidden></p>
+<section class="chat" id="chat" hidden aria-label="Ask iolin"><header><span class="av"><svg viewBox="110 82 292 332" aria-hidden="true"><circle cx="256" cy="268" r="140" fill="none" stroke="var(--ring)" stroke-width="34"/><line x1="256" y1="88" x2="256" y2="122" stroke="var(--ring)" stroke-width="34" stroke-linecap="round"/></svg></span><div><b>Ask iolin</b><small>Reads this bridge · runs in this page</small></div><div class="prov"><button id="pv" type="button" aria-haspopup="menu" aria-expanded="false"><i id="pvd"></i><span id="pvl">Bridge (offline)</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div id="pvm" class="pvm" role="menu" hidden></div></div></header><p class="pvn" id="pvn" hidden></p>
 <div class="log" id="log" aria-live="polite"></div><div class="chips" id="chips" hidden role="menu" aria-label="Suggested questions"></div><form class="ask" id="ask"><button type="button" class="sug" id="sug" aria-expanded="false" aria-controls="chips" title="Suggested questions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><input id="q" autocomplete="off" placeholder="Ask about a run, a check or a plan" aria-label="Your question"><button type="submit">Ask</button></form></section>
 <section class="agview" id="ag" hidden aria-label="Agents on this computer"><div class="ag-in">
 <header class="ag-h"><div><p class="eb">Agents on this computer · last 7 days</p><h2 id="ag-t">Agent landscape</h2><p class="lede" id="ag-l"></p></div><button class="x" id="ag-x" type="button" aria-label="Close">×</button></header>
@@ -660,7 +664,7 @@ function guardCard(x,A,host){var G=(host&&window.__guard)||D.guard;if(!G||!G.cla
   var CH=G.changes||{};
   ROWS.push(CH.since?['Rule changes since '+new Date(CH.since+'T12:00:00').toLocaleDateString([],{month:'short',day:'numeric'}),(CH.rules_added||CH.rules_removed||CH.hooks_added.length||CH.hooks_removed.length||CH.mode)?'+'+(CH.rules_added+CH.hooks_added.length)+' −'+(CH.rules_removed+CH.hooks_removed.length):'NONE',(CH.rules_removed||CH.hooks_removed.length)?'w':'n',
       ['rules added: '+CH.rules_added,'rules removed: '+CH.rules_removed].concat(CH.hooks_added.map(function(h){return 'hook added: '+h.split('|').join(' · ')}),CH.hooks_removed.map(function(h){return 'hook removed: '+h.split('|').join(' · ')}),CH.mode?['permission mode: '+CH.mode[0]+' → '+CH.mode[1]]:[])]
-    :['Rule changes','FIRST LOOK','n',['The board keeps one snapshot a day (rule fingerprints, hooks, mode). Changes show from tomorrow; the week view after 7 days.']]);
+    :['Rule changes','FIRST LOOK','n',['The bridge keeps one snapshot a day (rule fingerprints, hooks, mode). Changes show from tomorrow; the week view after 7 days.']]);
   if(G.codex)ROWS.push(['Codex: asks before commands',G.codex.approval_policy==='default'?'DEFAULT':G.codex.approval_policy.toUpperCase(),'n',['When Codex stops to ask before running a command: untrusted, on-request, on-failure or never. '+(G.codex.approval_policy==='default'?'Not set in ~/.codex/config.toml, so Codex uses its own default.':'Set to '+G.codex.approval_policy+'.'),'What its commands can touch (sandbox): '+(G.codex.sandbox_mode==='default'?'not set, Codex default':G.codex.sandbox_mode)+'. Options: read-only, workspace-write, danger-full-access.']]);
   // which tool each row is about; rows that span every agent come first
   var GRP={'Relaxed sessions this week':'All agents','.env files agents can reach':'All agents'};ROWS.forEach(function(r){r[4]=GRP[r[0]]||(/^Rule changes/.test(r[0])?'All agents':/^Codex/.test(r[0])?'Codex':'Claude Code')});
@@ -767,7 +771,16 @@ function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}try{p
   function card(cls,k,title){now[k]=1;var isNew=prevKeys&&!prevKeys[k];if(isNew)firstSeen[k]=Date.now();var c=el('div','lv '+cls+(isNew?' new':''));var b=el('b',null,title);
     if(firstSeen[k]&&Date.now()-firstSeen[k]<30000)b.appendChild(el('span','tg','STARTED'));c.appendChild(b);return c}
   if(!D.serve){var age=W&&W.at?(Date.now()-new Date(W.at))/1000:1e9,sb=el('div','snapb'+(age>300?' old':''));
-    sb.appendChild(document.createTextNode((W&&W.at?'Snapshot from '+new Date(W.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'. ':'No live data in this file. ')+'For live updates every 3 seconds, run '));sb.appendChild(el('code',null,'python3 iolin.py board'));lbox.appendChild(sb)}
+    sb.appendChild(document.createTextNode((W&&W.at?'Snapshot from '+new Date(W.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'. ':'No live data in this file. ')+'For live updates every 3 seconds, run '));sb.appendChild(el('code',null,'python3 iolin.py bridge'));lbox.appendChild(sb)}
+  // Run it yourself: the API commands from the site, each lit when a signed answer for it comes back today (any client: the kit, curl, MCP)
+  var RUNS=(W&&W.ran)||[],CMDS=[['gates','Release gate','/v1/forwardtrain/gates'],['pretrain','Training data checks','/v1/pretrain/checks'],['intratrain','Checkpoint scores','/v1/intratrain/checkpoints'],['agents','Agent scores','/v1/agents/scores'],['otel','Production traces','/v1/otel/v1/traces'],['threads','Metered agent use','/v1/threads/use']];
+  if(D.serve||RUNS.length){var rc=el('div','ryc'),rh=el('div','eh');rh.appendChild(el('span',null,'Run it yourself'));var lit=CMDS.filter(function(c){return RUNS.some(function(r){return r.ep===c[2]})}).length;rh.appendChild(el('b',null,lit+' of '+CMDS.length+' today'));rc.appendChild(rh);
+    window.__seenRun=window.__seenRun||{};CMDS.forEach(function(c){var r=RUNS.filter(function(x){return x.ep===c[2]})[0],row=el('div','ryr'+(r?' ran':''));
+      if(r&&window.__seenRun[c[2]]&&window.__seenRun[c[2]]!==r.at)row.classList.add('flash');if(r)window.__seenRun[c[2]]=r.at;
+      var tx=el('div','ryt');tx.appendChild(el('b',null,c[1]));var cmd='iolin call '+c[0]+' --example';tx.appendChild(el('code',null,cmd));row.appendChild(tx);
+      var st=el('span','rys',r?((r.v?r.v+' · ':'')+'ran '+new Date(r.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · receipt saved'):'not run today');row.appendChild(st);
+      var cp=el('button','ryb','Copy');cp.type='button';cp.addEventListener('click',function(){try{navigator.clipboard.writeText(cmd).then(function(){cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy'},1200)})}catch(e){}});row.appendChild(cp);rc.appendChild(row)});
+    rc.appendChild(el('div','ryn','Run one in your terminal, or the curl from the site: its row lights up here when the signed answer comes back.'));lbox.appendChild(rc)}
   // today's code edits by workspace, coloured to match the agent cards below
   var ED=(W&&W.edits)||null,PAL=['#8FA8F0','#7FD6A4','#F2C46D','#F08A80','#C29BFF','#5FC9D6','#FF9FCB','#B8C77A'],WS=ED?ED.ws.slice(0,7):[],wcol=function(f){if(!f)return null;var best=-1,bl=-1;for(var i=0;i<WS.length;i++){var w=WS[i].cwd;if(f===w)return PAL[i];if(w!=='~'&&f.indexOf(w+'/')===0&&w.length>bl){best=i;bl=w.length}}return best>=0?PAL[best]:null};   // exact folder first, then the closest enclosing workspace
   if(ED&&ED.total){var ec=el('div','edc'),eh=el('div','eh');eh.appendChild(el('span',null,'Code edits today'));eh.appendChild(el('b',null,ED.total.toLocaleString()));ec.appendChild(eh);
@@ -794,15 +807,15 @@ function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}try{p
     if(HS.admin){var act=el('div','hact'),run=el('button','hbtn','Run probe now');run.type='button';act.appendChild(run);
       var acc=null;if(vr==='PASS'){acc=el('button','hbtn','Accept as last-known-good');acc.type='button';act.appendChild(acc)}
       var said=el('span','hsay');act.appendChild(said);pc.appendChild(act);
-      function go(path,body,b){b.disabled=true;said.textContent='working…';fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Iolin-Token':TOK},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){said.textContent=r.ok?'done':(j.error||j.detail||'the host said no');b.disabled=false})}).catch(function(){said.textContent='the board could not reach the host';b.disabled=false})}
+      function go(path,body,b){b.disabled=true;said.textContent='working…';fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Iolin-Token':TOK},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){said.textContent=r.ok?'done':(j.error||j.detail||'the host said no');b.disabled=false})}).catch(function(){said.textContent='the bridge could not reach the host';b.disabled=false})}
       run.addEventListener('click',function(){go('/api/host/probe',{},run)});if(acc)acc.addEventListener('click',function(){go('/api/host/probe',{accept:true},acc)})}
     lbox.appendChild(pc);
     var gc=card('host',keyOf('h',{name:'guests'}),'Guests');var GL=HS.guests||[];
     if(GL.length){var gl=el('ul','hsv');GL.forEach(function(g){var li=el('li');li.appendChild(el('i','hd '+(g.state==='running'?'ok':'warn')));li.appendChild(el('b',null,g.template||'guest'));li.appendChild(el('span',null,(g.state||'?')+(g.size?' · '+g.size:'')+' · '+String(g.id||'').slice(0,8)));gl.appendChild(li)});gc.appendChild(gl)}
-    else gc.appendChild(el('div','meta','No guests from the board yet.'));
+    else gc.appendChild(el('div','meta','No guests from the bridge yet.'));
     if(HS.admin&&(HS.templates||[]).length){var ga=el('div','hact'),sel=el('select','hsel');HS.templates.forEach(function(t){var o=el('option',null,t);o.value=t;sel.appendChild(o)});ga.appendChild(sel);
       var add=el('button','hbtn','Add a guest');add.type='button';ga.appendChild(add);var gs=el('span','hsay');ga.appendChild(gs);gc.appendChild(ga);
-      add.addEventListener('click',function(){add.disabled=true;gs.textContent='starting…';fetch('/api/host/guest',{method:'POST',headers:{'Content-Type':'application/json','X-Iolin-Token':TOK},body:JSON.stringify({template:sel.value})}).then(function(r){return r.json().then(function(j){gs.textContent=r.ok?'started':(j.error||j.detail||'the host said no');add.disabled=false})}).catch(function(){gs.textContent='the board could not reach the host';add.disabled=false})})}
+      add.addEventListener('click',function(){add.disabled=true;gs.textContent='starting…';fetch('/api/host/guest',{method:'POST',headers:{'Content-Type':'application/json','X-Iolin-Token':TOK},body:JSON.stringify({template:sel.value})}).then(function(r){return r.json().then(function(j){gs.textContent=r.ok?'started':(j.error||j.detail||'the host said no');add.disabled=false})}).catch(function(){gs.textContent='the bridge could not reach the host';add.disabled=false})})}
     else if(!HS.admin)gc.appendChild(el('div','meta','Actions need the host console token (~/.iolin/console.token).'));
     lbox.appendChild(gc)}
   if(W&&W.apps&&W.apps.length){lbox.appendChild(el('div','lvh','AI apps and local models'));W.apps.forEach(function(a){n++;var c=card('app',keyOf('p',a),a.name);
@@ -816,7 +829,7 @@ function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}try{p
   gone=gone.filter(function(g){return Date.now()-g.t<60000&&!now[g.k]});
   if(gone.length){lbox.appendChild(el('div','lvh','Ended in the last minute'));gone.forEach(function(g){lbox.appendChild(el('div','lv gone',g.label||'a session'))})}
   if(W&&W.ok===false)lbox.appendChild(el('div','lv none',W.why));
-  if(!n&&!(W&&W.ports&&W.ports.length))lbox.appendChild(el('div','lv none',W?'Nothing running right now.':'Run python3 iolin.py board to watch agents, apps, models and ports live.'));
+  if(!n&&!(W&&W.ports&&W.ports.length))lbox.appendChild(el('div','lv none',W?'Nothing running right now.':'Run python3 iolin.py bridge to watch agents, apps, models and ports live.'));
   var recent=S.filter(function(s){return Date.now()-new Date(s.at)<15*60*1000});
   if(recent.length){lbox.appendChild(el('div','lvh','Checks in the last 15 minutes'));recent.slice().reverse().forEach(function(s){var ok=s.checks.every(function(c){return c.ok}),c=el('div','lv recent');
     c.appendChild(el('b',null,(ok?'✓ ':'✗ ')+(s.title||(ok?'All checks passed':'A check failed'))));c.appendChild(el('code',null,'$ '+String(s.cmd).trim()));lbox.appendChild(c)})}
@@ -830,7 +843,7 @@ function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}try{p
 var liveCounts='';
 var legend=el('div','legend','Coding agents, AI apps and their loaded models, iolin runs and local servers, read on this computer. Nothing is sent.');lc.appendChild(legend);legend.style.marginTop='18px';
 function tick(){lsub.textContent='';var t=el('span','tick');
-  if(D.serve){var s=Math.round((Date.now()-lastOk)/1000);if(s>10)t.classList.add('stale');t.textContent=(s>45?'Board stopped · run  iolin board  to restart it':s>10?'Reconnecting · last update '+s+' s ago':'Updated '+(s<2?'just now':s+' s ago'))}
+  if(D.serve){var s=Math.round((Date.now()-lastOk)/1000);if(s>10)t.classList.add('stale');t.textContent=(s>45?'Bridge stopped · run  iolin bridge  to restart it':s>10?'Reconnecting · last update '+s+' s ago':'Updated '+(s<2?'just now':s+' s ago'))}
   else t.textContent='Snapshot'+(D.watch&&D.watch.at?' · '+new Date(D.watch.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'');
   lsub.appendChild(t);if(liveCounts)lsub.appendChild(document.createTextNode('  ·  '+liveCounts))}
 if(D.serve)setInterval(tick,1000);
@@ -867,7 +880,7 @@ function drag(card){
   body.appendChild(el('p','eb','Account'));
   body.appendChild(el('h2',null,ok?(plan+(trial?' · invite trial':'')):A.connected&&me&&!me.ok?'Key refused':'Not connected'));
   body.appendChild(el('p','lede',ok?(trial?'Trial answers are signed with trial: true and aren’t release evidence.':'Live checks on this key are below, with what your plan allows.')
-    :A.connected&&me&&!me.ok?'The API answered '+me.code+'. Check IOT_KEY, then run python3 iolin.py board.':'Offline checks need no account. A key adds the live API checks below.'));
+    :A.connected&&me&&!me.ok?'The API answered '+me.code+'. Check IOT_KEY, then run python3 iolin.py bridge.':'Offline checks need no account. A key adds the live API checks below.'));
   var AP=D.api||{},ap=el('div','apis');
   ap.appendChild(el('span',AP.ok?'up':'down',AP.ok?'● API up':(AP.at?'○ API not reached':'○ API not checked')));
   if(AP.version)ap.appendChild(el('span',null,'release '+AP.version));
@@ -909,7 +922,7 @@ function drag(card){
       if(!hit&&it.run&&(open||!ok))li.appendChild(el('code',null,'$ '+it.run));
       if(hit){li.title='Jump to the last run';li.addEventListener('click',function(){var at=it.hits[hit-1].at;var cd=surf.querySelector('.card[data-id^="'+at+'|"]');if(cd){open_(false);centerOn(cd._x,cd._y,cd.offsetWidth)}})}
       ul.appendChild(li)});body.appendChild(ul)});
-  if(!ok){var kc=el('code');kc.textContent='iolin login      # once: asks for your key, keeps it in your Keychain\niolin board      # this page, live';kc.style.cssText='display:block;white-space:pre-wrap;margin-top:14px;font:400 11.5px/1.5 var(--f-mono);background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:6px;padding:8px 10px';body.appendChild(kc);
+  if(!ok){var kc=el('code');kc.textContent='iolin login      # once: asks for your key, keeps it in your Keychain\niolin bridge      # this page, live';kc.style.cssText='display:block;white-space:pre-wrap;margin-top:14px;font:400 11.5px/1.5 var(--f-mono);background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:6px;padding:8px 10px';body.appendChild(kc);
     var pl=el('p','covsum');pl.style.marginTop='8px';pl.appendChild(document.createTextNode('Plans and limits: '));var pa=el('a',null,'io-threads.com/join.html');pa.href='https://io-threads.com/join.html#h-api';pa.target='_blank';pa.rel='noopener';pl.appendChild(pa);body.appendChild(pl)}
   // each check over time: one square per run, oldest first; a square jumps to that run
   body.appendChild(el('h3',null,'Each check over time'));var tp=el('p','covsum','Every run on this computer, oldest first. Red is a failed check.');body.appendChild(tp);
@@ -919,7 +932,7 @@ function drag(card){
     b.addEventListener('click',function(){var cd=surf.querySelector('.card[data-id="'+x.s.at+'|'+x.j+'"]');if(cd){open_(false);centerOn(cd._x,cd._y,cd.offsetWidth)}});d.appendChild(b)});r.appendChild(d);tr.appendChild(r)});body.appendChild(tr);
   body.appendChild(el('h3',null,'Keep your evidence'));var kp=el('p','covsum','One zip with this history, your saved live answers and the verifiers. It re-checks with no account and without us.');body.appendChild(kp);
   var kc=el('div','cv');kc.style.gridTemplateColumns='1fr';var kcode=el('code',null,'$ python3 iolin.py export');kcode.style.gridColumn='1';kc.appendChild(kcode);body.appendChild(kc);
-  if(NOTRUN)body.appendChild(el('p','covsum',NOTRUN+' run'+(NOTRUN>1?'s':'')+' that couldn\u2019t find its input file '+(NOTRUN>1?'are':'is')+' left off the board.')).style.marginTop='18px';
+  if(NOTRUN)body.appendChild(el('p','covsum',NOTRUN+' run'+(NOTRUN>1?'s':'')+' that couldn\u2019t find its input file '+(NOTRUN>1?'are':'is')+' left off the bridge.')).style.marginTop='18px';
   body.appendChild(el('p','covsum','History stays in the iolin folder in your home. The page itself makes no calls; the CLI reads the public GET /v1/health (no key, not counted) at most every 10 minutes.')).style.marginTop='18px';
 })();
 // theme: Auto follows the device; Light, Dawn, Twilight and Dusk match the site
@@ -964,7 +977,7 @@ function drag(card){
       l:function(A){var M=models(A);return M.length+' models this week'+(A.some(function(a){return a.local})?', local ones included':'')+'. Most used: '+(M[0]?M[0][0]:'none')+'.'},
       k:function(A){return models(A).slice(0,4).map(function(m){return [fmt(m[1]),m[0],'model turns']}).concat([[A.filter(function(a){return a.local}).length,'Local model chats','LM Studio']])}},
     sec:{n:'Security',t:'Where agents ran unattended',m:function(a){return elev(a)||a.auto?1:0},u:'unattended',
-      l:function(A){var e=A.filter(elev).length,au=A.filter(function(a){return a.auto}).length;return e+' sessions ran with relaxed permissions and '+au+' ran unattended. '+(agentLogs?agentLogs+' iolin agent-log check'+(agentLogs>1?'s':'')+' on the board.':'None has a signed agent log yet.')},
+      l:function(A){var e=A.filter(elev).length,au=A.filter(function(a){return a.auto}).length;return e+' sessions ran with relaxed permissions and '+au+' ran unattended. '+(agentLogs?agentLogs+' iolin agent-log check'+(agentLogs>1?'s':'')+' on the bridge.':'None has a signed agent log yet.')},
       k:function(A){var sh=A.filter(function(a){return (a.tools||{}).Bash}).length,web=A.filter(function(a){return (a.tools||{}).WebFetch||(a.tools||{}).WebSearch}).length;
         return [[A.filter(elev).length,'Relaxed permissions','bypass, accept-edits or auto modes',1],[A.filter(function(a){return a.auto}).length,'Unattended runs','claude -p and SDK runs'],[sh,'Ran shell commands'],[web,'Read the web'],[agentLogs,'Signed agent logs','python3 iolin.py agent',!agentLogs]]}},
     lead:{n:'Leadership',t:'This week in one line',m:function(a){return hrs(a)},u:'hours',
@@ -975,7 +988,7 @@ function drag(card){
       l:function(A){return fmt(sum(A,tok))+' tokens this week, as the agents report them. Your iolin API calls are in Account.'},
       k:function(A){var M={};A.forEach(function(a){var ks=Object.keys(a.models||{});ks.forEach(function(m){M[m]=(M[m]||0)+tok(a)/ks.length})});
         return [[fmt(sum(A,tok)),'Tokens','input and output']].concat(Object.keys(M).sort(function(x,y){return M[y]-M[x]}).slice(0,3).map(function(m){return [fmt(M[m]),m,'tokens']}))}}};
-  // the industry tabs from the home page and the iolin API page: each stage, whether a live call for it ran on this board, and the line that runs it
+  // the industry tabs from the home page and the iolin API page: each stage, whether a live call for it ran on this bridge, and the line that runs it
   var IND={"ai": ["End to End AI", [["Pre-train", "Data and the bar"], ["Intra-train", "Checkpoints and cost"], ["Forward-train", "Ship safely"], ["Recheck", "True after launch"]]], "train": ["Training", [["Pre-train", "Clean data first"], ["Intra-train", "Real drop or noise"], ["Forward-train", "Release against the bar"], ["Recheck", "Same checks, every week"]]], "bio": ["Biomedical", [["Data", "Data you can defend"], ["Validation", "Holds on the unseen"], ["Deployment", "Safe in the clinic"], ["Review", "Ready for review"]]], "fin": ["Finance", [["Backtest", "An edge that's real"], ["Drift", "Live, not paper"], ["Rules", "Inside the rules"]]], "hw": ["Hardware and IoT", [["Bench", "The bench matches the field"], ["Builds", "On-device, under limits"], ["Release", "Ten thousand units later"], ["Fleet", "The fleet, over time"]]], "media": ["Media and growth", [["Bar", "Set the bar"], ["Production", "Volume without rework"], ["Launch", "Ship on a bar"]]], "people": ["People", [["Map", "Approvals set before launch"], ["Trail", "Approvals that hold up"], ["Record", "On the record"], ["Current", "Approvals still current"]]], "compliance": ["Compliance", [["Rules", "Rules mapped before launch"], ["Disclosures", "Notices that match the system"], ["Evidence", "Evidence filed per release"], ["Review", "Ready for review"]]], "sec": ["Cybersecurity", [["Surface", "Know what you test with"], ["Red team", "Attack rounds, read right"], ["Release", "Ship under the limits"], ["Recheck", "Earlier exploits, re-run"]]]},CLI=['pretrain','intratrain','gates','gates'];
   Object.keys(IND).forEach(function(k){var I=IND[k];ROLES['i-'+k]={n:I[0],ind:I,t:I[0]+': checks by stage',m:function(){return 1},u:'sessions'}});
   function ranLive(st){return S.filter(function(s){return s.kind==='live'&&new RegExp('call '+st+'\\b').test(s.cmd)})}
@@ -1002,7 +1015,7 @@ function drag(card){
         var c=el('div','kpi stg-k'+(hit.length?' on':''));c.appendChild(el('span',null,(i<9?'0':'')+(i+1)+' \u00B7 '+x[0]+(cli==='otel'?' \u00B7 Scale':'')));c.appendChild(el('b',null,x[1]));
         c.appendChild(el('small',null,hit.length?'Ran '+hit.length+'\u00D7, last '+new Date(hit[hit.length-1].at).toLocaleDateString([],{weekday:'short'}):'Not run on this computer yet'));
         var cd=el('code',null,'iolin call '+cli+' --example');cd.title='Click to copy';cd.onclick=function(){try{navigator.clipboard.writeText(cd.textContent);cd.textContent='Copied'}catch(e){}};c.appendChild(cd);K0.appendChild(c)});
-      indLine=ROLES[ind].n+': '+done+' of '+(st.length+1)+' stages have a live run on this board; each card has the line that runs it. '}
+      indLine=ROLES[ind].n+': '+done+' of '+(st.length+1)+' stages have a live run on this bridge; each card has the line that runs it. '}
     document.getElementById('ag-t').textContent=(ind?ROLES[ind].n+' \u00B7 ':'')+R.t;document.getElementById('ag-l').textContent=indLine+(A.length?R.l(A):'No agent sessions found this week. Claude Code and LM Studio sessions show up here once you use them.');
     var K=document.getElementById('kpis');K.innerHTML='';if(A.length)R.k(A).forEach(function(k){var c=el('div','kpi'+(k[3]?' warn':''));c.appendChild(el('b',null,String(k[0])));c.appendChild(el('span',null,k[1]));if(k[2])c.appendChild(el('small',null,k[2]));K.appendChild(c)});
     drawGrid(R,A)}
@@ -1024,7 +1037,7 @@ function drag(card){
       G.appendChild(list);w.onclick=function(){list.hidden=!list.hidden}});
   }
 })();
-// ---- Ask iolin: the pip from /verify/. It answers from this board's own data and runs live signature checks in this page; nothing is sent ----
+// ---- Ask iolin: the pip from /verify/. It answers from this bridge's own data and runs live signature checks in this page; nothing is sent ----
 (function(){
   var fab=document.getElementById('fab'),box=document.getElementById('chat'),log=document.getElementById('log'),chips=document.getElementById('chips'),form=document.getElementById('ask'),q=document.getElementById('q');
   var PUB="WtDlrRqTDgiWoOSwq/l/tRo1L4tik7aa8hnU8lxsn2k=",KID="d1f8f0d08e9124a1",greeted=false;
@@ -1062,12 +1075,12 @@ function drag(card){
     return w}
   var LIVE=S.filter(function(s){return s.receipt}),FAIL=[];S.forEach(function(s){s.checks.forEach(function(c,j){if(!c.ok)FAIL.push([s,c,j])})});
   var A={
-    fake:function(){if(!D.sample){say('The kit’s sample receipt isn’t here. Run the board from the kit folder.');return}
+    fake:function(){if(!D.sample){say('The kit’s sample receipt isn’t here. Run the bridge from the kit folder.');return}
       say(['A real receipt our production key signed. Change a number and the check runs again, here in the page.',receiptBox(D.sample,'Sample release check',true)])},
-    mine:function(){if(!LIVE.length){say(['None of your live answers are on this board yet. Run one and its receipt shows up here to re-check:',cmd('python3 iolin.py call gates --example')]);return}
-      var r=LIVE[LIVE.length-1];say(['Your latest live answer, '+when(r.at)+', re-checked in this page:',receiptBox(r.receipt,r.title||'Live answer'),jump('Show it on the board',r.at)]);
+    mine:function(){if(!LIVE.length){say(['None of your live answers are on this bridge yet. Run one and its receipt shows up here to re-check:',cmd('python3 iolin.py call gates --example')]);return}
+      var r=LIVE[LIVE.length-1];say(['Your latest live answer, '+when(r.at)+', re-checked in this page:',receiptBox(r.receipt,r.title||'Live answer'),jump('Show it on the bridge',r.at)]);
       if(LIVE.length>1)say(LIVE.length+' live answers in all. Each card with a LIVE tag has its receipt.')},
-    failed:function(){var real=FAIL.filter(function(f){return !f[1].tamper});if(!real.length){say('Nothing failed. Every check on this board passed'+(S.some(function(s){return s.checks.some(function(c){return c.tamper})})?' (the tamper tests caught their edit, which counts as a pass).':'.'));return}
+    failed:function(){var real=FAIL.filter(function(f){return !f[1].tamper});if(!real.length){say('Nothing failed. Every check on this bridge passed'+(S.some(function(s){return s.checks.some(function(c){return c.tamper})})?' (the tamper tests caught their edit, which counts as a pass).':'.'));return}
       var parts=[real.length+' failed check'+(real.length>1?'s':'')+':'];real.slice(-5).reverse().forEach(function(f){parts.push(jump(f[1].title+' · '+when(f[0].at),f[0].at,f[2]))});say(parts)},
     next:function(){var have={};S.forEach(function(s){if(s.kind==='live')have[(String(s.cmd).split(' ')[2]||'')]=1;s.checks.forEach(function(c){have[c.tamper?'tamper':c.title]=1})});
       var todo=[['Tamper test','tamper','python3 iolin.py --tamper'],['Agent log','Agent log','python3 iolin.py agent'],['Replay bundle','Replay bundle','python3 iolin.py replay'],['A live release gate','gates','python3 iolin.py call gates --example'],['Before training','pretrain','python3 iolin.py call pretrain --example'],['During training','intratrain','python3 iolin.py call intratrain --example']].filter(function(t){return !have[t[1]]});
@@ -1078,7 +1091,7 @@ function drag(card){
       say((ag||ap||rn)?('Right now: '+ag+' coding agent'+(ag===1?'':'s')+', '+ap+' AI app'+(ap===1?'':'s')+(mo?' with '+mo+' loaded model'+(mo===1?'':'s'):'')+', '+rn+' iolin run'+(rn===1?'':'s')+'. The Live column on today has the detail.'):'Nothing is running right now. The Live column fills in when an agent or an iolin run starts.')},
     plan:function(){document.getElementById('acct-b').click();say('Opened Account: your plan, and which checks and endpoints it runs.')},
     tidy:function(){say('Putting every card back in its column.');setTimeout(window.__tidy,500)},
-    help:function(){say(['I read this board and run signature checks in this page. I can’t see your files or call the API. Ask about failed checks, what to run next, what’s running now, your plan, or try to fake a receipt.'])}};
+    help:function(){say(['I read this bridge and run signature checks in this page. I can’t see your files or call the API. Ask about failed checks, what to run next, what’s running now, your plan, or try to fake a receipt.'])}};
   var CH=[['Try to fake a receipt','fake'],['Re-check my live answer','mine'],['What failed?','failed'],['What should I run next?','next'],['What\u2019s running now?','now'],['Agent landscape','agents'],['My plan','plan'],['Put the cards back','tidy']];
   var sug=document.getElementById('sug');function sugs(on){chips.hidden=!on;sug.setAttribute('aria-expanded',on)}sug.onclick=function(){sugs(chips.hidden)};
   chips.addEventListener('click',function(){sugs(false)});
@@ -1088,29 +1101,29 @@ function drag(card){
     if(/fail|broke|wrong|\bred\b/.test(t))return 'failed';if(/running|lm studio|ollama|\bports?\b|right now|\bopen\b/.test(t))return 'now';if(/\bnext\b|\brun\b|\bstart|todo|should/.test(t))return 'next';
     if(/landscape|role|team|department|claude|codex|gemini|sessions|workspace|compan/.test(t))return 'agents';if(/now|running|live|agent|model|lm studio|ollama|port/.test(t))return 'now';if(/plan|account|key|endpoint|scale|pro|starter|price|limit/.test(t))return 'plan';
     if(/tidy|order|reset|mess/.test(t))return 'tidy';return 'help'}
-  // provider picker, like the iolin CLI's /backend: the board's own answers, a local model that's already loaded, or a cloud model with its key set up
-  var PROV=[{id:'board',name:'Board (offline)',where:'local',models:['']}],cur={id:'board',model:''},TURNS=[];
+  // provider picker, like the iolin CLI's /backend: the bridge's own answers, a local model that's already loaded, or a cloud model with its key set up
+  var PROV=[{id:'board',name:'Bridge (offline)',where:'local',models:['']}],cur={id:'board',model:''},TURNS=[];
   var pv=document.getElementById('pv'),pvm=document.getElementById('pvm'),pvl=document.getElementById('pvl'),pvn=document.getElementById('pvn'),pvd=document.getElementById('pvd');
   try{var sv=JSON.parse(localStorage.getItem('iolin-prov')||'null');if(sv)cur=sv}catch(e){}
   function note(){var p=PROV.filter(function(x){return x.id===cur.id})[0]||PROV[0];if(p.id!==cur.id)cur={id:'board',model:''};
     pvl.textContent=p.id==='board'?p.name:p.name+' · '+cur.model;pvd.className=p.where;
-    pvn.hidden=p.where!=='cloud';pvn.textContent=p.where==='cloud'?'Your question and a short board summary (counts, check names, run times; no keys, no folders) go to '+p.name+'.':''}
+    pvn.hidden=p.where!=='cloud';pvn.textContent=p.where==='cloud'?'Your question and a short bridge summary (counts, check names, run times; no keys, no folders) go to '+p.name+'.':''}
   function menu(){pvm.innerHTML='';PROV.forEach(function(p){p.models.forEach(function(m){var b=el('button',null,'');b.type='button';b.setAttribute('role','menuitemradio');b.setAttribute('aria-checked',cur.id===p.id&&cur.model===m);
       b.appendChild(el('i',p.where));b.appendChild(el('b',null,p.name));if(m)b.appendChild(el('small',null,m));b.appendChild(el('em',null,p.where==='cloud'?'cloud':'local'));
-      b.onclick=function(){cur={id:p.id,model:m};try{localStorage.setItem('iolin-prov',JSON.stringify(cur))}catch(e){}pvm.hidden=true;pv.setAttribute('aria-expanded','false');note();say(p.id==='board'?'Back to answers from the board itself.':p.name+(m?' ('+m+')':'')+' will answer your questions. The buttons below still answer from the board.')};pvm.appendChild(b)})});
+      b.onclick=function(){cur={id:p.id,model:m};try{localStorage.setItem('iolin-prov',JSON.stringify(cur))}catch(e){}pvm.hidden=true;pv.setAttribute('aria-expanded','false');note();say(p.id==='board'?'Back to answers from the bridge itself.':p.name+(m?' ('+m+')':'')+' will answer your questions. The buttons below still answer from the bridge.')};pvm.appendChild(b)})});
     if(D.serve){var ad=el('button','pva','+ Add a provider (frontier or local)');ad.type='button';ad.onclick=function(e){e.stopPropagation();addForm()};pvm.appendChild(ad)}
     PROV.filter(function(p){return p.added}).forEach(function(p){var rm=el('button','pvr','Remove '+p.name+' \u00B7 '+p.models[0]);rm.type='button';rm.onclick=function(e){e.stopPropagation();post('/api/providers/remove',{id:p.id}).then(reloadProv)};pvm.appendChild(rm)});
-    var hint=el('p','pvh',D.serve?'Local models show here once loaded in LM Studio or Ollama (the board never loads one). Cloud: set ANTHROPIC_API_KEY, or OPENAI_API_KEY with IOLIN_OPENAI_MODEL, then run iolin board.':'Run iolin board to use LM Studio, Ollama or a cloud model here. This file can only use the board’s own answers.');pvm.appendChild(hint)}
+    var hint=el('p','pvh',D.serve?'Local models show here once loaded in LM Studio or Ollama (the bridge never loads one). Cloud: set ANTHROPIC_API_KEY, or OPENAI_API_KEY with IOLIN_OPENAI_MODEL, then run iolin bridge.':'Run iolin bridge to use LM Studio, Ollama or a cloud model here. This file can only use the bridge’s own answers.');pvm.appendChild(hint)}
   function post(u,b){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json','X-Iolin-Token':TK},body:JSON.stringify(b)}).then(function(r){return r.json()})}
   function reloadProv(){return fetch('/api/providers',{headers:{'X-Iolin-Token':TK},cache:'no-store'}).then(function(r){return r.json()}).then(function(p){PROV=p;note();menu()})}
   var HINT={claude:'claude-sonnet-5-5',openai:'the model id in your OpenAI account',gemini:'the Gemini model id',openrouter:'a model id from openrouter.ai',local:'the model the server has loaded'};
   function addForm(){pvm.innerHTML='';var f=el('form','pvf');f.appendChild(el('b',null,'Add a provider'));
     var sel=el('select');[['claude','Claude (Anthropic)'],['openai','OpenAI'],['gemini','Gemini (Google)'],['openrouter','OpenRouter'],['local','Local or network server (OpenAI-style: LM Studio, Ollama, vLLM)']].forEach(function(o){var op=el('option',null,o[1]);op.value=o[0];sel.appendChild(op)});
     var base=el('input');base.placeholder='http://192.168.1.20:1234/v1';var nm=el('input');nm.placeholder='Name (optional), e.g. Studio Mac';var md=el('input');md.required=true;var ky=el('input');ky.type='password';ky.autocomplete='off';ky.placeholder='API key';
-    var msg=el('p','pvh','');function kind(){var l=sel.value==='local';base.hidden=nm.hidden=!l;ky.hidden=l;md.placeholder='Model: '+HINT[sel.value];msg.textContent=l?'Nothing is loaded: the server answers only with a model it already has.':'The key goes to the board server on this computer and is kept in your Keychain. This page doesn\u2019t keep it.'}
+    var msg=el('p','pvh','');function kind(){var l=sel.value==='local';base.hidden=nm.hidden=!l;ky.hidden=l;md.placeholder='Model: '+HINT[sel.value];msg.textContent=l?'Nothing is loaded: the server answers only with a model it already has.':'The key goes to the bridge server on this computer and is kept in your Keychain. This page doesn\u2019t keep it.'}
     sel.onchange=kind;[sel,base,nm,md,ky].forEach(function(x){x.setAttribute('aria-label',x.placeholder||'Provider');f.appendChild(x)});var go=el('button',null,'Save');go.type='submit';f.appendChild(go);var bk=el('button','pvr','Back');bk.type='button';bk.onclick=function(){menu()};f.appendChild(bk);f.appendChild(msg);kind();
     f.addEventListener('click',function(e){e.stopPropagation()});
-    f.onsubmit=function(e){e.preventDefault();msg.textContent='Saving\u2026';post('/api/providers/add',{preset:sel.value,base:base.value,name:nm.value,model:md.value,key:ky.value}).then(function(d){ky.value='';if(d.ok){cur={id:d.id,model:md.value};try{localStorage.setItem('iolin-prov',JSON.stringify(cur))}catch(x){}reloadProv().then(function(){pvm.hidden=true;pv.setAttribute('aria-expanded','false')})}else msg.textContent=d.error||'Not saved.'}).catch(function(){msg.textContent='The board server didn\u2019t answer.'})};
+    f.onsubmit=function(e){e.preventDefault();msg.textContent='Saving\u2026';post('/api/providers/add',{preset:sel.value,base:base.value,name:nm.value,model:md.value,key:ky.value}).then(function(d){ky.value='';if(d.ok){cur={id:d.id,model:md.value};try{localStorage.setItem('iolin-prov',JSON.stringify(cur))}catch(x){}reloadProv().then(function(){pvm.hidden=true;pv.setAttribute('aria-expanded','false')})}else msg.textContent=d.error||'Not saved.'}).catch(function(){msg.textContent='The bridge server didn\u2019t answer.'})};
     pvm.appendChild(f);md.focus()}
   pv.onclick=function(){var on=pvm.hidden;pvm.hidden=!on;pv.setAttribute('aria-expanded',on);if(on)menu()};
   if(D.serve){var TK=new URLSearchParams(location.search).get('t');fetch('/api/providers',{headers:{'X-Iolin-Token':TK},cache:'no-store'}).then(function(r){return r.json()}).then(function(p){PROV=p;note()}).catch(function(){note()})}else note();
@@ -1124,9 +1137,9 @@ function drag(card){
     TURNS.push({role:'user',content:t});var b=say('…');b.classList.add('wait');
     fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','X-Iolin-Token':TK},body:JSON.stringify({provider:cur.id,model:cur.model,messages:TURNS,context:summary()})})
       .then(function(r){return r.json()}).then(function(d){b.classList.remove('wait');b.textContent=d.text||d.error||'No answer.';if(d.text)TURNS.push({role:'assistant',content:d.text});log.scrollTop=log.scrollHeight})
-      .catch(function(){b.classList.remove('wait');b.textContent='The board server didn’t answer. Is iolin board still running?'})};
+      .catch(function(){b.classList.remove('wait');b.textContent='The bridge server didn’t answer. Is iolin bridge still running?'})};
   function hello(){var n=S.length,p=S.reduce(function(a,s){return a+s.checks.filter(function(c){return c.ok}).length},0),all=S.reduce(function(a,s){return a+s.checks.length},0);
-    say(n?('Hi. This board has '+n+' session'+(n>1?'s':'')+', '+p+' of '+all+' checks passed. Ask, or tap the arrow by the box for suggestions.'):'Hi. Nothing has run yet. Try faking a receipt, or run python3 iolin.py in the kit folder.')}
+    say(n?('Hi. This bridge has '+n+' session'+(n>1?'s':'')+', '+p+' of '+all+' checks passed. Ask, or tap the arrow by the box for suggestions.'):'Hi. Nothing has run yet. Try faking a receipt, or run python3 iolin.py in the kit folder.')}
   // hover a card while the chat is open: the pip offers to explain it
   surf.addEventListener('pointerover',function(e){if(box.hidden)return;var cd=e.target.closest&&e.target.closest('.card');if(!cd||cd===surf.__hv)return;surf.__hv=cd;
     clearTimeout(surf.__ht);surf.__ht=setTimeout(function(){var id=cd.dataset.id.split('|'),s=S.filter(function(x){return x.at===id[0]})[0],c=s&&s.checks[+id[1]];if(!c)return;
@@ -1157,7 +1170,7 @@ var cur=-1,chips=window.__chips=[];
 function place(i){var c=cols[i],z=readZ(),w=Math.max(c.w,300);cam.z=z;cam.x=w*z<=innerWidth-40?(innerWidth-w*z)/2-c.x*z:20-c.x*z;cam.y=hudH()+20;
   cur=i;chips.forEach(function(b,k){b.setAttribute('aria-current',k===i)});cols.forEach(function(cc,k){cc.el.classList.toggle('cur',k===i)});
   if(chips[i])chips[i].scrollIntoView({block:'nearest',inline:'nearest'})}
-// tap a day: the board glides to that day at reading size; scroll reads down it
+// tap a day: the bridge glides to that day at reading size; scroll reads down it
 function snapDay(i){if(!cols[i]||cols[i].none)return;if(cols[i].coll){window.__expand(i);return}place(i);glide()}
 var nav=document.getElementById('days');
 cols.forEach(function(c,i){
@@ -1290,8 +1303,8 @@ def _host_key():
 
 
 def host_status(fresh=False):
-    """iopearl, on the board: the host's /v1/health rows (host, policy, sandbox, receipts, model), the model probe and
-    gate, and the board's guests. Read every live poll, cached 8 s. Nothing here when no host is running."""
+    """iopearl, on the bridge: the host's /v1/health rows (host, policy, sandbox, receipts, model), the model probe and
+    gate, and the bridge's guests. Read every live poll, cached 8 s. Nothing here when no host is running."""
     if not fresh and _HOSTC["v"] is not None and time.time() - _HOSTC["at"] < 8: return _HOSTC["v"]
     st, hl = _host_call("/v1/health", admin=True, timeout=6)   # the host's health checks the internet and the model server: give it time
     if st != 200 or not isinstance(hl, dict): v = {"up": False, "base": HOST_BASE}
@@ -1325,14 +1338,14 @@ def host_probe(req):
 
 
 def host_guest(req):
-    """Add the next guest: the board keeps one tenant on the host (made once with the console token; its key stays in
+    """Add the next guest: the bridge keeps one tenant on the host (made once with the console token; its key stays in
     ~/iolin/.host-tenant.json, owner-only) and asks the host for a sandboxed agent from a template."""
     tpl = str(req.get("template") or "")
     if not _host_tok(): return 403, {"error": "no host console token in " + str(HOST_HOME)}
     key = _host_key()
     if not key:
         st, t = _host_call("/v1/console/tenants", body={"name": "board", "max_agents": 8, "kind": "internal"}, admin=True)
-        if st != 200 or not isinstance(t, dict) or not t.get("key"): return (st or 502), {"error": "could not make the board's tenant on the host"}
+        if st != 200 or not isinstance(t, dict) or not t.get("key"): return (st or 502), {"error": "could not make the bridge's tenant on the host"}
         key = t["key"]
         try:
             BOARD_HOME.mkdir(parents=True, exist_ok=True); fd = os.open(HOST_TENANT, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
@@ -1355,7 +1368,7 @@ def _hcanon(o): return json.dumps(o, sort_keys=True, separators=(",", ":"), ensu
 
 
 def host_sessions():
-    """The host's signed admin events land on the board, one report per day: each event's Ed25519 signature checked
+    """The host's signed admin events land on the bridge, one report per day: each event's Ed25519 signature checked
     against the host key and its link to the one before (the host's own verify_chain rule), plus the run receipts it indexed."""
     if time.time() - _HOSTC["sess_at"] < 30: return _HOSTC["sess"]
     out = []
@@ -1405,6 +1418,32 @@ def host_sessions():
     _HOSTC.update(sess_at=time.time(), sess=out); return out
 
 
+CALL_EP = {"gates": "/v1/forwardtrain/gates", "pretrain": "/v1/pretrain/checks", "intratrain": "/v1/intratrain/checkpoints", "agents": "/v1/agents/scores",
+           "otel": "/v1/otel/v1/traces", "threads": "/v1/threads/use", "receipts": "/v1/receipts/check"}
+
+
+def ran_today():
+    """Today's signed API calls by endpoint, for the bridge's "Run it yourself" card: every client on your key (GET /v1/chain,
+    so a curl from the site lights it up too) plus the kit's own calls. Newest first per endpoint."""
+    today, out = time.strftime("%Y-%m-%d"), {}
+    def add(ep, at, v):
+        try: ts = _ts(at)
+        except (ValueError, TypeError): return
+        if time.strftime("%Y-%m-%d", time.localtime(ts)) != today: return
+        if ep not in out or ts > out[ep]["ts"]: out[ep] = {"ep": ep, "at": at, "ts": ts, "v": v}
+    try:
+        for c in chain_sessions(1): add(c["cmd"].split(" ", 1)[-1], c["at"], (c.get("title") or "").rsplit(": ", 1)[-1])
+    except Exception: pass
+    try:
+        for hst in history():
+            m = re.search(r"\bcall (\w+)", hst.get("cmd") or "")
+            if m and m.group(1) in CALL_EP:
+                ck = hst.get("checks") or []
+                add(CALL_EP[m.group(1)], hst.get("at"), "PASS" if ck and all(x.get("ok") for x in ck) else "FAIL" if ck else "")
+    except Exception: pass
+    return sorted(out.values(), key=lambda x: -x["ts"])
+
+
 def all_sessions():
     """The kit's own runs plus signed answers from other clients on your key (a request the kit made is shown once)."""
     h = history(); ck = checked_sessions()
@@ -1415,7 +1454,7 @@ def all_sessions():
 
 
 def account(fetch=False):
-    """Plan and usage from GET /v1/me (not counted). Fetched only when the board is opened with IOT_KEY set;
+    """Plan and usage from GET /v1/me (not counted). Fetched only when the bridge is opened with IOT_KEY set;
     cached in ~/iolin/account.json. The key itself is never written: only what the API reports (its prefix)."""
     key = os.environ.get("IOT_KEY", "").strip()
     if fetch and key:
@@ -1840,7 +1879,7 @@ def remove_provider(req):
 def providers():
     """Who can answer in Ask iolin, like the iolin CLI's backends. Local servers only with a model already loaded (this never loads one);
     cloud only when its key is set in this terminal. Keys stay here: the page only ever sees names."""
-    out = [{"id": "board", "name": "Board (offline)", "where": "local", "models": [""]}]
+    out = [{"id": "board", "name": "Bridge (offline)", "where": "local", "models": [""]}]
     def get(u):
         try:
             import urllib.request
@@ -1859,14 +1898,14 @@ def providers():
 
 
 def chat_relay(req):
-    """Send one Ask iolin question to the chosen provider with the board summary. Only listed providers and models; short inputs."""
+    """Send one Ask iolin question to the chosen provider with the bridge summary. Only listed providers and models; short inputs."""
     import urllib.request
     pid, model = str(req.get("provider", "")), str(req.get("model", ""))
     have = {p["id"]: p for p in providers()}
     if pid not in have or pid == "board" or model not in have[pid]["models"]: return 400, {"error": "That provider or model isn't available here (local models must already be loaded)."}
     msgs = [{"role": "user" if m.get("role") != "assistant" else "assistant", "content": str(m.get("content", ""))[:4000]} for m in (req.get("messages") or [])[-12:]]
-    system = ("You are the assistant on the iolin board, a local page showing signed checks (PASS / FAIL / ABSTAIN), agent sessions and plan limits. "
-              "Answer from the board summary below. Be brief. When a command helps, give the exact iolin command (iolin call <check> --example, iolin verify, "
+    system = ("You are the assistant on the iolin bridge, a local page showing signed checks (PASS / FAIL / ABSTAIN), agent sessions and plan limits. "
+              "Answer from the bridge summary below. Be brief. When a command helps, give the exact iolin command (iolin call <check> --example, iolin verify, "
               "iolin login, iolin export). Never invent results.\n\nBoard summary:\n" + str(req.get("context", ""))[:6000])
     saved = {p["id"]: p for p in saved_providers()}
     try:
@@ -1905,7 +1944,7 @@ def chat_relay(req):
 
 
 def serve_board(bg=False):
-    """iolin board: the board on 127.0.0.1 with a one-time token; the Live column refreshes every 3 s and new runs redraw it.
+    """iolin bridge: the bridge on 127.0.0.1 with a one-time token; the Live column refreshes every 3 s and new runs redraw it.
     Ctrl-C stops it. Started by a run (--bg), it stops by itself 30 min after its window was closed."""
     import http.server, secrets, socket, threading
     tf = BOARD_HOME / ".board-token"   # the same link across restarts, so an open tab picks up again by itself
@@ -1917,7 +1956,7 @@ def serve_board(bg=False):
             BOARD_HOME.mkdir(parents=True, exist_ok=True); fd = os.open(tf, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
             with os.fdopen(fd, "w") as f: f.write(tok)
         except OSError: pass
-    seen = [time.time()]; spool_at = [0]; host_at = [0, False]; edit_at = [0, None, False]; guard_at = [0, None]   # edit_at: last read, result, read running; guard_at: when the guardrails were last read, and what they were
+    seen = [time.time()]; spool_at = [0]; ran_at = [0, [], False]; host_at = [0, False]; edit_at = [0, None, False]; guard_at = [0, None]   # edit_at: last read, result, read running; guard_at: when the guardrails were last read, and what they were
     page = lambda: BOARD_PAGE.replace("__DATA__", json.dumps({"sessions": all_sessions(), "live": live_list(), "account": account(True), "api": api_status(), "sample": sample_receipt(), "agents": agent_sessions(), "guard": guardrails(),
                                                                "watch": watch(), "serve": True, "v": hist_v()}, ensure_ascii=False).replace("</", "<\\/"))
     class H(http.server.BaseHTTPRequestHandler):
@@ -1957,7 +1996,14 @@ def serve_board(bg=False):
                         host_at[1] = False
                     threading.Thread(target=_hs, daemon=True).start()
                 hst = _HOSTC["v"] or {"up": False, "checking": True}
-                body, ct = json.dumps(dict(watch(), v=hist_v(), guard=guard_at[1], edits=edit_at[1], today=today, host=hst)).encode(), "application/json"
+                if time.time() - ran_at[0] > 15 and not ran_at[2]:
+                    ran_at[0] = time.time(); ran_at[2] = True
+                    def _rn():
+                        try: ran_at[1] = ran_today()
+                        except Exception: pass
+                        ran_at[2] = False
+                    threading.Thread(target=_rn, daemon=True).start()
+                body, ct = json.dumps(dict(watch(), v=hist_v(), guard=guard_at[1], edits=edit_at[1], today=today, host=hst, ran=ran_at[1])).encode(), "application/json"
             else: body, ct = page().encode(), "text/html; charset=utf-8"
             self.send_response(200); self.send_header("Content-Type", ct); self.send_header("Cache-Control", "no-store")
             self.send_header("Referrer-Policy", "no-referrer"); self.send_header("X-Content-Type-Options", "nosniff"); self.end_headers(); self.wfile.write(body)
@@ -2009,7 +2055,7 @@ def sample_receipt():
 
 
 def report(rs=None, fetch=False):
-    """Write the board (every session so far) to ~/iolin/board.html and return its path."""
+    """Write the bridge (every session so far) to ~/iolin/board.html and return its path."""
     try: sync_days()
     except Exception: pass
     data = json.dumps({"sessions": all_sessions(), "live": live_list(), "account": account(fetch), "api": api_status(), "watch": watch(), "sample": sample_receipt(), "agents": agent_sessions(), "guard": guardrails()}, ensure_ascii=False).replace("</", "<\\/")
@@ -2086,11 +2132,11 @@ def call(a):
 
 
 def export(a):
-    """iolin export [DIR]: one zip of the board history, saved live answers (answers/ here) and this kit's verifiers."""
+    """iolin export [DIR]: one zip of the bridge history, saved live answers (answers/ here) and this kit's verifiers."""
     import zipfile
     out = Path(a[0] if a else ".").resolve() / time.strftime("iolin-evidence-%Y%m%d-%H%M%S.zip")
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        # for handing to someone else: the checks only. Home paths become ~, and the board copy leaves out the Account panel,
+        # for handing to someone else: the checks only. Home paths become ~, and the bridge copy leaves out the Account panel,
         # agent sessions and the Live column (folders, ports, plan), which describe this computer, not the evidence.
         home = str(Path.home())
         rows = [json.loads(json.dumps(r).replace(home, "~")) for r in history(100000)]
@@ -2124,7 +2170,7 @@ def stored_key():
 
 
 def login(a):
-    """iolin login: check your key with GET /v1/me (not counted), then save it so every command and the board use it."""
+    """iolin login: check your key with GET /v1/me (not counted), then save it so every command and the bridge use it."""
     import getpass
     key = os.environ.get("IOT_KEY", "").strip() if "--from-env" in a else ""
     old = stored_key()
@@ -2152,7 +2198,7 @@ def login(a):
     account(True)
     names = {"Reader": "No API plan", "Builder": "Starter", "Buyer": "Pro", "Partner": "Scale", "Lifetime": "Lifetime"}
     print(c(OK, "  ✓") + f" Signed in: {names.get(d.get('plan'), d.get('plan'))}, key {d.get('key_prefix', '')}… saved in {saved}.")
-    print(c(DIM, "  Every iolin command and the board use it now. Try: iolin call gates --example"))
+    print(c(DIM, "  Every iolin command and the bridge use it now. Try: iolin call gates --example"))
     if BOARD.exists(): report()
     return 0
 
@@ -2367,12 +2413,12 @@ def sync_days(days=7):
         g.update({k: old[k] for k in ("api", "request_ids", "last_verdict", "checked_at") if k in old}); g.setdefault("api", {}); g.setdefault("request_ids", [])
         g["source"] = "session files"
         new = json.dumps(g)
-        if new != json.dumps(old): df.write_text(new)   # unchanged counts leave the file (and the board version) alone
+        if new != json.dumps(old): df.write_text(new)   # unchanged counts leave the file (and the bridge version) alone
     return groups
 
 
 def board_day_checks(every=600):
-    """While the board is open: refresh today's counts from the session files and sign one check per agent every 10 minutes (plan permitting)."""
+    """While the bridge is open: refresh today's counts from the session files and sign one check per agent every 10 minutes (plan permitting)."""
     sync_days(1)
     mode, _ = _api_mode()
     if mode == "off": return
@@ -2397,7 +2443,7 @@ def checked_sessions(days=7):
         day = "today" if dd["date"] == today else time.strftime("%b %-d", time.strptime(dd["date"], "%Y-%m-%d"))
         if lv: line = [lv, "latest signed verdict on the day's counts"]
         elif mode == "off": line = ["PENDING", "signed checks are off (iolin config api_check=auto to turn them on)"]
-        else: line = ["PENDING", "not checked yet: while the board is open it signs one check every 10 minutes (needs a plan on your key)"]
+        else: line = ["PENDING", "not checked yet: while the bridge is open it signs one check every 10 minutes (needs a plan on your key)"]
         out.append({"at": dd["date"] + "T23:59:00.000Z" if dd["date"] < today else time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(dd.get("last", time.time()))) + ".500Z",
                     "kind": "checked", "cmd": f"{dd['agent']} · {dd['calls']} calls in {n} sessions", "title": f"{dd['agent']} {day}: {dd['calls']:,} calls in {n} session{'s' if n != 1 else ''}",
                     "request_ids": dd.get("request_ids") or [],
@@ -2531,6 +2577,8 @@ exit $e
 
 
 def main(a):
+    if a[:1] == ["bridge"]: a = ["board"] + list(a[1:])   # 12-30 operator: the bridge is now "iolin bridge"; `bridge` still works
+    if "--bridge" in a: a = ["--board" if x == "--bridge" else x for x in a]
     if "-h" in a or "--help" in a or a[:1] == ["help"]: print(__doc__); return 0
     if a[:1] == ["login"]: return login(a[1:])
     if a[:1] == ["hook"]:
@@ -2557,15 +2605,15 @@ def main(a):
         atexit.register(lambda: (live_set(False), BOARD.exists() and report()))
         import signal
         signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))   # stopped from outside: still leave the Live column
-        if BOARD.exists(): report()          # the board shows this run as live while it works
+        if BOARD.exists(): report()          # the bridge shows this run as live while it works
     if a[:1] == ["call"]: return call(a[1:])
     if a[:1] == ["board"] and "--static" not in a:
         w = board_window()
         if w and "--bg" not in a:
-            webbrowser.open(w["url"]); print(c(DIM, f"  The board is already running: {w['url']}")); return 0
+            webbrowser.open(w["url"]); print(c(DIM, f"  The bridge is already running: {w['url']}")); return 0
         return serve_board("--bg" in a)
     if a[:1] == ["board"]:
-        p = report(fetch=True); print(c(DIM, f"  board: {p}")); webbrowser.open(p.as_uri()); return 0
+        p = report(fetch=True); print(c(DIM, f"  bridge: {p}")); webbrowser.open(p.as_uri()); return 0
     if a[:1] in (["status"], ["bench"], ["agents"]):
         rest = a[1:] if a[0] == "status" else a
         return term().main(rest)

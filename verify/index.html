@@ -5,10 +5,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Check a receipt yourself | io threads</title>
-<meta name="description" content="Check a signed iolin API receipt in your browser, then install the iolin command in one line: offline checks, live calls on your key, and a local board of every run and agent session on your machine.">
+<meta name="description" content="Check a signed iolin API receipt in your browser, then install the iolin command in one line: offline checks, live calls on your key, and a local bridge of every run and agent session on your machine.">
 <link rel="canonical" href="https://io-threads.com/verify/">
 <meta property="og:title" content="Check a receipt yourself | io threads">
-<meta property="og:description" content="Check a signed iolin API receipt in your browser, then install the iolin command in one line: offline checks, live calls on your key, and a local board of every run and agent session on your machine.">
+<meta property="og:description" content="Check a signed iolin API receipt in your browser, then install the iolin command in one line: offline checks, live calls on your key, and a local bridge of every run and agent session on your machine.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://io-threads.com/verify/">
 <meta property="og:site_name" content="io threads">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="io threads: Your agents. Your rules. Your receipts. A receipt chain showing PASS, FAIL and ABSTAIN verdicts, Ed25519 signed.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Check a receipt yourself | io threads">
-<meta name="twitter:description" content="Check a signed iolin API receipt in your browser, then install the iolin command in one line: offline checks, live calls on your key, and a local board of every run and agent session on your machine.">
+<meta name="twitter:description" content="Check a signed iolin API receipt in your browser, then install the iolin command in one line: offline checks, live calls on your key, and a local bridge of every run and agent session on your machine.">
 <meta name="twitter:image" content="https://io-threads.com/assets/og-card.png">
 <meta name="theme-color" content="#141D2D">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%232a1416'/%3E%3Ccircle cx='256' cy='282' r='150' fill='none' stroke='%23E07A52' stroke-width='44'/%3E%3Cline x1='256' y1='58' x2='256' y2='108' stroke='%23E07A52' stroke-width='44' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -347,7 +347,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
     <ol class="st">
       <li><b data-mac="Open Terminal" data-win="Open PowerShell">Open Terminal</b><span data-mac="Press ⌘ Space, type Terminal, press Return." data-win="Press the Windows key, type PowerShell, press Enter.">Press ⌘ Space, type Terminal, press Return.</span></li>
       <li><b>Paste this line and press Return</b><span>It downloads the iolin CLI into a folder called iolin and runs it.</span><div class="cmd"><code data-run="">…</code><button class="cp" type="button">Copy</button></div></li>
-      <li><b>Your board opens in the browser</b><span>Each run adds a session to it, so you can see every check over time. It stays on your computer.</span></li>
+      <li><b>Your bridge opens in the browser</b><span>Each run adds a session to it, so you can see every check over time. It stays on your computer.</span></li>
     </ol>
     <p class="fine">Needs Python 3. On a Mac without it, the first run offers to install it. Prefer a file? <a href="iolin-verify-kit.zip" download>Download the zip</a> (69 KB) and run <code>python3 iolin.py --open</code> inside it.</p>
   </div>
@@ -781,7 +781,7 @@ puts JSON.parse(res.body)["verdict"]   # PASS</pre></div>
   <div class="grid">
     <div><h3>Try to break it</h3><p>Changes one signed count in a copy. That copy should fail.</p><div class="cmd"><code data-run="--tamper">…</code><button class="cp" type="button">Copy</button></div></div>
     <div id="h-acct"><h3>Run a live check</h3><p>With an account: replace <code>&lt;your key&gt;</code> first. It checks an example release, saves the answer and checks its receipt. <a href="../app.html">Get a key</a></p><div class="cmd"><code data-run="call gates --example" data-key="1">…</code><button class="cp" type="button">Copy</button></div></div>
-    <div><h3>Watch it live</h3><p>A board of your runs, plus the coding agents, terminals and local ports running now. On this computer only.</p><div class="cmd"><code data-run="board">…</code><button class="cp" type="button">Copy</button></div></div>
+    <div><h3>Watch it live</h3><p>A bridge of your runs, plus the coding agents, terminals and local ports running now. On this computer only.</p><div class="cmd"><code data-run="bridge">…</code><button class="cp" type="button">Copy</button></div></div>
   </div>
   <p class="fine">Checking a receipt someone sent you? In the folder with their files: <code>python3 ~/iolin/iolin-verify-kit/iolin.py verify answer.json --request request.json</code>. Paste any line above on its own. Each one fetches the latest kit into the iolin folder in your home, then runs it. Read what it runs first: <a href="run.sh">run.sh</a>, <a href="run.ps1">run.ps1</a>.</p>
 </div>

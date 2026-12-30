@@ -1,6 +1,6 @@
 # iolin, in one line:  & ([scriptblock]::Create((irm https://io-threads.com/verify/run.ps1))) [iolin args]
 # Downloads the iolin CLI kit into ~\iolin (refreshed each run, 69 KB) and runs it from where you are.
-# No args: check every signed sample offline and open the board. Also installs an `iolin` command (~\iolin\bin on your user PATH); then `iolin login` once.
+# No args: check every signed sample offline and open the bridge. Also installs an `iolin` command (~\iolin\bin on your user PATH); then `iolin login` once.
 $ErrorActionPreference = "Stop"
 $base = if ($env:IOLIN_BASE) { $env:IOLIN_BASE } else { "https://io-threads.com/verify" }
 $dir = Join-Path $HOME "iolin"
@@ -13,7 +13,7 @@ $kit = Join-Path $dir "iolin-verify-kit"
 if (Test-Path $kit) { Remove-Item -Recurse -Force $kit }
 Expand-Archive $zip $dir -Force
 Remove-Item $zip
-# a real `iolin` command, so lines copied from the board or the site work in any new terminal
+# a real `iolin` command, so lines copied from the bridge or the site work in any new terminal
 $bin = Join-Path $dir "bin"
 New-Item -ItemType Directory -Force $bin | Out-Null
 Set-Content -Path (Join-Path $bin "iolin.cmd") -Value ('@"' + $py + '" "' + (Join-Path $kit "iolin.py") + '" %*') -Encoding ASCII
