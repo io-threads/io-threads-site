@@ -749,7 +749,7 @@ function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}
   if(!D.serve){var age=W&&W.at?(Date.now()-new Date(W.at))/1000:1e9,sb=el('div','snapb'+(age>300?' old':''));
     sb.appendChild(document.createTextNode((W&&W.at?'Snapshot from '+new Date(W.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'. ':'No live data in this file. ')+'For live updates every 3 seconds, run '));sb.appendChild(el('code',null,'python3 iolin.py board'));lbox.appendChild(sb)}
   // today's code edits by workspace, coloured to match the agent cards below
-  var ED=(W&&W.edits)||null,PAL=['#8FA8F0','#7FD6A4','#F2C46D','#F08A80','#C29BFF','#5FC9D6','#FF9FCB','#B8C77A'],WS=ED?ED.ws.slice(0,7):[],wcol=function(f){if(!f)return null;for(var i=0;i<WS.length;i++){var w=WS[i].cwd;if(f===w||f.indexOf(w+'/')===0||w.indexOf(f+'/')===0)return PAL[i]}return null};
+  var ED=(W&&W.edits)||null,PAL=['#8FA8F0','#7FD6A4','#F2C46D','#F08A80','#C29BFF','#5FC9D6','#FF9FCB','#B8C77A'],WS=ED?ED.ws.slice(0,7):[],wcol=function(f){if(!f)return null;var best=-1,bl=-1;for(var i=0;i<WS.length;i++){var w=WS[i].cwd;if(f===w)return PAL[i];if(w!=='~'&&f.indexOf(w+'/')===0&&w.length>bl){best=i;bl=w.length}}return best>=0?PAL[best]:null};   // exact folder first, then the closest enclosing workspace
   if(ED&&ED.total){var ec=el('div','edc'),eh=el('div','eh');eh.appendChild(el('span',null,'Code edits today'));eh.appendChild(el('b',null,ED.total.toLocaleString()));ec.appendChild(eh);
     var rest=ED.ws.slice(7),mx=1;for(var q=0;q<24;q++){var tot=0;ED.ws.forEach(function(w){tot+=w.h[q]});mx=Math.max(mx,tot)}
     var hs=el('div','ehrs');hs.setAttribute('aria-label','Code edits by hour and workspace');for(var q2=0;q2<24;q2++){var col=el('i'),tt=[];
@@ -1372,7 +1372,8 @@ def edits_today():
         for cwd, hh in e["h"].items():
             w = ws.setdefault(cwd, [0] * 24)
             for i in range(24): w[i] += hh[i]
-    out = sorted(({"cwd": k, "h": v, "n": sum(v)} for k, v in ws.items() if sum(v)), key=lambda x: -x["n"])
+    home = str(Path.home())   # the same "~/..." form the live agent cards use, so the colours match
+    out = sorted(({"cwd": "~" + k[len(home):] if k == home or k.startswith(home + "/") else k, "h": v, "n": sum(v)} for k, v in ws.items() if sum(v)), key=lambda x: -x["n"])
     return {"day": today, "ws": out, "total": sum(x["n"] for x in out), "at": time.time()}
 
 
