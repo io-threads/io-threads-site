@@ -450,7 +450,7 @@ body[data-zl="week"] .sess code,body[data-zl="week"] .sess>div{display:none}body
 body[data-zl="day"] .rdet,body[data-zl="day"] .card.agcard .agkv,body[data-zl="day"] .card.agcard .agbar{display:none}
 .card.rpt .body{padding:12px 14px 14px}
 .rslip{position:relative;padding:10px 0 2px}.rslip::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px);opacity:.14}
-.rcap,.rcap *{overflow-wrap:normal;white-space:nowrap}.rcap{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:6px 0 6px;font:500 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--muted)}.rcap b{color:var(--ink);font-weight:600;font-size:12px}
+.rcap,.rcap *{overflow-wrap:normal;white-space:nowrap}.rcap .rtl{flex-basis:100%;display:flex;flex-wrap:wrap;gap:3px 0;margin-top:2px}.rcap .rtl span:not(:last-child)::after{content:'\00B7';margin:0 6px}.rcap{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:6px 0 6px;font:500 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--muted)}.rcap b{color:var(--ink);font-weight:600;font-size:12px}
 .rcap .rs-v{padding:2px 6px;border-radius:5px;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}.rcap .rs-d{margin-left:auto}
 .rslip ol{list-style:none;margin:0;padding:0}.rslip>ol>li{display:block;padding:0;border-top:1px dashed var(--rule)}
 .rrw{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 0;font:400 14px/1.3 "Helvetica Neue",Arial,sans-serif;color:var(--ink)}
@@ -620,7 +620,7 @@ function guardCard(x,A){var G=D.guard;if(!G||!G.claude)return;var C=G.claude,ag=
   var LM=((window.__w||D.watch||{}).apps||[]).filter(function(a){return /LM Studio|Ollama|Jan|Msty|GPT4All|llama/.test(a.name)});
   LM.forEach(function(a){ROWS.push([a.name,(a.models||[]).length+' LOADED','n',(a.models||[]).map(function(m){return 'model: '+(m.id||m)}).concat(['A local model server: it answers prompts and has no tool permissions of its own; the agents that call it follow their own rules above']),'Local models'])});
   var ORDER=['All agents','Claude Code','Codex','Gemini CLI','Cursor','Local models'],tools=ORDER.filter(function(g){return g!=='All agents'&&ROWS.some(function(r){return r[4]===g})});
-  cap.appendChild(el('span','rs-d',tools.join(' \u00B7 ')));
+  var tl=el('span','rtl');tools.forEach(function(t){tl.appendChild(el('span',null,t))});cap.appendChild(tl);
   ROWS.sort(function(a,b){return ORDER.indexOf(a[4])-ORDER.indexOf(b[4])});
   var ol=el('ol'),lastG='';ROWS.forEach(function(r){if(r[4]!==lastG){lastG=r[4];ol.appendChild(el('li','rgrp',r[4]))}var li=el('li');li.dataset.v=r[2]==='p'?'PASS':r[2]==='w'?'WARN':'INFO';var row=el('button','rrw');row.type='button';row.setAttribute('aria-expanded','false');
     row.appendChild(el('span',null,r[0]));var pill=el('b','flip');pill.appendChild(el('i',null,r[1]));row.appendChild(pill);li.appendChild(row);

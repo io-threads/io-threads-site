@@ -61,4 +61,5 @@ for (const sel of ['.lv .meta', '.lv b', '.sess', '.body', '.body li', '.agh', '
   assert(guard.includes(sel), 'missing overflow-wrap:anywhere on ' + sel);
 // report captions are short labels: they wrap between words, never inside one
 assert(/\.rcap,\.rcap \*\{overflow-wrap:normal;white-space:nowrap\}/.test(css), 'report caption labels must not break inside a word');
+assert(/\.rcap \.rtl\{[^}]*flex-wrap:wrap/.test(css), 'the guardrails tool list must wrap between tools');
 console.log('board text guard: ok (' + texts.length + ' texts checked)');
