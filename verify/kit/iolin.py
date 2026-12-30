@@ -1956,7 +1956,7 @@ def serve_board(bg=False):
             BOARD_HOME.mkdir(parents=True, exist_ok=True); fd = os.open(tf, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
             with os.fdopen(fd, "w") as f: f.write(tok)
         except OSError: pass
-    seen = [time.time()]; spool_at = [0]; ran_at = [0, [], False]; host_at = [0, False]; edit_at = [0, None, False]; guard_at = [0, None]   # edit_at: last read, result, read running; guard_at: when the guardrails were last read, and what they were
+    seen = [time.time()]; spool_at = [0]; spool_busy = [False]; ran_at = [0, [], False]; host_at = [0, False]; edit_at = [0, None, False]; guard_at = [0, None]   # edit_at: last read, result, read running; guard_at: when the guardrails were last read, and what they were
     page = lambda: BOARD_PAGE.replace("__DATA__", json.dumps({"sessions": all_sessions(), "live": live_list(), "account": account(True), "api": api_status(), "sample": sample_receipt(), "agents": agent_sessions(), "guard": guardrails(),
                                                                "watch": watch(), "serve": True, "v": hist_v()}, ensure_ascii=False).replace("</", "<\\/"))
     class H(http.server.BaseHTTPRequestHandler):
@@ -1970,10 +1970,13 @@ def serve_board(bg=False):
             elif self.path.startswith("/api/ping"): body, ct = json.dumps({"seen": round(time.time() - seen[0], 1)}).encode(), "application/json"
             elif self.path.startswith("/api/live"):
                 seen[0] = time.time()
-                if time.time() - spool_at[0] > 30:
-                    spool_at[0] = time.time()
-                    try: process_spool(); board_day_checks()
-                    except Exception: pass
+                if time.time() - spool_at[0] > 30 and not spool_busy[0]:   # in the background: recounting the day and signing a check can take seconds under load
+                    spool_at[0] = time.time(); spool_busy[0] = True
+                    def _sp():
+                        try: process_spool(); board_day_checks()
+                        except Exception: pass
+                        spool_busy[0] = False
+                    threading.Thread(target=_sp, daemon=True).start()
                 if time.time() - guard_at[0] > 30:
                     try: guard_at[1] = guardrails(); guard_at[0] = time.time()
                     except Exception: pass
