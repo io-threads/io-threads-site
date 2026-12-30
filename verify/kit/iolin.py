@@ -1636,7 +1636,16 @@ def serve_board(bg=False):
     """iolin board: the board on 127.0.0.1 with a one-time token; the Live column refreshes every 3 s and new runs redraw it.
     Ctrl-C stops it. Started by a run (--bg), it stops by itself 30 min after its window was closed."""
     import http.server, secrets, socket, threading
-    tok = secrets.token_urlsafe(18); seen = [time.time()]; spool_at = [0]
+    tf = BOARD_HOME / ".board-token"   # the same link across restarts, so an open tab picks up again by itself
+    try: tok = tf.read_text().strip() or None
+    except OSError: tok = None
+    if not tok:
+        tok = secrets.token_urlsafe(18)
+        try:
+            BOARD_HOME.mkdir(parents=True, exist_ok=True); fd = os.open(tf, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w") as f: f.write(tok)
+        except OSError: pass
+    seen = [time.time()]; spool_at = [0]
     page = lambda: BOARD_PAGE.replace("__DATA__", json.dumps({"sessions": all_sessions(), "live": live_list(), "account": account(True), "api": api_status(), "sample": sample_receipt(), "agents": agent_sessions(), "guard": guardrails(),
                                                                "watch": watch(), "serve": True, "v": hist_v()}, ensure_ascii=False).replace("</", "<\\/"))
     class H(http.server.BaseHTTPRequestHandler):
