@@ -1,0 +1,25 @@
+{
+ "train": [
+  "How do I reset my password from the sign-in page",
+  "Where can I download last month's invoice",
+  "Can I change the delivery address after ordering",
+  "What does the premium plan include for teams",
+  "How long does a standard refund take to arrive",
+  "Is there a mobile app for tracking orders",
+  "How do I add a second user to my account",
+  "What payment methods does the store accept",
+  "Can I pause my subscription for a month",
+  "How do I export my order history as a spreadsheet",
+  "Why was my card declined at checkout",
+  "How do I turn on two-step sign-in"
+ ],
+ "eval": [
+  "What happens to my data when I close my account",
+  "Which countries do you ship to from the main warehouse"
+ ],
+ "checks": [
+  "leakage",
+  "dedup",
+  "pii"
+ ]
+}

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <script>/* site theme before first paint; with no choice saved it follows the device (dark = Dusk), like the iolin app */try{var t=null;try{t=localStorage.getItem("iot-site-theme")}catch(x){}var e=document.documentElement;if(t!=="light"&&t!=="dawn"&&t!=="twilight"&&t!=="dusk"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dusk":"light";e.setAttribute("data-page-theme",t)}if(t==="dusk")e.setAttribute("data-theme","dark");else{e.setAttribute("data-site",t);e.setAttribute("data-theme",t==="twilight"?"dark":"light")}}catch(x){}</script>
-<script id="old-anchors">/* 12-28: the sample sections moved to api-samples.html in #163; emails already sent link here with #forwardtrain or #h-sample, so send those readers to the same section */(function(){var h=location.hash.slice(1),m={forwardtrain:1,intratrain:1,otel:1,pretrain:1,threads:1,verdicts:1,verify:1};if(m[h])location.replace("api-samples.html#"+h);else if(h==="h-sample")location.replace("api-samples.html");})();</script>
+<script id="old-anchors">/* 12-28: the sample sections moved to api-samples.html in #163, then into verify/ on 12-29; emails already sent link here with #forwardtrain or #h-sample, so send those readers to the same section */(function(){var h=location.hash.slice(1),m={forwardtrain:1,intratrain:1,otel:1,pretrain:1,threads:1,verdicts:1,verify:1};if(m[h])location.replace("verify/#"+h);else if(h==="h-sample")location.replace("verify/#h-samples");})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>iolin API: Pre-train to Forward-train | io threads</title>
@@ -2892,11 +2892,11 @@ html:root #oceans.stem-api .sp-panel>*:not(.sp-tabs):not(.ph-track){order:2}
         <article class="ph lc-c"><div class="ph-doc"><p class="ph-k"><span>03</span><b>Re-sign</b><em>and share</em></p><p class="lc-ep"><span class="m">POST</span>/v1/receipts/check<b class="v-pass">PASS</b></p><h3>Receipts anyone can check <a class="plan-tag pt-api" href="join.html#h-api">free, no key</a></h3><pre class="lc-cmd"><span aria-hidden="true">$</span> iot receipts check receipt-v5.json</pre><p class="lc-out">sample · signature ok · key d1f8f0d0</p></div></article>
         <article class="ph lc-c"><div class="ph-doc"><p class="ph-k"><span>04</span><b>Run</b><em>on your fleet</em></p><p class="lc-ep"><span class="m">MCP</span>iolin_run · /v1/threads/use<b class="v-abstain">ABSTAIN</b></p><h3>Agent fleets, on your box <a class="plan-tag pt-api" href="join.html#h-api">threads/use · Scale only</a> <a class="plan-tag pt-io" href="join.html#h-more">managed iolin runs · after a Claim Diagnostic</a></h3><pre class="lc-cmd"><span aria-hidden="true">$</span> iot iolin run --fleet support --threads 4</pre><p class="lc-out">sample · 12 of 30 runs so far: run more</p></div></article>
       </div>
-      <details class="lc-more"><summary>What each plan runs: pre-launch, post-launch, and the tools you keep</summary>
+      <details class="lc-more"><summary>Which plan runs which check</summary>
         <div class="lc-bars">
-        <div class="lc-bar pre"><p class="lc-bh"><b>Pre-launch</b><span class="lc-sub">iolin API</span><a class="plan-tag pt-api" href="join.html#h-api">Starter and Pro</a></p><ul><li><code>/v1/pretrain/checks</code></li><li><code>/v1/intratrain/checkpoints</code></li><li class="lc-wn"><code>/v1/forwardtrain/gates</code><span class="lc-note">rechecks on each release (all plans)</span></li><li><code>/v1/agents/scores</code></li><li><code>/v1/models/{digest}/status</code></li><li><code>/v1/models/{digest}/history</code></li><li>MCP feed</li><li>Benchmarks feed</li></ul></div>
-        <div class="lc-bar post"><p class="lc-bh"><b>Post-launch</b><span class="lc-sub">iolin API</span><a class="plan-tag pt-api" href="join.html#h-api">Scale only</a></p><ul><li class="lc-wn"><code>/v1/otel/v1/traces</code><span class="lc-note">watch in production</span></li><li class="lc-wn"><code>/v1/threads/use</code><span class="lc-note">metered agent use, plus thread reads</span></li><li class="lc-wn"><code>iolin CLI</code><span class="lc-note">your own host</span></li><li class="lc-wn"><code>/v1/receipts/check</code><span class="lc-note">free, no key · 10 an hour</span></li></ul></div>
-        <div class="lc-bar fits"><p class="lc-bh"><b>Fits what you run</b><span class="lc-sub">keep your tools</span></p><ul><li>a second OTel exporter</li><li>CI gate</li><li>your MCP client</li><li>agent skill</li><li>offline verifier</li></ul></div>
+        <div class="lc-bar pre"><p class="lc-bh"><b>Before launch</b><a class="plan-tag pt-api" href="join.html#h-api">Starter and Pro</a></p><ul><li class="lc-wn"><span class="lc-nm">Training data checks</span><code>/v1/pretrain/checks</code></li><li class="lc-wn"><span class="lc-nm">Checkpoint scores</span><code>/v1/intratrain/checkpoints</code></li><li class="lc-wn"><span class="lc-nm">Release gate</span><code>/v1/forwardtrain/gates</code><span class="lc-note">Rechecks every release, on every plan.</span></li><li class="lc-wn"><span class="lc-nm">Agent scores</span><code>/v1/agents/scores</code></li><li class="lc-wn"><span class="lc-nm">Model status</span><code>/v1/models/{digest}/status</code></li><li class="lc-wn"><span class="lc-nm">Model history</span><code>/v1/models/{digest}/history</code></li><li class="lc-wn"><span class="lc-nm">MCP feed</span></li><li class="lc-wn"><span class="lc-nm">Benchmarks feed</span></li></ul></div>
+        <div class="lc-bar post"><p class="lc-bh"><b>After launch</b><a class="plan-tag pt-api" href="join.html#h-api">Scale</a></p><ul><li class="lc-wn"><span class="lc-nm">Production traces</span><code>/v1/otel/v1/traces</code><span class="lc-note">Checked against your bar while you run.</span></li><li class="lc-wn"><span class="lc-nm">Metered agent use</span><code>/v1/threads/use</code><span class="lc-note">Each use signed, plus thread reads.</span></li><li class="lc-wn"><span class="lc-nm">iolin CLI on your own host</span></li><li class="lc-wn"><span class="lc-nm">Receipt check</span><code>/v1/receipts/check</code><span class="lc-note">Free and needs no key. 10 an hour.</span></li></ul></div>
+        <div class="lc-bar fits"><p class="lc-bh"><b>Works with what you use</b></p><ul><li class="lc-wn"><span class="lc-nm">Your OTel exporter</span><span class="lc-note">Add ours as a second one.</span></li><li class="lc-wn"><span class="lc-nm">Your CI</span><span class="lc-note">A gate step that fails the build.</span></li><li class="lc-wn"><span class="lc-nm">Your MCP client</span></li><li class="lc-wn"><span class="lc-nm">Your coding agent</span><span class="lc-note">The agent skill.</span></li><li class="lc-wn"><span class="lc-nm">The offline verifier</span><span class="lc-note">Check receipts without us.</span></li></ul></div>
       </div>
       </details>
     </div>
@@ -4254,19 +4254,19 @@ html:root #oceans.stem-api .lc-bar .lc-note{font:400 12.5px/1.35 var(--f-body);c
    moves #lc in), then that tab's own copy of "What each plan runs" (cloned from the one in #lc, collapsed). Its first row is
    "Start these": the tab's commands (deduplicated, first kept) behind a triangle button, opened only by click or Enter on it.
    Phase letters follow pg-board-js (data-k 0..3 = P E C M). WHAT = what the commands hand back, coloured by phase. */
-var EP=["pretrain/checks data.json","intratrain/checkpoints checkpoints.json","forwardtrain/gates gates.json","forwardtrain/gates gates.json"],
+var EP=["pretrain --example","intratrain --example","gates --example","gates --example"],
 NOTE=["# rows inline: train, eval","# scores per checkpoint","# the bar, as counts","# same bar, each release"],
-BY={"Beside your tracing tool":["otel/v1/traces spans.json","# OTLP JSON spans"],"Fleet telemetry read":["otel/v1/traces spans.json","# OTLP JSON spans"],"A receipt per use":["threads/use use.json","# one shared-agent use"],"Same model, every provider":["forwardtrain/gates per-provider.json","# one call per provider"],"Who holds your keys and traces":["",""]},
+BY={"Beside your tracing tool":["otel --example","# OTLP JSON spans (Scale)"],"Fleet telemetry read":["otel --example","# OTLP JSON spans (Scale)"],"A receipt per use":["",""],"Same model, every provider":["gates --example per-provider","# one call per provider"],"Who holds your keys and traces":["",""]},
 WHAT={ai:[["C","a signed score per provider"],["M","your traces checked against the bar"]],
- train:[["E","drop or noise, per checkpoint"],["C","a signed release verdict and interval"]],
+ train:[["E","drop or noise flagged at each checkpoint"],["C","a signed release verdict with its interval"]],
  bio:[["P","every subgroup counted"],["C","a signed verdict reviewers check offline"]],
  fin:[["P","a look-ahead check on your backtest"],["M","dated re-runs anyone can verify"]],
  hw:[["E","per-build verdicts with intervals"],["M","fleet traces read against the bar"]],
- media:[["P","your bar, written down"],["C","a signed launch PASS/FAIL/ABSTAIN"]],
- people:[["C","a signed receipt per agent use"],["M","approvals re-checked, no key needed"]],
- compliance:[["C","signed evidence per release"],["M","re-runs a reviewer checks offline"]],
- sec:[["C","injection rate with its interval"],["M","earlier exploits re-run, signed"]]},
-HELP='iot(){ curl -s "https://api.io-threads.com/functions/v1/iot/v1/${1}" -H "Authorization: Bearer $IOT_KEY" -H "Content-Type: application/json" -d @"${2}"; }';
+ media:[["P","your bar, written down"],["C","a signed PASS, FAIL or ABSTAIN at launch"]],
+ people:[["C","a signed receipt per agent use"],["M","approvals anyone can re-check without a key"]],
+ compliance:[["C","signed evidence per release"],["M","re-runs a reviewer can check offline"]],
+ sec:[["C","your injection rate with its interval"],["M","earlier exploits re-run and signed"]]},
+HELP='curl -fsSL https://io-threads.com/verify/run.sh | sh\niolin login';
 /* Member's plan and credits beside "Start these". Same client and reads as app.html (auth.js / iotAuth.sb): members (plan, status; no usage packs since 12-21), api_usage (calls, bucket "d:YYYY-MM-DD", UTC) and api_credits (granted_micros, spent_micros). Limits as app.html
    PLAN_DAY / CREDIT_MICROS (10,000 micros a check, one cent). Signed out (no saved session, read from storage like
    nav-auth.js): a sign-in link, no requests. Signed in: supabase + auth.js load only when a "What each plan runs" first opens. Fail quiet. */
@@ -4299,22 +4299,22 @@ function acct(){if(!SIGNED||P)return;P=client().then(line).then(function(t){AC.f
    but that button shows it (find-in-page does not search plain hidden content). */
 function guard(d){var sm=d.querySelector(":scope>summary"),u=0;if(sm)sm.addEventListener("click",function(){u=Date.now()});
  d.addEventListener("toggle",function(){if(d.open&&Date.now()-u>1000){d.open=false;return}if(d.open)acct()})}
-function cmd(key,rows,n){var c=document.createElement("div");c.className="pg-cmd";c.setAttribute("role","group");c.setAttribute("aria-label","Start these");
+function cmd(key,rows,n){var c=document.createElement("div");c.className="pg-cmd";c.setAttribute("role","group");c.setAttribute("aria-label","Your first commands");
  var h=document.createElement("div");h.className="cm-h";
  var pre=document.createElement("pre");pre.id="cm-pre-"+(key||n);pre.hidden=true;
  var tg=document.createElement("button");tg.type="button";tg.className="cm-tg";tg.setAttribute("aria-expanded","false");tg.setAttribute("aria-controls",pre.id);
  // 12-21 operator: collapsed on every load and refresh; "▸ Show code" / "▾ Hide code" is the only opener (nothing restores it from storage or the hash); Copy works while collapsed
- var lab=document.createElement("span");lab.className="cm-lab";lab.textContent="Start these";
- var tri=document.createElement("span");tri.className="cm-tri";tri.setAttribute("aria-hidden","true");tri.textContent="▸";var tl=document.createElement("span");tl.className="cm-tl";tl.textContent="Show code";tg.appendChild(tri);tg.appendChild(tl);
- tg.addEventListener("click",function(){var on=tg.getAttribute("aria-expanded")!=="true";tg.setAttribute("aria-expanded",String(on));pre.hidden=!on;tri.textContent=on?"▾":"▸";tl.textContent=on?"Hide code":"Show code"});
+ var lab=document.createElement("span");lab.className="cm-lab";lab.textContent="Your first commands";
+ var tri=document.createElement("span");tri.className="cm-tri";tri.setAttribute("aria-hidden","true");tri.textContent="▸";var tl=document.createElement("span");tl.className="cm-tl";tl.textContent="Show them";tg.appendChild(tri);tg.appendChild(tl);
+ tg.addEventListener("click",function(){var on=tg.getAttribute("aria-expanded")!=="true";tg.setAttribute("aria-expanded",String(on));pre.hidden=!on;tri.textContent=on?"▾":"▸";tl.textContent=on?"Hide them":"Show them"});
  var lt=document.createElement("span");lt.className="cm-lt";lt.appendChild(lab);lt.appendChild(tg);h.appendChild(lt);
- var W=WHAT[key];if(W){var w=document.createElement("span");w.className="cm-what";W.forEach(function(x,i){if(i){var d=document.createElement("i");d.setAttribute("aria-hidden","true");d.textContent="·";w.appendChild(d)}
-   var s=document.createElement("span");s.setAttribute("data-p",x[0]);s.textContent=x[1];w.appendChild(s)});w.title=w.textContent.replace(/\s+/g," ").trim();h.appendChild(w)}
+ var W=WHAT[key];if(W){var w=document.createElement("span");w.className="cm-what";w.appendChild(document.createTextNode("You get "));W.forEach(function(x,i){if(i){w.appendChild(document.createTextNode(i===W.length-1?", and ":", "))}
+   var s=document.createElement("span");s.setAttribute("data-p",x[0]);s.textContent=x[1];w.appendChild(s)});w.appendChild(document.createTextNode("."));w.title=w.textContent.replace(/\s+/g," ").trim();h.appendChild(w)}
  var ac=document.createElement("span");ac.className="cm-acct";if(SIGNED)AC.push(ac);h.appendChild(ac);
  var wd=Math.max.apply(null,rows.map(function(r){return r[1].length}));
- var a=document.createElement("span");a.className="cm-c";a.textContent="# once: export IOT_KEY=iot_…\n";pre.appendChild(a);pre.appendChild(document.createTextNode(HELP+"\n"));
+ var a=document.createElement("span");a.className="cm-c";a.textContent="# once: the first line installs iolin and opens your board; iolin login asks for your key (io-threads.com/app.html) and keeps it\n# then every line below runs in any terminal and lands on the board, signed\n";pre.appendChild(a);pre.appendChild(document.createTextNode(HELP+"\n"));
  rows.forEach(function(r){pre.appendChild(document.createTextNode(r[1]+" ".repeat(wd-r[1].length+2)));var s=document.createElement("span");s.className="cm-c";s.textContent=r[2]+(r[0]?" ("+r[0]+")":"")+"\n";pre.appendChild(s)});
- var b=document.createElement("button");b.type="button";b.className="cm-cp";b.textContent="Copy";b.setAttribute("aria-label","Copy the Start these commands");
+ var b=document.createElement("button");b.type="button";b.className="cm-cp";b.textContent="Copy";b.setAttribute("aria-label","Copy your first commands");
  b.addEventListener("click",function(){var txt=pre.textContent.split("\n").map(function(l){return l.replace(/\s+#.*$/,"")}).filter(function(l){return l&&l.charAt(0)!=="#"}).join("\n");
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1400)},function(){b.textContent="Select and copy"})});
  h.appendChild(b);c.appendChild(h);c.appendChild(pre);return c}
@@ -4323,15 +4323,20 @@ function run(){var TPL=document.querySelector("#lc>details.lc-more"),n=0;
  document.querySelectorAll("#oceans .sp-panel .ph-gets").forEach(function(g){if(g.querySelector(":scope>.pg-lc"))return;var rows=[],seen={};n++;
  g.querySelectorAll(":scope>ol:not(.pg-infra)>li").forEach(function(li){if(li.classList.contains("pg-cmd"))return;var t=(li.querySelector("b")||{}).textContent||"",k=li.getAttribute("data-k"),x=BY[t.trim()],e,nt;
   if(x){e=x[0];nt=x[1]}else{var i=k!=="none"?+k:+li.getAttribute("data-ph");if(isNaN(i))return;e=EP[i];nt=NOTE[i]}
-  if(!e)return;var cl=("iot "+e).replace(/\s+/g," ").trim();if(seen[cl])return;seen[cl]=1;var L=(li.querySelector(":scope>i")||{}).textContent||"";rows.push([L.trim(),cl,nt])});
+  if(!e)return;var cl=("iolin call "+e).replace(/\s+/g," ").trim();if(seen[cl])return;seen[cl]=1;var L=(li.querySelector(":scope>i")||{}).textContent||"";rows.push([L.trim(),cl,nt])});
  var p=g.closest(".sp-panel"),key=p&&p.getAttribute("data-i");
  var slot=document.createElement("div");slot.className="pg-lc";
- var d;if(TPL){d=TPL.cloneNode(true);d.open=false;d.removeAttribute("open")}else{d=document.createElement("details");d.className="lc-more";var sm=document.createElement("summary");sm.textContent="What each plan runs";d.appendChild(sm)}
+ var d;if(TPL){d=TPL.cloneNode(true);d.open=false;d.removeAttribute("open")}else{d=document.createElement("details");d.className="lc-more";var sm=document.createElement("summary");sm.textContent="Which plan runs which check";d.appendChild(sm)}
  d.classList.add("pg-more");
  if(rows.length){var s0=d.querySelector(":scope>summary");d.insertBefore(cmd(key,rows,n),s0?s0.nextSibling:d.firstChild)}
  guard(d);
  var bd=g.querySelector(":scope>.pg-bd"),at=bd?bd.nextSibling:(g.querySelector(":scope>p.pg-grp")||g.firstChild);g.insertBefore(slot,at);g.insertBefore(d,slot.nextSibling)});
  if(n&&TPL&&TPL.parentNode)TPL.parentNode.removeChild(TPL)}
+if(document.readyState==="complete")run();else window.addEventListener("load",run)})();</script>
+<style id="ph-under-css">/* 12-29 operator: the stage strip sits under the chart, right above "After launch" */
+html:root #oceans.stem-api .ph-gets>.ph-track{order:0;margin:18px 0 4px}</style>
+<script id="ph-under-js">/* 12-29 operator: move each tab's stage strip from the top of the tab to under its chart, just above the after-launch slot (made by pg-cmd-js on load) */
+(function(){function run(){document.querySelectorAll("#oceans .sp-panel").forEach(function(p){var t=p.querySelector(":scope>.ph-track:not(.lc-track)"),s=p.querySelector(".ph-gets>.pg-lc");if(t&&s)s.parentNode.insertBefore(t,s)})}
 if(document.readyState==="complete")run();else window.addEventListener("load",run)})();</script>
 <style id="plan-graph-css">/* 12-21 operator: inside each "What each plan runs" box the pill list becomes a small rotating 3D node graph, a self-contained copy of
    the iolin app's knowledge graph (iolin/index.html #kgraph: drag to rotate, idle spin, tilt .42, depth-shaded node size and opacity,
@@ -4796,5 +4801,20 @@ document.addEventListener("pgbd:built",function(e){var p=e.target.closest&&e.tar
 document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){var e=document.documentElement;
  try{var t=document.querySelector("#oceans .sp-tabs"),b=t&&t.querySelector('.ic[aria-selected="true"]');if(b&&b!==t.querySelector(".ic"))t.scrollLeft=b.offsetLeft-t.offsetLeft-(t.clientWidth-b.offsetWidth)/2}catch(x){}
  if(!e.classList.contains("iot-b"))return;e.classList.remove("iot-b");e.classList.add("iot-in");setTimeout(function(){e.classList.remove("iot-in")},400)},0)});</script>
+<style id="plan-copy">
+/* 12-29: plan section copy pass. Sentence-case labels, plain names first, endpoints second. */
+html:root #oceans.stem-api .lc-bh b{font:600 1rem/1.25 var(--f-display)!important;letter-spacing:0!important;text-transform:none!important}
+html:root #oceans.stem-api .lc-bh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+html:root #oceans.stem-api .lc-bar ul{display:grid!important;gap:8px!important;list-style:none;padding:0;margin:10px 0 0}
+html:root #oceans.stem-api .lc-bar li.lc-wn{display:grid!important;gap:2px;font:400 .9rem/1.35 var(--f-body)!important;padding:0!important;border:0!important;background:none!important;border-radius:0!important}
+html:root #oceans.stem-api .lc-bar li .lc-nm{font:600 .92rem/1.3 var(--f-display);color:var(--ink)}
+html:root #oceans.stem-api .lc-bar li code{font:400 .74rem/1.3 var(--f-mono);color:var(--muted);background:none;padding:0}
+html:root #oceans.stem-api .lc-bar li .lc-note{font:400 .84rem/1.35 var(--f-body);color:var(--muted);margin:0!important}
+html:root #oceans.stem-api .ph-gets .pg-cmd .cm-lab{font:600 .95rem/1.3 var(--f-display)!important;letter-spacing:0!important;text-transform:none!important}
+html:root #oceans.stem-api .ph-gets .pg-cmd .cm-tg{font:500 .85rem/1.3 var(--f-display)!important;letter-spacing:0!important;text-transform:none!important}
+html:root #oceans.stem-api .ph-gets .pg-cmd .cm-what{font:400 .95rem/1.45 var(--f-body)!important;color:var(--muted)}
+html:root #oceans.stem-api .lc-more>summary{font:600 .98rem/1.35 var(--f-display)!important}
+html:root #oceans.stem-api .ph-gets .pg-cmd .cm-h,html:root #oceans.stem-api .ph-gets .pg-cmd .cm-lt{flex-wrap:wrap!important;min-width:0}
+</style>
 </body>
 </html>

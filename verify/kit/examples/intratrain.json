@@ -1,0 +1,21 @@
+{
+ "checkpoint": "step-48000",
+ "n": 2000,
+ "correct": 1810,
+ "gpu_hours": 960,
+ "history": [
+  {
+   "checkpoint": "step-40000",
+   "n": 2000,
+   "correct": 1640,
+   "gpu_hours": 800
+  },
+  {
+   "checkpoint": "step-44000",
+   "n": 2000,
+   "correct": 1720,
+   "gpu_hours": 880
+  }
+ ],
+ "suite": "support-eval-v2"
+}
