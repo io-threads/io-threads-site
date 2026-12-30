@@ -741,6 +741,30 @@ document.addEventListener("DOMContentLoaded",function(){var t=document.querySele
 <style id="strip-no-dashes">/* 12-30 operator: "remove these borders": the decorative strip keeps its helix and dot grid; the dashed square-wave thread and the beads riding it are hidden */
 .sthread,.sbead{display:none!important}
 </style>
+<style id="sp-progress-css">/* 12-30 operator: see where you are across the industries, left to right, and swipe between them without arrows */
+.sp-prog{position:relative;height:18px;margin:6px 0 14px;cursor:pointer;touch-action:pan-y}
+.sp-prog::before{content:"";position:absolute;left:0;right:0;top:8px;height:2px;border-radius:2px;background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.sp-prog i{position:absolute;left:0;top:7px;height:4px;border-radius:4px;background:var(--accent,#F0A27E);transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.sp-prog b{position:absolute;top:4px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--paper);border:2px solid var(--accent,#F0A27E);transition:left .45s cubic-bezier(.2,.7,.2,1)}
+.sp-prog s{position:absolute;top:6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:color-mix(in srgb,var(--ink) 28%,transparent);text-decoration:none}
+@media (prefers-reduced-motion:reduce){.sp-prog i,.sp-prog b{transition:none}}
+</style>
+<script id="sp-progress-js">document.addEventListener("DOMContentLoaded",function(){
+  var tabs=document.querySelector("#oceans .sp-tabs");if(!tabs)return;var T=[].slice.call(tabs.querySelectorAll('[role="tab"]'));if(T.length<2)return;
+  var bar=document.createElement("div");bar.className="sp-prog";bar.setAttribute("aria-hidden","true");var fill=document.createElement("i"),knob=document.createElement("b");
+  T.forEach(function(t,k){var d=document.createElement("s");d.style.left=(100*k/(T.length-1))+"%";bar.appendChild(d)});bar.appendChild(fill);bar.appendChild(knob);tabs.after(bar);
+  function cur(){for(var k=0;k<T.length;k++)if(T[k].getAttribute("aria-selected")==="true")return k;return 0}
+  function draw(){var f=100*cur()/(T.length-1);fill.style.width=f+"%";knob.style.left=f+"%"}
+  function go(k){k=Math.max(0,Math.min(T.length-1,k));if(k!==cur())T[k].click();draw()}
+  new MutationObserver(draw).observe(tabs,{subtree:true,attributes:true,attributeFilter:["aria-selected"]});draw();
+  bar.addEventListener("click",function(e){var r=bar.getBoundingClientRect();go(Math.round((e.clientX-r.left)/r.width*(T.length-1)))});
+  // swipe: touch drags and sideways trackpad scrolls on the industry area move one industry; drags on the turnable graphs are left alone
+  var zone=document.getElementById("oceans"),SKIP=".pgn,.pgn-g,.okg,.okg-g,canvas,svg,pre,code,input,textarea,.lc-track,.ph-track";
+  var sx=null,sy=null,acc=0,lock=0;
+  zone.addEventListener("touchstart",function(e){if(e.target.closest(SKIP)||e.touches.length!==1){sx=null;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  zone.addEventListener("touchend",function(e){if(sx===null)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur()+(dx<0?1:-1))},{passive:true});
+  zone.addEventListener("wheel",function(e){if(Math.abs(e.deltaX)<=Math.abs(e.deltaY)||e.target.closest(SKIP))return;var now=Date.now();if(now<lock)return;acc+=e.deltaX;if(Math.abs(acc)>90){go(cur()+(acc>0?1:-1));acc=0;lock=now+650}},{passive:true});
+});</script>
 </head><body>
 <title>io threads: Signed Receipts for AI Agents</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
