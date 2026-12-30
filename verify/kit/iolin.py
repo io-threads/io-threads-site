@@ -416,7 +416,7 @@ body{animation:bin .22s ease-out both}body.out #surface{opacity:.55;transition:o
 .lr input.ed{border-color:var(--fail)}
 .card.rpt .body{padding:12px 14px 14px}
 .rslip{position:relative;padding:10px 0 2px}.rslip::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px);opacity:.14}
-.rcap{display:flex;align-items:baseline;gap:8px;margin:6px 0 6px;font:500 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--muted)}.rcap b{color:var(--ink);font-weight:600;font-size:12px}
+.rcap,.rcap *{overflow-wrap:normal;white-space:nowrap}.rcap{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:6px 0 6px;font:500 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--muted)}.rcap b{color:var(--ink);font-weight:600;font-size:12px}
 .rcap .rs-v{padding:2px 6px;border-radius:5px;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}.rcap .rs-d{margin-left:auto}
 .rslip ol{list-style:none;margin:0;padding:0}.rslip>ol>li{display:block;padding:0;border-top:1px dashed var(--rule)}
 .rrw{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 0;font:400 14px/1.3 "Helvetica Neue",Arial,sans-serif;color:var(--ink)}

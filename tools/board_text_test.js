@@ -59,4 +59,6 @@ assert(runs.length === 0, 'unbroken text over 48 chars: ' + runs.slice(0, 3).joi
 const guard = (css.match(/([^{}]*)\{[^}]*overflow-wrap:anywhere/g) || []).join(' ');
 for (const sel of ['.lv .meta', '.lv b', '.sess', '.body', '.body li', '.agh', '.agkv dt', '.dsum'])
   assert(guard.includes(sel), 'missing overflow-wrap:anywhere on ' + sel);
+// report captions are short labels: they wrap between words, never inside one
+assert(/\.rcap,\.rcap \*\{overflow-wrap:normal;white-space:nowrap\}/.test(css), 'report caption labels must not break inside a word');
 console.log('board text guard: ok (' + texts.length + ' texts checked)');
