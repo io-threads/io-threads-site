@@ -2923,7 +2923,7 @@ html:root #oceans.stem-api .sp-panel>*:not(.sp-tabs):not(.ph-track){order:2}
           <figure class="try-c"><figcaption><b>Your first call</b><span class="try-ind">End to End AI</span></figcaption><pre class="try-first"><code>curl https://api.io-threads.com/functions/v1/iot/v1/forwardtrain/gates \
   -H "Authorization: Bearer $IOT_KEY" \
   -H "Content-Type: application/json" \
-  -d '<span class="try-body">{"gates":{"accuracy_min":0.85,"injection_max":0.02},"metrics":{"accuracy":{"k":451,"n":500},"injection":{"k":1,"n":400}}}</span>'</code></pre><ol class="try-steps"><li><b>1</b><span>Run it in your terminal</span></li><li><b>2</b><span>Your bridge lights up this command's card and saves the signed answer (<code>iolin bridge</code>)</span></li><li><b>3</b><span><a class="try-verify" href="verify/">Verify the receipt &rarr;</a></span></li></ol></figure>
+  -d '<span class="try-body">{"gates":{"accuracy_min":0.85,"injection_max":0.02},"metrics":{"accuracy":{"k":451,"n":500},"injection":{"k":1,"n":400}}}</span>'</code></pre><ol class="try-steps"><li><b>1</b><span>Run it in your terminal (curl needs <code>$IOT_KEY</code> set), or run <code>iolin call gates --example</code>, which uses your saved key and opens your bridge</span></li><li><b>2</b><span>With your bridge open (<code>iolin bridge</code>), its card lights up within seconds, the receipt is saved and you get a notification</span></li><li><b>3</b><span><a class="try-verify" href="verify/">Verify the receipt &rarr;</a></span></li></ol></figure>
         </div>
       </div>
     <div class="ostrip ostrip-below" id="ostrip" aria-hidden="true"><svg viewBox="0 0 6400 140" preserveAspectRatio="xMinYMid slice"><g id="sx1">
