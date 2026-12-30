@@ -477,7 +477,8 @@ body[data-zl="day"] .rdet,body[data-zl="day"] .card.agcard .agkv,body[data-zl="d
 .rrw:hover span{text-decoration:underline;text-underline-offset:3px}.rrw:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 .flip{display:inline-block;min-width:66px;height:22px;border-radius:5px;font:600 11px/22px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-align:center}.flip i{font-style:normal}
 .rslip li[data-v="PASS"] .flip{background:color-mix(in srgb,var(--pass) 14%,transparent);color:var(--pass)}.rslip li[data-v="FAIL"] .flip{background:color-mix(in srgb,var(--fail) 14%,transparent);color:var(--fail)}
-.rslip li[data-v="ABSTAIN"] .flip{background:color-mix(in srgb,var(--abstain) 16%,transparent);color:var(--abstain)}.card.abst .bar{background:color-mix(in srgb,var(--abstain) 16%,transparent);color:var(--abstain)}.card .sq i.a{background:var(--abstain)}
+.rslip li[data-v="ABSTAIN"] .flip{background:color-mix(in srgb,var(--abstain) 16%,transparent);color:var(--abstain)}.card.pend .bar{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--muted)}.rslip li[data-v="PENDING"] .flip{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--muted)}.rslip li[data-v="PENDING"] .flip i{font-size:0}.rslip li[data-v="PENDING"] .flip i::after{content:'NOT YET';font-size:11px}
+.card.abst .bar{background:color-mix(in srgb,var(--abstain) 16%,transparent);color:var(--abstain)}.card .sq i.a{background:var(--abstain)}
 .card.rpt.chain .bar{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
 .rslip li[data-v="WARN"] .flip{background:color-mix(in srgb,var(--abstain) 16%,transparent);color:var(--abstain)}.rslip li[data-v="INFO"] .flip{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
 .rslip>ol>li.rgrp{padding:10px 0 2px;border-top:0;font:500 10.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
@@ -699,15 +700,15 @@ cols.forEach(function(col,ci){
     surf.appendChild(h);
     var y=LANE+TOP;
     // one report card per run, like the enterprise report slip: a row per check with its verdict pill; tap a row for its lines
-    (function(){var id=s.at+'|0',VV=function(c){return c.v||(c.ok?'PASS':'FAIL')},fails=s.checks.filter(function(c){return VV(c)==='FAIL'}).length,abst=s.checks.filter(function(c){return VV(c)==='ABSTAIN'}).length,tam=s.checks.some(function(c){return c.tamper});
-      var card=el('div','card rpt'+(fails?' bad':abst?' abst':'')+(tam?' tamper':'')+(s.kind==='live'?' live':'')+(s.kind==='chain'?' chain':''));
+    (function(){var id=s.at+'|0',VV=function(c){return c.v||(c.ok?'PASS':'FAIL')},fails=s.checks.filter(function(c){return VV(c)==='FAIL'}).length,abst=s.checks.filter(function(c){return VV(c)==='ABSTAIN'}).length,pend=s.checks.every(function(c){return VV(c)==='PENDING'}),tam=s.checks.some(function(c){return c.tamper});
+      var card=el('div','card rpt'+(fails?' bad':abst?' abst':pend?' pend':'')+(tam?' tamper':'')+(s.kind==='live'?' live':'')+(s.kind==='chain'?' chain':''));
       var p=pos[id]&&pos[id].col?pos[id]:{y:y};card._dx=x;card._col=p.col;card._x=x;card._y=p.y;card.style.transform='translate('+x+'px,'+p.y+'px)';card.dataset.id=id;
       var bar=el('div','bar'),mvb=el('span','ib mv');mvb.innerHTML=ICON.mv;mvb.setAttribute('aria-hidden','true');bar.appendChild(mvb);
-      bar.appendChild(el('span','st',fails?'✗ '+fails+' FAIL':abst?'? ABSTAIN':'✓ '+(s.checks.length>1?'ALL PASS':'PASS')));if(tam||s.kind==='live')bar.appendChild(el('span','tag',tam?'TAMPER TEST':'LIVE'));
+      bar.appendChild(el('span','st',fails?'✗ '+fails+' FAIL':abst?'? ABSTAIN':pend?'\u2026 NOT CHECKED YET':'✓ '+(s.checks.length>1?'ALL PASS':'PASS')));if(tam||s.kind==='live')bar.appendChild(el('span','tag',tam?'TAMPER TEST':'LIVE'));
       var fo=el('button','ib');fo.type='button';fo.innerHTML=ICON.fo;fo.title='Center this card';fo.addEventListener('click',function(){centerOn(card._x,card._y,card.offsetWidth)});bar.appendChild(fo);card.appendChild(bar);
       var R=s.reads||(function(){var c=String(s.cmd),m=c.match(/call (\w+)/);if(s.kind==='live'&&m)return {where:'iolin API',what:[m[1]+(/--example/.test(c)?' (kit example)':'')]};
         var f=c.match(/verify\s+(\S+\.json)/);if(f)return {where:shortPath(f[1].indexOf('/')>=0?f[1].replace(/\/[^/]*$/,''):'the folder it ran in'),what:[f[1].split('/').pop()]};return {where:'kit samples',what:s.checks.map(function(k){return k.title})}})();
-      var wr=el('p','rwhere');wr.appendChild(el('span','rw-k',s.kind==='live'?'sent to':s.kind==='chain'?'signed on your key':s.kind==='checked'?'checked in':'read'));wr.appendChild(el('b',null,R.where==='kit samples'?'kit samples':shortPath(R.where)));
+      var wr=el('p','rwhere');wr.appendChild(el('span','rw-k',s.kind==='live'?'sent to':s.kind==='chain'?'signed on your key':s.kind==='checked'?(R.where==='session files'?'counted from':'checked in'):'read'));wr.appendChild(el('b',null,R.where==='kit samples'?'kit samples':shortPath(R.where)));
       if(R.what&&R.what.length)wr.appendChild(el('span','rw-w',R.what.join(', ')));wr.title=(R.kit?R.kit+' \u00B7 ':'')+(R.what||[]).join(', ');
       var slip=el('div','rslip'),cap=el('div','rcap');cap.appendChild(el('b',null,'report'));cap.appendChild(el('span','rs-v',s.kind==='live'?'live':s.kind==='chain'?'other client':s.kind==='checked'?'every call':'offline'));if(s.runs&&s.runs.length>1)cap.appendChild(el('span','rs-v','\u00D7'+s.runs.length+' runs'));
       cap.appendChild(el('span','rs-d',new Date(s.at).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'})));slip.appendChild(cap);
@@ -1215,7 +1216,26 @@ _RX = {k: re.compile(v) for k, v in {
     # permission outcomes, read only from tool results (a transcript quoting these words elsewhere doesn't count)
     "refused": rb'"toolUseResult":"(?:User rejected tool use|Error: The user doesn\'t want to proceed)',
     "blocked": rb'"toolUseResult":"Error: Permission for this action was denied by the Claude Code auto mode classifier(?:\. Reason: \[([^\]"]+)\])?',
-    "ruled": rb'"toolUseResult":"Error: Permission denied for this action'}.items()}
+    "ruled": rb'"toolUseResult":"Error: Permission denied for this action',
+    "iserr": rb'"is_error":\s*true'}.items()}
+
+
+_TSL = re.compile(rb'"timestamp":"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)')
+
+
+def _by_day(b):
+    """Tool calls, errors and refusals per local day, each counted on the day it happened (a session can run for days)."""
+    import calendar
+    out, last = {}, None
+    for line in b.split(b"\n"):
+        m = _TSL.search(line)
+        if m: last = time.strftime("%Y-%m-%d", time.localtime(calendar.timegm(time.strptime(m.group(1).decode(), "%Y-%m-%dT%H:%M:%S"))))
+        if not last: continue
+        c = len(_RX["tool"].findall(line)); e = len(_RX["iserr"].findall(line))
+        r = len(_RX["refused"].findall(line)) + len(_RX["blocked"].findall(line)) + len(_RX["ruled"].findall(line))
+        if c or e or r:
+            d = out.setdefault(last, [0, 0, 0]); d[0] += c; d[1] += e; d[2] += r
+    return out
 
 
 def _claude_session(path):
@@ -1244,7 +1264,7 @@ def _claude_session(path):
             "folder": cwd, "models": models, "tools": dict(sorted(tools.items(), key=lambda kv: -kv[1])[:8]), "tool_calls": sum(tools.values()),
             "prompts": len(_RX["user"].findall(b)), "tokens_in": sum(map(int, _RX["in"].findall(b))), "tokens_out": sum(map(int, _RX["out"].findall(b))),
             "perms": perms, "branch": (_RX["branch"].search(b) or [None, b""])[1].decode(), "auto": auto, "subagents": 0,
-            "refused": len(_RX["refused"].findall(b)), "blocked": len(_RX["blocked"].findall(b)), "ruled": len(_RX["ruled"].findall(b)),
+            "tool_errors": len(_RX["iserr"].findall(b)), "refused": len(_RX["refused"].findall(b)), "by_day": _by_day(b), "blocked": len(_RX["blocked"].findall(b)), "ruled": len(_RX["ruled"].findall(b)),
             "reasons": {r.decode(errors="replace"): n for r, n in __import__("collections").Counter(x for x in _RX["blocked"].findall(b) if x).items()}}
 
 
@@ -1260,7 +1280,7 @@ def agent_sessions(days=7):
         try: st = f.stat()
         except OSError: continue
         if st.st_mtime < since: continue
-        k = f"v2|{f}|{st.st_size}|{int(st.st_mtime)}"
+        k = f"v4|{f}|{st.st_size}|{int(st.st_mtime)}"
         if k not in cache:
             try: cache[k] = _claude_session(f)
             except OSError: cache[k] = None
@@ -1632,7 +1652,7 @@ def serve_board(bg=False):
                 seen[0] = time.time()
                 if time.time() - spool_at[0] > 30:
                     spool_at[0] = time.time()
-                    try: process_spool()
+                    try: process_spool(); board_day_checks()
                     except Exception: pass
                 body, ct = json.dumps(dict(watch(), v=hist_v())).encode(), "application/json"
             else: body, ct = page().encode(), "text/html; charset=utf-8"
@@ -1687,6 +1707,8 @@ def sample_receipt():
 
 def report(rs=None, fetch=False):
     """Write the board (every session so far) to ~/iolin/board.html and return its path."""
+    try: sync_days()
+    except Exception: pass
     data = json.dumps({"sessions": all_sessions(), "live": live_list(), "account": account(fetch), "api": api_status(), "watch": watch(), "sample": sample_receipt(), "agents": agent_sessions(), "guard": guardrails()}, ensure_ascii=False).replace("</", "<\\/")
     try:
         BOARD_HOME.mkdir(parents=True, exist_ok=True); out = BOARD
@@ -2016,20 +2038,68 @@ def hook_api(a):
     return 0
 
 
+AGENT_KEYS = {"Claude Code": "claude", "Codex": "codex", "Cursor": "cursor", "Gemini CLI": "gemini"}
+
+
+def sync_days(days=7):
+    """Each agent's calls per day from its own session files (the same scan as the Agents view; no hooks needed). Keeps any signed results."""
+    groups = {}
+    for a in agent_sessions(days):
+        key = AGENT_KEYS.get(a.get("agent"))
+        if not key or a.get("local"): continue
+        try: ts = _ts(a["start"]); te = _ts(a.get("end") or a["start"])
+        except (ValueError, KeyError): continue
+        per = a.get("by_day") or {time.strftime("%Y-%m-%d", time.localtime(ts)): [int(a.get("tool_calls") or 0), int(a.get("tool_errors") or 0),
+                                                                          int(a.get("refused") or 0) + int(a.get("blocked") or 0) + int(a.get("ruled") or 0)]}
+        for d, (c, e, r) in per.items():
+            g = groups.setdefault((key, d), {"agent": a["agent"], "date": d, "calls": 0, "errors": 0, "denials": 0, "sessions": [], "last": 0})
+            g["calls"] += c; g["errors"] += e; g["denials"] += r
+            if str(a.get("id"))[:12] not in g["sessions"]: g["sessions"].append(str(a.get("id"))[:12])
+            g["last"] = max(g["last"], te if d == time.strftime("%Y-%m-%d", time.localtime(te)) else g["last"] or ts)
+    CHECKED.mkdir(parents=True, exist_ok=True)
+    for (key, d), g in groups.items():
+        df = CHECKED / f"day-{key}-{d}.json"
+        try: old = json.loads(df.read_text())
+        except (OSError, ValueError): old = {}
+        g.update({k: old[k] for k in ("api", "request_ids", "last_verdict", "checked_at") if k in old}); g.setdefault("api", {}); g.setdefault("request_ids", [])
+        g["source"] = "session files"
+        df.write_text(json.dumps(g))
+    return groups
+
+
+def board_day_checks(every=600):
+    """While the board is open: refresh today's counts from the session files and sign one check per agent every 10 minutes (plan permitting)."""
+    sync_days(1)
+    mode, _ = _api_mode()
+    if mode == "off": return
+    today = time.strftime("%Y-%m-%d")
+    for df in CHECKED.glob(f"day-*-{today}.json"):
+        try: dd = json.loads(df.read_text())
+        except (OSError, ValueError): continue
+        if dd.get("calls", 0) and time.time() - dd.get("checked_at", 0) > every:
+            dd["checked_at"] = time.time(); df.write_text(json.dumps(dd)); _day_check(df)
+
+
 def checked_sessions(days=7):
     """Agent sessions checked by the hooks, one report each: calls checked, the local chain, and the signed API verdicts."""
     import hashlib, hmac
     out, since = [], time.time() - days * 86400
+    mode, _ = _api_mode(); today = time.strftime("%Y-%m-%d")
     for df in sorted(CHECKED.glob("day-*.json")) if CHECKED.is_dir() else []:
         try: dd = json.loads(df.read_text())
         except (OSError, ValueError): continue
-        if dd.get("last", 0) < since: continue
-        api = dd.get("api") or {}; lv = dd.get("last_verdict")
-        out.append({"at": dd["date"] + "T23:59:00.000Z" if dd["date"] < time.strftime("%Y-%m-%d") else time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(dd.get("last", time.time()))) + ".500Z",
-                    "kind": "checked", "cmd": f"{dd['agent']} · {dd['calls']} calls today", "title": f"{dd['agent']}: {dd['calls']} calls today",
-                    "request_ids": dd.get("request_ids") or [], "reads": {"where": "every call", "what": [f"{len(dd.get('sessions') or [])} sessions", f"{dd.get('errors', 0)} tool errors, {dd.get('denials', 0)} denials"]},
-                    "checks": [{"title": "Signed day check", "what": "the day's tool errors and denials against your bar, signed on your key", "ok": lv == "PASS", "v": lv or "ABSTAIN", "tamper": False,
-                                "lines": [[lv or "ABSTAIN", "latest verdict" if lv else "no signed check yet (no plan, or API checks off)"]] + [[v, f"{k} {v}"] for v, k in sorted(api.items())]}]})
+        if dd.get("last", 0) < since or not dd.get("calls"): continue
+        api = dd.get("api") or {}; lv = dd.get("last_verdict"); n = len(dd.get("sessions") or [])
+        day = "today" if dd["date"] == today else time.strftime("%b %-d", time.strptime(dd["date"], "%Y-%m-%d"))
+        if lv: line = [lv, "latest signed verdict on the day's counts"]
+        elif mode == "off": line = ["PENDING", "signed checks are off (iolin config api_check=auto to turn them on)"]
+        else: line = ["PENDING", "not checked yet: while the board is open it signs one check every 10 minutes (needs a plan on your key)"]
+        out.append({"at": dd["date"] + "T23:59:00.000Z" if dd["date"] < today else time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(dd.get("last", time.time()))) + ".500Z",
+                    "kind": "checked", "cmd": f"{dd['agent']} · {dd['calls']} calls in {n} sessions", "title": f"{dd['agent']} {day}: {dd['calls']:,} calls in {n} session{'s' if n != 1 else ''}",
+                    "request_ids": dd.get("request_ids") or [],
+                    "reads": {"where": "session files", "what": [f"{dd.get('errors', 0)} tool errors, {dd.get('denials', 0)} refused or blocked", "counted from the agent's own session files; no hooks needed"]},
+                    "checks": [{"title": "Signed day check", "what": "the day's tool errors and refusals against your bar, signed on your key", "ok": lv == "PASS", "v": lv or "PENDING", "tamper": False,
+                                "lines": [line] + [[v, f"{k} {v}"] for v, k in sorted(api.items())]}]})
     for sf in sorted(CHECKED.glob("*.json")) if CHECKED.is_dir() else []:
         if sf.name.startswith("day-"): continue
         try: st = json.loads(sf.read_text())

@@ -74,7 +74,7 @@ def main():
         r = run(["board", "--static"]); page = (ih / "board.html").read_text()
         data = json.loads(page.split('<script id="data" type="application/json">', 1)[1].split("</script>", 1)[0].replace("<\\/", "</"))
         ck = [x for x in data["sessions"] if x.get("kind") == "checked" and "calls checked" in x["title"]]
-        dy = [x for x in data["sessions"] if x.get("kind") == "checked" and "calls today" in x["title"]]
+        dy = [x for x in data["sessions"] if x.get("kind") == "checked" and "calls in" in x["title"]]
         check(len(ck) == 1 and "6 calls checked" in ck[0]["title"] and ck[0]["checks"][0]["v"] == "PASS", "board: one session report, 6 calls checked, chain intact")
         check(dy and dy[0]["checks"][0]["title"] == "Signed day check" and dy[0]["checks"][0]["v"] == "FAIL", "board: the day report carries the signed FAIL")
         lines = log.read_text().splitlines(); x = json.loads(lines[2]); x["tool"] = "Write"; lines[2] = json.dumps(x); log.write_text("\n".join(lines) + "\n")
