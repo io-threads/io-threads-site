@@ -2096,7 +2096,7 @@ def setup(a):
                 if lst: hk[ev] = lst
                 else: hk.pop(ev, None)
             if not dry: backup(cf); cf.write_text(json.dumps(d, indent=2) + "\n")
-            done.append(f"Claude Code: {'removed' if undo else 'PostToolUse (every tool) and Stop'} in {_short(cf)}")
+            done.append(f"Claude Code: {'removed' if undo else ('Stop (one run per session)' if config()['receipts'] == 'session_end' else 'PostToolUse (every tool) and Stop')} in {_short(cf)}")
     # Codex: one notify program; a wrapper runs the one already set, then iolin
     xf = H / ".codex" / "config.toml"
     if xf.exists():
@@ -2129,7 +2129,7 @@ def setup(a):
                 if lst: hk[ev] = lst
                 else: hk.pop(ev, None)
             if not dry: backup(rf); rf.write_text(json.dumps(d, indent=2) + "\n")
-            done.append(f"Cursor: {'removed' if undo else 'afterShellExecution, afterFileEdit, stop'} in {_short(rf)}")
+            done.append(f"Cursor: {'removed' if undo else ('stop (one run per session)' if config()['receipts'] == 'session_end' else 'afterShellExecution, afterFileEdit, stop')} in {_short(rf)}")
     # Gemini CLI has no hooks: a small `gemini` wrapper earlier on PATH records each session's start and end, then runs the real one
     import shutil as _sh
     gw = H / ".local" / "bin" / "gemini"
@@ -2151,7 +2151,8 @@ exit $e
 """); gw.chmod(0o755)
         done.append(f"Gemini CLI: session wrapper {_short(gw)} (runs {_short(Path(real) / 'gemini')})")
     print(("  would change (dry run):" if dry else "  changed:") + "".join("\n   - " + x for x in done) + ("\n  backups: each file's copy ends in .iolin-backup" if done and not dry else ""))
-    if not undo and not dry: print(c(DIM, "  every agent call now gets a local receipt; with a plan on your key, a signed API check too. Change it: iolin config"))
+    if not undo and not dry: print(c(DIM, ("  each agent session gets receipts when it ends (its calls read from its own transcript)" if config()["receipts"] == "session_end" else "  every agent call gets a local receipt")
+                                    + "; with a plan on your key, one signed check per agent per day. Change it: iolin config"))
     return 0
 
 
