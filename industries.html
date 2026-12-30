@@ -533,19 +533,36 @@ html:root body .eng-steps>li.eng-rep .eng-short{font-family:"IBM Plex Mono",ui-m
    (solid surface, 16px corners, soft shadow) with its heading as the card's top bar; the terminal loses its window chrome and "iolin" title */
 html:root body #oceans .bn-t{border-radius:16px!important;background:color-mix(in srgb,var(--sheet,#341A1C) 94%,transparent)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   border:1px solid color-mix(in srgb,var(--ink,#F4E9E3) 14%,transparent)!important;box-shadow:0 16px 36px -24px rgba(0,0,0,.55)!important;padding:0 16px 16px!important;gap:12px!important}
-html:root body #oceans .bn-t>.bn-h{margin:0 -16px 4px!important;padding:12px 16px!important;align-self:stretch;border-bottom:1px solid color-mix(in srgb,var(--oac) 30%,transparent);
-  background:color-mix(in srgb,var(--oac) 14%,transparent);font:700 11px/1 ui-monospace,Menlo,monospace!important;letter-spacing:.08em!important}
+html:root body #oceans .bn-t>.bn-h{margin:0 -16px 6px!important;padding:14px 16px 12px!important;align-self:stretch;background:none!important;border-bottom:1px solid color-mix(in srgb,var(--ink,#F4E9E3) 12%,transparent);
+  font:600 11px/1 ui-monospace,Menlo,monospace!important;letter-spacing:.12em!important;color:var(--oac)}
+html:root body #oceans .bn-t.bn-res>.bn-h,html:root body #oceans .bn-t.bn-env>.bn-h{margin:0!important;padding:14px 0 0!important;border-bottom:0}
 html:root body #oceans .bn-t.bn-tiles,html:root body #oceans .bn-t.bn-panel{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 html:root body #oceans .bn-row{border-radius:8px}
 html:root body #oceans .bn-cli{padding:0!important}
-html:root body #oceans .cli-bar{padding:12px 16px!important;background:color-mix(in srgb,var(--oac) 14%,transparent)!important;border-bottom:1px solid color-mix(in srgb,var(--oac) 30%,transparent);
-  font:700 11px/1 ui-monospace,Menlo,monospace!important;letter-spacing:.08em;text-transform:uppercase;color:var(--oac)!important}
+html:root body #oceans .cli-bar{padding:14px 16px 12px!important;background:none!important;border-bottom:1px solid color-mix(in srgb,var(--ink,#F4E9E3) 12%,transparent);
+  font:600 11px/1 ui-monospace,Menlo,monospace!important;letter-spacing:.12em;text-transform:uppercase;color:var(--oac)!important}
 html:root body #oceans .cli-bar i{display:none!important}html:root body #oceans .cli-bar span{margin-left:0!important}
 
 /* the orbit ("spire") is a card like the report slip beside it, backlit in the accent like the board's day cards */
 html:root body .eng-flight .fl-map{border-radius:16px!important;background:var(--sheet,#341A1C)!important;border:1px solid color-mix(in srgb,var(--ring,#E07A52) 55%,transparent)!important;
   box-shadow:0 0 0 1px color-mix(in srgb,var(--ring,#E07A52) 18%,transparent),0 0 32px -6px color-mix(in srgb,var(--ring,#E07A52) 50%,transparent),0 18px 30px -24px rgba(0,0,0,.5)!important;overflow:hidden}
 html:root body .eng-steps .rslip{border-radius:16px!important}
+
+/* the spire in a box like the report slip; the waypoint card unboxed and down to its result and test log */
+html:root body .hero .spire .spire-lab{right:5%!important}html:root body .hero .spire .spire-hint{display:block!important;bottom:10px!important;opacity:.7}
+html:root body .hero .steps>.stp,html:root body .hero .steps>.stp.on{border:0!important;background:none!important;box-shadow:none!important;padding-left:0!important}
+html:root body #oceans .bn-t:has(>.bn-h:first-child){padding-top:0!important}
+html:root body #oceans .bn-t>.bn-h:first-child{padding:16px 16px 14px!important;margin-bottom:10px!important;display:flex;align-items:center;gap:10px}
+html:root body #oceans .bn-t>.bn-h svg{width:14px;height:14px;opacity:.85}
+html:root body #oceans .bn-t{border-radius:16px!important;border:1px solid color-mix(in srgb,var(--ink,#F4E9E3) 11%,transparent)!important;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink,#F4E9E3) 7%,transparent),0 24px 48px -32px rgba(0,0,0,.65)!important}
+/* hero: spire card and the result column share one height and top line */
+html:root body .hero .steps>.stp{align-content:start!important;min-height:0!important;gap:14px!important}
+html:root body .hero .steps>.stp .vbox,html:root body .hero .steps>.stp .ide{border-radius:14px!important}
+html:root body .wpt-tree .nd.now{position:relative;right:auto;bottom:auto;z-index:auto;display:grid;align-items:normal;gap:4px;background:none;color:inherit;font:inherit;
+  padding:2px 0 2px 34px;border-radius:0;opacity:1;transform:none;pointer-events:auto;max-width:none}
+html:root body .wpt-tree .nd.now.br{padding-left:62px}
+html:root body .hero .steps>.stp>.sn,html:root body .hero .steps>.stp>h3,html:root body .hero .steps>.stp>p,html:root body .hero .steps>.stp .vt-btn{display:none!important}
 </style>
 </head>
 <body>
