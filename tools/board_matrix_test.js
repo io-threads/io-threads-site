@@ -38,17 +38,22 @@ agents.push({agent: 'LM Studio', id: 'lm1', start: iso(now - DAY), end: iso(now 
 const watch = {ok: true, at: iso(now), runs: [], ports: [{port: 8816, name: 'Python'}],
   agents: [{name: 'Claude Code', term: 'Terminal', folder: temp, secs: 300, ports: [8816], pid: 11}, {name: 'Codex CLI', term: '', folder: '/Users/someone/x', secs: 60, ports: [], pid: 12}],
   apps: [{name: 'LM Studio', secs: 900, ports: [1234], models: ['google/gemma-3-4b']}]};
+const guard = {claude: {mode: 'default', auto: {environment: 25}, hooks: [{event: 'Stop', matcher: 'any', script: 'stop_gate.py'}], allow: 200, deny: 0, ask: 0, allow_by: {Bash: 150, Read: 50}, deny_by: {}, ask_by: {}, sandbox: false},
+  projects: [{name: 'acme-app', hooks: 2, rules: 0, events: ['PreToolUse']}], mcp: ['iostem', 'github'], codex: {approval_policy: 'default', sandbox_mode: 'default'},
+  envs: [{folder: '~/Projects/acme-app', files: ['.env', '.env.local']}], changes: {since: null}};
+agents.forEach((a, i) => { a.refused = i % 9 === 0 ? 1 : 0; a.blocked = i % 11 === 0 ? 1 : 0; a.ruled = 0; a.reasons = a.blocked ? {'Destructive or Unwanted Actions': 1} : {}; });
 const me = (plan, extra) => ({connected: true, me: Object.assign({ok: true, plan, status: 'active', key_prefix: 'iot_TEST', limits: {day: 1000}, usage: {day: 7}, history_days: 30, at: iso(now)}, extra || {})});
 const ACCOUNTS = {
   none: {connected: false, me: null}, starter: me('Builder'), pro: me('Buyer'), scale: me('Partner'), lifetime: me('Lifetime'),
   trial: me('Reader', {trial: true}), refused: {connected: true, me: {ok: false, code: 401, at: iso(now)}}};
 
 // ---- harness ----
+(async () => {
 let pass = 0, fail = 0; const fails = [];
 function ok(cond, name) { if (cond) pass++; else { fail++; fails.push(name); } }
 function board(opts) {
   opts = opts || {};
-  const data = {sessions, live: [], account: ACCOUNTS[opts.account || 'none'], api: {ok: true, version: '2026-12-07', at: iso(now)}, watch, sample: null, agents, serve: false};
+  const data = {sessions, live: [], account: ACCOUNTS[opts.account || 'none'], api: {ok: true, version: '2026-12-07', at: iso(now)}, watch, sample: null, agents, guard, serve: !!opts.serve};
   const html = PAGE.replace('__DATA__', JSON.stringify(data).replace(/<\//g, '<\\/'));
   const errors = [];
   const dom = new JSDOM(html, {runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://127.0.0.1/', beforeParse(w) {
@@ -57,6 +62,8 @@ function board(opts) {
     w.Element.prototype.setPointerCapture = function () {};
     w.HTMLElement.prototype.focus = function () {};
     w.navigator.clipboard = {writeText: () => Promise.resolve()};
+    const PROV = [{id: 'board', name: 'Board (offline)', where: 'local', models: ['']}, {id: 'lmstudio', name: 'LM Studio', where: 'local', models: ['fake-7b']}, {id: 'anthropic', name: 'Claude', where: 'cloud', models: ['claude-haiku-5-5']}];
+    w.fetch = (u, o) => Promise.resolve({json: () => Promise.resolve(/providers$/.test(u) ? PROV : /\/api\/live/.test(u) ? watch : {text: 'fake answer from ' + JSON.parse(o.body).provider})});
     for (const [k, v] of Object.entries(opts.session || {})) w.sessionStorage.setItem(k, JSON.stringify(v));
     for (const [k, v] of Object.entries(opts.local || {})) w.localStorage.setItem(k, v);
     w.location.reload = () => { w.__reloaded = (w.__reloaded || 0) + 1; };
@@ -172,6 +179,50 @@ for (const saved of [null, JSON.stringify({[same + '|0']: {col: same, y: 210}})]
   ok(new Set(cards.map(c => c.dataset.id)).size === cards.length, n + ': card ids are unique');
 }
 
+// 3d. Guardrails card
+{
+  const b = board(), n = 'guardrails', g = b.$('.card.guard');
+  ok(!!g, n + ': card under the latest day\'s Agents card');
+  const rows = g ? [...g.querySelectorAll('.rrw')].map(r => r.textContent) : [];
+  for (const want of ['Permission mode', 'Prompts you declined', 'Blocked by the classifier', 'Blocked by rules', 'Auto-mode classifier', 'Allow rules', 'Deny rules', 'Hooks', 'MCP servers', '.env files agents can reach', 'Rule changes', 'Codex: asks before commands'])
+    ok(rows.some(r => r.startsWith(want)), n + ': row ' + want);
+  ok(rows.some(r => /Deny rules\s*NONE/.test(r)), n + ': no deny rules shows NONE');
+  const env = g && [...g.querySelectorAll('.rrw')].find(r => /\.env/.test(r.textContent)); b.click(env);
+  ok(env && /acme-app/.test(env.nextSibling.textContent) && !/SECRET/.test(env.nextSibling.textContent), n + ': .env row lists folders and names only');
+  noTemp(b, n); noErr(b, n);
+}
+// 3e. Zoom levels: Week shows each run as squares, Cards brings the full reports back; the day columns don't move
+{
+  const b = board(), n = 'zoom', xs = () => b.$$('.day').map(d => d.style.left).join(',');
+  const before = xs();
+  b.click(b.$('.zl button[data-zl="week"]'));
+  ok(b.w.document.body.dataset.zl === 'week', n + ': Week sets the week level');
+  ok(b.$$('.card.rpt .sq').length === b.$$('.card.rpt:not(.guard)').length && b.$$('.card.rpt .sq i').length >= b.$$('.card.rpt:not(.guard)').length, n + ': every run has its squares');
+  ok(xs() === before, n + ': day columns stay where they were');
+  b.click(b.$('.card.rpt .sq'));
+  ok(b.w.document.body.dataset.zl === 'cards', n + ': a square zooms in to its run');
+  b.click(b.$('.zl button[data-zl="day"]')); ok(b.w.document.body.dataset.zl === 'day', n + ': Day level');
+  noErr(b, n);
+}
+// 3f. Provider picker: served board lists providers, a cloud choice shows the notice, a local one shows none; the saved file offers the board only
+{
+  const b = board({serve: true}), n = 'providers';
+  await new Promise(r => setTimeout(r, 50));
+  b.click(b.$('#fab')); b.click(b.$('#pv'));
+  const items = b.$$('#pvm button[role="menuitemradio"]').map(x => x.textContent);
+  ok(items.length === 3 && items.some(t => /LM Studio/.test(t)) && items.some(t => /Claude/.test(t)), n + ': board, local and cloud listed');
+  ok(!!b.$('#pvm .pva'), n + ': Add a provider is offered on the served board');
+  b.click(b.$$('#pvm button[role="menuitemradio"]').find(x => /LM Studio/.test(x.textContent)));
+  ok(b.$('#pvn').hidden, n + ': no notice for a local model');
+  b.click(b.$('#pv')); b.click(b.$$('#pvm button[role="menuitemradio"]').find(x => /Claude/.test(x.textContent)));
+  ok(!b.$('#pvn').hidden && /go to Claude/.test(b.$('#pvn').textContent), n + ': cloud choice says what is sent');
+  b.click(b.$('#pv')); b.click(b.$('#pvm .pva'));
+  ok(!!b.$('#pvm .pvf select') && b.$$('#pvm .pvf option').length === 5, n + ': add form offers Claude, OpenAI, Gemini, OpenRouter and a local server');
+  const s2 = board(); s2.click(s2.$('#fab')); s2.click(s2.$('#pv'));
+  ok(s2.$$('#pvm button[role="menuitemradio"]').length === 1 && !s2.$('#pvm .pva'), n + ': the saved file offers the board only');
+  noErr(b, n);
+}
+
 // 4. Ask iolin: every chip and free-text route
 {
   const b = board(), n = 'chat';
@@ -202,3 +253,5 @@ for (const saved of [null, JSON.stringify({[same + '|0']: {col: same, y: 210}})]
 const total = pass + fail;
 if (fail) { console.log(`board matrix: ${fail} of ${total} failed`); fails.slice(0, 20).forEach(f => console.log('  x ' + f)); process.exit(1); }
 console.log(`board matrix: ${total} of ${total} passed (7 accounts, 9 industries x 6 teams, days, chat, themes)`);
+process.exit(0);   // served-board polls keep timers alive
+})();

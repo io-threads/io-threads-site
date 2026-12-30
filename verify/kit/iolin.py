@@ -394,6 +394,19 @@ body{animation:bin .22s ease-out both}body.out #surface{opacity:.55;transition:o
 .chat[hidden]{display:none}
 .chat header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--rule)}
 .chat header b{font:500 15px/1.2 "Hanken Grotesk","Helvetica Neue",Arial,sans-serif}.chat header small{display:block;font:500 10.5px/1.3 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.prov{margin-left:auto;position:relative}
+#pv{all:unset;cursor:pointer;display:flex;align-items:center;gap:7px;max-width:190px;padding:6px 9px;border-radius:8px;border:1px solid var(--rule);font:600 12px/1 "Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+#pv span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pv svg{flex:none;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4}#pv:hover{border-color:var(--ink)}#pv:focus-visible{outline:2px solid var(--ring)}
+#pvd,.pvm i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--pass)}#pvd.cloud,.pvm i.cloud{background:var(--abstain)}
+.pvm{position:absolute;right:0;top:calc(100% + 6px);z-index:2;width:280px;padding:6px;background:var(--sheet);border:1px solid var(--rule);border-radius:12px;box-shadow:0 18px 40px -18px rgba(0,0,0,.6)}.pvm[hidden]{display:none}
+.pvm button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:10px 1fr auto;grid-template-areas:"d n w" "d m w";column-gap:8px;align-items:center;padding:8px;border-radius:8px}
+.pvm button:hover,.pvm button[aria-checked="true"]{background:color-mix(in srgb,var(--ink) 8%,transparent)}.pvm i{grid-area:d}.pvm b{grid-area:n;font:600 13px/1.3 "Helvetica Neue",Arial,sans-serif}
+.pvm small{grid-area:m;font:400 11px/1.3 ui-monospace,Menlo,monospace;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pvm em{grid-area:w;font:500 10px/1 ui-monospace,Menlo,monospace;font-style:normal;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.pvn[hidden]{display:none}.pva,.pvr{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:8px;border-radius:8px;font:600 12.5px/1.3 "Helvetica Neue",Arial,sans-serif;color:var(--ring)}.pvr{color:var(--muted);font-weight:500}
+.pva:hover,.pvr:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.pvf{display:grid;gap:6px;padding:6px}.pvf b{font:600 13px/1.3 "Helvetica Neue",Arial,sans-serif}.pvf select,.pvf input{font:400 13px/1.2 "Helvetica Neue",Arial,sans-serif;padding:8px;border-radius:8px;border:1px solid var(--rule);background:var(--paper);color:var(--ink)}.pvf input[hidden]{display:none}
+.pvf button[type=submit]{all:unset;cursor:pointer;text-align:center;padding:9px;border-radius:8px;background:var(--ink);color:var(--paper);font:600 13px/1 "Helvetica Neue",Arial,sans-serif}.pvh{margin:6px 4px 2px;font-size:11.5px;line-height:1.4;color:var(--muted)}.pvn{margin:0;padding:6px 14px;border-bottom:1px solid var(--rule);font-size:11.5px;color:var(--muted)}
+.bub.wait{opacity:.6}
 .chat header .x{all:unset;cursor:pointer;margin-left:auto;width:28px;height:28px;display:grid;place-items:center;border-radius:7px}.chat header .x:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .av{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);display:grid;place-items:center}.av svg{width:17px;height:17px}
 .log{flex:1;overflow:auto;padding:14px;display:grid;gap:10px;align-content:start;font:400 14px/1.45 "Helvetica Neue",Arial,sans-serif}
@@ -414,6 +427,15 @@ body{animation:bin .22s ease-out both}body.out #surface{opacity:.55;transition:o
 .lr input{width:7ch;font:600 13px/1 "IBM Plex Mono",ui-monospace,monospace;padding:5px 6px;border-radius:6px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);text-align:right;-moz-appearance:textfield}
 .lr input::-webkit-inner-spin-button,.lr input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .lr input.ed{border-color:var(--fail)}
+.zl{display:flex;gap:2px;margin-right:4px;padding-right:6px;border-right:1px solid var(--rule)}.zoom .zl button{min-width:0;padding:0 9px;font-size:12px}.zoom .zl button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.card .sq{display:none}
+/* Week: the time axis stays; each run shrinks to its squares, the Agents card to its hour strip */
+body[data-zl="week"] .card.rpt .body,body[data-zl="week"] .card.rpt .bar .tag{display:none}body[data-zl="week"] .card .sq{display:flex;flex-wrap:wrap;gap:6px;padding:14px;cursor:zoom-in}
+.card .sq i{display:grid;place-items:center;width:38px;height:38px;border-radius:7px;font:700 20px/1 ui-monospace,Menlo,monospace;font-style:normal;color:var(--paper)}.card .sq i.p{background:var(--pass)}.card .sq i.f{background:var(--fail)}
+body[data-zl="week"] .card.agcard .body>*:not(.hrs):not(.hrl){display:none}body[data-zl="week"] .card.guard{display:none}
+body[data-zl="week"] .sess code,body[data-zl="week"] .sess>div{display:none}body[data-zl="week"] .sess b{font-size:34px}
+/* Day: reports keep their rows and pills; details and long text step back */
+body[data-zl="day"] .rdet,body[data-zl="day"] .card.agcard .agkv,body[data-zl="day"] .card.agcard .agbar{display:none}
 .card.rpt .body{padding:12px 14px 14px}
 .rslip{position:relative;padding:10px 0 2px}.rslip::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px);opacity:.14}
 .rcap,.rcap *{overflow-wrap:normal;white-space:nowrap}.rcap{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:6px 0 6px;font:500 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--muted)}.rcap b{color:var(--ink);font-weight:600;font-size:12px}
@@ -423,6 +445,8 @@ body{animation:bin .22s ease-out both}body.out #surface{opacity:.55;transition:o
 .rrw:hover span{text-decoration:underline;text-underline-offset:3px}.rrw:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 .flip{display:inline-block;min-width:66px;height:22px;border-radius:5px;font:600 11px/22px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-align:center}.flip i{font-style:normal}
 .rslip li[data-v="PASS"] .flip{background:color-mix(in srgb,var(--pass) 14%,transparent);color:var(--pass)}.rslip li[data-v="FAIL"] .flip{background:color-mix(in srgb,var(--fail) 14%,transparent);color:var(--fail)}
+.rslip li[data-v="WARN"] .flip{background:color-mix(in srgb,var(--abstain) 16%,transparent);color:var(--abstain)}.rslip li[data-v="INFO"] .flip{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+.card.guard .bar{background:color-mix(in srgb,var(--live) 16%,transparent);color:var(--live)}
 .rdet{padding:0 0 10px}.rdet[hidden]{display:none}.rdet p{margin:0 0 6px;color:var(--muted);font-size:13px}
 .card.hov{outline:2px solid var(--ring);outline-offset:3px}
 .agview{position:fixed;inset:0;z-index:28;background:var(--paper);overflow:auto;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--f-head:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif}.agview[hidden]{display:none}
@@ -460,7 +484,7 @@ body{animation:bin .22s ease-out both}body.out #surface{opacity:.55;transition:o
 <div class="hud"><span class="mk"><svg viewBox="110 82 292 332" aria-hidden="true"><circle cx="256" cy="268" r="140" fill="none" stroke="var(--ring)" stroke-width="30"/><line x1="256" y1="88" x2="256" y2="122" stroke="var(--ring)" stroke-width="30" stroke-linecap="round"/></svg>iolin</span><nav class="days" id="days" aria-label="Days"></nav><button class="acct-b" id="ag-b" type="button" aria-expanded="false" aria-controls="ag"><i></i>Agents</button><button class="acct-b" id="acct-b" type="button" aria-expanded="false" aria-controls="drawer"><i></i>Account</button></div>
 <button class="thm" id="thm" type="button" aria-label="Change theme"><i></i><span id="thm-n">Auto</span></button>
 <button class="fab" id="fab" type="button" aria-label="Ask iolin" aria-expanded="false" aria-controls="chat" title="Ask iolin"><svg viewBox="110 82 292 332" aria-hidden="true"><circle cx="256" cy="268" r="140" fill="none" stroke="var(--ring)" stroke-width="34"/><line x1="256" y1="88" x2="256" y2="122" stroke="var(--ring)" stroke-width="34" stroke-linecap="round"/></svg></button>
-<section class="chat" id="chat" hidden aria-label="Ask iolin"><header><span class="av"><svg viewBox="110 82 292 332" aria-hidden="true"><circle cx="256" cy="268" r="140" fill="none" stroke="var(--ring)" stroke-width="34"/><line x1="256" y1="88" x2="256" y2="122" stroke="var(--ring)" stroke-width="34" stroke-linecap="round"/></svg></span><div><b>Ask iolin</b><small>Reads this board · runs in this page</small></div><button class="x" id="cx" type="button" aria-label="Close">×</button></header>
+<section class="chat" id="chat" hidden aria-label="Ask iolin"><header><span class="av"><svg viewBox="110 82 292 332" aria-hidden="true"><circle cx="256" cy="268" r="140" fill="none" stroke="var(--ring)" stroke-width="34"/><line x1="256" y1="88" x2="256" y2="122" stroke="var(--ring)" stroke-width="34" stroke-linecap="round"/></svg></span><div><b>Ask iolin</b><small>Reads this board · runs in this page</small></div><div class="prov"><button id="pv" type="button" aria-haspopup="menu" aria-expanded="false"><i id="pvd"></i><span id="pvl">Board (offline)</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div id="pvm" class="pvm" role="menu" hidden></div></div></header><p class="pvn" id="pvn" hidden></p>
 <div class="log" id="log" aria-live="polite"></div><div class="chips" id="chips"></div><form class="ask" id="ask"><input id="q" autocomplete="off" placeholder="Ask about a run, a check or a plan" aria-label="Your question"><button type="submit">Ask</button></form></section>
 <section class="agview" id="ag" hidden aria-label="Agents on this computer"><div class="ag-in">
 <header class="ag-h"><div><p class="eb">Agents on this computer · last 7 days</p><h2 id="ag-t">Agent landscape</h2><p class="lede" id="ag-l"></p></div><button class="x" id="ag-x" type="button" aria-label="Close">×</button></header>
@@ -468,7 +492,7 @@ body{animation:bin .22s ease-out both}body.out #surface{opacity:.55;transition:o
 <p class="covsum ag-f">Read from this computer's own session files: times, folder, model, tool names, token counts and permission mode. No prompt or answer text is read. Nothing is sent anywhere.</p></div></section>
 <aside class="drawer" id="drawer" aria-label="Account and coverage"><button class="x" id="dx" type="button" aria-label="Close">×</button><div id="dbody"></div></aside>
 <div id="view" aria-label="Your check sessions, newest on the right"><div id="surface"></div></div>
-<div class="zoom" role="group" aria-label="Move and zoom"><button id="dp" aria-label="Previous day">‹</button><button id="dn" aria-label="Next day">›</button><button id="zo" aria-label="Zoom out">−</button><button id="zi" aria-label="Zoom in">+</button></div>
+<div class="zoom" role="group" aria-label="Move and zoom"><span class="zl" role="group" aria-label="Zoom level"><button type="button" data-zl="week" title="The whole week: one square per check">Week</button><button type="button" data-zl="day" title="Reports with their rows">Day</button><button type="button" data-zl="cards" title="Every card in full">Cards</button></span><button id="dp" aria-label="Previous day">‹</button><button id="dn" aria-label="Next day">›</button><button id="zo" aria-label="Zoom out">−</button><button id="zi" aria-label="Zoom in">+</button></div>
 <div class="hint">Tap a day to jump to it. Scroll to read down the day. Drag a card by its handle; it snaps into its column. ← → change day.</div>
 <script id="data" type="application/json">__DATA__</script>
 <script>
@@ -486,7 +510,8 @@ function appName(n,t){return n+' \u00B7 '+(t||'terminal')}
 var G={p:'✓',f:'✗',a:'?'},V={PASS:'p',FAIL:'f',ABSTAIN:'a'};
 var ICON={ag:'<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 3v3"/></svg>',mv:'<svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>',fo:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',ex:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>'};
 var cam={x:40,y:110,z:1},KEY='iolin-board-pos',pos={};try{pos=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
-function apply(){surf.style.transform='translate('+cam.x+'px,'+cam.y+'px) scale('+cam.z+')'}
+function apply(){surf.style.transform='translate('+cam.x+'px,'+cam.y+'px) scale('+cam.z+')';var lv=cam.z<.5?'week':cam.z<.9?'day':'cards';
+  if(document.body.dataset.zl!==lv){document.body.dataset.zl=lv;[].forEach.call(document.querySelectorAll('.zl button'),function(b){b.setAttribute('aria-pressed',b.dataset.zl===lv)})}}
 function el(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e}
 function when(iso){var d=new Date(iso);return isNaN(d)?iso:d.toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}
 if(!S.length&&!LV.length){var em=el('div','empty','No checks yet. Run python3 iolin.py to add one.');em.style.pointerEvents='none';document.body.appendChild(em)}
@@ -541,6 +566,44 @@ function agCard(A,x,label){
   if(rel){var wr=el('p','agwarn');wr.appendChild(el('span','f','!'));wr.appendChild(document.createTextNode(' '+rel+' ran with relaxed permissions'));bd.appendChild(wr)}
   var more=el('button','more',ins?'Close this day’s sessions':'Show this day’s sessions →');more.type='button';more.addEventListener('click',function(){setIns(label,!ins)});bd.appendChild(more);
   c.appendChild(bd);c.addEventListener('pointerdown',function(e){e.stopPropagation()});surf.appendChild(c)}
+// guardrails: what governs the agents here (permission mode, the auto-mode classifier, rules, hooks, MCP servers), in the report style
+function guardCard(x,A){var G=D.guard;if(!G||!G.claude)return;var C=G.claude,ag=surf.querySelector('.card.agcard[data-id="ag|'+x+'"]');
+  var y=ag?ag._y+ag.offsetHeight+16:LANE+TOP+300,c=el('div','card rpt guard');c._x=c._dx=x;c._y=y;c.style.transform='translate('+x+'px,'+y+'px)';c.dataset.id='gd|'+x;
+  var bar=el('div','bar'),ic=el('span','ib');ic.innerHTML=ICON.ag;bar.appendChild(ic);bar.appendChild(el('span','st','GUARDRAILS'));if(!C.deny)bar.appendChild(el('span','tag','NO DENY RULES'));c.appendChild(bar);
+  var slip=el('div','rslip'),cap=el('div','rcap');cap.appendChild(el('b',null,'guardrails'));cap.appendChild(el('span','rs-v','this computer'));cap.appendChild(el('span','rs-d','Claude Code'));slip.appendChild(cap);
+  var rel=A.filter(function(a){return (a.perms||[]).some(function(p){return /bypass|accept|auto|dontAsk/i.test(p)})}).length,modes={};A.forEach(function(a){(a.perms||[]).forEach(function(p){modes[p]=(modes[p]||0)+1})});
+  function kv(o){return Object.keys(o).map(function(k){return k+' '+o[k]})}
+  var ROWS=[
+    ['Permission mode',C.mode.toUpperCase(),C.mode==='default'?'n':'w',['Default for new sessions: '+C.mode,'Used this week: '+(kv(modes).join(', ')||'none recorded')]],
+    ['Auto-mode classifier',C.auto?'ON':'OFF',C.auto?'p':'n',C.auto?kv(C.auto).map(function(t){return 'context: '+t+' entries'}).concat(['Reviews tool calls in auto mode before they run']):['Not set up']],
+    ['Allow rules',String(C.allow),'n',kv(C.allow_by)],
+    ['Deny rules',C.deny?String(C.deny):'NONE',C.deny?'p':'w',C.deny?kv(C.deny_by):['Nothing is blocked by rule; a deny list for secrets, pushes and deletes is the usual floor']],
+    ['Ask rules',C.ask?String(C.ask):'NONE','n',C.ask?kv(C.ask_by):['Nothing forces a prompt by rule']],
+    ['Hooks',String(C.hooks.length),C.hooks.length?'p':'n',C.hooks.map(function(h){return h.event+' · '+h.matcher+' · '+h.script})],
+    ['Project settings',String(G.projects.length),'n',G.projects.slice(0,8).map(function(p){return p.name+' · '+p.hooks+' hooks'+(p.rules?', '+p.rules+' rules':'')+(p.events.length?' ('+p.events.join(', ')+')':'')})],
+    ['MCP servers',String(G.mcp.length),'n',G.mcp],
+    ['Relaxed sessions this week',String(rel),rel?'w':'p',['Sessions that ran in bypass, accept-edits or auto mode: '+rel+' of '+A.length]]];
+  // 1. what happened at the permission gate, per day
+  function perDay(f){var o={};A.forEach(function(a){var n=f(a);if(n){var d=new Date(a.start).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});o[d]=(o[d]||0)+n}});return kv(o)}
+  var ref=A.reduce(function(n,a){return n+(a.refused||0)},0),blk=A.reduce(function(n,a){return n+(a.blocked||0)},0),rul=A.reduce(function(n,a){return n+(a.ruled||0)},0),RS={};
+  A.forEach(function(a){Object.keys(a.reasons||{}).forEach(function(r){RS[r]=(RS[r]||0)+a.reasons[r]})});
+  ROWS.splice(1,0,['Prompts you declined',String(ref),'n',perDay(function(a){return a.refused||0}).concat(ref?[]:['none this week'])],
+    ['Blocked by the classifier',String(blk),blk?'p':'n',kv(RS).map(function(t){return 'reason: '+t}).concat(perDay(function(a){return a.blocked||0}))],
+    ['Blocked by rules',String(rul),'n',perDay(function(a){return a.ruled||0}).concat(rul?[]:['none this week'])]);
+  // 2. .env files agents could read (names only; the files are never opened)
+  var EV=G.envs||[],evn=EV.reduce(function(n,e){return n+e.files.length},0);
+  ROWS.push(['.env files agents can reach',evn?String(evn):'NONE',evn?'w':'p',EV.length?EV.map(function(e){return e.folder+' · '+e.files.join(', ')}).concat(['A deny rule such as Read(**/.env*) keeps agents out of them']):['No .env files in the folders agents worked in this week']]);
+  // 4. rule changes since last week
+  var CH=G.changes||{};
+  ROWS.push(CH.since?['Rule changes since '+new Date(CH.since+'T12:00:00').toLocaleDateString([],{month:'short',day:'numeric'}),(CH.rules_added||CH.rules_removed||CH.hooks_added.length||CH.hooks_removed.length||CH.mode)?'+'+(CH.rules_added+CH.hooks_added.length)+' −'+(CH.rules_removed+CH.hooks_removed.length):'NONE',(CH.rules_removed||CH.hooks_removed.length)?'w':'n',
+      ['rules added: '+CH.rules_added,'rules removed: '+CH.rules_removed].concat(CH.hooks_added.map(function(h){return 'hook added: '+h.split('|').join(' · ')}),CH.hooks_removed.map(function(h){return 'hook removed: '+h.split('|').join(' · ')}),CH.mode?['permission mode: '+CH.mode[0]+' → '+CH.mode[1]]:[])]
+    :['Rule changes','FIRST LOOK','n',['The board keeps one snapshot a day (rule fingerprints, hooks, mode). Changes show from tomorrow; the week view after 7 days.']]);
+  if(G.codex)ROWS.push(['Codex: asks before commands',G.codex.approval_policy==='default'?'DEFAULT':G.codex.approval_policy.toUpperCase(),'n',['When Codex stops to ask before running a command: untrusted, on-request, on-failure or never. '+(G.codex.approval_policy==='default'?'Not set in ~/.codex/config.toml, so Codex uses its own default.':'Set to '+G.codex.approval_policy+'.'),'What its commands can touch (sandbox): '+(G.codex.sandbox_mode==='default'?'not set, Codex default':G.codex.sandbox_mode)+'. Options: read-only, workspace-write, danger-full-access.']]);
+  var ol=el('ol');ROWS.forEach(function(r){var li=el('li');li.dataset.v=r[2]==='p'?'PASS':r[2]==='w'?'WARN':'INFO';var row=el('button','rrw');row.type='button';row.setAttribute('aria-expanded','false');
+    row.appendChild(el('span',null,r[0]));var pill=el('b','flip');pill.appendChild(el('i',null,r[1]));row.appendChild(pill);li.appendChild(row);
+    var det=el('div','rdet');det.hidden=true;var ul=el('ul');(r[3].length?r[3]:['none']).forEach(function(t){var x2=el('li','n');x2.appendChild(el('span',null,'·'));x2.appendChild(el('span',null,shortPath(t).indexOf('Temporary')===0?'Temporary folder':t));ul.appendChild(x2)});det.appendChild(ul);li.appendChild(det);
+    row.addEventListener('click',function(){var on=det.hidden;det.hidden=!on;row.setAttribute('aria-expanded',on)});ol.appendChild(li)});
+  slip.appendChild(ol);var bd=el('div','body');bd.appendChild(slip);c.appendChild(bd);c.addEventListener('pointerdown',function(e){e.stopPropagation()});surf.appendChild(c)}
 // an inspected day: its sessions as columns, each with its time, title and card, like a day of check runs
 function agCols(A,x){var tk=function(a){return (a.tokens_in||0)+(a.tokens_out||0)};
   var top=A.slice().sort(function(p,q){return tk(q)-tk(p)}).slice(0,12).sort(function(p,q){return p.start<q.start?-1:1});
@@ -579,7 +642,7 @@ cols.forEach(function(col,ci){
     if(col.list.length>4)ul.appendChild(el('li','more','and '+(col.list.length-4)+' more'));
     sm.appendChild(ul);sm.appendChild(el('em',null,'Show runs'));sm.addEventListener('pointerdown',function(e){e.stopPropagation()});sm.addEventListener('click',function(){setOpen(col.label,true)});
     surf.appendChild(sm);x+=COLW;col.w=290;return}
-  if(col.ag&&col.ag.length){agCard(col.ag,x,col.label);x+=COLW;if(INS.indexOf(col.label)>=0)x=agCols(col.ag,x)}
+  if(col.ag&&col.ag.length){agCard(col.ag,x,col.label);if(ci===lastRun)guardCard(x,col.ag);x+=COLW;if(INS.indexOf(col.label)>=0)x=agCols(col.ag,x)}
   col.list.forEach(function(s){
     SLOTS.push(x);SLOTAT[x]=s.at;ATX[s.at]=x;
     var ok=s.checks.every(function(c){return c.ok});
@@ -603,6 +666,8 @@ cols.forEach(function(col,ci){
         row.appendChild(el('span',null,c.title+(c.tamper?' (edited on purpose)':'')));var pill=el('b','flip');pill.appendChild(el('i',null,v));row.appendChild(pill);li.appendChild(row);
         var det=el('div','rdet');det.hidden=true;det.appendChild(el('p',null,c.what));var ul=el('ul');c.lines.forEach(function(l){var x2=el('li',l[0]?'':'n');x2.appendChild(el('span',V[l[0]]||'',G[V[l[0]]]||'·'));x2.appendChild(el('span',null,l[1]));ul.appendChild(x2)});det.appendChild(ul);li.appendChild(det);
         row.addEventListener('click',function(){var on=det.hidden;det.hidden=!on;row.setAttribute('aria-expanded',on);reflow(card._x)});ol.appendChild(li)});
+      var sq=el('div','sq');s.checks.forEach(function(c){var b=el('i',c.ok?'p':'f',c.ok?'\u2713':'\u2717');b.title=c.title+': '+(c.ok?'PASS':'FAIL');b.setAttribute('aria-label',b.title);sq.appendChild(b)});
+      sq.setAttribute('role','button');sq.tabIndex=0;sq.addEventListener('click',function(e){e.stopPropagation();cam.z=readZ();centerOn(card._x,card._y,card.offsetWidth)});sq.addEventListener('keydown',function(e){if(e.key==='Enter')sq.click()});card.appendChild(sq);
       slip.appendChild(ol);var bd=el('div','body');bd.appendChild(slip);card.appendChild(bd);surf.appendChild(card);
       y+=card.offsetHeight+16;maxH=Math.max(maxH,y);drag(card)})();
     x+=COLW;
@@ -851,7 +916,7 @@ function drag(card){
   var PUB="WtDlrRqTDgiWoOSwq/l/tRo1L4tik7aa8hnU8lxsn2k=",KID="d1f8f0d08e9124a1",greeted=false;
   var MARK=fab.innerHTML;
   function show(on){box.hidden=!on;fab.setAttribute('aria-expanded',on);if(on){if(!greeted){greeted=true;hello()}q.focus()}else fab.focus()}
-  fab.onclick=function(){show(box.hidden)};document.getElementById('cx').onclick=function(){show(false)};
+  fab.onclick=function(){show(box.hidden)};
   box.addEventListener('pointerdown',function(e){e.stopPropagation()});box.addEventListener('wheel',function(e){e.stopPropagation()},{passive:true});
   addEventListener('keydown',function(e){if(e.key==='Escape'&&!box.hidden)show(false)});
   if(!S.length||!sessionStorage.getItem('iolin-pip'))fab.classList.add('hi');try{sessionStorage.setItem('iolin-pip','1')}catch(e){}
@@ -907,7 +972,43 @@ function drag(card){
     if(/fail|broke|wrong|\bred\b/.test(t))return 'failed';if(/running|lm studio|ollama|\bports?\b|right now|\bopen\b/.test(t))return 'now';if(/\bnext\b|\brun\b|\bstart|todo|should/.test(t))return 'next';
     if(/landscape|role|team|department|claude|codex|gemini|sessions|workspace|compan/.test(t))return 'agents';if(/now|running|live|agent|model|lm studio|ollama|port/.test(t))return 'now';if(/plan|account|key|endpoint|scale|pro|starter|price|limit/.test(t))return 'plan';
     if(/tidy|order|reset|mess/.test(t))return 'tidy';return 'help'}
-  form.onsubmit=function(e){e.preventDefault();var t=q.value.trim();if(!t)return;q.value='';say(t,true);A[route(t)]()};
+  // provider picker, like the iolin CLI's /backend: the board's own answers, a local model that's already loaded, or a cloud model with its key set up
+  var PROV=[{id:'board',name:'Board (offline)',where:'local',models:['']}],cur={id:'board',model:''},TURNS=[];
+  var pv=document.getElementById('pv'),pvm=document.getElementById('pvm'),pvl=document.getElementById('pvl'),pvn=document.getElementById('pvn'),pvd=document.getElementById('pvd');
+  try{var sv=JSON.parse(localStorage.getItem('iolin-prov')||'null');if(sv)cur=sv}catch(e){}
+  function note(){var p=PROV.filter(function(x){return x.id===cur.id})[0]||PROV[0];if(p.id!==cur.id)cur={id:'board',model:''};
+    pvl.textContent=p.id==='board'?p.name:p.name+' · '+cur.model;pvd.className=p.where;
+    pvn.hidden=p.where!=='cloud';pvn.textContent=p.where==='cloud'?'Your question and a short board summary (counts, check names, run times; no keys, no folders) go to '+p.name+'.':''}
+  function menu(){pvm.innerHTML='';PROV.forEach(function(p){p.models.forEach(function(m){var b=el('button',null,'');b.type='button';b.setAttribute('role','menuitemradio');b.setAttribute('aria-checked',cur.id===p.id&&cur.model===m);
+      b.appendChild(el('i',p.where));b.appendChild(el('b',null,p.name));if(m)b.appendChild(el('small',null,m));b.appendChild(el('em',null,p.where==='cloud'?'cloud':'local'));
+      b.onclick=function(){cur={id:p.id,model:m};try{localStorage.setItem('iolin-prov',JSON.stringify(cur))}catch(e){}pvm.hidden=true;pv.setAttribute('aria-expanded','false');note();say(p.id==='board'?'Back to answers from the board itself.':p.name+(m?' ('+m+')':'')+' will answer your questions. The buttons below still answer from the board.')};pvm.appendChild(b)})});
+    if(D.serve){var ad=el('button','pva','+ Add a provider (frontier or local)');ad.type='button';ad.onclick=function(e){e.stopPropagation();addForm()};pvm.appendChild(ad)}
+    PROV.filter(function(p){return p.added}).forEach(function(p){var rm=el('button','pvr','Remove '+p.name+' \u00B7 '+p.models[0]);rm.type='button';rm.onclick=function(e){e.stopPropagation();post('/api/providers/remove',{id:p.id}).then(reloadProv)};pvm.appendChild(rm)});
+    var hint=el('p','pvh',D.serve?'Local models show here once loaded in LM Studio or Ollama (the board never loads one). Cloud: set ANTHROPIC_API_KEY, or OPENAI_API_KEY with IOLIN_OPENAI_MODEL, then run iolin board.':'Run iolin board to use LM Studio, Ollama or a cloud model here. This file can only use the board’s own answers.');pvm.appendChild(hint)}
+  function post(u,b){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json','X-Iolin-Token':TK},body:JSON.stringify(b)}).then(function(r){return r.json()})}
+  function reloadProv(){return fetch('/api/providers',{headers:{'X-Iolin-Token':TK},cache:'no-store'}).then(function(r){return r.json()}).then(function(p){PROV=p;note();menu()})}
+  var HINT={claude:'claude-sonnet-5-5',openai:'the model id in your OpenAI account',gemini:'the Gemini model id',openrouter:'a model id from openrouter.ai',local:'the model the server has loaded'};
+  function addForm(){pvm.innerHTML='';var f=el('form','pvf');f.appendChild(el('b',null,'Add a provider'));
+    var sel=el('select');[['claude','Claude (Anthropic)'],['openai','OpenAI'],['gemini','Gemini (Google)'],['openrouter','OpenRouter'],['local','Local or network server (OpenAI-style: LM Studio, Ollama, vLLM)']].forEach(function(o){var op=el('option',null,o[1]);op.value=o[0];sel.appendChild(op)});
+    var base=el('input');base.placeholder='http://192.168.1.20:1234/v1';var nm=el('input');nm.placeholder='Name (optional), e.g. Studio Mac';var md=el('input');md.required=true;var ky=el('input');ky.type='password';ky.autocomplete='off';ky.placeholder='API key';
+    var msg=el('p','pvh','');function kind(){var l=sel.value==='local';base.hidden=nm.hidden=!l;ky.hidden=l;md.placeholder='Model: '+HINT[sel.value];msg.textContent=l?'Nothing is loaded: the server answers only with a model it already has.':'The key goes to the board server on this computer and is kept in your Keychain. This page doesn\u2019t keep it.'}
+    sel.onchange=kind;[sel,base,nm,md,ky].forEach(function(x){x.setAttribute('aria-label',x.placeholder||'Provider');f.appendChild(x)});var go=el('button',null,'Save');go.type='submit';f.appendChild(go);var bk=el('button','pvr','Back');bk.type='button';bk.onclick=function(){menu()};f.appendChild(bk);f.appendChild(msg);kind();
+    f.addEventListener('click',function(e){e.stopPropagation()});
+    f.onsubmit=function(e){e.preventDefault();msg.textContent='Saving\u2026';post('/api/providers/add',{preset:sel.value,base:base.value,name:nm.value,model:md.value,key:ky.value}).then(function(d){ky.value='';if(d.ok){cur={id:d.id,model:md.value};try{localStorage.setItem('iolin-prov',JSON.stringify(cur))}catch(x){}reloadProv().then(function(){pvm.hidden=true;pv.setAttribute('aria-expanded','false')})}else msg.textContent=d.error||'Not saved.'}).catch(function(){msg.textContent='The board server didn\u2019t answer.'})};
+    pvm.appendChild(f);md.focus()}
+  pv.onclick=function(){var on=pvm.hidden;pvm.hidden=!on;pv.setAttribute('aria-expanded',on);if(on)menu()};
+  if(D.serve){var TK=new URLSearchParams(location.search).get('t');fetch('/api/providers',{headers:{'X-Iolin-Token':TK},cache:'no-store'}).then(function(r){return r.json()}).then(function(p){PROV=p;note()}).catch(function(){note()})}else note();
+  function summary(){var home=/\/Users\/[^/\s]+/g,p=0,c=0,f=[];S.forEach(function(s){s.checks.forEach(function(k){c++;if(k.ok)p++;else f.push(k.title+' ('+s.at.slice(0,10)+')')})});
+    var L=['Checks: '+p+' of '+c+' passed across '+S.length+' runs.'];if(f.length)L.push('Failed: '+f.slice(-6).join('; '));
+    S.slice(-8).forEach(function(s){L.push('Run '+s.at.slice(0,16).replace('T',' ')+' UTC: '+(s.title||(s.checks.every(function(k){return k.ok})?'all passed':'a check failed'))+' · '+String(s.cmd).replace(home,'~'))});
+    var ag=D.agents||[];if(ag.length){var W={};ag.forEach(function(a){var w=agWs(a);W[w]=(W[w]||0)+1});L.push('Agent sessions this week: '+ag.length+'; by workspace: '+Object.keys(W).slice(0,5).map(function(w){return w+' '+W[w]}).join(', '))}
+    var A2=D.account||{};if(A2.me&&A2.me.ok)L.push('Plan: '+A2.me.plan);return L.join('\n')}
+  form.onsubmit=function(e){e.preventDefault();var t=q.value.trim();if(!t)return;q.value='';say(t,true);
+    if(cur.id==='board'||!D.serve){A[route(t)]();return}
+    TURNS.push({role:'user',content:t});var b=say('…');b.classList.add('wait');
+    fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','X-Iolin-Token':TK},body:JSON.stringify({provider:cur.id,model:cur.model,messages:TURNS,context:summary()})})
+      .then(function(r){return r.json()}).then(function(d){b.classList.remove('wait');b.textContent=d.text||d.error||'No answer.';if(d.text)TURNS.push({role:'assistant',content:d.text});log.scrollTop=log.scrollHeight})
+      .catch(function(){b.classList.remove('wait');b.textContent='The board server didn’t answer. Is iolin board still running?'})};
   function hello(){var n=S.length,p=S.reduce(function(a,s){return a+s.checks.filter(function(c){return c.ok}).length},0),all=S.reduce(function(a,s){return a+s.checks.length},0);
     say(n?('Hi. This board has '+n+' session'+(n>1?'s':'')+', '+p+' of '+all+' checks passed. Pick one below, or ask.'):'Hi. Nothing has run yet. Try faking a receipt, or run python3 iolin.py in the kit folder.')}
   // hover a card while the chat is open: the pip offers to explain it
@@ -953,6 +1054,9 @@ cols.forEach(function(c,i){
 function step(d){var i=cur+d;while(cols[i]&&cols[i].none)i+=d;if(cols[i])snapDay(i)}
 document.getElementById('dp').onclick=function(){step(-1)};
 document.getElementById('dn').onclick=function(){step(1)};
+[].forEach.call(document.querySelectorAll('.zl button'),function(b){b.onclick=function(){var lv=b.dataset.zl,i=cur>=0?cur:cols.length-1;
+  if(lv==='cards'){place(i);glide();return}var z=lv==='week'?Math.max(.2,Math.min(.45,(innerWidth-40)/Math.max(1,W))):.7;var cx=innerWidth/2,c=cols[i];
+  cam.z=z;cam.x=lv==='week'?20:cx-(c.x+150)*z;cam.y=hudH()+20;glide()}});
 document.getElementById('zi').onclick=function(){zoomAt(1.2,innerWidth/2,innerHeight/2)};
 document.getElementById('zo').onclick=function(){zoomAt(1/1.2,innerWidth/2,innerHeight/2)};
 addEventListener('keydown',function(e){if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1);else if(e.key==='+'||e.key==='=')zoomAt(1.2,innerWidth/2,innerHeight/2);else if(e.key==='-')zoomAt(1/1.2,innerWidth/2,innerHeight/2)});
@@ -995,7 +1099,11 @@ _RX = {k: re.compile(v) for k, v in {
     "ts": rb'"timestamp":"([0-9T:.\-]+)Z?"', "cwd": rb'"cwd":"([^"]+)"', "model": rb'"model":"([a-z0-9][\w.\-]+)"',
     "tool": rb'"type":"tool_use","id":"[^"]+","name":"([\w\-]+)"', "user": rb'"type":"user","message":\{"role":"user","content":"',
     "in": rb'"input_tokens":(\d+)', "out": rb'"output_tokens":(\d+)', "perm": rb'"permissionMode":"(\w+)"', "branch": rb'"gitBranch":"([^"]*)"',
-    "ver": rb'"version":"([\d.]+)"', "entry": rb'"entrypoint":"([\w\-]+)"'}.items()}
+    "ver": rb'"version":"([\d.]+)"', "entry": rb'"entrypoint":"([\w\-]+)"',
+    # permission outcomes, read only from tool results (a transcript quoting these words elsewhere doesn't count)
+    "refused": rb'"toolUseResult":"(?:User rejected tool use|Error: The user doesn\'t want to proceed)',
+    "blocked": rb'"toolUseResult":"Error: Permission for this action was denied by the Claude Code auto mode classifier(?:\. Reason: \[([^\]"]+)\])?',
+    "ruled": rb'"toolUseResult":"Error: Permission denied for this action'}.items()}
 
 
 def _claude_session(path):
@@ -1023,7 +1131,9 @@ def _claude_session(path):
     return {"agent": "Claude Code", "id": path.stem, "start": ts[0].decode()[:19] + "Z", "end": ts[-1].decode()[:19] + "Z", "active_s": int(secs),
             "folder": cwd, "models": models, "tools": dict(sorted(tools.items(), key=lambda kv: -kv[1])[:8]), "tool_calls": sum(tools.values()),
             "prompts": len(_RX["user"].findall(b)), "tokens_in": sum(map(int, _RX["in"].findall(b))), "tokens_out": sum(map(int, _RX["out"].findall(b))),
-            "perms": perms, "branch": (_RX["branch"].search(b) or [None, b""])[1].decode(), "auto": auto, "subagents": 0}
+            "perms": perms, "branch": (_RX["branch"].search(b) or [None, b""])[1].decode(), "auto": auto, "subagents": 0,
+            "refused": len(_RX["refused"].findall(b)), "blocked": len(_RX["blocked"].findall(b)), "ruled": len(_RX["ruled"].findall(b)),
+            "reasons": {r.decode(errors="replace"): n for r, n in __import__("collections").Counter(x for x in _RX["blocked"].findall(b) if x).items()}}
 
 
 def agent_sessions(days=7):
@@ -1038,7 +1148,7 @@ def agent_sessions(days=7):
         try: st = f.stat()
         except OSError: continue
         if st.st_mtime < since: continue
-        k = f"{f}|{st.st_size}|{int(st.st_mtime)}"
+        k = f"v2|{f}|{st.st_size}|{int(st.st_mtime)}"
         if k not in cache:
             try: cache[k] = _claude_session(f)
             except OSError: cache[k] = None
@@ -1064,6 +1174,78 @@ def agent_sessions(days=7):
     try: AGCACHE.write_text(json.dumps({k: v for k, v in cache.items() if k in seen}))
     except OSError: pass
     return sorted(out, key=lambda x: x["start"])
+
+
+def guardrails():
+    """What governs the agents on this computer: Claude Code permission mode, allow/deny/ask rules (counted by tool), the auto-mode
+    classifier setting, hooks (event, matcher, script name), project-level settings, MCP servers, Codex approval/sandbox. Counts and names only."""
+    H = Path.home(); out = {"claude": None, "projects": [], "mcp": [], "codex": None}
+    def load(f):
+        try: return json.loads(Path(f).read_text())
+        except (OSError, ValueError): return None
+    def tool(r): return re.split(r"[(:]", r, 1)[0] if isinstance(r, str) else "?"
+    def hooks(d):
+        hs = []
+        for ev, lst in ((d or {}).get("hooks") or {}).items():
+            for m in lst if isinstance(lst, list) else []:
+                for h in m.get("hooks") or []:
+                    cmd = str(h.get("command") or ""); parts = cmd.split()
+                    script = next((Path(x).name for x in parts if x.endswith((".py", ".sh", ".js", ".mjs"))), (Path(parts[0]).name if parts else h.get("type", "")))
+                    hs.append({"event": ev, "matcher": m.get("matcher") or "any", "script": script[:40]})
+        return hs
+    user = [d for d in (load(H / ".claude/settings.json"), load(H / ".claude/settings.local.json")) if d]
+    if user:
+        rules = {"allow": [], "deny": [], "ask": []}; mode = None; auto = None; hk = []
+        for d in user:
+            pm = d.get("permissions") or {}
+            for k in rules: rules[k] += [r for r in pm.get(k) or [] if isinstance(r, str)]
+            mode = pm.get("defaultMode") or mode
+            if isinstance(d.get("autoMode"), dict): auto = {k: (len(v) if isinstance(v, (list, dict)) else 1) for k, v in d["autoMode"].items()}
+            hk += hooks(d)
+        by = lambda L: dict(sorted(((t, sum(1 for r in L if tool(r) == t)) for t in {tool(r) for r in L}), key=lambda kv: -kv[1])[:6])
+        out["claude"] = {"mode": mode or "default", "auto": auto, "hooks": hk, **{k: len(v) for k, v in rules.items()}, **{k + "_by": by(v) for k, v in rules.items()},
+                         "sandbox": any((d.get("sandbox") or {}).get("enabled") for d in user if isinstance(d.get("sandbox"), dict))}
+    seen = set()
+    for f in sorted(H.glob("Projects/*/.claude/settings*.json")) + sorted(H.glob("Projects/*/*/.claude/settings*.json")):
+        d = load(f); proj = f.parent.parent
+        if not d or proj in seen: continue
+        seen.add(proj); pm = d.get("permissions") or {}; hk = hooks(d)
+        if hk or pm: out["projects"].append({"name": proj.name, "hooks": len(hk), "rules": sum(len(pm.get(k) or []) for k in ("allow", "deny", "ask")), "events": sorted({h["event"] for h in hk})})
+    cj = load(H / ".claude.json") or {}
+    out["mcp"] = sorted((cj.get("mcpServers") or {}).keys())[:20]
+    # 2. .env files agents could read: names only, in folders agents worked in this week (temp folders skipped); never opened
+    envs = {}
+    for a in agent_sessions():
+        f = a.get("folder") or ""
+        if not f.startswith(str(H)) or f in envs or "/var/folders/" in f or f == str(H): continue
+        try: names = sorted({x.name for x in Path(f).glob(".env*") if x.is_file()} | {str(x.relative_to(f)) for x in Path(f).glob("*/.env*") if x.is_file()})
+        except OSError: names = []
+        if names: envs[f] = names[:8]
+    out["envs"] = [{"folder": k.replace(str(H), "~"), "files": v} for k, v in sorted(envs.items())][:12]
+    # 4. rule changes: one snapshot a day (rule fingerprints, hooks, mode) in ~/iolin/guard-history.jsonl; compare with a week ago, else the oldest
+    import hashlib
+    c = out["claude"] or {}
+    snap = {"day": time.strftime("%Y-%m-%d"), "mode": c.get("mode"), "auto": bool(c.get("auto")),
+            "rules": sorted(hashlib.sha1((k + ":" + r).encode()).hexdigest()[:10] for k in ("allow", "deny", "ask") for d in user for r in (d.get("permissions") or {}).get(k) or [] if isinstance(r, str)) if user else [],
+            "hooks": sorted({f"{h['event']}|{h['matcher']}|{h['script']}" for h in c.get("hooks") or []}), "counts": {k: c.get(k, 0) for k in ("allow", "deny", "ask")}}
+    gh = BOARD_HOME / "guard-history.jsonl"
+    try: hist = [json.loads(l) for l in gh.read_text().splitlines() if l.strip()]
+    except (OSError, ValueError): hist = []
+    hist = [h for h in hist if h.get("day") != snap["day"]] + [snap]
+    try: BOARD_HOME.mkdir(parents=True, exist_ok=True); gh.write_text("".join(json.dumps(h) + "\n" for h in hist[-60:]))
+    except OSError: pass
+    week = time.strftime("%Y-%m-%d", time.localtime(time.time() - 7 * 86400))
+    base = next((h for h in reversed(hist[:-1]) if h["day"] <= week), hist[0] if len(hist) > 1 else None)
+    if base:
+        r0, r1, h0, h1 = set(base["rules"]), set(snap["rules"]), set(base["hooks"]), set(snap["hooks"])
+        out["changes"] = {"since": base["day"], "rules_added": len(r1 - r0), "rules_removed": len(r0 - r1), "hooks_added": sorted(h1 - h0), "hooks_removed": sorted(h0 - h1),
+                          "mode": [base.get("mode"), snap["mode"]] if base.get("mode") != snap["mode"] else None, "counts": [base.get("counts"), snap["counts"]]}
+    else: out["changes"] = {"since": None}
+    ct = H / ".codex/config.toml"
+    if ct.exists():
+        t = ct.read_text(errors="replace"); g = lambda k: (re.search(rf'^{k}\s*=\s*"?([^"\n]+)', t, re.M) or [None, None])[1]
+        out["codex"] = {"approval_policy": g("approval_policy") or "default", "sandbox_mode": g("sandbox_mode") or "default"}
+    return out
 
 
 APISTAT = BOARD_HOME / "api.json"
@@ -1171,12 +1353,142 @@ def watch():
             "ports": ports[:40], "runs": live_list()}
 
 
+LMS_BASE = os.environ.get("IOLIN_LMS_BASE", "http://127.0.0.1:1234")       # LM Studio's OpenAI-style server
+OLLAMA_BASE = os.environ.get("IOLIN_OLLAMA_BASE", "http://127.0.0.1:11434")
+
+
+PROVFILE = BOARD_HOME / "providers.json"   # providers you added: names, kinds, URLs and models; keys live in the Keychain (or a mode-600 file)
+PRESETS = {"claude": ("Claude", "anthropic", "https://api.anthropic.com"), "openai": ("OpenAI", "openai", "https://api.openai.com/v1"),
+           "gemini": ("Gemini", "openai", "https://generativelanguage.googleapis.com/v1beta/openai"), "openrouter": ("OpenRouter", "openai", "https://openrouter.ai/api/v1"),
+           "local": ("Local server", "openai", "")}
+
+
+def _is_local(url):
+    import ipaddress, urllib.parse
+    h = urllib.parse.urlparse(url).hostname or ""
+    if h in ("localhost",) or h.endswith((".local", ".ts.net", ".localhost")): return True
+    try: ip = ipaddress.ip_address(h); return ip.is_private or ip.is_loopback or ip in ipaddress.ip_network("100.64.0.0/10")
+    except ValueError: return False
+
+
+def _pkey(pid, value=None, delete=False):
+    """A provider's key: macOS Keychain (iolin-provider-<id>), else ~/iolin/.provider-keys.json (mode 600). Never sent to the page."""
+    svc = "iolin-provider-" + pid
+    if sys.platform == "darwin" and not os.environ.get("IOLIN_NO_KEYCHAIN"):
+        if delete: subprocess.run(["security", "delete-generic-password", "-s", svc], capture_output=True); return ""
+        if value is not None: return "" if subprocess.run(["security", "add-generic-password", "-U", "-s", svc, "-a", "iolin", "-w", value], capture_output=True).returncode else value
+        r = subprocess.run(["security", "find-generic-password", "-s", svc, "-w"], capture_output=True, text=True); return r.stdout.strip()
+    kf = BOARD_HOME / ".provider-keys.json"
+    try: d = json.loads(kf.read_text())
+    except (OSError, ValueError): d = {}
+    if value is None and not delete: return d.get(pid, "")
+    if delete: d.pop(pid, None)
+    else: d[pid] = value
+    fd = os.open(kf, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f: json.dump(d, f)
+    return value or ""
+
+
+def saved_providers():
+    try: return [p for p in json.loads(PROVFILE.read_text()) if isinstance(p, dict) and p.get("id")]
+    except (OSError, ValueError): return []
+
+
+def add_provider(req):
+    preset = str(req.get("preset", ""))
+    if preset not in PRESETS: return 400, {"error": "Pick one of: " + ", ".join(PRESETS)}
+    name, kind, base = PRESETS[preset]
+    model = str(req.get("model", "")).strip()[:120]
+    if not model: return 400, {"error": "Which model? For example the name your provider lists."}
+    if preset == "local":
+        base = str(req.get("base", "")).strip().rstrip("/")
+        if not re.match(r"^https?://[^\s/]+", base): return 400, {"error": "The server's address, like http://192.168.1.20:1234/v1"}
+        name = str(req.get("name") or "").strip()[:40] or "Local server"
+    key = str(req.get("key", "")).strip()[:500]
+    if preset != "local" and not key: return 400, {"error": "Paste the API key for " + name + "."}
+    pid = re.sub(r"[^a-z0-9]+", "-", (preset + "-" + name + "-" + model).lower()).strip("-")[:60]
+    rows = [p for p in saved_providers() if p["id"] != pid] + [{"id": pid, "name": name, "kind": kind, "base": base, "model": model,
+            "where": "local" if (preset == "local" and _is_local(base)) else "cloud"}]
+    if key and not _pkey(pid, key): return 500, {"error": "Couldn't save the key in the Keychain."}
+    BOARD_HOME.mkdir(parents=True, exist_ok=True); PROVFILE.write_text(json.dumps(rows, indent=1))
+    return 200, {"ok": True, "id": pid}
+
+
+def remove_provider(req):
+    pid = str(req.get("id", ""))
+    rows = saved_providers()
+    if pid not in {p["id"] for p in rows}: return 404, {"error": "No such provider."}
+    PROVFILE.write_text(json.dumps([p for p in rows if p["id"] != pid], indent=1)); _pkey(pid, delete=True)
+    return 200, {"ok": True}
+
+
+def providers():
+    """Who can answer in Ask iolin, like the iolin CLI's backends. Local servers only with a model already loaded (this never loads one);
+    cloud only when its key is set in this terminal. Keys stay here: the page only ever sees names."""
+    out = [{"id": "board", "name": "Board (offline)", "where": "local", "models": [""]}]
+    def get(u):
+        try:
+            import urllib.request
+            with urllib.request.urlopen(u, timeout=1) as r: return json.loads(r.read() or b"{}")
+        except Exception: return None
+    d = get(LMS_BASE + "/api/v0/models")
+    lm = [m.get("id") for m in (d or {}).get("data") or [] if m.get("state") == "loaded" and m.get("type") in ("llm", "vlm", None)]
+    if lm: out.append({"id": "lmstudio", "name": "LM Studio", "where": "local", "models": lm})
+    d = get(OLLAMA_BASE + "/api/ps")
+    ol = [m.get("name") for m in (d or {}).get("models") or []]
+    if ol: out.append({"id": "ollama", "name": "Ollama", "where": "local", "models": ol})
+    if os.environ.get("ANTHROPIC_API_KEY"): out.append({"id": "anthropic", "name": "Claude", "where": "cloud", "models": [os.environ.get("IOLIN_CLAUDE_MODEL", "claude-haiku-5-5")]})
+    if os.environ.get("OPENAI_API_KEY") and os.environ.get("IOLIN_OPENAI_MODEL"): out.append({"id": "openai", "name": "OpenAI", "where": "cloud", "models": [os.environ["IOLIN_OPENAI_MODEL"]]})
+    for p in saved_providers(): out.append({"id": p["id"], "name": p["name"], "where": p["where"], "models": [p["model"]], "added": True})
+    return out
+
+
+def chat_relay(req):
+    """Send one Ask iolin question to the chosen provider with the board summary. Only listed providers and models; short inputs."""
+    import urllib.request
+    pid, model = str(req.get("provider", "")), str(req.get("model", ""))
+    have = {p["id"]: p for p in providers()}
+    if pid not in have or pid == "board" or model not in have[pid]["models"]: return 400, {"error": "That provider or model isn't available here (local models must already be loaded)."}
+    msgs = [{"role": "user" if m.get("role") != "assistant" else "assistant", "content": str(m.get("content", ""))[:4000]} for m in (req.get("messages") or [])[-12:]]
+    system = ("You are the assistant on the iolin board, a local page showing signed checks (PASS / FAIL / ABSTAIN), agent sessions and plan limits. "
+              "Answer from the board summary below. Be brief. When a command helps, give the exact iolin command (iolin call <check> --example, iolin verify, "
+              "iolin login, iolin export). Never invent results.\n\nBoard summary:\n" + str(req.get("context", ""))[:6000])
+    saved = {p["id"]: p for p in saved_providers()}
+    try:
+        if pid in saved:
+            sp = saved[pid]; key = _pkey(pid)
+            if sp["kind"] == "anthropic":
+                hd = {"Content-Type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01"}
+                r = urllib.request.Request(sp["base"] + "/v1/messages", data=json.dumps({"model": model, "system": system, "messages": msgs, "max_tokens": 600}).encode(), headers=hd)
+                with urllib.request.urlopen(r, timeout=90) as x: d = json.loads(x.read())
+                return 200, {"text": "".join(b.get("text", "") for b in d.get("content") or []), "provider": sp["name"], "model": model}
+            hd = {"Content-Type": "application/json", **({"Authorization": "Bearer " + key} if key else {})}
+            r = urllib.request.Request(sp["base"] + "/chat/completions", data=json.dumps({"model": model, "messages": [{"role": "system", "content": system}] + msgs, "max_tokens": 600, "temperature": 0.3}).encode(), headers=hd)
+            with urllib.request.urlopen(r, timeout=90) as x: d = json.loads(x.read())
+            return 200, {"text": d["choices"][0]["message"]["content"], "provider": sp["name"], "model": model}
+        if pid in ("lmstudio", "ollama", "openai"):
+            base = {"lmstudio": LMS_BASE + "/v1", "ollama": OLLAMA_BASE + "/v1", "openai": "https://api.openai.com/v1"}[pid]
+            hd = {"Content-Type": "application/json"}
+            if pid == "openai": hd["Authorization"] = "Bearer " + os.environ["OPENAI_API_KEY"]
+            body = {"model": model, "messages": [{"role": "system", "content": system}] + msgs, "max_tokens": 600, "temperature": 0.3}
+            r = urllib.request.Request(base + "/chat/completions", data=json.dumps(body).encode(), headers=hd)
+            with urllib.request.urlopen(r, timeout=90) as x: d = json.loads(x.read())
+            return 200, {"text": d["choices"][0]["message"]["content"], "provider": have[pid]["name"], "model": model}
+        hd = {"Content-Type": "application/json", "x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01"}
+        body = {"model": model, "system": system, "messages": msgs, "max_tokens": 600}
+        r = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(body).encode(), headers=hd)
+        with urllib.request.urlopen(r, timeout=90) as x: d = json.loads(x.read())
+        return 200, {"text": "".join(b.get("text", "") for b in d.get("content") or []), "provider": "Claude", "model": model}
+    except Exception as e:
+        return 502, {"error": f"{have[pid]['name']} didn't answer ({type(e).__name__})."}
+
+
 def serve_board(bg=False):
     """iolin board: the board on 127.0.0.1 with a one-time token; the Live column refreshes every 3 s and new runs redraw it.
     Ctrl-C stops it. Started by a run (--bg), it stops by itself 30 min after its window was closed."""
     import http.server, secrets, socket, threading
     tok = secrets.token_urlsafe(18); seen = [time.time()]
-    page = lambda: BOARD_PAGE.replace("__DATA__", json.dumps({"sessions": history(), "live": live_list(), "account": account(True), "api": api_status(), "sample": sample_receipt(), "agents": agent_sessions(),
+    page = lambda: BOARD_PAGE.replace("__DATA__", json.dumps({"sessions": history(), "live": live_list(), "account": account(True), "api": api_status(), "sample": sample_receipt(), "agents": agent_sessions(), "guard": guardrails(),
                                                                "watch": watch(), "serve": True, "v": hist_v()}, ensure_ascii=False).replace("</", "<\\/"))
     class H(http.server.BaseHTTPRequestHandler):
         def log_message(self, *a): pass
@@ -1185,11 +1497,22 @@ def serve_board(bg=False):
             return host in ("127.0.0.1", "localhost") and (f"t={tok}" in self.path or self.headers.get("X-Iolin-Token") == tok)
         def do_GET(self):
             if not self._ok(): self.send_response(403); self.end_headers(); return
-            if self.path.startswith("/api/ping"): body, ct = json.dumps({"seen": round(time.time() - seen[0], 1)}).encode(), "application/json"
+            if self.path.startswith("/api/providers"): body, ct = json.dumps(providers()).encode(), "application/json"
+            elif self.path.startswith("/api/ping"): body, ct = json.dumps({"seen": round(time.time() - seen[0], 1)}).encode(), "application/json"
             elif self.path.startswith("/api/live"): seen[0] = time.time(); body, ct = json.dumps(dict(watch(), v=hist_v())).encode(), "application/json"
             else: body, ct = page().encode(), "text/html; charset=utf-8"
             self.send_response(200); self.send_header("Content-Type", ct); self.send_header("Cache-Control", "no-store")
             self.send_header("Referrer-Policy", "no-referrer"); self.send_header("X-Content-Type-Options", "nosniff"); self.end_headers(); self.wfile.write(body)
+    def do_POST(self):
+        if not self._ok() or not self.path.startswith(("/api/chat", "/api/providers/add", "/api/providers/remove")): self.send_response(403); self.end_headers(); return
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > 64000: self.send_response(413); self.end_headers(); return
+        try: req = json.loads(self.rfile.read(n) or b"{}")
+        except ValueError: req = {}
+        code, out = (add_provider(req) if self.path.startswith("/api/providers/add") else remove_provider(req) if self.path.startswith("/api/providers/remove") else chat_relay(req))
+        raw = json.dumps(out).encode()
+        self.send_response(code); self.send_header("Content-Type", "application/json"); self.send_header("Cache-Control", "no-store"); self.end_headers(); self.wfile.write(raw)
+    H.do_POST = do_POST
     for port in range(8873, 8893):
         try: srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), H); break
         except OSError: continue
@@ -1226,7 +1549,7 @@ def sample_receipt():
 
 def report(rs=None, fetch=False):
     """Write the board (every session so far) to ~/iolin/board.html and return its path."""
-    data = json.dumps({"sessions": history(), "live": live_list(), "account": account(fetch), "api": api_status(), "watch": watch(), "sample": sample_receipt(), "agents": agent_sessions()}, ensure_ascii=False).replace("</", "<\\/")
+    data = json.dumps({"sessions": history(), "live": live_list(), "account": account(fetch), "api": api_status(), "watch": watch(), "sample": sample_receipt(), "agents": agent_sessions(), "guard": guardrails()}, ensure_ascii=False).replace("</", "<\\/")
     try:
         BOARD_HOME.mkdir(parents=True, exist_ok=True); out = BOARD
         out.write_text(BOARD_PAGE.replace("__DATA__", data), encoding="utf-8")
