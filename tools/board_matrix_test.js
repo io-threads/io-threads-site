@@ -22,6 +22,9 @@ for (let d = 6; d >= 0; d--) {
 const XSS = '<img src=x onerror="window.__pwned=1"><script>window.__pwned=2</script>';
 sessions.push({at: iso(now - 7000e3), cmd: 'iolin.py verify ' + XSS, kind: 'offline', title: 'Hostile ' + XSS,
   checks: [{title: 'Signed receipt ' + XSS, what: XSS, ok: true, tamper: false, lines: [['PASS', XSS]]}]});
+// signed answers made by other clients on the key (from GET /v1/chain): three alike on one day fold, ABSTAIN keeps its own pill
+for (let i = 0; i < 3; i++) sessions.push({at: iso(now - 2 * DAY - 600e3 + i * 1000), kind: 'chain', cmd: 'POST /v1/agents/scores', title: 'Agent setups: ABSTAIN', request_id: 'r' + i,
+  reads: {where: 'iolin API', what: ['/v1/agents/scores', 'another client']}, checks: [{title: 'Agent setups', what: 'x', ok: false, v: 'ABSTAIN', tamper: false, lines: [['ABSTAIN', 'seq ' + i]]}]});
 const same = iso(now - 400e3);   // two runs recorded in the same second (older history keeps whole seconds)
 sessions.push({at: same, cmd: 'iolin.py call otel --example', kind: 'live', title: 'Live otel: PASS', checks: [chk('Signed receipt', true)]});
 sessions.push({at: same, cmd: 'iolin.py verify answers/x.answer.json --request answers/x.request.json', kind: 'offline', checks: [chk('Signed receipt', true)]});
@@ -176,6 +179,17 @@ const INDS = ['ai', 'train', 'bio', 'fin', 'hw', 'media', 'people', 'compliance'
   ok(rp.every(c => c.querySelector('.rwhere b') && c.querySelector('.rwhere b').textContent.trim()), n + ': every report says what it read, above the dotted line');
   ok(b.$$('.card.rpt.live').every(c => /sent to/.test(c.querySelector('.rwhere').textContent) && /iolin API/.test(c.querySelector('.rwhere').textContent)), n + ': live reports say they were sent to the iolin API');
   ok(rp.filter(c => !c.classList.contains('live')).some(c => /kit samples/.test(c.querySelector('.rwhere').textContent)), n + ': offline kit runs say kit samples');
+  noErr(b, n);
+}
+
+// 3b2. Calls from other clients (chain) show as reports, fold, and say where they came from
+{
+  const ds = board().$$('.day').filter(d => d.querySelector('.dar')), day = ds[ds.length - 3].firstChild.nextSibling.textContent;
+  const b = board({session: {'iolin-open': [day]}}), n = 'other clients';
+  const ch = b.$$('.card.rpt.chain');
+  ok(ch.length === 1 && /\u00D73 runs/.test(ch[0].textContent), n + ': three alike on one day fold into one report (got ' + ch.length + ')');
+  ok(ch[0] && ch[0].querySelector('.rslip li[data-v="ABSTAIN"]') && /ABSTAIN/.test(ch[0].querySelector('.flip').textContent), n + ': ABSTAIN keeps its own pill');
+  ok(ch[0] && /signed on your key/.test(ch[0].querySelector('.rwhere').textContent) && /other client/.test(ch[0].querySelector('.rcap').textContent), n + ': says it was signed on your key by another client');
   noErr(b, n);
 }
 

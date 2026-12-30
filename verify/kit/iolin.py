@@ -474,6 +474,7 @@ body[data-zl="day"] .rdet,body[data-zl="day"] .card.agcard .agkv,body[data-zl="d
 .rrw:hover span{text-decoration:underline;text-underline-offset:3px}.rrw:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 .flip{display:inline-block;min-width:66px;height:22px;border-radius:5px;font:600 11px/22px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-align:center}.flip i{font-style:normal}
 .rslip li[data-v="PASS"] .flip{background:color-mix(in srgb,var(--pass) 14%,transparent);color:var(--pass)}.rslip li[data-v="FAIL"] .flip{background:color-mix(in srgb,var(--fail) 14%,transparent);color:var(--fail)}
+.rslip li[data-v="ABSTAIN"] .flip{background:color-mix(in srgb,var(--abstain) 16%,transparent);color:var(--abstain)}.card.rpt.chain .bar{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
 .rslip li[data-v="WARN"] .flip{background:color-mix(in srgb,var(--abstain) 16%,transparent);color:var(--abstain)}.rslip li[data-v="INFO"] .flip{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
 .rslip>ol>li.rgrp{padding:10px 0 2px;border-top:0;font:500 10.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .card.guard .bar{background:color-mix(in srgb,var(--live) 16%,transparent);color:var(--live)}
@@ -560,7 +561,7 @@ var agDay={};(D.agents||[]).forEach(function(a){(agDay[dkey(a.start)]=agDay[dkey
 function plural(n,w){return n+' '+w+(n===1?'':'s')}
 // a day's identical offline runs (same command, same checks, all passed) fold into one report that keeps every run's time
 function fold(L){var out=[],by={};L.forEach(function(s){var ok=s.checks.every(function(c){return c.ok});
-  if(s.kind!=='offline'||!ok){out.push(s);return}var k=String(s.cmd).trim()+'|'+s.checks.map(function(c){return c.title+(c.tamper?'*':'')}).join(',');
+  if(!((s.kind==='offline'&&ok)||s.kind==='chain')){out.push(s);return}var k=s.kind+'|'+String(s.cmd).trim()+'|'+s.checks.map(function(c){return c.title+(c.v||'')+(c.tamper?'*':'')}).join(',');
   if(by[k]){by[k].runs.push(s.at);by[k].at=s.at;by[k].checks=s.checks}else{var m=Object.assign({},s,{runs:[s.at]});by[k]=m;out.push(m)}});return out}
 days.forEach(function(d){var l=fold(byDay[dkey(d)]||[]),ag=agDay[dkey(d)]||[],sub=[];var raw=(byDay[dkey(d)]||[]).length;if(raw)sub.push(plural(raw,'check run'));if(ag.length)sub.push(plural(ag.length,'agent session'));
   cols.push({label:d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}),sub:sub.join(' \u00B7 ')||'no runs',list:l,ag:ag,none:!l.length&&!ag.length})});
@@ -695,18 +696,18 @@ cols.forEach(function(col,ci){
     var y=LANE+TOP;
     // one report card per run, like the enterprise report slip: a row per check with its verdict pill; tap a row for its lines
     (function(){var id=s.at+'|0',fails=s.checks.filter(function(c){return !c.ok}).length,tam=s.checks.some(function(c){return c.tamper});
-      var card=el('div','card rpt'+(fails?' bad':'')+(tam?' tamper':'')+(s.kind==='live'?' live':''));
+      var card=el('div','card rpt'+(fails?' bad':'')+(tam?' tamper':'')+(s.kind==='live'?' live':'')+(s.kind==='chain'?' chain':''));
       var p=pos[id]&&pos[id].col?pos[id]:{y:y};card._dx=x;card._col=p.col;card._x=x;card._y=p.y;card.style.transform='translate('+x+'px,'+p.y+'px)';card.dataset.id=id;
       var bar=el('div','bar'),mvb=el('span','ib mv');mvb.innerHTML=ICON.mv;mvb.setAttribute('aria-hidden','true');bar.appendChild(mvb);
       bar.appendChild(el('span','st',fails?'✗ '+fails+' FAIL':'✓ '+(s.checks.length>1?'ALL PASS':'PASS')));if(tam||s.kind==='live')bar.appendChild(el('span','tag',tam?'TAMPER TEST':'LIVE'));
       var fo=el('button','ib');fo.type='button';fo.innerHTML=ICON.fo;fo.title='Center this card';fo.addEventListener('click',function(){centerOn(card._x,card._y,card.offsetWidth)});bar.appendChild(fo);card.appendChild(bar);
       var R=s.reads||(function(){var c=String(s.cmd),m=c.match(/call (\w+)/);if(s.kind==='live'&&m)return {where:'iolin API',what:[m[1]+(/--example/.test(c)?' (kit example)':'')]};
         var f=c.match(/verify\s+(\S+\.json)/);if(f)return {where:shortPath(f[1].indexOf('/')>=0?f[1].replace(/\/[^/]*$/,''):'the folder it ran in'),what:[f[1].split('/').pop()]};return {where:'kit samples',what:s.checks.map(function(k){return k.title})}})();
-      var wr=el('p','rwhere');wr.appendChild(el('span','rw-k',s.kind==='live'?'sent to':'read'));wr.appendChild(el('b',null,R.where==='kit samples'?'kit samples':shortPath(R.where)));
+      var wr=el('p','rwhere');wr.appendChild(el('span','rw-k',s.kind==='live'?'sent to':s.kind==='chain'?'signed on your key':'read'));wr.appendChild(el('b',null,R.where==='kit samples'?'kit samples':shortPath(R.where)));
       if(R.what&&R.what.length)wr.appendChild(el('span','rw-w',R.what.join(', ')));wr.title=(R.kit?R.kit+' \u00B7 ':'')+(R.what||[]).join(', ');
-      var slip=el('div','rslip'),cap=el('div','rcap');cap.appendChild(el('b',null,'report'));cap.appendChild(el('span','rs-v',s.kind==='live'?'live':'offline'));if(s.runs&&s.runs.length>1)cap.appendChild(el('span','rs-v','\u00D7'+s.runs.length+' runs'));
+      var slip=el('div','rslip'),cap=el('div','rcap');cap.appendChild(el('b',null,'report'));cap.appendChild(el('span','rs-v',s.kind==='live'?'live':s.kind==='chain'?'other client':'offline'));if(s.runs&&s.runs.length>1)cap.appendChild(el('span','rs-v','\u00D7'+s.runs.length+' runs'));
       cap.appendChild(el('span','rs-d',new Date(s.at).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'})));slip.appendChild(cap);
-      var ol=el('ol');s.checks.forEach(function(c){var v=c.ok?'PASS':'FAIL',li=el('li');li.dataset.v=v;var row=el('button','rrw');row.type='button';row.setAttribute('aria-expanded','false');
+      var ol=el('ol');s.checks.forEach(function(c){var v=c.v||(c.ok?'PASS':'FAIL'),li=el('li');li.dataset.v=v;var row=el('button','rrw');row.type='button';row.setAttribute('aria-expanded','false');
         row.appendChild(el('span',null,c.title+(c.tamper?' (edited on purpose)':'')));var pill=el('b','flip');pill.appendChild(el('i',null,v));row.appendChild(pill);li.appendChild(row);
         var det=el('div','rdet');det.hidden=true;det.appendChild(el('p',null,c.what));var ul=el('ul');c.lines.forEach(function(l){var x2=el('li',l[0]?'':'n');x2.appendChild(el('span',V[l[0]]||'',G[V[l[0]]]||'·'));x2.appendChild(el('span',null,l[1]));ul.appendChild(x2)});det.appendChild(ul);li.appendChild(det);
         row.addEventListener('click',function(){var on=det.hidden;det.hidden=!on;row.setAttribute('aria-expanded',on);reflow(card._x)});ol.appendChild(li)});
@@ -1121,6 +1122,65 @@ else if(LV.length)setTimeout(function(){location.reload()},5000);   // the stati
 
 
 ACCOUNT = BOARD_HOME / "account.json"
+
+
+CHAIN = BOARD_HOME / "chain.json"
+NAMES = {"/v1/pretrain/checks": "Before training", "/v1/intratrain/checkpoints": "During training", "/v1/forwardtrain/gates": "Release gate",
+         "/v1/agents/scores": "Agent setups", "/v1/otel/v1/traces": "Production traces", "/v1/iolin/run_check": "iolin run", "/v1/threads/use": "Metered use"}
+
+
+def _ts(at):
+    """Seconds since 1970 from an ISO time with any number of fraction digits (the API sends 5 or 6; Python 3.9's parser takes only 3 or 6)."""
+    import calendar
+    a = str(at); m = re.match(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(\.\d+)?", a)
+    if not m: raise ValueError(a)
+    return calendar.timegm(time.strptime(m.group(1), "%Y-%m-%dT%H:%M:%S")) + float(m.group(2) or 0)
+
+
+def chain_sessions(days=7):
+    """Every signed answer on your key in the last `days`, from GET /v1/chain (not counted): calls made by any client (the kit, MCP tools,
+    the /iot skill, curl). Rows carry time, endpoint, verdict and request id, never the request or the answer. Cached 5 minutes."""
+    key = os.environ.get("IOT_KEY", "").strip()
+    if not key: return []
+    try:
+        c = json.loads(CHAIN.read_text())
+        if time.time() - c.get("_t", 0) < 300: return c.get("rows", [])
+    except (OSError, ValueError): pass
+    since = time.time() - days * 86400; rows, before = [], None
+    try:
+        t = term()
+        for _ in range(20):   # at most 20 pages
+            code, d, _, _ = t.http("GET", "/v1/chain?limit=200" + (f"&before_seq={before}" if before else ""), key=key)
+            if code != 200 or not isinstance(d, dict): break
+            page = d.get("rows") or []
+            rows += page
+            if not page or not d.get("next_before_seq"): break
+            oldest = min(_ts(r["at"]) for r in page)
+            if oldest < since: break
+            before = d["next_before_seq"]
+        ok = d.get("chain_ok") if isinstance(d, dict) else None
+    except Exception: return []
+    keep = []
+    for r in rows:
+        try: ts = _ts(r["at"])
+        except (ValueError, KeyError): continue
+        if ts < since: continue
+        v = str(r.get("verdict") or "ABSTAIN").upper(); ep = str(r.get("endpoint") or "")
+        keep.append({"at": time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(ts)) + ".%03dZ" % int(ts % 1 * 1000), "kind": "chain", "seq": r.get("seq"),
+                     "request_id": r.get("request_id"), "cmd": "POST " + ep, "title": f"{NAMES.get(ep, ep)}: {v}",
+                     "reads": {"where": "iolin API", "what": [ep, "another client: MCP tools, /iot, curl or the kit"]},
+                     "checks": [{"title": NAMES.get(ep, ep), "what": "a signed answer on your key; the answer stayed with the client that asked, so it isn't re-checked here",
+                                 "ok": v == "PASS", "v": v, "tamper": False, "lines": [[v, f"seq {r.get('seq')} on your key's chain" + (" (chain checks out)" if ok else "")]]}]})
+    keep.sort(key=lambda x: x["at"])
+    try: CHAIN.write_text(json.dumps({"_t": time.time(), "rows": keep}))
+    except OSError: pass
+    return keep
+
+
+def all_sessions():
+    """The kit's own runs plus signed answers from other clients on your key (a request the kit made is shown once)."""
+    h = history(); seen = {str((x.get("receipt") or {}).get("request_id") or "") for x in h} - {""}
+    return sorted(h + [c for c in chain_sessions() if c["request_id"] not in seen], key=lambda x: x["at"])[-600:]
 
 
 def account(fetch=False):
@@ -1551,7 +1611,7 @@ def serve_board(bg=False):
     Ctrl-C stops it. Started by a run (--bg), it stops by itself 30 min after its window was closed."""
     import http.server, secrets, socket, threading
     tok = secrets.token_urlsafe(18); seen = [time.time()]
-    page = lambda: BOARD_PAGE.replace("__DATA__", json.dumps({"sessions": history(), "live": live_list(), "account": account(True), "api": api_status(), "sample": sample_receipt(), "agents": agent_sessions(), "guard": guardrails(),
+    page = lambda: BOARD_PAGE.replace("__DATA__", json.dumps({"sessions": all_sessions(), "live": live_list(), "account": account(True), "api": api_status(), "sample": sample_receipt(), "agents": agent_sessions(), "guard": guardrails(),
                                                                "watch": watch(), "serve": True, "v": hist_v()}, ensure_ascii=False).replace("</", "<\\/"))
     class H(http.server.BaseHTTPRequestHandler):
         def log_message(self, *a): pass
@@ -1615,7 +1675,7 @@ def sample_receipt():
 
 def report(rs=None, fetch=False):
     """Write the board (every session so far) to ~/iolin/board.html and return its path."""
-    data = json.dumps({"sessions": history(), "live": live_list(), "account": account(fetch), "api": api_status(), "watch": watch(), "sample": sample_receipt(), "agents": agent_sessions(), "guard": guardrails()}, ensure_ascii=False).replace("</", "<\\/")
+    data = json.dumps({"sessions": all_sessions(), "live": live_list(), "account": account(fetch), "api": api_status(), "watch": watch(), "sample": sample_receipt(), "agents": agent_sessions(), "guard": guardrails()}, ensure_ascii=False).replace("</", "<\\/")
     try:
         BOARD_HOME.mkdir(parents=True, exist_ok=True); out = BOARD
         out.write_text(BOARD_PAGE.replace("__DATA__", data), encoding="utf-8")
