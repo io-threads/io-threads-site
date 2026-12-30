@@ -821,13 +821,13 @@ function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}try{p
       var SS=(/claude/i.test(nm)&&ED&&ED.sess)?ED.sess.slice(0,Math.max(L.length,1)):[],ul=el('ul','agl');
       var rows=SS.length?SS.map(function(x){return {k:'s'+x.id,ws:x.cwd,last:x.last,n:x.n,seen:x.seen,id:x.id}}):L.map(function(a,i){return {k:'p'+(a.pid||i),ws:a.folder,run:a.secs,term:a.term,ports:a.ports||[]}});
       rows.forEach(function(r){var li=el('li'),bt=el('button','agr');bt.type='button';var wc=wcol(r.ws);var dt=el('span','wsdot');dt.style.background=wc||'var(--muted)';bt.appendChild(dt);
-        var tx=el('span','agt');tx.appendChild(el('b',null,r.ws?shortPath(r.ws):'?'));tx.appendChild(el('span',null,r.last?'last edit '+r.last.file+' \u00B7 '+ago(r.last.at):r.run!=null?'running '+dur(r.run):'no edits today'));bt.appendChild(tx);
+        var tx=el('span','agt');tx.appendChild(el('b',null,r.ws?shortPath(r.ws):'?'));tx.appendChild(el('span',null,r.last?'last edit '+r.last.file+' \u00B7 '+ago(r.last.at):r.run!=null?(r.term||'terminal')+' \u00B7 running '+dur(r.run):'no edits today'));bt.appendChild(tx);
         bt.setAttribute('aria-expanded',window.__agOpen[r.k]?'true':'false');li.appendChild(bt);var dd=el('div','agd');dd.hidden=!window.__agOpen[r.k];
         dd.appendChild(el('div',null,r.id?(r.n+' edit'+(r.n===1?'':'s')+' today \u00B7 active '+ago(r.seen)+' \u00B7 session '+r.id):(r.term?r.term+' \u00B7 ':'')+'folder '+(r.ws?shortPath(r.ws):'?')));if(r.ports&&r.ports.length)dd.appendChild(plinks(r.ports));li.appendChild(dd);
         bt.addEventListener('click',function(){window.__agOpen[r.k]=!window.__agOpen[r.k];dd.hidden=!window.__agOpen[r.k];bt.setAttribute('aria-expanded',String(!!window.__agOpen[r.k]))});ul.appendChild(li)});
       c.appendChild(ul);
       if(SS.length){var tk='t'+nm,tb=el('button','agr agm');tb.type='button';tb.textContent=L.length+' terminal'+(L.length>1?'s':'')+(window.__agOpen[tk]?' \u25B4':' \u25BE');var td=el('div','agd');td.hidden=!window.__agOpen[tk];
-        L.forEach(function(a){var m=el('div','meta',shortPath(a.folder)+' \u00B7 running '+dur(a.secs));if(a.folder)m.title=a.folder;td.appendChild(m);if(a.ports.length)td.appendChild(plinks(a.ports))});
+        L.forEach(function(a){var m=el('div','meta',(a.term||'terminal')+' \u00B7 '+shortPath(a.folder)+' \u00B7 running '+dur(a.secs));if(a.folder)m.title=a.folder;td.appendChild(m);if(a.ports.length)td.appendChild(plinks(a.ports))});
         tb.addEventListener('click',function(){window.__agOpen[tk]=!window.__agOpen[tk];td.hidden=!window.__agOpen[tk];tb.textContent=L.length+' terminal'+(L.length>1?'s':'')+(window.__agOpen[tk]?' \u25B4':' \u25BE')});c.appendChild(tb);c.appendChild(td)}
       lbox.appendChild(c)})}
   // iopearl lives here now: the iolin host on this computer, its health rows, the model probe and gate, and the guests
