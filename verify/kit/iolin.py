@@ -1,0 +1,1794 @@
+#!/usr/bin/env python3
+"""iolin: the io threads CLI. Checks run offline; with an account, live calls to the iolin API too.
+
+    python3 iolin.py                    check every signed sample in this kit, offline (no account)
+    python3 iolin.py verify --tamper    also change one signed count: that copy should fail
+    python3 iolin.py verify --open      also open the board: every session so far, in your browser
+    python3 iolin.py board              open the live board (127.0.0.1 only): agents, terminals and ports right now
+    python3 iolin.py board --static     write the board file and open it, without the live watcher
+    python3 iolin.py export [DIR]       one zip: history, saved live answers and the verifiers, re-checkable without us
+    python3 iolin.py verify FILE [--request REQ]   check a receipt you were sent, offline
+    python3 iolin.py receipt|agent|replay   check only that sample
+
+  With an account (keys at https://io-threads.com/app.html):
+    iolin login                         once: checks your key and keeps it in your Keychain (or ~/iolin/.key)
+    iolin logout                        removes the saved key from this computer
+    python3 iolin.py status [--watch]   the live API, your plan and usage
+    python3 iolin.py call <check> --example        a real live call on the kit's made-up example (pretrain, intratrain, gates, otel; gates --example per-provider)
+    python3 iolin.py call gates @release.json      run a check; the answer is saved to ~/iolin/answers and its
+                                                   receipt checked offline at once
+    python3 iolin.py call pretrain|intratrain|agents|otel|iolin @body.json
+    python3 iolin.py bench [words] | agents --sample     the rest of the terminal CLI (cli/iot_term.py)
+
+Python 3.9 or newer, standard library only. The offline checks send nothing anywhere; status, call, bench
+and agents talk to the API. The key comes from IOT_KEY and is never printed or saved.
+Exit 0 when every check passed, 1 when one failed. NO_COLOR turns colour off.
+"""
+import html, importlib.util, json, os, re, shutil, subprocess, sys, tempfile, time, webbrowser
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+COLOR = sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+def c(code, s): return f"\033[{code}m{s}\033[0m" if COLOR else s
+TERRA, DIM, BOLD, OK, BAD, MID = "38;5;173", "2", "1", "32", "31", "33"
+VC = {"PASS": OK, "FAIL": BAD, "ABSTAIN": MID}
+GLYPH = {"PASS": "✓", "FAIL": "✗", "ABSTAIN": "?"}
+
+# (folder, title, what it is, argv after the verifier)
+CHECKS = [
+    ("receipt", "Signed receipt", "an iolin API answer, signed by our production key",
+     ["verify_receipt.py", "sample-answer.json", "--request", "sample-request.json", "--gatefile", "sample-gatefile.json"]),
+    ("agent", "Agent log", "four chained receipts from a demo agent session",
+     ["verify_agent_receipts.py", "receipts.jsonl", "--key", "signer.pub.json"]),
+    ("replay", "Replay bundle", "a signed record of a made-up demo day",
+     ["verify_replay_bundle.py", "bundle", "--key", "replay.pub.json"]),
+]
+
+
+def vis(s): return len(re.sub(r"\033\[[0-9;]*m", "", s))
+def pad(s, w): return s + " " * max(0, w - vis(s))
+
+
+def box(title, status, lines, w):
+    head, st = f"┌─ {title} ", f" {status} ─┐"
+    out = [c(DIM, head) + c(DIM, "─" * max(1, w - vis(head) - vis(st))) + st.replace("─┐", c(DIM, "─┐"))]
+    for l in lines: out.append(c(DIM, "│ ") + pad(l, w - 4) + c(DIM, " │"))
+    out.append(c(DIM, "└" + "─" * (w - 2) + "┘"))
+    return out
+
+
+def run(folder, argv):
+    p = subprocess.run([sys.executable, "-I", *argv], cwd=folder, capture_output=True, text=True)
+    return p.returncode, [l.rstrip() for l in (p.stdout + p.stderr).splitlines() if l.strip()]
+
+
+def item(line):
+    """(verdict or None, text) for one verifier line; None, None for a line not worth showing."""
+    t = line.strip().lstrip("-").strip()
+    if t.startswith("Signed by the "): return None, None        # the receipt's own limits text: the page explains it
+    m = re.match(r"^(line \d+: |chain: |RESULT: )?(PASS|FAIL|ABSTAIN)\b\s*(.*)$", t)
+    if m:
+        pre = m.group(1) or ""
+        if pre == "RESULT: ": return None, None                 # the box header already says it
+        return m.group(2), (pre.rstrip(": ") + " " if pre.startswith("line") else "") + m.group(3)
+    if t in ("VALID", "NOT VALID"): return ("PASS" if t == "VALID" else "FAIL"), t.lower()
+    return None, t
+
+
+def tampered(folder):
+    """A copy of the receipt kit with one signed count changed: the verifier must refuse it."""
+    tmp = Path(tempfile.mkdtemp(prefix="iolin-tamper-"))
+    for f in folder.iterdir():
+        if f.is_file(): shutil.copy(f, tmp / f.name)
+    a = json.loads((tmp / "sample-answer.json").read_text())
+    g = a["receipt"]["summary"]["gates"]["accuracy_min"]; g["k"] += 1
+    (tmp / "sample-answer.json").write_text(json.dumps(a, indent=1))
+    return tmp, f"accuracy count changed {g['k'] - 1} → {g['k']}"
+
+
+def results(tamper, only=None):
+    out = []
+    for name, title, what, argv in CHECKS:
+        if only and name != only: continue
+        d = HERE / name
+        if not (d / argv[0]).exists(): continue
+        code, lines = run(d, argv)
+        out.append({"title": title, "what": what, "ok": code == 0, "code": code, "lines": lines, "cmd": "python3 " + " ".join(argv)})
+        if tamper and name == "receipt":
+            tmp, note = tampered(d)
+            code, lines = run(tmp, argv[:4])
+            shutil.rmtree(tmp, ignore_errors=True)
+            # the test passes when the verifier refuses the edited receipt
+            out.append({"title": "Tamper test", "what": note + ": the signature must break", "ok": code != 0, "code": code,
+                        "lines": lines, "cmd": "python3 " + " ".join(argv[:4]), "tamper": True})
+    return out
+
+
+def terminal(rs, banner=True):
+    w = max(60, min(96, shutil.get_terminal_size((88, 20)).columns))
+    if banner:
+        print(c(TERRA, "  ◯") + c(BOLD, " iolin") + c(DIM, " · io threads · checked on your machine"))
+        print()
+    for r in rs:
+        st = c(OK, "✓ PASS") if r["ok"] else c(BAD, "✗ FAIL")
+        lines = [c(DIM, r["what"])]
+        for l in r["lines"]:
+            v, t = item(l)
+            if t is None: continue
+            if r.get("tamper") and v == "FAIL": v = "PASS"   # a refused edit is the right answer here
+            t = t if vis(t) <= w - 10 else t[: w - 11] + "…"
+            lines.append((c(VC[v], GLYPH[v]) + " " if v else c(DIM, "· ")) + (t if v else c(DIM, t)))
+        cmd = "$ " + r["cmd"]
+        lines.append(c(DIM, cmd if len(cmd) <= w - 4 else cmd[: w - 5] + "…"))
+        print("\n".join(box(r["title"], st, lines, w)))
+    n = sum(r["ok"] for r in rs)
+    print(f"\n  {c(OK if n == len(rs) else BAD, f'{n} of {len(rs)} checks passed')}" + (c(DIM, "  ·  checked offline, nothing sent") if banner else ""))
+
+
+# ---- the board: every run is appended to ~/iolin/history.jsonl and drawn as a session on one freeform canvas ----
+BOARD_HOME = Path(os.environ.get("IOLIN_HOME") or Path.home() / "iolin")
+HISTORY = BOARD_HOME / "history.jsonl"
+BOARD = BOARD_HOME / "board.html"
+
+
+def record(rs, cmd, kind="offline", extra=None):
+    """Append one session. Only what the verifiers printed is kept: no key, no request bodies."""
+    rows = []
+    for r in rs:
+        lines = []
+        for l in r["lines"]:
+            v, t = item(l)
+            if t is None: continue
+            if r.get("tamper") and v == "FAIL": v = "PASS"
+            lines.append([v or "", t[:200]])
+        rows.append({"title": r["title"], "what": r["what"], "ok": r["ok"], "tamper": bool(r.get("tamper")), "lines": lines[:16]})
+    t = time.time()   # milliseconds: two runs in the same second must stay two sessions on the board
+    s = {"at": time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(t)) + ".%03dZ" % int(t % 1 * 1000), "cmd": cmd, "kind": kind, "checks": rows, **(extra or {})}
+    try:
+        BOARD_HOME.mkdir(parents=True, exist_ok=True)
+        with open(HISTORY, "a", encoding="utf-8") as f: f.write(json.dumps(s, ensure_ascii=False) + "\n")
+    except OSError: pass
+    return s
+
+
+LIVE = BOARD_HOME / "live.json"
+
+
+def _alive(pid):
+    try: os.kill(int(pid), 0); return True
+    except (OSError, ValueError): return False
+
+
+def live_list():
+    """Runs that are still working (their process is alive); dead entries are dropped."""
+    try: d = json.loads(LIVE.read_text())
+    except (OSError, ValueError): d = {}
+    return [dict(v, pid=int(k)) for k, v in d.items() if _alive(k)]
+
+
+def live_set(on, cmd=""):
+    try: d = json.loads(LIVE.read_text())
+    except (OSError, ValueError): d = {}
+    d = {k: v for k, v in d.items() if _alive(k)}
+    if on: d[str(os.getpid())] = {"cmd": cmd, "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    else: d.pop(str(os.getpid()), None)
+    try: BOARD_HOME.mkdir(parents=True, exist_ok=True); LIVE.write_text(json.dumps(d))
+    except OSError: pass
+
+
+def history(limit=60):
+    """Runs from ~/iolin/history.jsonl, newest last. A damaged or odd line is skipped, never the whole history."""
+    try: text = HISTORY.read_text(encoding="utf-8", errors="replace")
+    except OSError: return []
+    rows = []
+    for l in text.splitlines():
+        try: r = json.loads(l) if l.strip() else None
+        except ValueError: continue
+        if isinstance(r, dict) and isinstance(r.get("checks"), list) and isinstance(r.get("at"), str):
+            r["checks"] = [c for c in r["checks"] if isinstance(c, dict) and "title" in c]
+            for c in r["checks"]: c.setdefault("lines", []); c.setdefault("what", ""); c.setdefault("ok", False)
+            rows.append(r)
+    return rows[-limit:]
+
+
+def hist_v():
+    """Changes whenever a session is appended: the open board window redraws on a new value."""
+    try: st = HISTORY.stat(); return f"{st.st_size}:{int(st.st_mtime)}"
+    except OSError: return "0"
+
+
+SERVE = BOARD_HOME / "serve.json"   # the one open board window: port, token, pid, last time its page asked for news
+
+
+def board_window():
+    """The running board server, if any: {"url", "seen"} (seen = seconds since its page last polled)."""
+    try: d = json.loads(SERVE.read_text())
+    except (OSError, ValueError): return None
+    if not _alive(d.get("pid", 0)): return None
+    import urllib.request
+    try:
+        r = urllib.request.Request(f"http://127.0.0.1:{d['port']}/api/ping", headers={"X-Iolin-Token": d["tok"]})
+        seen = json.loads(urllib.request.urlopen(r, timeout=2).read()).get("seen", 1e9)
+    except Exception: return None
+    return {"url": f"http://127.0.0.1:{d['port']}/?t={d['tok']}", "seen": seen}
+
+
+def open_board():
+    """One window for every run: reuse the open board (it redraws itself), else start the board in the background and open it once."""
+    if os.environ.get("IOLIN_NO_BOARD"): return   # tests and scripts
+    w = board_window()
+    if w and w["seen"] < 15:
+        print(c(DIM, "  board: updated in your open iolin window")); return
+    if w: webbrowser.open(w["url"]); print(c(DIM, f"  board: {w['url']}")); return
+    try:
+        subprocess.Popen([sys.executable, str(HERE / "iolin.py"), "board", "--bg"], cwd=str(HERE), stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    except OSError: p = report(fetch=True); webbrowser.open(p.as_uri()); print(c(DIM, f"  board: {p}")); return
+    for _ in range(30):
+        time.sleep(.1); w = board_window()
+        if w: print(c(DIM, f"  board: {w['url']} (one window; later runs update it)")); return
+    p = report(fetch=True); webbrowser.open(p.as_uri()); print(c(DIM, f"  board: {p}"))
+
+
+BOARD_PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var t=localStorage.getItem('iolin-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script><title>iolin | io threads</title><style>
+:root{color-scheme:light dark;--paper:#F6F2EA;--sheet:#FEFEFC;--ink:#141D2D;--muted:#5A6170;--rule:#DED8CE;--dot:#D6CFC3;--ring:#B5502E;--pass:#067132;--fail:#B32322;--abstain:#945A00;--live:#2C5BA8}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--paper:#2A1416;--sheet:#341A1C;--ink:#F4E9E3;--muted:#CDB0A6;--rule:#4C2C2D;--dot:#4A2B2C;--ring:#E07A52;--pass:#7BD88F;--fail:#F08A7E;--abstain:#E6B95C;--live:#9DBBFF}}
+:root[data-theme="light"]{color-scheme:light;--paper:#F6F5F2;--sheet:#FFFFFF;--ink:#17181C;--muted:#5B606B;--rule:#D8DAE0;--dot:#D3D5DB;--ring:#B5502E;--pass:#067132;--fail:#B32322;--abstain:#945A00;--live:#2C5BA8}
+:root[data-theme="dawn"]{color-scheme:light;--paper:#D9C7A7;--sheet:#E6D8BF;--ink:#2B2118;--muted:#5A4835;--rule:#BFA983;--dot:#C7B28F;--ring:#8A4A26;--pass:#1F5E2E;--fail:#9A2A1E;--abstain:#7A4A00;--live:#2C4F8A}
+:root[data-theme="twilight"]{color-scheme:dark;--paper:oklch(17% .014 262);--sheet:oklch(21% .016 262);--ink:oklch(94% .008 85);--muted:oklch(74% .018 262);--rule:oklch(31% .018 262);--dot:oklch(28% .016 262);--ring:#9DBBFF;--pass:#7BD88F;--fail:#F08A7E;--abstain:#E6B95C;--live:#9DBBFF}
+:root[data-theme="dusk"]{color-scheme:dark;--paper:#2A1416;--sheet:#341A1C;--ink:#F4E9E3;--muted:#CDB0A6;--rule:#4C2C2D;--dot:#4A2B2C;--ring:#E07A52;--pass:#7BD88F;--fail:#F08A7E;--abstain:#E6B95C;--live:#9DBBFF}
+.thm{all:unset;position:fixed;left:16px;bottom:16px;z-index:20;display:flex;align-items:center;gap:8px;cursor:pointer;background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:9px 12px;font:600 13px/1 "Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+.thm:hover{border-color:var(--ink)}.thm:focus-visible{outline:2px solid var(--ring)}.thm i{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,var(--paper) 50%,var(--ring) 50%);box-shadow:0 0 0 1px var(--rule)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font:400 15px/1.5 "Source Serif 4",Georgia,serif}
+#view{position:fixed;inset:0;cursor:grab;touch-action:none;background-image:radial-gradient(var(--dot) 1.2px,transparent 1.3px);background-size:24px 24px}
+#view.panning{cursor:grabbing}
+#surface{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#surface.snap{transition:transform .55s cubic-bezier(.22,.61,.36,1)}
+@media (prefers-reduced-motion:reduce){#surface.snap{transition:none}}
+.days{display:flex;gap:4px;overflow-x:auto;min-width:0;flex:0 1 auto;scrollbar-width:none}
+.days button{all:unset;cursor:pointer;flex:none;padding:7px 10px;border-radius:9px;font:600 12.5px/1.15 "Helvetica Neue",Arial,sans-serif;color:var(--ink);text-align:center;border:1px solid transparent}
+.days button small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+.days button:hover{border-color:var(--rule)}.days button[aria-current="true"]{background:var(--ink);color:var(--paper)}.days button[aria-current="true"] small{color:inherit;opacity:.75}
+.days button.none{opacity:.45;cursor:default}.days button:focus-visible{outline:2px solid var(--ring)}
+.day.cur{color:var(--ring)}
+@media (max-width:640px){.hint{display:none}.hud{left:8px;right:8px;top:8px}}
+.hud{position:fixed;left:16px;top:16px;z-index:20;display:flex;align-items:center;gap:14px;background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:10px 14px;box-shadow:0 10px 30px -18px rgba(0,0,0,.45);max-width:calc(100vw - 32px);flex-wrap:nowrap}
+.hud .mk{display:flex;align-items:center;gap:8px;font:800 16px/1 "Helvetica Neue",Arial,sans-serif}.hud svg{width:20px;height:20px}
+.hud .mk{flex:none;white-space:nowrap}
+.zoom{position:fixed;right:84px;bottom:20px;z-index:20;display:flex;gap:4px;background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:4px}
+.zoom button{all:unset;cursor:pointer;min-width:34px;height:34px;display:grid;place-items:center;border-radius:8px;font:600 15px/1 "Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+.zoom button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}.zoom button:focus-visible{outline:2px solid var(--ring)}
+.hint{position:fixed;left:16px;bottom:66px;z-index:20;font:400 13px/1.4 "Helvetica Neue",Arial,sans-serif;color:var(--muted);background:color-mix(in srgb,var(--paper) 85%,transparent);padding:6px 10px;border-radius:8px}
+.lane{position:absolute;height:2px;background:var(--rule)}
+.day{position:absolute;white-space:nowrap;font:700 13px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.04em;color:var(--ink)}
+.day span{display:block;font-weight:400;color:var(--muted);margin-top:4px;letter-spacing:0}
+.day.none{color:var(--muted)}
+.dar{all:unset;cursor:pointer;display:inline-grid;place-items:center;width:22px;height:22px;margin:-4px 6px 0 -4px;vertical-align:middle;border-radius:6px;color:var(--ink)}
+.dar svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transform:rotate(-90deg)}
+.dar[aria-expanded="true"] svg{transform:none}.dar:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}.dar:focus-visible{outline:2px solid var(--ring)}
+@media (prefers-reduced-motion:no-preference){.dar svg{transition:transform .18s cubic-bezier(.2,0,.2,1)}}
+.dcol{all:unset;cursor:pointer;display:inline-block;margin-top:6px;font:500 11px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.dcol:hover{color:var(--ink)}
+.dsum{all:unset;--g:var(--pass);position:absolute;width:300px;box-sizing:border-box;cursor:pointer;user-select:none;-webkit-user-select:none;display:grid;gap:6px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--g) 13%,var(--sheet));border:1px solid color-mix(in srgb,var(--g) 55%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--g) 18%,transparent),0 0 28px -6px color-mix(in srgb,var(--g) 55%,transparent),0 16px 36px -24px rgba(0,0,0,.5)}
+.dsum.bad{--g:var(--fail)}.dsum.agonly{--g:var(--ring)}.dsum:hover{box-shadow:0 0 0 1px color-mix(in srgb,var(--g) 30%,transparent),0 0 40px -4px color-mix(in srgb,var(--g) 70%,transparent),0 16px 36px -24px rgba(0,0,0,.5)}
+@media (prefers-reduced-motion:no-preference){.dsum{transition:box-shadow .2s ease}}.dsum:focus-visible{outline:2px solid var(--ring)}
+.dsum b{font:500 17px/1.2 "Hanken Grotesk","Helvetica Neue",Arial,sans-serif}.dsum>span{font-size:13px;color:var(--muted)}
+.dsum ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px;font:400 12px/1.35 "IBM Plex Mono",ui-monospace,monospace;color:var(--muted)}
+.dsum li{display:flex;gap:7px;align-items:center}.dsum li i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--pass)}.dsum li.f i{background:var(--fail)}.dsum li.more{padding-left:14px}
+.agc{all:unset;position:absolute;width:290px;box-sizing:border-box;cursor:pointer;display:grid;gap:6px;padding:14px 16px;background:color-mix(in srgb,var(--live) 7%,var(--sheet));border:1px solid color-mix(in srgb,var(--live) 35%,var(--rule));border-radius:12px}
+.agc:hover{border-color:var(--live)}.agc:focus-visible{outline:2px solid var(--ring)}
+.agc .agk{margin:0;display:flex;align-items:center;gap:7px;font:500 11px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--live)}.agc .agk .dotm{background:var(--live)}
+.agc b{font:500 17px/1.2 "Hanken Grotesk","Helvetica Neue",Arial,sans-serif}.agc .ags{font-size:13px;color:var(--muted)}
+.agc ul{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:3px;font:400 12px/1.35 "IBM Plex Mono",ui-monospace,monospace;color:var(--muted)}.agc li{display:flex;justify-content:space-between;gap:8px}.agc li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.agc li i{font-style:normal;color:var(--ink)}
+.agc .agm{display:flex;flex-wrap:wrap;gap:4px}.agc .agm span{font:500 10.5px/1.2 "IBM Plex Mono",ui-monospace,monospace;padding:3px 6px;border-radius:5px;border:1px solid var(--rule);color:var(--muted)}.agc .agm .hot{color:var(--fail);border-color:color-mix(in srgb,var(--fail) 45%,var(--rule))}
+.hrs{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;align-items:end;height:34px;margin:2px 0 3px}.hrs i{display:block;border-radius:2px 2px 0 0;background:var(--live);opacity:.85;min-height:0}
+.hrl{display:grid;grid-template-columns:repeat(4,1fr) 0;font:400 10px/1 ui-monospace,Menlo,monospace;color:var(--muted);margin-bottom:10px}
+.agkv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:0 0 10px;font:400 12.5px/1.35 ui-monospace,Menlo,monospace}.agkv dt{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.agkv dd{margin:0;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.agused{display:flex;align-items:baseline;gap:8px;margin:2px 0 4px;padding-top:8px;border-top:1px solid var(--rule)}.agused .agk2{font:500 10.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.agused b{font:600 14px/1.2 "Helvetica Neue",Arial,sans-serif}
+.agwarn{margin:8px 0 0!important;font-size:12.5px!important;color:var(--muted)}.agnote{margin:8px 0 0!important;font-size:12px!important}
+.card.agcard{transition:opacity .25s ease}
+.agx{position:absolute;width:300px;display:grid;gap:8px;pointer-events:auto}
+.agx>div{box-sizing:border-box;background:var(--sheet);border:1px solid var(--rule);border-radius:16px;box-shadow:0 16px 36px -24px rgba(0,0,0,.5);padding:12px 14px;opacity:0;transform:translate(-10px,-8px)}
+.agx.in>div{opacity:1;transform:none}
+@media (prefers-reduced-motion:no-preference){.agx>div{transition:opacity .22s ease,transform .28s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*35ms)}}
+.agx .agp{}.agx .agk{margin:0 0 4px;font:500 10.5px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--live)}
+.agx .agp>b{display:block;font:600 15px/1.3 "Helvetica Neue",Arial,sans-serif;margin-bottom:6px}
+.agbar{display:grid;grid-template-columns:96px 1fr 44px;gap:8px;align-items:center;font:400 11.5px/1.3 "IBM Plex Mono",ui-monospace,monospace;color:var(--muted);margin-top:3px}
+.agbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.agbar em{display:block;height:6px;border-radius:9px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}.agbar em i{display:block;height:100%;background:var(--live)}.agbar small{text-align:right;color:var(--ink)}
+.agx .agt{display:block;margin-top:6px;font:400 11.5px/1.35 "IBM Plex Mono",ui-monospace,monospace;color:var(--muted)}
+.agi p{margin:0 0 5px;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.agi p b{color:var(--ink);font-weight:600}
+.agi .agm{display:flex;flex-wrap:wrap;gap:4px}.agi .agm span{font:500 10.5px/1.2 "IBM Plex Mono",ui-monospace,monospace;padding:3px 6px;border-radius:5px;border:1px solid var(--rule);color:var(--muted)}.agi .agm .hot{color:var(--fail);border-color:color-mix(in srgb,var(--fail) 45%,var(--rule))}
+.agx .agfull{background:none;border:0;box-shadow:none;padding:0}
+.agh{padding:2px 2px 8px;font:600 13px/1.3 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}.agh .agtm{display:block;font-size:12px}
+.agh b{display:block;margin-top:2px;font:300 20px/1.15 "Hanken Grotesk","Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.agh code{display:block;margin-top:4px;font:400 12px/1.4 ui-monospace,Menlo,monospace;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card.agmini{position:relative;width:auto;transform:none}
+.agf{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--muted)}.agf button{all:unset;cursor:pointer;font:500 11px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--live)}.agf button:hover{text-decoration:underline}
+.agc[aria-expanded="true"]{border-color:var(--live)}
+.agc em{font:500 11px/1 "IBM Plex Mono",ui-monospace,monospace;font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--live);margin-top:2px}
+.dsum em{font:500 11px/1 "IBM Plex Mono",ui-monospace,monospace;font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--ring);margin-top:4px}
+.tickm{position:absolute;width:2px;height:12px;background:var(--rule)}
+.sess{position:absolute;width:300px;font:600 13px/1.3 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}
+.sess b{display:block;font:300 22px/1.15 "Hanken Grotesk","Helvetica Neue",Arial,sans-serif;letter-spacing:-.02em;color:var(--ink);margin-top:4px}
+.sess .dotm{position:absolute;left:-7px;top:-30px;width:14px;height:14px;border-radius:50%;background:var(--pass);border:3px solid var(--paper)}
+.sess.bad .dotm{background:var(--fail)}.sess.live .dotm{background:var(--live)}
+.card{position:absolute;left:0;top:0;width:300px;will-change:transform;background:var(--sheet);border:1px solid var(--rule);border-radius:16px;box-shadow:0 16px 36px -24px rgba(0,0,0,.5);overflow:hidden}
+.card.flow{transition:transform .22s cubic-bezier(.2,0,.2,1)}
+@media (prefers-reduced-motion:reduce){.card.flow{transition:none}}
+.card.moving{z-index:9;box-shadow:0 28px 56px -20px rgba(0,0,0,.6)}
+.bar{height:38px;touch-action:none;cursor:grab;user-select:none;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent);font:700 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;background:color-mix(in srgb,var(--pass) 16%,transparent);color:var(--pass)}
+.card.bad .bar{background:color-mix(in srgb,var(--fail) 16%,transparent);color:var(--fail)}
+.card.tamper .bar{background:color-mix(in srgb,var(--ring) 18%,transparent);color:var(--ring)}
+.ib{all:unset;cursor:pointer;width:26px;height:26px;display:grid;place-items:center;border-radius:7px;color:inherit;flex:none}
+.ib:hover{background:color-mix(in srgb,currentColor 16%,transparent)}.ib:focus-visible{outline:2px solid var(--ring)}
+.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib.mv{cursor:grab}.card.moving .ib.mv{cursor:grabbing}
+.bar .st{flex:1}.bar .tag{opacity:.85;margin-right:2px}
+.livecol{position:absolute;width:300px}
+.livecol h3{margin:0;font:700 13px/1 "Helvetica Neue",Arial,sans-serif;color:var(--live);display:flex;align-items:center;gap:8px}
+.pulse{width:9px;height:9px;border-radius:50%;background:var(--live)}
+@media (prefers-reduced-motion:no-preference){.pulse{animation:pl 1.6s ease-in-out infinite}@keyframes pl{50%{opacity:.35}}}
+.lv{margin-top:12px;background:var(--sheet);border:1px solid color-mix(in srgb,var(--live) 45%,var(--rule));border-radius:14px;padding:12px 14px}
+.lv b{display:block;font:600 14px/1.3 "Helvetica Neue",Arial,sans-serif}.lv code{display:block;font:400 12px/1.4 ui-monospace,Menlo,monospace;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.lv.recent{border-color:var(--rule);cursor:pointer}.lv.none{color:var(--muted);font-size:13.5px;border-style:dashed}
+.lv .meta,.lv b,.sess,.sess b,.body,.body h2,.body p,.body li,.agh,.agkv dt,.dsum,.dsum li,.agc li{min-width:0;overflow-wrap:anywhere}
+.lv .meta{font:400 12.5px/1.4 "Helvetica Neue",Arial,sans-serif;color:var(--muted);margin-top:3px}
+.lv .pl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lv .pl a{font:600 11.5px/1 ui-monospace,Menlo,monospace;padding:5px 7px;border-radius:6px;border:1px solid var(--rule);color:var(--ink);text-decoration:none}
+.lv .pl a:hover{border-color:var(--live)}
+.lv.ag{border-color:color-mix(in srgb,var(--live) 55%,var(--rule))}
+.lv.app{border-color:color-mix(in srgb,var(--ring) 45%,var(--rule))}
+.lv .md{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lv .md span{font:500 11.5px/1 ui-monospace,Menlo,monospace;padding:5px 7px;border-radius:6px;background:color-mix(in srgb,var(--ring) 14%,transparent)}
+.lv.new{animation:none}@media (prefers-reduced-motion:no-preference){.lv.new{animation:flash 1.6s ease-out}@keyframes flash{0%{box-shadow:0 0 0 3px var(--live)}100%{box-shadow:0 0 0 0 transparent}}}
+.lv .tg{font:700 10.5px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.04em;color:var(--live);margin-left:6px}
+.lv.gone{opacity:.55;border-style:dashed}
+.snapb{margin-top:10px;font:500 12.5px/1.4 "Helvetica Neue",Arial,sans-serif;padding:8px 10px;border-radius:9px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--muted)}
+.snapb.old{background:color-mix(in srgb,var(--abstain) 18%,transparent);color:var(--ink)}.snapb code{font:500 11.5px/1.4 ui-monospace,Menlo,monospace}
+.tick{display:inline-flex;align-items:center;gap:6px}.tick.stale{color:var(--abstain)}
+.legend{margin-top:8px;font:400 11.5px/1.4 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}
+.lvh{margin-top:18px;font:600 12px/1 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}
+.card:hover .bar{filter:saturate(1.3)}
+.card.live .bar,.card.agcard .bar{background:color-mix(in srgb,var(--live) 16%,transparent);color:var(--live)}
+.ags-h .dotm{background:var(--live)}
+.body{padding:12px 14px 14px}
+.body h2{font:600 15px/1.3 "Helvetica Neue",Arial,sans-serif;margin:0}
+.body p{margin:2px 0 8px;color:var(--muted);font-size:13.5px}
+ul{list-style:none;margin:0;padding:0;font:400 12px/1.5 "IBM Plex Mono",ui-monospace,Menlo,monospace}
+li{display:grid;grid-template-columns:1.3em minmax(0,1fr);padding:2px 0;overflow-wrap:anywhere}li[hidden]{display:none}li.n{color:var(--muted)}
+.more{all:unset;cursor:pointer;font:600 12px/1 "Helvetica Neue",Arial,sans-serif;color:var(--muted);margin-top:6px;display:inline-block}
+.p{color:var(--pass)}.f{color:var(--fail)}.a{color:var(--abstain)}
+.acct-b{all:unset;flex:none;white-space:nowrap;cursor:pointer;font:600 13px/1 "Helvetica Neue",Arial,sans-serif;padding:9px 12px;border-radius:9px;border:1px solid var(--rule);display:flex;align-items:center;gap:7px}
+.acct-b:hover{border-color:var(--ink)}.acct-b i{width:8px;height:8px;border-radius:50%;background:var(--muted)}.acct-b.on i{background:var(--pass)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);z-index:30;background:var(--sheet);border-left:1px solid var(--rule);box-shadow:-24px 0 48px -32px rgba(0,0,0,.5);overflow:auto;padding:20px 20px 32px;transform:translateX(105%);visibility:hidden}
+.drawer.open{transform:none;visibility:visible}
+@media (prefers-reduced-motion:no-preference){.drawer{transition:transform .26s cubic-bezier(.2,0,.2,1),visibility 0s linear .26s}.drawer.open{transition:transform .26s cubic-bezier(.2,0,.2,1)}}
+.drawer h2{margin:0;font:300 26px/1.1 "Hanken Grotesk","Helvetica Neue",Arial,sans-serif;letter-spacing:-.02em}
+.drawer .x{all:unset;cursor:pointer;position:absolute;top:16px;right:16px;width:32px;height:32px;display:grid;place-items:center;border-radius:8px;font-size:18px}.drawer .x:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600}
+.meter{height:8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;margin-top:6px}.meter b{display:block;height:100%;background:var(--ring)}
+.cov{display:grid;gap:8px}
+.trend{display:grid;gap:10px}.tr{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;font:600 13px/1.3 "Helvetica Neue",Arial,sans-serif}
+.tr .dots{display:flex;flex-wrap:wrap;gap:4px}.tr .dots button{all:unset;cursor:pointer;width:12px;height:12px;border-radius:3px;background:var(--pass)}.tr .dots button.f{background:var(--fail)}.tr .dots button.t{background:var(--ring)}.tr .dots button:focus-visible{outline:2px solid var(--ink)}.cv{display:grid;grid-template-columns:22px 1fr auto;gap:2px 10px;align-items:start;padding:10px 12px;border:1px solid var(--rule);border-radius:12px}
+.cv .g{font:700 14px/1.4 ui-monospace,Menlo,monospace}.cv.on .g{color:var(--pass)}.cv.off .g{color:var(--muted)}
+.cv b{font:600 14px/1.35 "Helvetica Neue",Arial,sans-serif}.cv small{grid-column:2 / span 2;color:var(--muted);font-size:12.5px}
+.cv .k{font:600 11px/1.4 "Helvetica Neue",Arial,sans-serif;color:var(--muted);text-align:right}.cv.need .k{color:var(--live)}
+.cv code{grid-column:2 / span 2;font:400 11.5px/1.4 ui-monospace,Menlo,monospace;color:var(--muted);overflow-wrap:anywhere;margin-top:4px}
+.covsum{font-size:14px;color:var(--muted)}.covsum b{color:var(--ink)}
+.drawer{--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--f-head:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif}
+.drawer .eb{margin:0 0 8px;font:500 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ring)}
+.drawer h3{margin:30px 0 4px;font:500 11px/1.2 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.drawer .lede{margin:6px 0 0;font:300 15px/1.45 var(--f-head);color:var(--muted)}
+.apis{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:14px;font:500 11.5px/1 var(--f-mono)}
+.apis span{padding:6px 8px;border-radius:6px;border:1px solid var(--rule);color:var(--muted)}
+.apis .up{color:var(--pass);border-color:color-mix(in srgb,var(--pass) 45%,var(--rule))}.apis .down{color:var(--fail);border-color:color-mix(in srgb,var(--fail) 45%,var(--rule))}
+.apis .pl{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.stg{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--rule)}
+.stg li{display:grid;grid-template-columns:30px 1fr auto;gap:3px 10px;padding:12px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.stg .n{font:500 11px/1.4 var(--f-mono);color:var(--muted)}
+.stg b{font:500 15px/1.3 var(--f-head);letter-spacing:-.01em}
+.stg .ep{grid-column:2 / span 2;font:400 11.5px/1.4 var(--f-mono);color:var(--muted);overflow-wrap:anywhere}
+.stg .d{grid-column:2 / span 2;font-size:12.5px;color:var(--muted)}
+.stg code{grid-column:2 / span 2;margin-top:4px;font:400 11.5px/1.4 var(--f-mono);color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:6px;padding:6px 8px;overflow-wrap:anywhere}
+.stg .st{font:600 10.5px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 7px;border-radius:5px;border:1px solid var(--rule);color:var(--muted);white-space:nowrap}
+.stg .st.ran{color:var(--pass);border-color:color-mix(in srgb,var(--pass) 45%,var(--rule))}.stg .st.ok{color:var(--ink)}.stg .st.lock{border-style:dashed}
+.stg li.go{cursor:pointer}.stg li.go:hover b{text-decoration:underline;text-underline-offset:3px}
+body{animation:bin .22s ease-out both}body.out #surface{opacity:.55;transition:opacity .14s ease}@keyframes bin{from{opacity:.6}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){body{animation:none}}
+.empty{position:fixed;inset:0;display:grid;place-items:center;color:var(--muted)}
+.fab{all:unset;position:fixed;right:16px;bottom:16px;z-index:25;width:54px;height:54px;border-radius:50%;background:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 26px -10px rgba(0,0,0,.6)}
+.fab svg{width:28px;height:28px}.fab:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+.fab[aria-expanded="true"]{transform:scale(.92)}
+@media (prefers-reduced-motion:no-preference){.fab{transition:transform .18s}.fab:hover{transform:translateY(-2px)}.fab.hi svg{animation:pp 1.6s ease-in-out 2}@keyframes pp{50%{transform:rotate(-12deg) scale(1.08)}}}
+.chat{position:fixed;right:16px;bottom:84px;z-index:26;width:min(380px,calc(100vw - 32px));max-height:min(620px,calc(100vh - 120px));display:flex;flex-direction:column;background:var(--sheet);border:1px solid var(--rule);border-radius:14px;box-shadow:0 24px 60px -24px rgba(0,0,0,.6);overflow:hidden}
+.chat[hidden]{display:none}
+.chat header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--rule)}
+.chat header b{font:500 15px/1.2 "Hanken Grotesk","Helvetica Neue",Arial,sans-serif}.chat header small{display:block;font:500 10.5px/1.3 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.prov{margin-left:auto;position:relative}
+#pv{all:unset;cursor:pointer;display:flex;align-items:center;gap:7px;max-width:190px;padding:6px 9px;border-radius:8px;border:1px solid var(--rule);font:600 12px/1 "Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+#pv span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pv svg{flex:none;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4}#pv:hover{border-color:var(--ink)}#pv:focus-visible{outline:2px solid var(--ring)}
+#pvd,.pvm i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--pass)}#pvd.cloud,.pvm i.cloud{background:var(--abstain)}
+.pvm{position:absolute;right:0;top:calc(100% + 6px);z-index:2;width:280px;padding:6px;background:var(--sheet);border:1px solid var(--rule);border-radius:12px;box-shadow:0 18px 40px -18px rgba(0,0,0,.6)}.pvm[hidden]{display:none}
+.pvm button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:10px 1fr auto;grid-template-areas:"d n w" "d m w";column-gap:8px;align-items:center;padding:8px;border-radius:8px}
+.pvm button:hover,.pvm button[aria-checked="true"]{background:color-mix(in srgb,var(--ink) 8%,transparent)}.pvm i{grid-area:d}.pvm b{grid-area:n;font:600 13px/1.3 "Helvetica Neue",Arial,sans-serif}
+.pvm small{grid-area:m;font:400 11px/1.3 ui-monospace,Menlo,monospace;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pvm em{grid-area:w;font:500 10px/1 ui-monospace,Menlo,monospace;font-style:normal;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.pvn[hidden]{display:none}.pva,.pvr{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:8px;border-radius:8px;font:600 12.5px/1.3 "Helvetica Neue",Arial,sans-serif;color:var(--ring)}.pvr{color:var(--muted);font-weight:500}
+.pva:hover,.pvr:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.pvf{display:grid;gap:6px;padding:6px}.pvf b{font:600 13px/1.3 "Helvetica Neue",Arial,sans-serif}.pvf select,.pvf input{font:400 13px/1.2 "Helvetica Neue",Arial,sans-serif;padding:8px;border-radius:8px;border:1px solid var(--rule);background:var(--paper);color:var(--ink)}.pvf input[hidden]{display:none}
+.pvf button[type=submit]{all:unset;cursor:pointer;text-align:center;padding:9px;border-radius:8px;background:var(--ink);color:var(--paper);font:600 13px/1 "Helvetica Neue",Arial,sans-serif}.pvh{margin:6px 4px 2px;font-size:11.5px;line-height:1.4;color:var(--muted)}.pvn{margin:0;padding:6px 14px;border-bottom:1px solid var(--rule);font-size:11.5px;color:var(--muted)}
+.bub.wait{opacity:.6}
+.chat header .x{all:unset;cursor:pointer;margin-left:auto;width:28px;height:28px;display:grid;place-items:center;border-radius:7px}.chat header .x:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.av{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);display:grid;place-items:center}.av svg{width:17px;height:17px}
+.log{flex:1;overflow:auto;padding:14px;display:grid;gap:10px;align-content:start;font:400 14px/1.45 "Helvetica Neue",Arial,sans-serif}
+.msg{display:flex;gap:8px;align-items:flex-end}.msg .bub{background:color-mix(in srgb,var(--ink) 7%,transparent);padding:8px 11px;border-radius:12px 12px 12px 3px;max-width:85%}
+.msg.me{justify-content:flex-end}.msg.me .bub{background:var(--ink);color:var(--paper);border-radius:12px 12px 3px 12px}
+.bub code{display:block;margin-top:6px;font:400 12px/1.4 "IBM Plex Mono",ui-monospace,monospace;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:6px 8px;border-radius:6px;overflow-wrap:anywhere}
+.bub button.lk{all:unset;cursor:pointer;display:block;margin-top:4px;color:var(--ring);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-top:1px solid var(--rule)}.chips[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){.chips:not([hidden]){animation:sgin .16s ease-out}@keyframes sgin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+.sug{all:unset;cursor:pointer;flex:none;width:36px;display:grid;place-items:center;border-radius:9px;border:1px solid var(--rule);color:var(--ink)}.sug svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sug[aria-expanded="true"] svg{transform:rotate(180deg)}.sug:hover{border-color:var(--ink)}.sug:focus-visible{outline:2px solid var(--ring)}
+.chips button{all:unset;cursor:pointer;font:500 12.5px/1 "Helvetica Neue",Arial,sans-serif;padding:8px 10px;border-radius:999px;border:1px solid var(--rule)}.chips button:hover{border-color:var(--ink)}
+.ask{display:flex;gap:6px;padding:10px 14px 14px;border-top:1px solid var(--rule)}
+.ask input{flex:1;min-width:0;font:400 14px/1.2 "Helvetica Neue",Arial,sans-serif;padding:9px 11px;border-radius:9px;border:1px solid var(--rule);background:var(--paper);color:var(--ink)}
+.ask button{all:unset;cursor:pointer;padding:0 12px;border-radius:9px;background:var(--ink);color:var(--paper);font:600 13px/1 "Helvetica Neue",Arial,sans-serif}
+.lr{margin-top:8px;border:1px solid var(--rule);border-radius:10px;padding:10px;background:var(--sheet);display:grid;gap:6px;font-size:13px}
+.lr .h{display:flex;justify-content:space-between;align-items:center;gap:8px}.lr .h b{font-size:13px}
+.lr .sl{font:700 11px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.08em;padding:5px 7px;border-radius:5px;border:1px solid currentColor}
+.lr .sl.ok{color:var(--pass)}.lr .sl.bad{color:var(--fail)}
+.lr label{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted)}
+.lr input{width:7ch;font:600 13px/1 "IBM Plex Mono",ui-monospace,monospace;padding:5px 6px;border-radius:6px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);text-align:right;-moz-appearance:textfield}
+.lr input::-webkit-inner-spin-button,.lr input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.lr input.ed{border-color:var(--fail)}
+.zl{display:flex;gap:2px;margin-right:4px;padding-right:6px;border-right:1px solid var(--rule)}.zoom .zl button{min-width:0;padding:0 9px;font-size:12px}.zoom .zl button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.card .sq{display:none}
+/* Week: the time axis stays; each run shrinks to its squares, the Agents card to its hour strip */
+body[data-zl="week"] .card.rpt .body,body[data-zl="week"] .card.rpt .bar .tag{display:none}body[data-zl="week"] .card .sq{display:flex;flex-wrap:wrap;gap:6px;padding:14px;cursor:zoom-in}
+.card .sq i{display:grid;place-items:center;width:38px;height:38px;border-radius:7px;font:700 20px/1 ui-monospace,Menlo,monospace;font-style:normal;color:var(--paper)}.card .sq i.p{background:var(--pass)}.card .sq i.f{background:var(--fail)}
+body[data-zl="week"] .card.agcard .body>*:not(.hrs):not(.hrl){display:none}body[data-zl="week"] .card.guard{display:none}
+body[data-zl="week"] .sess code,body[data-zl="week"] .sess>div{display:none}body[data-zl="week"] .sess b{font-size:34px}
+/* Day: reports keep their rows and pills; details and long text step back */
+body[data-zl="day"] .rdet,body[data-zl="day"] .card.agcard .agkv,body[data-zl="day"] .card.agcard .agbar{display:none}
+.card.rpt .body{padding:12px 14px 14px}
+.rslip{position:relative;padding:10px 0 2px}.rslip::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px);opacity:.14}
+.rcap,.rcap *{overflow-wrap:normal;white-space:nowrap}.rcap .rtl{flex-basis:100%;display:flex;flex-wrap:wrap;gap:3px 0;margin-top:2px}.rcap .rtl span:not(:last-child)::after{content:'\00B7';margin:0 6px}.rcap{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:6px 0 6px;font:500 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--muted)}.rcap b{color:var(--ink);font-weight:600;font-size:12px}
+.rcap .rs-v{padding:2px 6px;border-radius:5px;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}.rcap .rs-d{margin-left:auto}
+.rslip ol{list-style:none;margin:0;padding:0}.rslip>ol>li{display:block;padding:0;border-top:1px dashed var(--rule)}
+.rrw{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 0;font:400 14px/1.3 "Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+.rrw:hover span{text-decoration:underline;text-underline-offset:3px}.rrw:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.flip{display:inline-block;min-width:66px;height:22px;border-radius:5px;font:600 11px/22px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-align:center}.flip i{font-style:normal}
+.rslip li[data-v="PASS"] .flip{background:color-mix(in srgb,var(--pass) 14%,transparent);color:var(--pass)}.rslip li[data-v="FAIL"] .flip{background:color-mix(in srgb,var(--fail) 14%,transparent);color:var(--fail)}
+.rslip li[data-v="WARN"] .flip{background:color-mix(in srgb,var(--abstain) 16%,transparent);color:var(--abstain)}.rslip li[data-v="INFO"] .flip{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+.rslip>ol>li.rgrp{padding:10px 0 2px;border-top:0;font:500 10.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.card.guard .bar{background:color-mix(in srgb,var(--live) 16%,transparent);color:var(--live)}
+.rdet{padding:0 0 10px}.rdet[hidden]{display:none}.rdet p{margin:0 0 6px;color:var(--muted);font-size:13px}
+.card.hov{outline:2px solid var(--ring);outline-offset:3px}
+.agview{position:fixed;inset:0;z-index:28;background:var(--paper);overflow:auto;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--f-head:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif}.agview[hidden]{display:none}
+.ag-in{max-width:1180px;margin:0 auto;padding:28px 24px 64px;font:400 14px/1.45 "Helvetica Neue",Arial,sans-serif}
+.agview .eb{margin:0 0 8px;font:500 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ring)}
+.ag-h{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.ag-h h2{margin:0;font:300 clamp(28px,4vw,44px)/1.05 var(--f-head);letter-spacing:-.03em}
+.agview .lede{margin:10px 0 0;font:300 17px/1.45 var(--f-head);color:var(--muted);max-width:70ch}
+.agview .x{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:9px;border:1px solid var(--rule);font-size:18px}
+.roles{display:grid;gap:8px;margin:22px 0 18px}.rrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rl{width:72px;font:500 10.5px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.rrow button[hidden]{display:none}
+.rrow .chg{display:inline-flex;align-items:center;gap:6px;padding:9px 12px;border-style:dashed;color:var(--muted)}.rrow .chg:hover{color:var(--ink);border-color:var(--ink)}
+.rrow .chg svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transform:rotate(-90deg)}.rrow .chg[aria-expanded="true"] svg{transform:rotate(90deg)}
+@media (prefers-reduced-motion:no-preference){.rrow .chg svg{transition:transform .18s}.rrow.ind button[data-r]{animation:rin .2s ease both}@keyframes rin{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}}
+.kpis.indk{margin-bottom:12px}.kpis[hidden]{display:none}
+.kpi.stg-k b{font-size:19px;line-height:1.2}.kpi.stg-k.on{border-color:color-mix(in srgb,var(--pass) 50%,var(--rule))}.kpi.stg-k.on small{color:var(--pass)}
+.kpi code{display:block;margin-top:8px;font:400 11.5px/1.4 "IBM Plex Mono",ui-monospace,monospace;background:color-mix(in srgb,var(--ink) 6%,transparent);padding:6px 8px;border-radius:6px;cursor:copy;overflow-wrap:anywhere}.roles button{all:unset;cursor:pointer;padding:9px 13px;border-radius:999px;border:1px solid var(--rule);font:600 13px/1 "Helvetica Neue",Arial,sans-serif}
+.roles button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}.roles button:focus-visible{outline:2px solid var(--ring)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi{border:1px solid var(--rule);border-radius:8px;background:var(--sheet);padding:14px;min-width:0}.kpi b{display:block;font:300 30px/1 var(--f-head);letter-spacing:-.02em}
+.kpi span{display:block;margin-top:6px;font:500 10.5px/1.3 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);overflow-wrap:anywhere}.kpi small{display:block;margin-top:6px;color:var(--muted);font-size:12px}
+.kpi.warn b{color:var(--fail)}
+.agview .grid{margin-top:22px;border-top:1px solid var(--rule)}
+.gr{display:grid;grid-template-columns:minmax(150px,1.3fr) repeat(7,minmax(34px,1fr)) minmax(90px,.8fr);gap:4px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
+.gr.hd{font:500 10.5px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.gr button.w{all:unset;cursor:pointer;min-width:0;font:500 14px/1.25 var(--f-head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gr button.w:hover{text-decoration:underline;text-underline-offset:3px}
+.gr .w small{display:block;font:400 11px/1.3 var(--f-mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.cell{height:30px;border-radius:5px;display:grid;place-items:center;font:500 11px/1 var(--f-mono);color:var(--ink);background:color-mix(in srgb,var(--ring) calc(var(--a,0)*80%),color-mix(in srgb,var(--ink) 5%,transparent))}
+.cell.z{color:transparent}.gr .tot{text-align:right;font:500 13px/1 var(--f-mono)}
+.chipm{display:inline-block;margin:2px 4px 0 0;padding:3px 6px;border-radius:5px;border:1px solid var(--rule);font:500 10.5px/1.2 var(--f-mono);color:var(--muted)}.chipm.hot{color:var(--fail);border-color:color-mix(in srgb,var(--fail) 45%,var(--rule))}
+.sl{margin:6px 0 10px;display:grid;gap:4px}.sl[hidden]{display:none}.sl div{display:grid;grid-template-columns:110px 120px 1fr;gap:10px;font:400 12px/1.4 var(--f-mono);color:var(--muted);padding:6px 8px;border-radius:6px;background:var(--sheet)}
+.ag-f{margin-top:26px}
+.agview .eb .wk{all:unset;cursor:pointer;margin-left:10px;padding:4px 8px;border-radius:999px;border:1px solid var(--rule);color:var(--ink);letter-spacing:.06em}.agview .eb .wk:hover{border-color:var(--ink)}
+@media (max-width:760px){.gr{grid-template-columns:minmax(100px,1fr) repeat(7,minmax(22px,1fr)) 54px}.cell{font-size:0}.sl div{grid-template-columns:1fr}}
+</style></head><body>
+<div class="hud"><span class="mk"><svg viewBox="110 82 292 332" aria-hidden="true"><circle cx="256" cy="268" r="140" fill="none" stroke="var(--ring)" stroke-width="30"/><line x1="256" y1="88" x2="256" y2="122" stroke="var(--ring)" stroke-width="30" stroke-linecap="round"/></svg>iolin</span><nav class="days" id="days" aria-label="Days"></nav><button class="acct-b" id="ag-b" type="button" aria-expanded="false" aria-controls="ag"><i></i>Agents</button><button class="acct-b" id="acct-b" type="button" aria-expanded="false" aria-controls="drawer"><i></i>Account</button></div>
+<button class="thm" id="thm" type="button" aria-label="Change theme"><i></i><span id="thm-n">Auto</span></button>
+<button class="fab" id="fab" type="button" aria-label="Ask iolin" aria-expanded="false" aria-controls="chat" title="Ask iolin"><svg viewBox="110 82 292 332" aria-hidden="true"><circle cx="256" cy="268" r="140" fill="none" stroke="var(--ring)" stroke-width="34"/><line x1="256" y1="88" x2="256" y2="122" stroke="var(--ring)" stroke-width="34" stroke-linecap="round"/></svg></button>
+<section class="chat" id="chat" hidden aria-label="Ask iolin"><header><span class="av"><svg viewBox="110 82 292 332" aria-hidden="true"><circle cx="256" cy="268" r="140" fill="none" stroke="var(--ring)" stroke-width="34"/><line x1="256" y1="88" x2="256" y2="122" stroke="var(--ring)" stroke-width="34" stroke-linecap="round"/></svg></span><div><b>Ask iolin</b><small>Reads this board · runs in this page</small></div><div class="prov"><button id="pv" type="button" aria-haspopup="menu" aria-expanded="false"><i id="pvd"></i><span id="pvl">Board (offline)</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div id="pvm" class="pvm" role="menu" hidden></div></div></header><p class="pvn" id="pvn" hidden></p>
+<div class="log" id="log" aria-live="polite"></div><div class="chips" id="chips" hidden role="menu" aria-label="Suggested questions"></div><form class="ask" id="ask"><button type="button" class="sug" id="sug" aria-expanded="false" aria-controls="chips" title="Suggested questions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><input id="q" autocomplete="off" placeholder="Ask about a run, a check or a plan" aria-label="Your question"><button type="submit">Ask</button></form></section>
+<section class="agview" id="ag" hidden aria-label="Agents on this computer"><div class="ag-in">
+<header class="ag-h"><div><p class="eb">Agents on this computer · last 7 days</p><h2 id="ag-t">Agent landscape</h2><p class="lede" id="ag-l"></p></div><button class="x" id="ag-x" type="button" aria-label="Close">×</button></header>
+<nav class="roles" id="roles" aria-label="View for"></nav><div class="kpis indk" id="indk" hidden></div><div class="kpis" id="kpis"></div><div class="grid" id="ag-g" role="table"></div>
+<p class="covsum ag-f">Read from this computer's own session files: times, folder, model, tool names, token counts and permission mode. No prompt or answer text is read. Nothing is sent anywhere.</p></div></section>
+<aside class="drawer" id="drawer" aria-label="Account and coverage"><button class="x" id="dx" type="button" aria-label="Close">×</button><div id="dbody"></div></aside>
+<div id="view" aria-label="Your check sessions, newest on the right"><div id="surface"></div></div>
+<div class="zoom" role="group" aria-label="Move and zoom"><span class="zl" role="group" aria-label="Zoom level"><button type="button" data-zl="week" title="The whole week: one square per check">Week</button><button type="button" data-zl="day" title="Reports with their rows">Day</button><button type="button" data-zl="cards" title="Every card in full">Cards</button></span><button id="dp" aria-label="Previous day">‹</button><button id="dn" aria-label="Next day">›</button><button id="zo" aria-label="Zoom out">−</button><button id="zi" aria-label="Zoom in">+</button></div>
+<div class="hint">Tap a day to jump to it. Scroll to read down the day. Drag a card by its handle; it snaps into its column. ← → change day.</div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(function(){
+var D=JSON.parse(document.getElementById('data').textContent),S=D.sessions||D,
+// a run whose input file wasn't there checked nothing: it is set aside (the history file keeps it), not drawn as a FAIL
+NOTRUN=0,LV=D.live||[];S=S.filter(function(s){var k=s.checks.filter(function(c){return !(!c.ok&&c.lines.some(function(l){return /couldn't read the input/.test(l[1])}))});NOTRUN+=s.checks.length-k.length;s.checks=k;return k.length});
+// every session needs its own time key (cards, columns and saved positions are keyed by it): older history kept whole seconds, so same-second runs get a 1 ms step
+(function(){var seen={};S.forEach(function(s){var a=s.at;while(seen[a]){var t=new Date(a).getTime()+1;a=new Date(t).toISOString()}seen[a]=1;s.at=a})})();
+var view=document.getElementById('view'),surf=document.getElementById('surface');
+// every folder, path or id shown on a card goes through shortPath: temp folders by name, home as ~, long ones cut in the middle (full value on hover)
+function shortPath(f){f=String(f||'');if(!f)return 'folder unknown';if(/^\/(private\/)?var\/folders\/|^\/private\/tmp(\/|$)|^\/tmp(\/|$)/.test(f))return 'Temporary folder';
+  f=f.replace(/^\/Users\/[^/]+/,'~');if(f.length<=48)return f;var p=f.split('/');return p.length>4?p.slice(0,2).join('/')+'/\u2026/'+p.slice(-2).join('/'):f.slice(0,22)+'\u2026'+f.slice(-22)}
+function appName(n,t){return n+' \u00B7 '+(t||'terminal')}
+var G={p:'✓',f:'✗',a:'?'},V={PASS:'p',FAIL:'f',ABSTAIN:'a'};
+var ICON={ag:'<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 3v3"/></svg>',mv:'<svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>',fo:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',ex:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>'};
+var cam={x:40,y:110,z:1},KEY='iolin-board-pos',pos={};try{pos=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+function apply(){surf.style.transform='translate('+cam.x+'px,'+cam.y+'px) scale('+cam.z+')';var lv=cam.z<.5?'week':cam.z<.9?'day':'cards';
+  if(document.body.dataset.zl!==lv){document.body.dataset.zl=lv;[].forEach.call(document.querySelectorAll('.zl button'),function(b){b.setAttribute('aria-pressed',b.dataset.zl===lv)})}}
+function el(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e}
+function when(iso){var d=new Date(iso);return isNaN(d)?iso:d.toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}
+if(!S.length&&!LV.length){var em=el('div','empty','No checks yet. Run python3 iolin.py to add one.');em.style.pointerEvents='none';document.body.appendChild(em)}
+var passed=0,checks=0;S.forEach(function(s){s.checks.forEach(function(c){checks++;if(c.ok)passed++})});
+var COLW=330,GAP=40,maxH=0,LANE=60,TOP=150;
+// last 7 days as columns (empty days stay, so gaps show); older sessions are kept on the left
+function dkey(d){d=new Date(d);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+var last=new Date(Math.max(Date.now(),S.length?new Date(S[S.length-1].at).getTime():0)),days=[],SLOTS=[],SLOTAT={},ATX={};
+for(var k=6;k>=0;k--){var d=new Date(last);d.setHours(12,0,0,0);d.setDate(d.getDate()-k);days.push(d)}
+var start=new Date(days[0]);start.setHours(0,0,0,0);
+var byDay={};S.forEach(function(s){(byDay[dkey(s.at)]=byDay[dkey(s.at)]||[]).push(s)});
+var older=S.filter(function(s){return new Date(s.at)<start}),cols=[];
+if(older.length)cols.push({label:'Earlier',sub:older.length+' session'+(older.length>1?'s':''),list:older,ag:[]});
+// agent and model sessions from this computer (D.agents) join their day, so a day with agent work isn't empty
+var agDay={};(D.agents||[]).forEach(function(a){(agDay[dkey(a.start)]=agDay[dkey(a.start)]||[]).push(a)});
+function plural(n,w){return n+' '+w+(n===1?'':'s')}
+// a day's identical offline runs (same command, same checks, all passed) fold into one report that keeps every run's time
+function fold(L){var out=[],by={};L.forEach(function(s){var ok=s.checks.every(function(c){return c.ok});
+  if(s.kind!=='offline'||!ok){out.push(s);return}var k=String(s.cmd).trim()+'|'+s.checks.map(function(c){return c.title+(c.tamper?'*':'')}).join(',');
+  if(by[k]){by[k].runs.push(s.at);by[k].at=s.at;by[k].checks=s.checks}else{var m=Object.assign({},s,{runs:[s.at]});by[k]=m;out.push(m)}});return out}
+days.forEach(function(d){var l=fold(byDay[dkey(d)]||[]),ag=agDay[dkey(d)]||[],sub=[];var raw=(byDay[dkey(d)]||[]).length;if(raw)sub.push(plural(raw,'check run'));if(ag.length)sub.push(plural(ag.length,'agent session'));
+  cols.push({label:d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}),sub:sub.join(' \u00B7 ')||'no runs',list:l,ag:ag,none:!l.length&&!ag.length})});
+var x=0,lane=el('div','lane');surf.appendChild(lane);
+// past days start collapsed to one summary card; the latest day with runs is open. A day you open stays open in this tab.
+var OPEN=[],SHUT=[],INS=[];try{INS=JSON.parse(sessionStorage.getItem('iolin-ins')||'[]');OPEN=JSON.parse(sessionStorage.getItem('iolin-open')||'[]');SHUT=JSON.parse(sessionStorage.getItem('iolin-shut')||'[]')}catch(e){}
+var lastRun=-1;cols.forEach(function(c,i){if(c.list.length||(c.ag&&c.ag.length))lastRun=i});
+function agWs(a){if(a.local)return a.agent;var f=a.folder||'';if(/\/var\/folders\/|\/private\/tmp\//.test(f))return 'Temporary folders';var m=f.match(/\/Projects\/([^/]+)/);if(m)return m[1];var h=shortPath(f);return h==='~'?'Home folder':h}
+function agCard(A,x,label){
+  var tk=function(a){return (a.tokens_in||0)+(a.tokens_out||0)},hrs=A.reduce(function(n,a){return n+(a.active_s||0)},0)/3600,you=A.filter(function(a){return !a.auto}).length;
+  var rel=A.filter(function(a){return (a.perms||[]).some(function(p){return /bypass|accept|auto|dontAsk/i.test(p)})}).length,ins=INS.indexOf(label)>=0;
+  var h=el('div','sess ags-h');h.style.left=x+'px';h.style.top=(LANE+30)+'px';h.appendChild(el('span','dotm'));
+  var first=A.reduce(function(m,a){return a.start<m?a.start:m},A[0].start),last=A.reduce(function(m,a){return a.end>m?a.end:m},A[0].end);
+  function hm(t){return new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+  h.appendChild(document.createTextNode(hm(first)+' – '+hm(last)));h.appendChild(el('b',null,plural(A.length,'agent session')));
+  var c0=el('div',null,(hrs<10?hrs.toFixed(1):Math.round(hrs))+' active h · '+(you?you+' by you, ':'')+(A.length-you)+' automated');c0.style.cssText='font:400 12px/1.4 ui-monospace,Menlo,monospace;margin-top:6px';h.appendChild(c0);surf.appendChild(h);
+  var y=LANE+TOP,c=el('div','card agcard');c._x=c._dx=x;c._y=y;c.style.transform='translate('+x+'px,'+y+'px)';c.dataset.id='ag|'+x;
+  var bar=el('div','bar'),ic=el('span','ib');ic.innerHTML=ICON.ag;ic.setAttribute('aria-hidden','true');bar.appendChild(ic);bar.appendChild(el('span','st','AGENTS'));
+  if(rel)bar.appendChild(el('span','tag',rel+' RELAXED'));c.appendChild(bar);
+  var bd=el('div','body');
+  // when: sessions per hour of this day, so the day reads at a glance
+  var H=[];for(var q=0;q<24;q++)H.push(0);A.forEach(function(a){H[new Date(a.start).getHours()]++});var mx=Math.max.apply(null,H.concat([1]));
+  var hs=el('div','hrs');hs.setAttribute('aria-label','Sessions by hour');H.forEach(function(v,q){var b=el('i');b.style.height=(v?Math.max(12,100*v/mx):0)+'%';b.title=(q%12||12)+(q<12?' am':' pm')+': '+plural(v,'session');hs.appendChild(b)});bd.appendChild(hs);
+  var hl=el('div','hrl');['12a','6a','12p','6p',''].forEach(function(t){hl.appendChild(el('span',null,t))});bd.appendChild(hl);
+  // where: folder and count, counts aligned right
+  var W={};A.forEach(function(a){var w=agWs(a);W[w]=(W[w]||0)+1});var kv=el('dl','agkv');
+  Object.keys(W).sort(function(p,q){return W[q]-W[p]}).slice(0,4).forEach(function(w){kv.appendChild(el('dt',null,w));kv.appendChild(el('dd',null,String(W[w])))});bd.appendChild(kv);
+  // used: tokens by model, as the agents report them
+  var tot=A.reduce(function(n,a){return n+tk(a)},0),M={};A.forEach(function(a){var ks=Object.keys(a.models||{});ks.forEach(function(m){M[m]=(M[m]||0)+tk(a)/Math.max(1,ks.length)})});
+  var um=el('div','agused');um.appendChild(el('span','agk2','Used'));um.appendChild(el('b',null,fmtN(tot)+' tokens'));bd.appendChild(um);
+  var mm=Math.max.apply(null,Object.keys(M).map(function(m){return M[m]}).concat([1]));
+  Object.keys(M).sort(function(p,q){return M[q]-M[p]}).slice(0,3).forEach(function(m){var r=el('div','agbar');r.appendChild(el('span',null,m.replace(/^claude-/,'')));var t=el('i');t.style.width=Math.max(3,100*M[m]/mm)+'%';var tr=el('em');tr.appendChild(t);r.appendChild(tr);r.appendChild(el('small',null,fmtN(M[m])));bd.appendChild(r)});
+  if(rel){var wr=el('p','agwarn');wr.appendChild(el('span','f','!'));wr.appendChild(document.createTextNode(' '+rel+' ran with relaxed permissions'));bd.appendChild(wr)}
+  var more=el('button','more',ins?'Close this day’s sessions':'Show this day’s sessions →');more.type='button';more.addEventListener('click',function(){setIns(label,!ins)});bd.appendChild(more);
+  c.appendChild(bd);c.addEventListener('pointerdown',function(e){e.stopPropagation()});surf.appendChild(c)}
+// guardrails: what governs the agents here (permission mode, the auto-mode classifier, rules, hooks, MCP servers), in the report style
+function guardCard(x,A){var G=D.guard;if(!G||!G.claude)return;var C=G.claude,ag=surf.querySelector('.card.agcard[data-id="ag|'+x+'"]');
+  var y=ag?ag._y+ag.offsetHeight+16:LANE+TOP+300,c=el('div','card rpt guard');c._x=c._dx=x;c._y=y;c.style.transform='translate('+x+'px,'+y+'px)';c.dataset.id='gd|'+x;
+  var bar=el('div','bar'),ic=el('span','ib');ic.innerHTML=ICON.ag;bar.appendChild(ic);bar.appendChild(el('span','st','GUARDRAILS'));if(!C.deny)bar.appendChild(el('span','tag','NO DENY RULES'));c.appendChild(bar);
+  var slip=el('div','rslip'),cap=el('div','rcap');cap.appendChild(el('b',null,'guardrails'));cap.appendChild(el('span','rs-v','every agent here'));slip.appendChild(cap);
+  var rel=(D.agents||A).filter(function(a){return (a.perms||[]).some(function(p){return /bypass|accept|auto|dontAsk/i.test(p)})}).length,modes={};(D.agents||A).forEach(function(a){(a.perms||[]).forEach(function(p){modes[p]=(modes[p]||0)+1})});
+  function kv(o){return Object.keys(o).map(function(k){return k+' '+o[k]})}
+  var ROWS=[
+    ['Permission mode',C.mode.toUpperCase(),C.mode==='default'?'n':'w',['Default for new sessions: '+C.mode,'Used this week: '+(kv(modes).join(', ')||'none recorded')]],
+    ['Auto-mode classifier',C.auto?'ON':'OFF',C.auto?'p':'n',C.auto?kv(C.auto).map(function(t){return 'context: '+t+' entries'}).concat(['Reviews tool calls in auto mode before they run']):['Not set up']],
+    ['Allow rules',String(C.allow),'n',kv(C.allow_by)],
+    ['Deny rules',C.deny?String(C.deny):'NONE',C.deny?'p':'w',C.deny?kv(C.deny_by):['Nothing is blocked by rule; a deny list for secrets, pushes and deletes is the usual floor']],
+    ['Ask rules',C.ask?String(C.ask):'NONE','n',C.ask?kv(C.ask_by):['Nothing forces a prompt by rule']],
+    ['Hooks',String(C.hooks.length),C.hooks.length?'p':'n',C.hooks.map(function(h){return h.event+' · '+h.matcher+' · '+h.script})],
+    ['Project settings',String(G.projects.length),'n',G.projects.slice(0,8).map(function(p){return p.name+' · '+p.hooks+' hooks'+(p.rules?', '+p.rules+' rules':'')+(p.events.length?' ('+p.events.join(', ')+')':'')})],
+    ['MCP servers',String(G.mcp.length),'n',G.mcp],
+    ['Relaxed sessions this week',String(rel),rel?'w':'p',['Sessions that ran in bypass, accept-edits or auto mode: '+rel+' of '+(D.agents||A).length]]];
+  // 1. what happened at the permission gate, per day
+  var WK=D.agents||A;   // the gate rows cover the whole week, not only the latest day
+  function perDay(f){var o={};WK.forEach(function(a){var n=f(a);if(n){var d=new Date(a.start).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});o[d]=(o[d]||0)+n}});return kv(o)}
+  var ref=WK.reduce(function(n,a){return n+(a.refused||0)},0),blk=WK.reduce(function(n,a){return n+(a.blocked||0)},0),rul=WK.reduce(function(n,a){return n+(a.ruled||0)},0),RS={};
+  WK.forEach(function(a){Object.keys(a.reasons||{}).forEach(function(r){RS[r]=(RS[r]||0)+a.reasons[r]})});
+  ROWS.splice(1,0,['Prompts you declined this week',String(ref),'n',perDay(function(a){return a.refused||0}).concat(ref?[]:['none this week'])],
+    ['Blocked by the classifier this week',String(blk),blk?'p':'n',kv(RS).map(function(t){return 'reason: '+t}).concat(perDay(function(a){return a.blocked||0}))],
+    ['Blocked by rules this week',String(rul),'n',perDay(function(a){return a.ruled||0}).concat(rul?[]:['none this week'])]);
+  // 2. .env files agents could read (names only; the files are never opened)
+  var EV=G.envs||[],evn=EV.reduce(function(n,e){return n+e.files.length},0);
+  ROWS.push(['.env files agents can reach',evn?String(evn):'NONE',evn?'w':'p',EV.length?EV.map(function(e){return e.folder+' · '+e.files.join(', ')}).concat(['A deny rule such as Read(**/.env*) keeps agents out of them']):['No .env files in the folders agents worked in this week']]);
+  // 4. rule changes since last week
+  var CH=G.changes||{};
+  ROWS.push(CH.since?['Rule changes since '+new Date(CH.since+'T12:00:00').toLocaleDateString([],{month:'short',day:'numeric'}),(CH.rules_added||CH.rules_removed||CH.hooks_added.length||CH.hooks_removed.length||CH.mode)?'+'+(CH.rules_added+CH.hooks_added.length)+' −'+(CH.rules_removed+CH.hooks_removed.length):'NONE',(CH.rules_removed||CH.hooks_removed.length)?'w':'n',
+      ['rules added: '+CH.rules_added,'rules removed: '+CH.rules_removed].concat(CH.hooks_added.map(function(h){return 'hook added: '+h.split('|').join(' · ')}),CH.hooks_removed.map(function(h){return 'hook removed: '+h.split('|').join(' · ')}),CH.mode?['permission mode: '+CH.mode[0]+' → '+CH.mode[1]]:[])]
+    :['Rule changes','FIRST LOOK','n',['The board keeps one snapshot a day (rule fingerprints, hooks, mode). Changes show from tomorrow; the week view after 7 days.']]);
+  if(G.codex)ROWS.push(['Codex: asks before commands',G.codex.approval_policy==='default'?'DEFAULT':G.codex.approval_policy.toUpperCase(),'n',['When Codex stops to ask before running a command: untrusted, on-request, on-failure or never. '+(G.codex.approval_policy==='default'?'Not set in ~/.codex/config.toml, so Codex uses its own default.':'Set to '+G.codex.approval_policy+'.'),'What its commands can touch (sandbox): '+(G.codex.sandbox_mode==='default'?'not set, Codex default':G.codex.sandbox_mode)+'. Options: read-only, workspace-write, danger-full-access.']]);
+  // which tool each row is about; rows that span every agent come first
+  var GRP={'Relaxed sessions this week':'All agents','.env files agents can reach':'All agents'};ROWS.forEach(function(r){r[4]=GRP[r[0]]||(/^Rule changes/.test(r[0])?'All agents':/^Codex/.test(r[0])?'Codex':'Claude Code')});
+  if(G.gemini)ROWS.push(['Asks before running tools',G.gemini.approval.toUpperCase(),'n',['Gemini CLI approval mode: '+G.gemini.approval+(G.gemini.approval==='default'?' (not set in ~/.gemini/settings.json; Gemini asks before tools that change things)':''),'sandbox: '+G.gemini.sandbox,'tools turned off: '+G.gemini.excluded,'MCP servers: '+G.gemini.mcp],'Gemini CLI']);
+  if(G.cursor)ROWS.push(['Agent permissions file',G.cursor.permissions?'SET':'NONE','n',['Cursor keeps its agent permissions in the app; no permissions file here','MCP servers: '+G.cursor.mcp],'Cursor']);
+  var LM=((window.__w||D.watch||{}).apps||[]).filter(function(a){return /LM Studio|Ollama|Jan|Msty|GPT4All|llama/.test(a.name)});
+  LM.forEach(function(a){ROWS.push([a.name,(a.models||[]).length+' LOADED','n',(a.models||[]).map(function(m){return 'model: '+(m.id||m)}).concat(['A local model server: it answers prompts and has no tool permissions of its own; the agents that call it follow their own rules above']),'Local models'])});
+  var ORDER=['All agents','Claude Code','Codex','Gemini CLI','Cursor','Local models'],tools=ORDER.filter(function(g){return g!=='All agents'&&ROWS.some(function(r){return r[4]===g})});
+  var tl=el('span','rtl');tools.forEach(function(t){tl.appendChild(el('span',null,t))});cap.appendChild(tl);
+  ROWS.sort(function(a,b){return ORDER.indexOf(a[4])-ORDER.indexOf(b[4])});
+  var ol=el('ol'),lastG='';ROWS.forEach(function(r){if(r[4]!==lastG){lastG=r[4];ol.appendChild(el('li','rgrp',r[4]))}var li=el('li');li.dataset.v=r[2]==='p'?'PASS':r[2]==='w'?'WARN':'INFO';var row=el('button','rrw');row.type='button';row.setAttribute('aria-expanded','false');
+    row.appendChild(el('span',null,r[0]));var pill=el('b','flip');pill.appendChild(el('i',null,r[1]));row.appendChild(pill);li.appendChild(row);
+    var det=el('div','rdet');det.hidden=true;var ul=el('ul');(r[3].length?r[3]:['none']).forEach(function(t){var x2=el('li','n');x2.appendChild(el('span',null,'·'));x2.appendChild(el('span',null,shortPath(t).indexOf('Temporary')===0?'Temporary folder':t));ul.appendChild(x2)});det.appendChild(ul);li.appendChild(det);
+    row.addEventListener('click',function(){var on=det.hidden;det.hidden=!on;row.setAttribute('aria-expanded',on)});ol.appendChild(li)});
+  slip.appendChild(ol);var bd=el('div','body');bd.appendChild(slip);c.appendChild(bd);c.addEventListener('pointerdown',function(e){e.stopPropagation()});surf.appendChild(c)}
+// an inspected day: its sessions as columns, each with its time, title and card, like a day of check runs
+function agCols(A,x){var tk=function(a){return (a.tokens_in||0)+(a.tokens_out||0)};
+  var top=A.slice().sort(function(p,q){return tk(q)-tk(p)}).slice(0,12).sort(function(p,q){return p.start<q.start?-1:1});
+  top.forEach(function(a,i){var rel=(a.perms||[]).filter(function(p){return /bypass|accept|auto|dontAsk/i.test(p)}),ms=Object.keys(a.models||{});
+    var h=el('div','sess ags-h');h.style.left=x+'px';h.style.top=(LANE+30)+'px';h.appendChild(el('span','dotm'));
+    h.appendChild(document.createTextNode(new Date(a.start).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+(a.auto?' · automated':' · by you')));h.appendChild(el('b',null,agWs(a)));
+    var c0=el('div',null,'$ '+(a.agent==='Claude Code'?'claude':a.agent.toLowerCase())+(a.auto?' -p':'')+(ms[0]?' · '+ms[0]:''));c0.style.cssText='font:400 12px/1.4 ui-monospace,Menlo,monospace;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';h.appendChild(c0);surf.appendChild(h);
+    var y=LANE+TOP,c=el('div','card agcard');c._x=c._dx=x;c._y=y;c.style.transform='translate('+x+'px,'+y+'px)';c.dataset.id='ags|'+x;
+    var bar=el('div','bar'),ic=el('span','ib');ic.innerHTML=ICON.ag;bar.appendChild(ic);bar.appendChild(el('span','st',a.agent.toUpperCase()));if(rel.length)bar.appendChild(el('span','tag',rel[0].toUpperCase()));c.appendChild(bar);
+    var bd=el('div','body');bd.appendChild(el('h2',null,fmtN(tk(a))+' tokens · '+Math.max(1,Math.round((a.active_s||0)/60))+' min'));
+    bd.appendChild(el('p',null,(a.prompts?plural(a.prompts,'prompt')+', ':'')+plural(a.tool_calls,'tool call')+(a.subagents?', '+plural(a.subagents,'sub-agent'):'')));
+    var kv=el('dl','agkv');Object.keys(a.tools||{}).slice(0,4).forEach(function(k){kv.appendChild(el('dt',null,k));kv.appendChild(el('dd',null,String(a.tools[k])))});if(a.branch&&a.branch!=='HEAD'){kv.appendChild(el('dt',null,'branch'));kv.appendChild(el('dd',null,a.branch))}bd.appendChild(kv);
+    if(rel.length){var wr=el('p','agwarn');wr.appendChild(el('span','f','!'));wr.appendChild(document.createTextNode(' ran with '+rel.join(', ')));bd.appendChild(wr)}
+    if(i===top.length-1&&A.length>top.length)bd.appendChild(el('p','agnote','The '+top.length+' biggest of '+A.length+' sessions this day, by tokens.'));
+    c.appendChild(bd);c.addEventListener('pointerdown',function(e){e.stopPropagation()});c.style.opacity=0;surf.appendChild(c);
+    setTimeout(function(){c.classList.add('flow');c.style.opacity=1},40+i*45);x+=COLW});return x}
+function fmtN(n){return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(n>=1e4?0:1)+'k':String(Math.round(n))}
+// one day, inspected in place: what it used (tokens by model, as the agents report them), then each session, cascading down and a little to the right
+function setOpen(label,on){OPEN=OPEN.filter(function(l){return l!==label});SHUT=SHUT.filter(function(l){return l!==label});if(on)OPEN.push(label);else SHUT.push(label);try{sessionStorage.setItem('iolin-open',JSON.stringify(OPEN));sessionStorage.setItem('iolin-shut',JSON.stringify(SHUT));sessionStorage.setItem('iolin-goto',label);sessionStorage.setItem('iolin-cam',JSON.stringify({cam:cam,cur:cur}))}catch(e){}document.body.classList.add('out');setTimeout(function(){location.reload()},140)}
+window.__expand=function(i){setOpen(cols[i].label,true)};
+function setIns(label,on){INS=INS.filter(function(l){return l!==label});if(on)INS.push(label);try{sessionStorage.setItem('iolin-ins',JSON.stringify(INS))}catch(e){}setOpen(label,true)}
+cols.forEach(function(col,ci){
+  col.x=x;col.coll=!col.none&&(ci===lastRun?SHUT.indexOf(col.label)>=0:OPEN.indexOf(col.label)<0);
+  var dh=el('div','day'+(col.none?' none':''),col.label);col.el=dh;dh.appendChild(el('span',null,col.sub));dh.style.left=x+'px';dh.style.top='0px';surf.appendChild(dh);
+  var t=el('div','tickm');t.style.left=x+'px';t.style.top=(LANE-5)+'px';surf.appendChild(t);
+  if(col.none){x+=150;return}
+  var ar=el('button','dar');ar.type='button';ar.innerHTML=ICON.ex;ar.setAttribute('aria-expanded',!col.coll);ar.setAttribute('aria-label',(col.coll?'Open ':'Close ')+col.label);ar.title=col.coll?'Show this day\u2019s cards':'Close this day';
+  ar.addEventListener('pointerdown',function(e){e.stopPropagation()});ar.addEventListener('click',function(e){e.stopPropagation();ar.setAttribute('aria-expanded',col.coll);setTimeout(function(){setOpen(col.label,col.coll)},180)});
+  dh.insertBefore(ar,dh.firstChild);
+  if(col.coll){
+    var pc=0,cc=0;col.list.forEach(function(s){s.checks.forEach(function(c){cc++;if(c.ok)pc++})});
+    var sm=el('button','dsum'+(pc<cc?' bad':'')+(cc?'':' agonly'));sm.type='button';sm.style.left=x+'px';sm.style.top=(LANE+30)+'px';
+    sm.appendChild(el('b',null,col.list.length?plural(col.list.length,'check run'):plural(col.ag.length,'agent session')));sm.appendChild(el('span',null,(cc?pc+' of '+cc+' checks passed':'no checks')+(col.ag&&col.ag.length&&col.list.length?' \u00B7 '+plural(col.ag.length,'agent session'):'')));
+    var ul=el('ul');col.list.slice(-4).forEach(function(s){var ok=s.checks.every(function(c){return c.ok});var li=el('li',ok?'':'f');li.appendChild(el('i'));
+      li.appendChild(document.createTextNode(new Date(s.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · '+(s.title||(ok?'All passed':'A check failed'))));ul.appendChild(li)});
+    if(col.list.length>4)ul.appendChild(el('li','more','and '+(col.list.length-4)+' more'));
+    sm.appendChild(ul);sm.appendChild(el('em',null,'Show runs'));sm.addEventListener('pointerdown',function(e){e.stopPropagation()});sm.addEventListener('click',function(){setOpen(col.label,true)});
+    surf.appendChild(sm);x+=COLW;col.w=290;return}
+  if(col.ag&&col.ag.length){agCard(col.ag,x,col.label);if(ci===lastRun)guardCard(x,col.ag);x+=COLW;if(INS.indexOf(col.label)>=0)x=agCols(col.ag,x)}
+  col.list.forEach(function(s){
+    SLOTS.push(x);SLOTAT[x]=s.at;ATX[s.at]=x;
+    var ok=s.checks.every(function(c){return c.ok});
+    var h=el('div','sess'+(ok?'':' bad')+(s.kind==='live'?' live':''));h.style.left=x+'px';h.style.top=(LANE+30)+'px';
+    var tm=function(t){return new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})},many=s.runs&&s.runs.length>1;
+    h.appendChild(el('span','dotm'));h.appendChild(document.createTextNode(many?tm(s.runs[0])+' \u2013 '+tm(s.runs[s.runs.length-1])+' \u00B7 '+s.runs.length+' runs':tm(s.at)+(s.kind==='live'?' · live call':'')));
+    h.appendChild(el('b',null,(s.title||(ok?'All checks passed':'A check failed'))+(many?' \u00D7'+s.runs.length:'')));if(many)h.title=s.runs.map(tm).join(', ');
+    var c0=el('div',null,'$ '+String(s.cmd).trim());c0.style.cssText='font:400 12px/1.4 ui-monospace,Menlo,monospace;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';c0.title=String(s.cmd).trim();h.appendChild(c0);
+    surf.appendChild(h);
+    var y=LANE+TOP;
+    // one report card per run, like the enterprise report slip: a row per check with its verdict pill; tap a row for its lines
+    (function(){var id=s.at+'|0',fails=s.checks.filter(function(c){return !c.ok}).length,tam=s.checks.some(function(c){return c.tamper});
+      var card=el('div','card rpt'+(fails?' bad':'')+(tam?' tamper':'')+(s.kind==='live'?' live':''));
+      var p=pos[id]&&pos[id].col?pos[id]:{y:y};card._dx=x;card._col=p.col;card._x=x;card._y=p.y;card.style.transform='translate('+x+'px,'+p.y+'px)';card.dataset.id=id;
+      var bar=el('div','bar'),mvb=el('span','ib mv');mvb.innerHTML=ICON.mv;mvb.setAttribute('aria-hidden','true');bar.appendChild(mvb);
+      bar.appendChild(el('span','st',fails?'✗ '+fails+' FAIL':'✓ '+(s.checks.length>1?'ALL PASS':'PASS')));if(tam||s.kind==='live')bar.appendChild(el('span','tag',tam?'TAMPER TEST':'LIVE'));
+      var fo=el('button','ib');fo.type='button';fo.innerHTML=ICON.fo;fo.title='Center this card';fo.addEventListener('click',function(){centerOn(card._x,card._y,card.offsetWidth)});bar.appendChild(fo);card.appendChild(bar);
+      var slip=el('div','rslip'),cap=el('div','rcap');cap.appendChild(el('b',null,'report'));cap.appendChild(el('span','rs-v',s.kind==='live'?'live':'offline'));if(s.runs&&s.runs.length>1)cap.appendChild(el('span','rs-v','\u00D7'+s.runs.length+' runs'));
+      cap.appendChild(el('span','rs-d',new Date(s.at).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'})));slip.appendChild(cap);
+      var ol=el('ol');s.checks.forEach(function(c){var v=c.ok?'PASS':'FAIL',li=el('li');li.dataset.v=v;var row=el('button','rrw');row.type='button';row.setAttribute('aria-expanded','false');
+        row.appendChild(el('span',null,c.title+(c.tamper?' (edited on purpose)':'')));var pill=el('b','flip');pill.appendChild(el('i',null,v));row.appendChild(pill);li.appendChild(row);
+        var det=el('div','rdet');det.hidden=true;det.appendChild(el('p',null,c.what));var ul=el('ul');c.lines.forEach(function(l){var x2=el('li',l[0]?'':'n');x2.appendChild(el('span',V[l[0]]||'',G[V[l[0]]]||'·'));x2.appendChild(el('span',null,l[1]));ul.appendChild(x2)});det.appendChild(ul);li.appendChild(det);
+        row.addEventListener('click',function(){var on=det.hidden;det.hidden=!on;row.setAttribute('aria-expanded',on);reflow(card._x)});ol.appendChild(li)});
+      var sq=el('div','sq');s.checks.forEach(function(c){var b=el('i',c.ok?'p':'f',c.ok?'\u2713':'\u2717');b.title=c.title+': '+(c.ok?'PASS':'FAIL');b.setAttribute('aria-label',b.title);sq.appendChild(b)});
+      sq.setAttribute('role','button');sq.tabIndex=0;sq.addEventListener('click',function(e){e.stopPropagation();cam.z=readZ();centerOn(card._x,card._y,card.offsetWidth)});sq.addEventListener('keydown',function(e){if(e.key==='Enter')sq.click()});card.appendChild(sq);
+      slip.appendChild(ol);var bd=el('div','body');bd.appendChild(slip);card.appendChild(bd);surf.appendChild(card);
+      y+=card.offsetHeight+16;maxH=Math.max(maxH,y);drag(card)})();
+    x+=COLW;
+  });
+  col.w=x-col.x;
+  x+=GAP;
+});
+// Live: coding agents running here (terminal, folder, ports), iolin runs, local servers, then the last 15 minutes
+var LX=x,lc=el('div','livecol');lc.style.left=LX+'px';lc.style.top='0px';var lh=el('h3');lh.appendChild(el('span','pulse'));lh.appendChild(document.createTextNode('Live now'));lc.appendChild(lh);
+var lsub=el('div');lsub.style.cssText='font:400 12px/1.3 Helvetica Neue,Arial,sans-serif;color:var(--muted);margin-top:4px';lc.appendChild(lsub);
+var lbox=el('div');lbox.style.marginTop=(LANE+30-40)+'px';lc.appendChild(lbox);
+function dur(s){return s<3600?Math.max(1,Math.round(s/60))+' min':s<86400?Math.floor(s/3600)+' h '+Math.round(s%3600/60)+' min':Math.floor(s/86400)+' d '+Math.floor(s%86400/3600)+' h'}
+function plinks(list){var w=el('div','pl');list.forEach(function(p){var a=el('a',null,':'+p.port+' '+p.proc);a.href='http://127.0.0.1:'+p.port+'/';a.target='_blank';a.rel='noopener noreferrer';a.title=(p.local?'This computer only':'Open to your network')+' · pid '+p.pid;w.appendChild(a)});return w}
+var prevKeys=null,gone=[],lastOk=D.serve?Date.now():0,firstSeen={};
+function keyOf(kind,x){return kind+':'+(x.pid||x.port||x.name)}
+function fillLive(W,runs){window.__w=W;
+  lbox.textContent='';var n=0,now={};
+  function card(cls,k,title){now[k]=1;var isNew=prevKeys&&!prevKeys[k];if(isNew)firstSeen[k]=Date.now();var c=el('div','lv '+cls+(isNew?' new':''));var b=el('b',null,title);
+    if(firstSeen[k]&&Date.now()-firstSeen[k]<30000)b.appendChild(el('span','tg','STARTED'));c.appendChild(b);return c}
+  if(!D.serve){var age=W&&W.at?(Date.now()-new Date(W.at))/1000:1e9,sb=el('div','snapb'+(age>300?' old':''));
+    sb.appendChild(document.createTextNode((W&&W.at?'Snapshot from '+new Date(W.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'. ':'No live data in this file. ')+'For live updates every 3 seconds, run '));sb.appendChild(el('code',null,'python3 iolin.py board'));lbox.appendChild(sb)}
+  if(W&&W.agents&&W.agents.length){lbox.appendChild(el('div','lvh','Coding agents'));W.agents.forEach(function(a){n++;var c=card('ag',keyOf('a',a),appName(a.name,a.term));
+    var mt=el('div','meta',shortPath(a.folder)+' · running '+dur(a.secs));if(a.folder)mt.title=a.folder;c.appendChild(mt);if(a.ports.length)c.appendChild(plinks(a.ports));lbox.appendChild(c)})}
+  if(W&&W.apps&&W.apps.length){lbox.appendChild(el('div','lvh','AI apps and local models'));W.apps.forEach(function(a){n++;var c=card('app',keyOf('p',a),a.name);
+    var m=a.models;c.appendChild(el('div','meta',(m?(m.length?m.length+' model'+(m.length>1?'s':'')+' loaded':'no model loaded')+' · ':'')+'running '+dur(a.secs)));
+    if(m&&m.length){var md=el('div','md');m.forEach(function(x){md.appendChild(el('span',null,x.id+(x.type&&x.type!=='llm'?' · '+x.type:'')))});c.appendChild(md)}
+    if(a.ports.length)c.appendChild(plinks(a.ports));lbox.appendChild(c)})}
+  if(runs&&runs.length){lbox.appendChild(el('div','lvh','iolin runs'));runs.forEach(function(r){n++;var c=card('',keyOf('r',r),'Running since '+new Date(r.started).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));c.appendChild(el('code',null,'$ '+r.cmd));lbox.appendChild(c)})}
+  if(W&&W.ports&&W.ports.length){lbox.appendChild(el('div','lvh','Local servers'));var c=el('div','lv');c.appendChild(el('div','meta','Listening on this computer. Tap one to open it.'));c.appendChild(plinks(W.ports));lbox.appendChild(c)}
+  // what stopped since the last look (kept for a minute)
+  if(prevKeys)Object.keys(prevKeys).forEach(function(k){if(!now[k]&&prevKeys[k]!==1)return;if(!now[k])gone.push({k:k,t:Date.now(),label:prevKeys.__l[k]})});
+  gone=gone.filter(function(g){return Date.now()-g.t<60000&&!now[g.k]});
+  if(gone.length){lbox.appendChild(el('div','lvh','Ended in the last minute'));gone.forEach(function(g){lbox.appendChild(el('div','lv gone',g.label||'a session'))})}
+  if(W&&W.ok===false)lbox.appendChild(el('div','lv none',W.why));
+  if(!n&&!(W&&W.ports&&W.ports.length))lbox.appendChild(el('div','lv none',W?'Nothing running right now.':'Run python3 iolin.py board to watch agents, apps, models and ports live.'));
+  var recent=S.filter(function(s){return Date.now()-new Date(s.at)<15*60*1000});
+  if(recent.length){lbox.appendChild(el('div','lvh','Checks in the last 15 minutes'));recent.slice().reverse().forEach(function(s){var ok=s.checks.every(function(c){return c.ok}),c=el('div','lv recent');
+    c.appendChild(el('b',null,(ok?'✓ ':'✗ ')+(s.title||(ok?'All checks passed':'A check failed'))));c.appendChild(el('code',null,'$ '+String(s.cmd).trim()));lbox.appendChild(c)})}
+  var labels={};(W&&W.agents||[]).forEach(function(a){labels[keyOf('a',a)]=appName(a.name,a.term)+' ended'});(W&&W.apps||[]).forEach(function(a){labels[keyOf('p',a)]=a.name+' closed'});(runs||[]).forEach(function(r){labels[keyOf('r',r)]='$ '+r.cmd+' finished'});
+  now.__l=labels;Object.keys(now).forEach(function(k){if(k!=='__l')now[k]=1});prevKeys=now;
+  var na=W&&W.agents?W.agents.length:0,nm=0;(W&&W.apps||[]).forEach(function(a){nm+=(a.models||[]).length});
+  liveCounts=(na?na+' agent'+(na>1?'s':''):'')+(nm?(na?' · ':'')+nm+' model'+(nm>1?'s':''):'');
+  if(window.__chips&&__chips.length){var ch=__chips[__chips.length-1];if(ch&&ch.lastChild)ch.lastChild.textContent=liveCounts||(runs&&runs.length?runs.length+' running':'now')}
+  tick();
+}
+var liveCounts='';
+var legend=el('div','legend','Coding agents, AI apps and their loaded models, iolin runs and local servers, read on this computer. Nothing is sent.');lc.appendChild(legend);legend.style.marginTop='18px';
+function tick(){lsub.textContent='';var t=el('span','tick');
+  if(D.serve){var s=Math.round((Date.now()-lastOk)/1000);if(s>10)t.classList.add('stale');t.textContent=(s>10?'Reconnecting · last update '+s+' s ago':'Updated '+(s<2?'just now':s+' s ago'))}
+  else t.textContent='Snapshot'+(D.watch&&D.watch.at?' · '+new Date(D.watch.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'');
+  lsub.appendChild(t);if(liveCounts)lsub.appendChild(document.createTextNode('  ·  '+liveCounts))}
+if(D.serve)setInterval(tick,1000);
+fillLive(D.watch,LV);
+surf.appendChild(lc);x+=COLW;cols.push({label:'Live',sub:LV.length?LV.length+' running':'',list:[],x:LX,w:300,el:lh,live:true});
+var W=x;lane.style.cssText='left:0;top:'+LANE+'px;width:'+W+'px';
+// drag: the whole card, transform only, one write per animation frame
+function drag(card){
+  var bar=card.querySelector('.bar');
+  card.addEventListener('pointerdown',function(e){e.stopPropagation()});
+  bar.addEventListener('pointerdown',function(e){
+    if(e.button!==0||e.target.closest('button'))return;e.stopPropagation();e.preventDefault();card.setPointerCapture(e.pointerId);card.classList.add('moving');
+    var sx=e.clientX,sy=e.clientY,ox=card._x,oy=card._y,raf=0,nx=ox,ny=oy;
+    function paint(){raf=0;card.style.transform='translate('+nx+'px,'+ny+'px)'}
+    function mv(ev){nx=ox+(ev.clientX-sx)/cam.z;ny=oy+(ev.clientY-sy)/cam.z;if(!raf)raf=requestAnimationFrame(paint)}
+    function up(){card.removeEventListener('pointermove',mv);card.removeEventListener('pointerup',up);card.removeEventListener('pointercancel',up);
+      card.classList.remove('moving');
+      if(Math.abs(nx-ox)<4/cam.z&&Math.abs(ny-oy)<4/cam.z){nx=ox;ny=oy;paint();return}
+      // snap: nearest session column, 8px rows, never above the session titles
+      var best=SLOTS[0];SLOTS.forEach(function(sx){if(Math.abs(sx-nx)<Math.abs(best-nx))best=sx});nx=best;ny=Math.max(LANE+TOP,Math.round(ny/8)*8);
+      var fromX=ox;card._x=nx;card._y=ny;paint();reflow(nx);if(fromX!==nx)reflow(fromX);pos[card.dataset.id]={col:SLOTAT[nx],y:ny};try{localStorage.setItem(KEY,JSON.stringify(pos))}catch(e){}}
+    card.addEventListener('pointermove',mv);card.addEventListener('pointerup',up);card.addEventListener('pointercancel',up)})}
+(function(){var h=document.querySelector('.hint'),t=setTimeout(go,9000);function go(){if(h)h.style.display='none';clearTimeout(t)}['pointerdown','wheel','keydown'].forEach(function(ev){addEventListener(ev,go,{once:true,passive:true})})})();
+// ---- Account and coverage drawer ----
+(function(){
+  var A=D.account||{connected:false,me:null},me=A.me,btn=document.getElementById('acct-b'),dr=document.getElementById('drawer'),body=document.getElementById('dbody');
+  if(A.connected&&me&&me.ok)btn.classList.add('on');
+  function open_(on){dr.classList.toggle('open',on);btn.setAttribute('aria-expanded',on);if(on)dr.querySelector('.x').focus()}
+  btn.onclick=function(){open_(!dr.classList.contains('open'))};document.getElementById('dx').onclick=function(){open_(false);btn.focus()};
+  addEventListener('keydown',function(e){if(e.key==='Escape'&&dr.classList.contains('open')){open_(false);btn.focus()}});
+  dr.addEventListener('pointerdown',function(e){e.stopPropagation()});dr.addEventListener('wheel',function(e){e.stopPropagation()},{passive:true});
+  var PN={Reader:'No API plan',Builder:'Starter',Buyer:'Pro',Partner:'Scale',Lifetime:'Lifetime'},ok=A.connected&&me&&me.ok,plan=ok?(PN[me.plan]||me.plan):null;
+  var tier=!ok?0:({Builder:1,Buyer:1,Lifetime:1,Partner:2}[me.plan]||0),trial=ok&&!!me.trial;
+  body.appendChild(el('p','eb','Account'));
+  body.appendChild(el('h2',null,ok?(plan+(trial?' · invite trial':'')):A.connected&&me&&!me.ok?'Key refused':'Not connected'));
+  body.appendChild(el('p','lede',ok?(trial?'Trial answers are signed with trial: true and aren’t release evidence.':'Live checks on this key are below, with what your plan allows.')
+    :A.connected&&me&&!me.ok?'The API answered '+me.code+'. Check IOT_KEY, then run python3 iolin.py board.':'Offline checks need no account. A key adds the live API checks below.'));
+  var AP=D.api||{},ap=el('div','apis');
+  ap.appendChild(el('span',AP.ok?'up':'down',AP.ok?'● API up':(AP.at?'○ API not reached':'○ API not checked')));
+  if(AP.version)ap.appendChild(el('span',null,'release '+AP.version));
+  if(AP.at)ap.appendChild(el('span',null,'checked '+new Date(AP.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})));
+  if(ok)ap.appendChild(el('span','pl',plan));body.appendChild(ap);
+  if(ok){var L=me.limits||{},U=me.usage||{},win=L.hour?'hour':'day',lim=L[win],used=U[win]||0;
+    var kv=el('dl','kv');kv.style.marginTop='16px';[['Key',(me.key_prefix||'')+'…'],['Status',me.status],['History',me.history_days?me.history_days+' days':null],['Calls',used+(lim?' of '+lim:'')+' this '+win]].forEach(function(r){if(r[1]==null)return;kv.appendChild(el('dt',null,r[0]));kv.appendChild(el('dd',null,String(r[1])))});body.appendChild(kv);
+    var m=el('div','meter'),mb=el('b');mb.style.width=(lim?Math.min(100,100*used/lim):4)+'%';m.appendChild(mb);body.appendChild(m)}
+  // every check and endpoint, in the home page's order; each says if it ran this week, is open on this plan, or what it needs
+  var weekAgo=Date.now()-7*864e5,week=S.filter(function(s){return new Date(s.at)>=weekAgo});
+  function chk(t,tam){return function(s){return s.kind!=='live'&&s.checks.some(function(c){return tam?c.tamper:(c.title===t&&!c.tamper)})}}
+  function live(w){return function(s){return s.kind==='live'&&new RegExp('call '+w+'\\b').test(s.cmd)}}
+  var GROUPS=[
+    ['No key',[
+      {t:'Signed receipt',d:'Our signature on an API answer, checked offline',ep:'offline',need:0,m:chk('Signed receipt'),run:'python3 iolin.py receipt'},
+      {t:'Tamper test',d:'A changed count should fail',ep:'offline',need:0,m:chk('',1),run:'python3 iolin.py --tamper'},
+      {t:'Agent log',d:'Chained receipts for each tool call',ep:'offline',need:0,m:chk('Agent log'),run:'python3 iolin.py agent'},
+      {t:'Replay bundle',d:'A signed record of a session',ep:'offline',need:0,m:chk('Replay bundle'),run:'python3 iolin.py replay'},
+      {t:'Check a receipt on the API',d:'10 an hour per address without a key; not counted with one',ep:'POST /v1/receipts/check',need:0}]],
+    ['Starter and Pro',[
+      {t:'Before training',d:'Leaks, duplicates and personal data in your rows',ep:'POST /v1/pretrain/checks',need:1,m:live('pretrain'),run:'python3 iolin.py call pretrain --example'},
+      {t:'During training',d:'A checkpoint against earlier ones, with a 95% range',ep:'POST /v1/intratrain/checkpoints',need:1,m:live('intratrain'),run:'python3 iolin.py call intratrain --example'},
+      {t:'Release gate',d:'Go or no-go on a new version against your bar',ep:'POST /v1/forwardtrain/gates',need:1,m:live('gates'),run:'python3 iolin.py call gates --example'},
+      {t:'Agent setups',d:'Which setup is best, cost included',ep:'POST /v1/agents/scores',need:1,m:live('agents'),run:'python3 iolin.py call agents @arms.json'},
+      {t:'Verdict chain and model history',d:'Every signed answer on your key, in order; not counted',ep:'GET /v1/chain · /v1/models/{digest}/history',need:1}]],
+    ['Scale only',[
+      {t:'After launch',d:'OTel GenAI spans from your collector against your bar',ep:'POST /v1/otel/v1/traces',need:2,lt:1,m:live('otel'),run:'python3 iolin.py call otel --example'},
+      {t:'Metered use',d:'Each agent use your host runs for a caller, signed',ep:'POST /v1/threads/use · GET /v1/threads/{id}',need:2},
+      {t:'Run your own host',d:'The iolin CLI: policy, one sandbox per agent, receipts',ep:'iolin CLI · 127.0.0.1',need:2}]]];
+  var all=[],ran=0;GROUPS.forEach(function(g){g[1].forEach(function(it){it.hits=it.m?week.filter(it.m):[];if(it.hits.length)ran++;all.push(it)})});
+  body.appendChild(el('h3',null,'What runs on '+(ok?'your plan':'each plan')));
+  var cs=el('p','covsum');cs.appendChild(el('b',null,ran+' of '+all.filter(function(x){return x.m}).length));cs.appendChild(document.createTextNode(' ran in the last 7 days. Each open one shows the line that runs it.'));body.appendChild(cs);
+  var n=0;GROUPS.forEach(function(g){var h=el('p','eb',g[0]);h.style.margin='18px 0 0';h.style.color='var(--muted)';body.appendChild(h);var ul=el('ul','stg');
+    g[1].forEach(function(it){n++;var hit=it.hits.length,open=it.need===0||tier>=it.need||(it.lt&&ok&&me.plan==='Lifetime'),li=el('li',hit?'go':'');
+      li.appendChild(el('span','n',(n<10?'0':'')+n));li.appendChild(el('b',null,it.t));
+      var st=hit?['ran',hit+'× · '+new Date(it.hits[hit-1].at).toLocaleDateString([],{weekday:'short'})]
+        :open?['ok',it.need===0?'No key':'Your plan']:!ok?['lock',it.need===2?'Scale':'Needs a key']:['lock',it.need===2?'Needs Scale':'Needs Starter'];
+      li.appendChild(el('span','st '+st[0],st[1]));li.appendChild(el('span','ep',it.ep));li.appendChild(el('span','d',it.d));
+      if(!hit&&it.run&&(open||!ok))li.appendChild(el('code',null,'$ '+it.run));
+      if(hit){li.title='Jump to the last run';li.addEventListener('click',function(){var at=it.hits[hit-1].at;var cd=surf.querySelector('.card[data-id^="'+at+'|"]');if(cd){open_(false);centerOn(cd._x,cd._y,cd.offsetWidth)}})}
+      ul.appendChild(li)});body.appendChild(ul)});
+  if(!ok){var kc=el('code');kc.textContent='iolin login      # once: asks for your key, keeps it in your Keychain\niolin board      # this page, live';kc.style.cssText='display:block;white-space:pre-wrap;margin-top:14px;font:400 11.5px/1.5 var(--f-mono);background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:6px;padding:8px 10px';body.appendChild(kc);
+    var pl=el('p','covsum');pl.style.marginTop='8px';pl.appendChild(document.createTextNode('Plans and limits: '));var pa=el('a',null,'io-threads.com/join.html');pa.href='https://io-threads.com/join.html#h-api';pa.target='_blank';pa.rel='noopener';pl.appendChild(pa);body.appendChild(pl)}
+  // each check over time: one square per run, oldest first; a square jumps to that run
+  body.appendChild(el('h3',null,'Each check over time'));var tp=el('p','covsum','Every run on this computer, oldest first. Red is a failed check.');body.appendChild(tp);
+  var rows={},order=[];S.forEach(function(s){s.checks.forEach(function(c,j){var k=c.tamper?'Tamper test':(s.kind==='live'?'Live: '+(String(s.cmd).split(' ')[2]||'call'):c.title);if(!rows[k]){rows[k]=[];order.push(k)}rows[k].push({s:s,j:j,c:c})})});
+  var tr=el('div','trend');order.forEach(function(k){var r=el('div','tr');r.appendChild(el('span',null,k));var d=el('div','dots');rows[k].forEach(function(x){var b=el('button',x.c.ok?(x.c.tamper?'t':''):'f');b.type='button';
+    b.title=new Date(x.s.at).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+(x.c.ok?' · passed':' · failed');b.setAttribute('aria-label',b.title);
+    b.addEventListener('click',function(){var cd=surf.querySelector('.card[data-id="'+x.s.at+'|'+x.j+'"]');if(cd){open_(false);centerOn(cd._x,cd._y,cd.offsetWidth)}});d.appendChild(b)});r.appendChild(d);tr.appendChild(r)});body.appendChild(tr);
+  body.appendChild(el('h3',null,'Keep your evidence'));var kp=el('p','covsum','One zip with this history, your saved live answers and the verifiers. It re-checks with no account and without us.');body.appendChild(kp);
+  var kc=el('div','cv');kc.style.gridTemplateColumns='1fr';var kcode=el('code',null,'$ python3 iolin.py export');kcode.style.gridColumn='1';kc.appendChild(kcode);body.appendChild(kc);
+  if(NOTRUN)body.appendChild(el('p','covsum',NOTRUN+' run'+(NOTRUN>1?'s':'')+' that couldn\u2019t find its input file '+(NOTRUN>1?'are':'is')+' left off the board.')).style.marginTop='18px';
+  body.appendChild(el('p','covsum','History stays in the iolin folder in your home. The page itself makes no calls; the CLI reads the public GET /v1/health (no key, not counted) at most every 10 minutes.')).style.marginTop='18px';
+})();
+// theme: Auto follows the device; Light, Dawn, Twilight and Dusk match the site
+(function(){var T=['','light','dawn','twilight','dusk'],N={'':'Auto',light:'Light',dawn:'Dawn',twilight:'Twilight',dusk:'Dusk'},b=document.getElementById('thm'),n=document.getElementById('thm-n');
+  var cur=document.documentElement.getAttribute('data-theme')||'';n.textContent=N[cur]||'Auto';b.title='Theme: '+n.textContent+'. Click for the next one.';
+  b.addEventListener('pointerdown',function(e){e.stopPropagation()});
+  b.onclick=function(){cur=T[(T.indexOf(cur)+1)%T.length];if(cur)document.documentElement.setAttribute('data-theme',cur);else document.documentElement.removeAttribute('data-theme');
+    try{if(cur)localStorage.setItem('iolin-theme',cur);else localStorage.removeItem('iolin-theme')}catch(e){}n.textContent=N[cur];b.title='Theme: '+N[cur]+'. Click for the next one.'}})();
+// ---- Agents: the landscape of agent and model sessions on this computer, by workspace, with one view per role ----
+(function(){
+  var AG=D.agents||[],box=document.getElementById('ag'),b=document.getElementById('ag-b');
+  if(AG.length)b.classList.add('on');
+  var DAY=null,DAYD=null;
+  function open(on){box.hidden=!on;b.setAttribute('aria-expanded',on);if(on)draw();else DAY=null}
+  window.__agOpen=function(k,d){DAY=k;DAYD=d;open(true)};
+  b.onclick=function(){if(box.hidden)DAY=null;open(box.hidden)};document.getElementById('ag-x').onclick=function(){open(false);b.focus()};
+  addEventListener('keydown',function(e){if(e.key==='Escape'&&!box.hidden)open(false)});
+  box.addEventListener('pointerdown',function(e){e.stopPropagation()});box.addEventListener('wheel',function(e){e.stopPropagation()},{passive:true});
+  function ws(a){if(a.local)return a.agent;var f=a.folder||'';if(/\/var\/folders\/|\/private\/tmp\//.test(f))return 'Temporary folders';var m=f.match(/\/Projects\/([^/]+)/);
+    if(m){var rest=f.slice(f.indexOf(m[0])+m[0].length).split('/').filter(function(x){return x&&!/^\.?(wt|worktrees)/.test(x)});return m[1]+(rest.length?' / '+rest[rest.length-1]:'')}
+    var h=shortPath(f);return h==='~'?'Home folder':h||'Unknown'}
+  function hrs(a){return a.active_s!=null?a.active_s/3600:Math.max(0,(new Date(a.end)-new Date(a.start))/36e5)}
+  function tok(a){return (a.tokens_in||0)+(a.tokens_out||0)}
+  function elev(a){return (a.perms||[]).some(function(p){return /bypass|accept|auto|dontAsk/i.test(p)})}
+  function fmt(n){return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(n>=1e4?0:1)+'k':String(Math.round(n*10)/10)}
+  function sum(A,f){return A.reduce(function(n,a){return n+(+f(a)||0)},0)}
+  function uniq(A,f){var o={};A.forEach(function(a){var v=f(a);if(v)o[v]=1});return Object.keys(o)}
+  function models(A){var o={};A.forEach(function(a){Object.keys(a.models||{}).forEach(function(m){o[m]=(o[m]||0)+a.models[m]})});return Object.keys(o).map(function(m){return [m,o[m]]}).sort(function(x,y){return y[1]-x[1]})}
+  function toolsum(A){var o={};A.forEach(function(a){Object.keys(a.tools||{}).forEach(function(t){o[t]=(o[t]||0)+a.tools[t]})});return Object.keys(o).map(function(t){return [t,o[t]]}).sort(function(x,y){return y[1]-x[1]})}
+  function groups(A){var o={};A.forEach(function(a){var w=ws(a);(o[w]=o[w]||[]).push(a)});return Object.keys(o).map(function(w){return [w,o[w],sum(o[w],hrs)]})}
+  var days=[];for(var k=6;k>=0;k--){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-k);days.push(d)}
+  function di(a){var t=new Date(a.start);for(var i=0;i<7;i++){var d=days[i];if(t.getFullYear()===d.getFullYear()&&t.getMonth()===d.getMonth()&&t.getDate()===d.getDate())return i}return -1}
+  var agentLogs=S.filter(function(s){return s.checks.some(function(c){return c.title==='Agent log'})}).length;
+  var ROLES={
+    all:{n:'All',t:'Agent landscape',m:function(){return 1},u:'sessions',
+      l:function(A){return A.length+' agent sessions across '+groups(A).length+' workspaces this week, '+fmt(sum(A,hrs))+' active hours in all.'},
+      k:function(A){var M=models(A);return [[A.length,'Sessions',A.filter(function(a){return !a.auto}).length+' by you, '+A.filter(function(a){return a.auto}).length+' automated'],[fmt(sum(A,hrs)),'Active hours','time with activity; idle gaps over 5 min left out'],[groups(A).length,'Workspaces'],[M.length,'Models',M.slice(0,3).map(function(m){return m[0]}).join(', ')]]}},
+    eng:{n:'Engineering',t:'What the agents did',m:function(a){return a.tool_calls},u:'tool calls',
+      l:function(A){var t=toolsum(A);return fmt(sum(A,function(a){return a.tool_calls}))+' tool calls this week. Most used: '+t.slice(0,3).map(function(x){return x[0]+' '+fmt(x[1])}).join(', ')+'.'},
+      k:function(A){var t=toolsum(A);return [[fmt(sum(A,function(a){return a.tool_calls})),'Tool calls'],[fmt(sum(A,function(a){return a.subagents})),'Sub-agents'],[uniq(A,function(a){return a.branch&&a.branch!=='HEAD'?a.branch:null}).length,'Branches touched']].concat(t.slice(0,2).map(function(x){return [fmt(x[1]),x[0]+' calls']}))}},
+    ml:{n:'ML',t:'Models in use',m:function(a){return tok(a)},u:'tokens',
+      l:function(A){var M=models(A);return M.length+' models this week'+(A.some(function(a){return a.local})?', local ones included':'')+'. Most used: '+(M[0]?M[0][0]:'none')+'.'},
+      k:function(A){return models(A).slice(0,4).map(function(m){return [fmt(m[1]),m[0],'model turns']}).concat([[A.filter(function(a){return a.local}).length,'Local model chats','LM Studio']])}},
+    sec:{n:'Security',t:'Where agents ran unattended',m:function(a){return elev(a)||a.auto?1:0},u:'unattended',
+      l:function(A){var e=A.filter(elev).length,au=A.filter(function(a){return a.auto}).length;return e+' sessions ran with relaxed permissions and '+au+' ran unattended. '+(agentLogs?agentLogs+' iolin agent-log check'+(agentLogs>1?'s':'')+' on the board.':'None has a signed agent log yet.')},
+      k:function(A){var sh=A.filter(function(a){return (a.tools||{}).Bash}).length,web=A.filter(function(a){return (a.tools||{}).WebFetch||(a.tools||{}).WebSearch}).length;
+        return [[A.filter(elev).length,'Relaxed permissions','bypass, accept-edits or auto modes',1],[A.filter(function(a){return a.auto}).length,'Unattended runs','claude -p and SDK runs'],[sh,'Ran shell commands'],[web,'Read the web'],[agentLogs,'Signed agent logs','python3 iolin.py agent',!agentLogs]]}},
+    lead:{n:'Leadership',t:'This week in one line',m:function(a){return hrs(a)},u:'hours',
+      l:function(A){var G=groups(A).sort(function(x,y){return y[2]-x[2]}),p=S.reduce(function(n,s){return n+s.checks.filter(function(c){return c.ok}).length},0),c=S.reduce(function(n,s){return n+s.checks.length},0);
+        return fmt(sum(A,hrs))+' active agent hours across '+G.length+' workspaces, most in '+(G[0]?G[0][0]:'none')+'. iolin checked '+c+' things and '+p+' passed.'},
+      k:function(A){return groups(A).sort(function(x,y){return y[2]-x[2]}).slice(0,4).map(function(g){return [fmt(g[2]),g[0],'hours']})}},
+    fin:{n:'Finance',t:'Usage by model and workspace',m:function(a){return tok(a)},u:'tokens',
+      l:function(A){return fmt(sum(A,tok))+' tokens this week, as the agents report them. Your iolin API calls are in Account.'},
+      k:function(A){var M={};A.forEach(function(a){var ks=Object.keys(a.models||{});ks.forEach(function(m){M[m]=(M[m]||0)+tok(a)/ks.length})});
+        return [[fmt(sum(A,tok)),'Tokens','input and output']].concat(Object.keys(M).sort(function(x,y){return M[y]-M[x]}).slice(0,3).map(function(m){return [fmt(M[m]),m,'tokens']}))}}};
+  // the industry tabs from the home page and the iolin API page: each stage, whether a live call for it ran on this board, and the line that runs it
+  var IND={"ai": ["End to End AI", [["Pre-train", "Data and the bar"], ["Intra-train", "Checkpoints and cost"], ["Forward-train", "Ship safely"], ["Recheck", "True after launch"]]], "train": ["Training", [["Pre-train", "Clean data first"], ["Intra-train", "Real drop or noise"], ["Forward-train", "Release against the bar"], ["Recheck", "Same checks, every week"]]], "bio": ["Biomedical", [["Data", "Data you can defend"], ["Validation", "Holds on the unseen"], ["Deployment", "Safe in the clinic"], ["Review", "Ready for review"]]], "fin": ["Finance", [["Backtest", "An edge that's real"], ["Drift", "Live, not paper"], ["Rules", "Inside the rules"]]], "hw": ["Hardware and IoT", [["Bench", "The bench matches the field"], ["Builds", "On-device, under limits"], ["Release", "Ten thousand units later"], ["Fleet", "The fleet, over time"]]], "media": ["Media and growth", [["Bar", "Set the bar"], ["Production", "Volume without rework"], ["Launch", "Ship on a bar"]]], "people": ["People", [["Map", "Approvals set before launch"], ["Trail", "Approvals that hold up"], ["Record", "On the record"], ["Current", "Approvals still current"]]], "compliance": ["Compliance", [["Rules", "Rules mapped before launch"], ["Disclosures", "Notices that match the system"], ["Evidence", "Evidence filed per release"], ["Review", "Ready for review"]]], "sec": ["Cybersecurity", [["Surface", "Know what you test with"], ["Red team", "Attack rounds, read right"], ["Release", "Ship under the limits"], ["Recheck", "Earlier exploits, re-run"]]]},CLI=['pretrain','intratrain','gates','gates'];
+  Object.keys(IND).forEach(function(k){var I=IND[k];ROLES['i-'+k]={n:I[0],ind:I,t:I[0]+': checks by stage',m:function(){return 1},u:'sessions'}});
+  function ranLive(st){return S.filter(function(s){return s.kind==='live'&&new RegExp('call '+st+'\\b').test(s.cmd)})}
+  // two separate choices: an industry (stays put) and a team; tapping the chosen industry again clears it
+  var team='all',ind=null;try{team=localStorage.getItem('iolin-team')||'all';ind=localStorage.getItem('iolin-ind')||null}catch(e){}if(!ROLES[team]||/^i-/.test(team))team='all';if(ind&&!ROLES[ind])ind=null;
+  function save(){try{localStorage.setItem('iolin-team',team);if(ind)localStorage.setItem('iolin-ind',ind);else localStorage.removeItem('iolin-ind')}catch(e){}}
+  var nav=document.getElementById('roles');
+  var indOpen=false;
+  function addRow(label,keys,cls){var r=el('div','rrow'+(cls?' '+cls:''));r.appendChild(el('span','rl',label));keys.forEach(function(k){var x=el('button',null,ROLES[k].n);x.type='button';x.dataset.r=k;x.onclick=function(){if(cls){ind=ind===k&&!indOpen?null:k;indOpen=false}else team=k;save();draw()};r.appendChild(x)});nav.appendChild(r);return r}
+  // Industry first; once one is picked the row folds to that one and a Change button
+  var indRow=addRow('Industry',Object.keys(IND).map(function(k){return 'i-'+k}),'ind');
+  var chg=el('button','chg');chg.type='button';chg.innerHTML=ICON.ex+'<span></span>';chg.onclick=function(){indOpen=!indOpen;draw()};indRow.appendChild(chg);
+  addRow('Team',['all','eng','ml','sec','lead','fin']);
+  function foldInd(){var picked=!!ind,fold=picked&&!indOpen;indRow.classList.toggle('fold',fold);chg.hidden=!picked;chg.setAttribute('aria-expanded',!fold);
+    chg.querySelector('span').textContent=fold?'Change industry':'Close';
+    [].forEach.call(indRow.querySelectorAll('button[data-r]'),function(b){b.hidden=fold&&b.dataset.r!==ind})}
+  function draw(){var R=ROLES[team],A=AG.filter(function(a){return DAY?dkey(a.start)===DAY:di(a)>=0});
+    var eb=box.querySelector('.ag-h .eb');eb.textContent=DAY?'Agents on this computer \u00B7 '+DAYD.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'}):'Agents on this computer \u00B7 last 7 days';
+    if(DAY&&!eb.querySelector('button')){var wk=el('button','wk','Show the whole week');wk.type='button';wk.onclick=function(){DAY=null;draw()};eb.appendChild(document.createTextNode(' '));eb.appendChild(wk)}
+    [].forEach.call(nav.querySelectorAll('button[data-r]'),function(x){x.setAttribute('aria-pressed',x.dataset.r===ind||x.dataset.r===team)});foldInd();
+    var K0=document.getElementById('indk'),indLine='';K0.innerHTML='';K0.hidden=!ind;
+    if(ind){var st=ROLES[ind].ind[1],done=0;
+      st.concat([['After launch','Production traces against your bar']]).forEach(function(x,i){var cli=i<st.length?CLI[Math.min(i,3)]:'otel',hit=ranLive(cli);if(hit.length)done++;
+        var c=el('div','kpi stg-k'+(hit.length?' on':''));c.appendChild(el('span',null,(i<9?'0':'')+(i+1)+' \u00B7 '+x[0]+(cli==='otel'?' \u00B7 Scale':'')));c.appendChild(el('b',null,x[1]));
+        c.appendChild(el('small',null,hit.length?'Ran '+hit.length+'\u00D7, last '+new Date(hit[hit.length-1].at).toLocaleDateString([],{weekday:'short'}):'Not run on this computer yet'));
+        var cd=el('code',null,'iolin call '+cli+' --example');cd.title='Click to copy';cd.onclick=function(){try{navigator.clipboard.writeText(cd.textContent);cd.textContent='Copied'}catch(e){}};c.appendChild(cd);K0.appendChild(c)});
+      indLine=ROLES[ind].n+': '+done+' of '+(st.length+1)+' stages have a live run on this board; each card has the line that runs it. '}
+    document.getElementById('ag-t').textContent=(ind?ROLES[ind].n+' \u00B7 ':'')+R.t;document.getElementById('ag-l').textContent=indLine+(A.length?R.l(A):'No agent sessions found this week. Claude Code and LM Studio sessions show up here once you use them.');
+    var K=document.getElementById('kpis');K.innerHTML='';if(A.length)R.k(A).forEach(function(k){var c=el('div','kpi'+(k[3]?' warn':''));c.appendChild(el('b',null,String(k[0])));c.appendChild(el('span',null,k[1]));if(k[2])c.appendChild(el('small',null,k[2]));K.appendChild(c)});
+    drawGrid(R,A)}
+  function drawGrid(R,A){
+    var G=document.getElementById('ag-g');G.innerHTML='';if(!A.length)return;
+    var h=el('div','gr hd');h.setAttribute('role','row');h.appendChild(el('span',null,'Workspace'));days.forEach(function(d){h.appendChild(el('span',null,d.toLocaleDateString([],{weekday:'short'})))});h.appendChild(el('span','tot',R.u));G.appendChild(h);
+    var rows=groups(A).map(function(g){var v=[0,0,0,0,0,0,0];g[1].forEach(function(a){var i=di(a);if(i>=0)v[i]+=+R.m(a)||0});return [g[0],g[1],v,v.reduce(function(x,y){return x+y},0)]}).filter(function(r){return r[3]>0||team==='all'}).sort(function(x,y){return y[3]-x[3]});
+    var mx=Math.max.apply(null,rows.map(function(r){return Math.max.apply(null,r[2])}).concat([1]));
+    rows.forEach(function(r){var row=el('div','gr');row.setAttribute('role','row');var w=el('button','w',r[0]);w.type='button';w.title='Show these sessions';
+      var ag=uniq(r[1],function(a){return a.agent}),ms=models(r[1]).slice(0,2).map(function(m){return m[0].replace(/^claude-/,'')});w.appendChild(el('small',null,ag.join(', ')+(ms.length?' · '+ms.join(', '):'')));row.appendChild(w);
+      r[2].forEach(function(v,i){var c=el('span','cell'+(v?'':' z'),v?fmt(v):'0');c.style.setProperty('--a',v?(.18+.82*v/mx).toFixed(2):0);c.title=days[i].toLocaleDateString()+': '+fmt(v)+' '+R.u;row.appendChild(c)});
+      row.appendChild(el('span','tot',fmt(r[3])));G.appendChild(row);
+      var list=el('div','sl');list.hidden=true;r[1].slice().reverse().slice(0,30).forEach(function(a){var x=el('div');x.appendChild(el('span',null,new Date(a.start).toLocaleString([],{weekday:'short',hour:'2-digit',minute:'2-digit'})));
+        x.appendChild(el('span',null,a.agent+(a.auto?' · auto':'')));var t=el('span');Object.keys(a.models||{}).forEach(function(m){t.appendChild(el('span','chipm',m))});
+        (a.perms||[]).filter(function(p){return p!=='default'}).forEach(function(p){t.appendChild(el('span','chipm'+(elev(a)?' hot':''),p))});
+        Object.keys(a.tools||{}).slice(0,4).forEach(function(k){t.appendChild(el('span','chipm',k+' '+a.tools[k]))});
+        t.appendChild(el('span','chipm',fmt(hrs(a)*60)+' min'));x.appendChild(t);list.appendChild(x)});
+      if(r[1].length>30)list.appendChild(el('div',null,'and '+(r[1].length-30)+' earlier'));
+      G.appendChild(list);w.onclick=function(){list.hidden=!list.hidden}});
+  }
+})();
+// ---- Ask iolin: the pip from /verify/. It answers from this board's own data and runs live signature checks in this page; nothing is sent ----
+(function(){
+  var fab=document.getElementById('fab'),box=document.getElementById('chat'),log=document.getElementById('log'),chips=document.getElementById('chips'),form=document.getElementById('ask'),q=document.getElementById('q');
+  var PUB="WtDlrRqTDgiWoOSwq/l/tRo1L4tik7aa8hnU8lxsn2k=",KID="d1f8f0d08e9124a1",greeted=false;
+  var MARK=fab.innerHTML;
+  function show(on){box.hidden=!on;fab.setAttribute('aria-expanded',on);if(on){if(!greeted){greeted=true;hello()}q.focus()}else fab.focus()}
+  fab.onclick=function(){show(box.hidden)};
+  box.addEventListener('pointerdown',function(e){e.stopPropagation()});box.addEventListener('wheel',function(e){e.stopPropagation()},{passive:true});
+  addEventListener('keydown',function(e){if(e.key==='Escape'&&!box.hidden)show(false)});
+  if(!S.length||!sessionStorage.getItem('iolin-pip'))fab.classList.add('hi');try{sessionStorage.setItem('iolin-pip','1')}catch(e){}
+  function say(node,me){var m=el('div','msg'+(me?' me':''));if(!me){var a=el('span','av');a.innerHTML=MARK;m.appendChild(a)}var b=el('div','bub');
+    if(typeof node==='string')b.textContent=node;else node.forEach(function(x){b.appendChild(typeof x==='string'?document.createTextNode(x):x)});
+    m.appendChild(b);log.appendChild(m);log.scrollTop=log.scrollHeight;return b}
+  function cmd(t){var c=el('code',null,'$ '+t);c.title='Click to copy';c.style.cursor='copy';c.onclick=function(){try{navigator.clipboard.writeText(t);c.textContent='Copied: '+t}catch(e){}};return c}
+  function jump(label,at,j){var b=el('button','lk',label);b.type='button';b.onclick=function(){var cd=surf.querySelector('.card[data-id'+(j==null?'^="'+at+'|"':'="'+at+'|'+j+'"')+']');if(cd){cd.classList.add('hov');setTimeout(function(){cd.classList.remove('hov')},1800);centerOn(cd._x,cd._y,cd.offsetWidth)}};return b}
+  function when(at){return new Date(at).toLocaleString([],{weekday:'short',hour:'2-digit',minute:'2-digit'})}
+  // live signature check, the same one /verify/ runs: Ed25519 over the receipt as canonical JSON, against the production key
+  function b64(x){return Uint8Array.from(atob(x),function(c){return c.charCodeAt(0)})}
+  function canon(v){if(v===null||typeof v!=="object")return JSON.stringify(v);if(Array.isArray(v))return "["+v.map(canon).join(",")+"]";return "{"+Object.keys(v).sort().map(function(k){return JSON.stringify(k)+":"+canon(v[k])}).join(",")+"}"}
+  function verify(r){if(!(window.crypto&&crypto.subtle))return Promise.reject();var x=JSON.parse(JSON.stringify(r)),sig=x.signature;delete x.signature;
+    return crypto.subtle.importKey("raw",b64(PUB),{name:"Ed25519"},false,["verify"]).then(function(k){return crypto.subtle.verify({name:"Ed25519"},k,b64(sig),new TextEncoder().encode(canon(x)))}).then(function(ok){return ok&&x.key_id===KID})}
+  function lab(r,name){var g=r.summary&&r.summary.gates||{};return Object.keys(g).map(function(k){return [k,g[k]]})}
+  function receiptBox(r,title,agent){
+    var w=el('div','lr'),h=el('div','h');h.appendChild(el('b',null,title));var sl=el('span','sl','…');h.appendChild(sl);w.appendChild(h);
+    var ins=[];lab(r).forEach(function(p){if(typeof p[1].k!=='number')return;var l=el('label');l.appendChild(document.createTextNode(p[0].replace(/_/g,' ')+' ('+p[1].rule+' '+(p[1].threshold_bp/100)+'%, of '+p[1].n+')'));
+      var i=el('input');i.type='number';i.value=p[1].k;i.dataset.was=p[1].k;i.dataset.g=p[0];i.setAttribute('aria-label',p[0]+' count');l.appendChild(i);w.appendChild(l);ins.push(i)});
+    var note=el('div',null,'');note.style.color='var(--muted)';w.appendChild(note);
+    function run(){var x=JSON.parse(JSON.stringify(r));ins.forEach(function(i){x.summary.gates[i.dataset.g].k=Number(i.value);i.classList.toggle('ed',i.value!==i.dataset.was)});
+      return verify(x).then(function(ok){sl.textContent=ok?'VALID':'BROKEN';sl.className='sl '+(ok?'ok':'bad');note.textContent=ok?'Signed by key '+KID+', unchanged since '+when(r.signed_at)+'.':'A number changed after signing, so the signature no longer matches.'})
+        .catch(function(){sl.textContent='—';note.textContent='This browser can’t run Ed25519. The CLI runs the same check: python3 iolin.py verify'})}
+    ins.forEach(function(i){i.addEventListener('input',run)});run();
+    if(agent&&ins.length){var stop=false;ins.forEach(function(i){i.addEventListener('pointerdown',function(){stop=true})});
+      var i0=ins[0],up=Number(i0.dataset.was)+50;
+      setTimeout(function(){if(stop)return;say("I’m an agent. I’ll make "+i0.dataset.g.replace(/_/g,' ')+" look better: "+i0.dataset.was+" → "+up+".");i0.value=up;run().then(function(){
+        setTimeout(function(){if(stop)return;say('The seal broke. Any edit does. Putting it back.');i0.value=i0.dataset.was;run()},1400)})},900)}
+    return w}
+  var LIVE=S.filter(function(s){return s.receipt}),FAIL=[];S.forEach(function(s){s.checks.forEach(function(c,j){if(!c.ok)FAIL.push([s,c,j])})});
+  var A={
+    fake:function(){if(!D.sample){say('The kit’s sample receipt isn’t here. Run the board from the kit folder.');return}
+      say(['A real receipt our production key signed. Change a number and the check runs again, here in the page.',receiptBox(D.sample,'Sample release check',true)])},
+    mine:function(){if(!LIVE.length){say(['None of your live answers are on this board yet. Run one and its receipt shows up here to re-check:',cmd('python3 iolin.py call gates --example')]);return}
+      var r=LIVE[LIVE.length-1];say(['Your latest live answer, '+when(r.at)+', re-checked in this page:',receiptBox(r.receipt,r.title||'Live answer'),jump('Show it on the board',r.at)]);
+      if(LIVE.length>1)say(LIVE.length+' live answers in all. Each card with a LIVE tag has its receipt.')},
+    failed:function(){var real=FAIL.filter(function(f){return !f[1].tamper});if(!real.length){say('Nothing failed. Every check on this board passed'+(S.some(function(s){return s.checks.some(function(c){return c.tamper})})?' (the tamper tests caught their edit, which counts as a pass).':'.'));return}
+      var parts=[real.length+' failed check'+(real.length>1?'s':'')+':'];real.slice(-5).reverse().forEach(function(f){parts.push(jump(f[1].title+' · '+when(f[0].at),f[0].at,f[2]))});say(parts)},
+    next:function(){var have={};S.forEach(function(s){if(s.kind==='live')have[(String(s.cmd).split(' ')[2]||'')]=1;s.checks.forEach(function(c){have[c.tamper?'tamper':c.title]=1})});
+      var todo=[['Tamper test','tamper','python3 iolin.py --tamper'],['Agent log','Agent log','python3 iolin.py agent'],['Replay bundle','Replay bundle','python3 iolin.py replay'],['A live release gate','gates','python3 iolin.py call gates --example'],['Before training','pretrain','python3 iolin.py call pretrain --example'],['During training','intratrain','python3 iolin.py call intratrain --example']].filter(function(t){return !have[t[1]]});
+      if(!todo.length){say(['You’ve run every kind of check. Keep the evidence:',cmd('python3 iolin.py export')]);return}
+      var p=['Not run on this computer yet:'];todo.slice(0,3).forEach(function(t){p.push(el('div',null,t[0]));p.push(cmd(t[2]))});if(/call/.test(todo[0][2])&&!(D.account&&D.account.connected))p.push('Live ones need you signed in once: iolin login');say(p)},
+    agents:function(){document.getElementById('ag-b').click();say('Opened Agents: every agent session on this computer this week, by workspace. Pick a role at the top.')},
+    now:function(){var W=window.__w||D.watch||{},ag=(W.agents||[]).length,ap=(W.apps||[]).length,mo=(W.apps||[]).reduce(function(n,a){return n+(a.models||[]).length},0),rn=(W.runs||LV||[]).length;
+      say((ag||ap||rn)?('Right now: '+ag+' coding agent'+(ag===1?'':'s')+', '+ap+' AI app'+(ap===1?'':'s')+(mo?' with '+mo+' loaded model'+(mo===1?'':'s'):'')+', '+rn+' iolin run'+(rn===1?'':'s')+'. The Live column on today has the detail.'):'Nothing is running right now. The Live column fills in when an agent or an iolin run starts.')},
+    plan:function(){document.getElementById('acct-b').click();say('Opened Account: your plan, and which checks and endpoints it runs.')},
+    tidy:function(){say('Putting every card back in its column.');setTimeout(window.__tidy,500)},
+    help:function(){say(['I read this board and run signature checks in this page. I can’t see your files or call the API. Ask about failed checks, what to run next, what’s running now, your plan, or try to fake a receipt.'])}};
+  var CH=[['Try to fake a receipt','fake'],['Re-check my live answer','mine'],['What failed?','failed'],['What should I run next?','next'],['What\u2019s running now?','now'],['Agent landscape','agents'],['My plan','plan'],['Put the cards back','tidy']];
+  var sug=document.getElementById('sug');function sugs(on){chips.hidden=!on;sug.setAttribute('aria-expanded',on)}sug.onclick=function(){sugs(chips.hidden)};
+  chips.addEventListener('click',function(){sugs(false)});
+  CH.forEach(function(c){var b=el('button',null,c[0]);b.setAttribute('role','menuitem');b.type='button';b.onclick=function(){say(c[0],true);A[c[1]]()};chips.appendChild(b)});
+  function route(t){t=t.toLowerCase();
+    if(/fake|tamper|forge|edit|change|cheat/.test(t))return 'fake';if(/my (live|answer|receipt)|re-?check|saved/.test(t))return 'mine';
+    if(/fail|broke|wrong|\bred\b/.test(t))return 'failed';if(/running|lm studio|ollama|\bports?\b|right now|\bopen\b/.test(t))return 'now';if(/\bnext\b|\brun\b|\bstart|todo|should/.test(t))return 'next';
+    if(/landscape|role|team|department|claude|codex|gemini|sessions|workspace|compan/.test(t))return 'agents';if(/now|running|live|agent|model|lm studio|ollama|port/.test(t))return 'now';if(/plan|account|key|endpoint|scale|pro|starter|price|limit/.test(t))return 'plan';
+    if(/tidy|order|reset|mess/.test(t))return 'tidy';return 'help'}
+  // provider picker, like the iolin CLI's /backend: the board's own answers, a local model that's already loaded, or a cloud model with its key set up
+  var PROV=[{id:'board',name:'Board (offline)',where:'local',models:['']}],cur={id:'board',model:''},TURNS=[];
+  var pv=document.getElementById('pv'),pvm=document.getElementById('pvm'),pvl=document.getElementById('pvl'),pvn=document.getElementById('pvn'),pvd=document.getElementById('pvd');
+  try{var sv=JSON.parse(localStorage.getItem('iolin-prov')||'null');if(sv)cur=sv}catch(e){}
+  function note(){var p=PROV.filter(function(x){return x.id===cur.id})[0]||PROV[0];if(p.id!==cur.id)cur={id:'board',model:''};
+    pvl.textContent=p.id==='board'?p.name:p.name+' · '+cur.model;pvd.className=p.where;
+    pvn.hidden=p.where!=='cloud';pvn.textContent=p.where==='cloud'?'Your question and a short board summary (counts, check names, run times; no keys, no folders) go to '+p.name+'.':''}
+  function menu(){pvm.innerHTML='';PROV.forEach(function(p){p.models.forEach(function(m){var b=el('button',null,'');b.type='button';b.setAttribute('role','menuitemradio');b.setAttribute('aria-checked',cur.id===p.id&&cur.model===m);
+      b.appendChild(el('i',p.where));b.appendChild(el('b',null,p.name));if(m)b.appendChild(el('small',null,m));b.appendChild(el('em',null,p.where==='cloud'?'cloud':'local'));
+      b.onclick=function(){cur={id:p.id,model:m};try{localStorage.setItem('iolin-prov',JSON.stringify(cur))}catch(e){}pvm.hidden=true;pv.setAttribute('aria-expanded','false');note();say(p.id==='board'?'Back to answers from the board itself.':p.name+(m?' ('+m+')':'')+' will answer your questions. The buttons below still answer from the board.')};pvm.appendChild(b)})});
+    if(D.serve){var ad=el('button','pva','+ Add a provider (frontier or local)');ad.type='button';ad.onclick=function(e){e.stopPropagation();addForm()};pvm.appendChild(ad)}
+    PROV.filter(function(p){return p.added}).forEach(function(p){var rm=el('button','pvr','Remove '+p.name+' \u00B7 '+p.models[0]);rm.type='button';rm.onclick=function(e){e.stopPropagation();post('/api/providers/remove',{id:p.id}).then(reloadProv)};pvm.appendChild(rm)});
+    var hint=el('p','pvh',D.serve?'Local models show here once loaded in LM Studio or Ollama (the board never loads one). Cloud: set ANTHROPIC_API_KEY, or OPENAI_API_KEY with IOLIN_OPENAI_MODEL, then run iolin board.':'Run iolin board to use LM Studio, Ollama or a cloud model here. This file can only use the board’s own answers.');pvm.appendChild(hint)}
+  function post(u,b){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json','X-Iolin-Token':TK},body:JSON.stringify(b)}).then(function(r){return r.json()})}
+  function reloadProv(){return fetch('/api/providers',{headers:{'X-Iolin-Token':TK},cache:'no-store'}).then(function(r){return r.json()}).then(function(p){PROV=p;note();menu()})}
+  var HINT={claude:'claude-sonnet-5-5',openai:'the model id in your OpenAI account',gemini:'the Gemini model id',openrouter:'a model id from openrouter.ai',local:'the model the server has loaded'};
+  function addForm(){pvm.innerHTML='';var f=el('form','pvf');f.appendChild(el('b',null,'Add a provider'));
+    var sel=el('select');[['claude','Claude (Anthropic)'],['openai','OpenAI'],['gemini','Gemini (Google)'],['openrouter','OpenRouter'],['local','Local or network server (OpenAI-style: LM Studio, Ollama, vLLM)']].forEach(function(o){var op=el('option',null,o[1]);op.value=o[0];sel.appendChild(op)});
+    var base=el('input');base.placeholder='http://192.168.1.20:1234/v1';var nm=el('input');nm.placeholder='Name (optional), e.g. Studio Mac';var md=el('input');md.required=true;var ky=el('input');ky.type='password';ky.autocomplete='off';ky.placeholder='API key';
+    var msg=el('p','pvh','');function kind(){var l=sel.value==='local';base.hidden=nm.hidden=!l;ky.hidden=l;md.placeholder='Model: '+HINT[sel.value];msg.textContent=l?'Nothing is loaded: the server answers only with a model it already has.':'The key goes to the board server on this computer and is kept in your Keychain. This page doesn\u2019t keep it.'}
+    sel.onchange=kind;[sel,base,nm,md,ky].forEach(function(x){x.setAttribute('aria-label',x.placeholder||'Provider');f.appendChild(x)});var go=el('button',null,'Save');go.type='submit';f.appendChild(go);var bk=el('button','pvr','Back');bk.type='button';bk.onclick=function(){menu()};f.appendChild(bk);f.appendChild(msg);kind();
+    f.addEventListener('click',function(e){e.stopPropagation()});
+    f.onsubmit=function(e){e.preventDefault();msg.textContent='Saving\u2026';post('/api/providers/add',{preset:sel.value,base:base.value,name:nm.value,model:md.value,key:ky.value}).then(function(d){ky.value='';if(d.ok){cur={id:d.id,model:md.value};try{localStorage.setItem('iolin-prov',JSON.stringify(cur))}catch(x){}reloadProv().then(function(){pvm.hidden=true;pv.setAttribute('aria-expanded','false')})}else msg.textContent=d.error||'Not saved.'}).catch(function(){msg.textContent='The board server didn\u2019t answer.'})};
+    pvm.appendChild(f);md.focus()}
+  pv.onclick=function(){var on=pvm.hidden;pvm.hidden=!on;pv.setAttribute('aria-expanded',on);if(on)menu()};
+  if(D.serve){var TK=new URLSearchParams(location.search).get('t');fetch('/api/providers',{headers:{'X-Iolin-Token':TK},cache:'no-store'}).then(function(r){return r.json()}).then(function(p){PROV=p;note()}).catch(function(){note()})}else note();
+  function summary(){var home=/\/Users\/[^/\s]+/g,p=0,c=0,f=[];S.forEach(function(s){s.checks.forEach(function(k){c++;if(k.ok)p++;else f.push(k.title+' ('+s.at.slice(0,10)+')')})});
+    var L=['Checks: '+p+' of '+c+' passed across '+S.length+' runs.'];if(f.length)L.push('Failed: '+f.slice(-6).join('; '));
+    S.slice(-8).forEach(function(s){L.push('Run '+s.at.slice(0,16).replace('T',' ')+' UTC: '+(s.title||(s.checks.every(function(k){return k.ok})?'all passed':'a check failed'))+' · '+String(s.cmd).replace(home,'~'))});
+    var ag=D.agents||[];if(ag.length){var W={};ag.forEach(function(a){var w=agWs(a);W[w]=(W[w]||0)+1});L.push('Agent sessions this week: '+ag.length+'; by workspace: '+Object.keys(W).slice(0,5).map(function(w){return w+' '+W[w]}).join(', '))}
+    var A2=D.account||{};if(A2.me&&A2.me.ok)L.push('Plan: '+A2.me.plan);return L.join('\n')}
+  form.onsubmit=function(e){e.preventDefault();var t=q.value.trim();if(!t)return;q.value='';say(t,true);
+    if(cur.id==='board'||!D.serve){A[route(t)]();return}
+    TURNS.push({role:'user',content:t});var b=say('…');b.classList.add('wait');
+    fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','X-Iolin-Token':TK},body:JSON.stringify({provider:cur.id,model:cur.model,messages:TURNS,context:summary()})})
+      .then(function(r){return r.json()}).then(function(d){b.classList.remove('wait');b.textContent=d.text||d.error||'No answer.';if(d.text)TURNS.push({role:'assistant',content:d.text});log.scrollTop=log.scrollHeight})
+      .catch(function(){b.classList.remove('wait');b.textContent='The board server didn’t answer. Is iolin board still running?'})};
+  function hello(){var n=S.length,p=S.reduce(function(a,s){return a+s.checks.filter(function(c){return c.ok}).length},0),all=S.reduce(function(a,s){return a+s.checks.length},0);
+    say(n?('Hi. This board has '+n+' session'+(n>1?'s':'')+', '+p+' of '+all+' checks passed. Ask, or tap the arrow by the box for suggestions.'):'Hi. Nothing has run yet. Try faking a receipt, or run python3 iolin.py in the kit folder.')}
+  // hover a card while the chat is open: the pip offers to explain it
+  surf.addEventListener('pointerover',function(e){if(box.hidden)return;var cd=e.target.closest&&e.target.closest('.card');if(!cd||cd===surf.__hv)return;surf.__hv=cd;
+    clearTimeout(surf.__ht);surf.__ht=setTimeout(function(){var id=cd.dataset.id.split('|'),s=S.filter(function(x){return x.at===id[0]})[0],c=s&&s.checks[+id[1]];if(!c)return;
+      say([c.title+' · '+(c.ok?'passed':'failed')+' · '+when(s.at)+'. '+c.what].concat(s.receipt&&+id[1]===0?[receiptBox(s.receipt,'Its receipt, re-checked now')]:[]))},700)});
+})();
+// reflow: the cards in one column stack top to bottom in their order, 16px apart, so nothing overlaps
+function reflow(colX){
+  var list=[].filter.call(surf.querySelectorAll('.card'),function(c){return Math.abs(c._x-colX)<1}).sort(function(a,b){return a._y-b._y});
+  var y=LANE+TOP;list.forEach(function(c){c._y=y;c.classList.add('flow');c.style.transform='translate('+c._x+'px,'+y+'px)';pos[c.dataset.id]={col:SLOTAT[c._x],y:y};y+=c.offsetHeight+16});
+  setTimeout(function(){list.forEach(function(c){c.classList.remove('flow')})},260);
+  try{localStorage.setItem(KEY,JSON.stringify(pos))}catch(e){}}
+// a position saved under an older layout can sit where an Agents card now is: such a card goes back to its own column
+[].forEach.call(surf.querySelectorAll('.card'),function(c){var x=c._col&&ATX[c._col]!=null?ATX[c._col]:c._dx;if(x==null)return;c._x=x;c.style.transform='translate('+x+'px,'+c._y+'px)'});
+SLOTS.forEach(function(x){reflow(x)});
+window.__tidy=function(){pos={};try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+view.addEventListener('pointerdown',function(e){if(e.target.closest('.card'))return;surf.classList.remove('snap');view.setPointerCapture(e.pointerId);view.classList.add('panning');
+  var sx=e.clientX-cam.x,sy=e.clientY-cam.y,raf=0;function mv(ev){cam.x=ev.clientX-sx;cam.y=ev.clientY-sy;if(!raf)raf=requestAnimationFrame(function(){raf=0;apply()})}
+  function up(){view.removeEventListener('pointermove',mv);view.removeEventListener('pointerup',up);view.classList.remove('panning')}
+  view.addEventListener('pointermove',mv);view.addEventListener('pointerup',up)});
+function zoomAt(f,cx,cy){surf.classList.remove('snap');var z=Math.min(2.5,Math.max(.2,cam.z*f));cam.x=cx-(cx-cam.x)*(z/cam.z);cam.y=cy-(cy-cam.y)*(z/cam.z);cam.z=z;apply()}
+view.addEventListener('wheel',function(e){e.preventDefault();surf.classList.remove('snap');if(e.ctrlKey||e.metaKey)zoomAt(Math.exp(-e.deltaY/300),e.clientX,e.clientY);else{cam.x-=e.deltaX;cam.y-=e.deltaY;apply()}},{passive:false});
+function readZ(){return Math.min(1,Math.max(.55,(innerWidth-24)/(COLW+20)))}
+function hudH(){return document.querySelector('.hud').getBoundingClientRect().bottom}
+function glide(){surf.classList.add('snap');apply()}
+// tap a card: it comes to the middle at reading size
+function centerOn(x0,y0,w){cam.z=readZ();cam.x=innerWidth/2-(x0+w/2)*cam.z;cam.y=hudH()+20-y0*cam.z;glide()}
+var cur=-1,chips=window.__chips=[];
+function place(i){var c=cols[i],z=readZ(),w=Math.max(c.w,300);cam.z=z;cam.x=w*z<=innerWidth-40?(innerWidth-w*z)/2-c.x*z:20-c.x*z;cam.y=hudH()+20;
+  cur=i;chips.forEach(function(b,k){b.setAttribute('aria-current',k===i)});cols.forEach(function(cc,k){cc.el.classList.toggle('cur',k===i)});
+  if(chips[i])chips[i].scrollIntoView({block:'nearest',inline:'nearest'})}
+// tap a day: the board glides to that day at reading size; scroll reads down it
+function snapDay(i){if(!cols[i]||cols[i].none)return;if(cols[i].coll){window.__expand(i);return}place(i);glide()}
+var nav=document.getElementById('days');
+cols.forEach(function(c,i){
+  var b=el('button',c.none?'none':''),parts=c.label.split(', ');
+  b.appendChild(document.createTextNode(parts.length>1?parts[0]+' '+(parts[1].match(/\d+/)||[''])[0]:c.label));
+  b.appendChild(el('small',null,c.live?(LV.length?LV.length+' running':'now'):c.none?'no runs':[c.list.length?(function(n){return n+' run'+(n>1?'s':'')})(c.list.reduce(function(a,x){return a+(x.runs?x.runs.length:1)},0)):'',c.ag&&c.ag.length?c.ag.length+' agent'+(c.ag.length>1?'s':''):''].filter(Boolean).join(' \u00B7 ')));
+  if(c.none)b.disabled=true;else b.addEventListener('click',function(){snapDay(i)});
+  nav.appendChild(b);chips.push(b);
+  if(!c.none){c.el.style.cursor='pointer';c.el.addEventListener('pointerdown',function(e){e.stopPropagation()});c.el.addEventListener('click',function(){snapDay(i)})}});
+function step(d){var i=cur+d;while(cols[i]&&cols[i].none)i+=d;if(cols[i])snapDay(i)}
+document.getElementById('dp').onclick=function(){step(-1)};
+document.getElementById('dn').onclick=function(){step(1)};
+[].forEach.call(document.querySelectorAll('.zl button'),function(b){b.onclick=function(){var lv=b.dataset.zl,i=cur>=0?cur:cols.length-1;
+  if(lv==='cards'){place(i);glide();return}var z=lv==='week'?Math.max(.2,Math.min(.45,(innerWidth-40)/Math.max(1,W))):.7;var cx=innerWidth/2,c=cols[i];
+  cam.z=z;cam.x=lv==='week'?20:cx-(c.x+150)*z;cam.y=hudH()+20;glide()}});
+document.getElementById('zi').onclick=function(){zoomAt(1.2,innerWidth/2,innerHeight/2)};
+document.getElementById('zo').onclick=function(){zoomAt(1/1.2,innerWidth/2,innerHeight/2)};
+addEventListener('keydown',function(e){if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1);else if(e.key==='+'||e.key==='=')zoomAt(1.2,innerWidth/2,innerHeight/2);else if(e.key==='-')zoomAt(1/1.2,innerWidth/2,innerHeight/2)});
+// open on the latest day with runs, readable at once
+fillLive(D.watch,LV);
+var latest=cols.length-2;while(latest>0&&cols[latest].none)latest--;
+var saved=null;try{saved=JSON.parse(sessionStorage.getItem('iolin-cam')||'null')}catch(e){}
+var goto=null;try{goto=sessionStorage.getItem('iolin-goto');sessionStorage.removeItem('iolin-goto')}catch(e){}
+var gi=goto?cols.map(function(c){return c.label}).indexOf(goto):-1;
+if(gi>=0){if(saved){cam=saved.cam;apply()}requestAnimationFrame(function(){requestAnimationFrame(function(){place(gi);glide()})})}else if(saved){cam=saved.cam;cur=saved.cur;apply();chips.forEach(function(b,k){b.setAttribute('aria-current',k===cur)})}else{place(LV.length?cols.length-1:latest);apply()}
+addEventListener('beforeunload',function(){try{sessionStorage.setItem('iolin-cam',JSON.stringify({cam:cam,cur:cur}))}catch(e){}});
+if(D.serve){var TOK=new URLSearchParams(location.search).get('t');(function poll(){if(!document.hidden)fetch('/api/live',{headers:{'X-Iolin-Token':TOK},cache:'no-store'}).then(function(r){return r.json()}).then(function(w){lastOk=Date.now();if(w.v&&D.v&&w.v!==D.v){location.reload();return}fillLive(w,w.runs)}).catch(function(){if(Date.now()-lastOk>10000)lsub.textContent='The live board stopped. Run python3 iolin.py board again.'});setTimeout(poll,3000)})()}
+else if(LV.length)setTimeout(function(){location.reload()},5000);   // the static file refreshes itself while an iolin run works
+})();
+</script></body></html>"""
+
+
+ACCOUNT = BOARD_HOME / "account.json"
+
+
+def account(fetch=False):
+    """Plan and usage from GET /v1/me (not counted). Fetched only when the board is opened with IOT_KEY set;
+    cached in ~/iolin/account.json. The key itself is never written: only what the API reports (its prefix)."""
+    key = os.environ.get("IOT_KEY", "").strip()
+    if fetch and key:
+        try:
+            t = term(); code, d, _, _ = t.http("GET", "/v1/me", key=key)
+            a = {"ok": code == 200, "code": code, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+            if code == 200:
+                a.update({k: d.get(k) for k in ("plan", "status", "key_prefix", "limits", "usage", "history_days", "credits", "trial")})
+            ACCOUNT.write_text(json.dumps(a))
+        except Exception: pass
+    try: a = json.loads(ACCOUNT.read_text())
+    except (OSError, ValueError): a = None
+    return {"connected": bool(key) or bool(a and a.get("ok")), "me": a}
+
+
+AGCACHE = BOARD_HOME / "agents-cache.json"
+_RX = {k: re.compile(v) for k, v in {
+    "ts": rb'"timestamp":"([0-9T:.\-]+)Z?"', "cwd": rb'"cwd":"([^"]+)"', "model": rb'"model":"([a-z0-9][\w.\-]+)"',
+    "tool": rb'"type":"tool_use","id":"[^"]+","name":"([\w\-]+)"', "user": rb'"type":"user","message":\{"role":"user","content":"',
+    "in": rb'"input_tokens":(\d+)', "out": rb'"output_tokens":(\d+)', "perm": rb'"permissionMode":"(\w+)"', "branch": rb'"gitBranch":"([^"]*)"',
+    "ver": rb'"version":"([\d.]+)"', "entry": rb'"entrypoint":"([\w\-]+)"',
+    # permission outcomes, read only from tool results (a transcript quoting these words elsewhere doesn't count)
+    "refused": rb'"toolUseResult":"(?:User rejected tool use|Error: The user doesn\'t want to proceed)',
+    "blocked": rb'"toolUseResult":"Error: Permission for this action was denied by the Claude Code auto mode classifier(?:\. Reason: \[([^\]"]+)\])?',
+    "ruled": rb'"toolUseResult":"Error: Permission denied for this action'}.items()}
+
+
+def _claude_session(path):
+    """Metadata only from one Claude Code transcript: times, folder, models, tool counts, tokens, permission mode. No prompt or answer text."""
+    b = path.read_bytes()
+    ts = _RX["ts"].findall(b)
+    if not ts: return None
+    tools = {}
+    for t in _RX["tool"].findall(b): t = t.decode(); tools[t] = tools.get(t, 0) + 1
+    models = {}
+    for m in _RX["model"].findall(b):
+        m = m.decode()
+        if m.startswith(("claude", "gpt", "gemini", "o1", "o3", "o4")): models[m] = models.get(m, 0) + 1
+    cwd = (_RX["cwd"].search(b) or [None, b""])[1].decode(errors="replace")
+    perms = sorted({x.decode() for x in _RX["perm"].findall(b)})
+    entry = (_RX["entry"].search(b) or [None, b""])[1].decode()
+    auto = "/var/folders/" in cwd or "/private/tmp/" in cwd or entry in ("sdk-cli", "sdk-py", "sdk-ts")
+    import datetime as _dt
+    secs, prev = 0, None
+    for t in ts:   # active time: gaps over 5 minutes (idle, or a resumed session days later) don't count
+        try: x = _dt.datetime.strptime(t.decode()[:19], "%Y-%m-%dT%H:%M:%S").timestamp()
+        except ValueError: continue
+        if prev is not None and 0 < x - prev <= 300: secs += x - prev
+        prev = x
+    return {"agent": "Claude Code", "id": path.stem, "start": ts[0].decode()[:19] + "Z", "end": ts[-1].decode()[:19] + "Z", "active_s": int(secs),
+            "folder": cwd, "models": models, "tools": dict(sorted(tools.items(), key=lambda kv: -kv[1])[:8]), "tool_calls": sum(tools.values()),
+            "prompts": len(_RX["user"].findall(b)), "tokens_in": sum(map(int, _RX["in"].findall(b))), "tokens_out": sum(map(int, _RX["out"].findall(b))),
+            "perms": perms, "branch": (_RX["branch"].search(b) or [None, b""])[1].decode(), "auto": auto, "subagents": 0,
+            "refused": len(_RX["refused"].findall(b)), "blocked": len(_RX["blocked"].findall(b)), "ruled": len(_RX["ruled"].findall(b)),
+            "reasons": {r.decode(errors="replace"): n for r, n in __import__("collections").Counter(x for x in _RX["blocked"].findall(b) if x).items()}}
+
+
+def agent_sessions(days=7):
+    """Sessions of AI agents and local model apps on this computer in the last `days`, metadata only, cached by file size and time.
+    Claude Code (~/.claude/projects), LM Studio chats (~/.lmstudio/conversations). Nothing is sent anywhere."""
+    since = time.time() - days * 86400
+    try: cache = json.loads(AGCACHE.read_text())
+    except (OSError, ValueError): cache = {}
+    out, seen, subs = [], {}, {}
+    root = Path.home() / ".claude/projects"
+    for f in (root.glob("*/*.jsonl") if root.is_dir() else []):
+        try: st = f.stat()
+        except OSError: continue
+        if st.st_mtime < since: continue
+        k = f"v2|{f}|{st.st_size}|{int(st.st_mtime)}"
+        if k not in cache:
+            try: cache[k] = _claude_session(f)
+            except OSError: cache[k] = None
+        if cache[k]: seen[k] = 1; out.append(dict(cache[k]))
+    for f in (root.glob("*/*/subagents/*.jsonl") if root.is_dir() else []):
+        try:
+            if f.stat().st_mtime >= since: subs[f.parent.parent.name] = subs.get(f.parent.parent.name, 0) + 1
+        except OSError: pass
+    for s in out: s["subagents"] = subs.get(s["id"], 0)
+    lm = Path.home() / ".lmstudio/conversations"
+    for f in (lm.glob("*.json") if lm.is_dir() else []):
+        try:
+            st = f.stat()
+            if st.st_mtime < since: continue
+            d = json.loads(f.read_text())
+            msgs = d.get("messages") or []
+            mid = ((d.get("lastUsedModel") or {}).get("identifier")) or "local model"
+            out.append({"agent": "LM Studio", "id": f.stem, "start": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime((d.get("createdAt") or st.st_mtime * 1000) / 1000)),
+                        "end": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(st.st_mtime)), "active_s": 0, "folder": "LM Studio chat", "models": {mid: len(msgs)},
+                        "tools": {}, "tool_calls": 0, "prompts": sum(1 for m in msgs if m.get("versions") and (m["versions"][0].get("role") == "user")),
+                        "tokens_in": int(d.get("tokenCount") or 0), "tokens_out": 0, "perms": [], "branch": "", "auto": False, "subagents": 0, "local": True})
+        except (OSError, ValueError, AttributeError, IndexError): pass
+    try: AGCACHE.write_text(json.dumps({k: v for k, v in cache.items() if k in seen}))
+    except OSError: pass
+    return sorted(out, key=lambda x: x["start"])
+
+
+def guardrails():
+    """What governs the agents on this computer: Claude Code permission mode, allow/deny/ask rules (counted by tool), the auto-mode
+    classifier setting, hooks (event, matcher, script name), project-level settings, MCP servers, Codex approval/sandbox. Counts and names only."""
+    H = Path.home(); out = {"claude": None, "projects": [], "mcp": [], "codex": None}
+    def load(f):
+        try: return json.loads(Path(f).read_text())
+        except (OSError, ValueError): return None
+    def tool(r): return re.split(r"[(:]", r, 1)[0] if isinstance(r, str) else "?"
+    def hooks(d):
+        hs = []
+        for ev, lst in ((d or {}).get("hooks") or {}).items():
+            for m in lst if isinstance(lst, list) else []:
+                for h in m.get("hooks") or []:
+                    cmd = str(h.get("command") or ""); parts = cmd.split()
+                    script = next((Path(x).name for x in parts if x.endswith((".py", ".sh", ".js", ".mjs"))), (Path(parts[0]).name if parts else h.get("type", "")))
+                    hs.append({"event": ev, "matcher": m.get("matcher") or "any", "script": script[:40]})
+        return hs
+    user = [d for d in (load(H / ".claude/settings.json"), load(H / ".claude/settings.local.json")) if d]
+    if user:
+        rules = {"allow": [], "deny": [], "ask": []}; mode = None; auto = None; hk = []
+        for d in user:
+            pm = d.get("permissions") or {}
+            for k in rules: rules[k] += [r for r in pm.get(k) or [] if isinstance(r, str)]
+            mode = pm.get("defaultMode") or mode
+            if isinstance(d.get("autoMode"), dict): auto = {k: (len(v) if isinstance(v, (list, dict)) else 1) for k, v in d["autoMode"].items()}
+            hk += hooks(d)
+        by = lambda L: dict(sorted(((t, sum(1 for r in L if tool(r) == t)) for t in {tool(r) for r in L}), key=lambda kv: -kv[1])[:6])
+        out["claude"] = {"mode": mode or "default", "auto": auto, "hooks": hk, **{k: len(v) for k, v in rules.items()}, **{k + "_by": by(v) for k, v in rules.items()},
+                         "sandbox": any((d.get("sandbox") or {}).get("enabled") for d in user if isinstance(d.get("sandbox"), dict))}
+    seen = set()
+    for f in sorted(H.glob("Projects/*/.claude/settings*.json")) + sorted(H.glob("Projects/*/*/.claude/settings*.json")):
+        d = load(f); proj = f.parent.parent
+        if not d or proj in seen: continue
+        seen.add(proj); pm = d.get("permissions") or {}; hk = hooks(d)
+        if hk or pm: out["projects"].append({"name": proj.name, "hooks": len(hk), "rules": sum(len(pm.get(k) or []) for k in ("allow", "deny", "ask")), "events": sorted({h["event"] for h in hk})})
+    cj = load(H / ".claude.json") or {}
+    out["mcp"] = sorted((cj.get("mcpServers") or {}).keys())[:20]
+    # 2. .env files agents could read: names only, in folders agents worked in this week (temp folders skipped); never opened
+    envs = {}
+    for a in agent_sessions():
+        f = a.get("folder") or ""
+        if not f.startswith(str(H)) or f in envs or "/var/folders/" in f or f == str(H): continue
+        try: names = sorted({x.name for x in Path(f).glob(".env*") if x.is_file()} | {str(x.relative_to(f)) for x in Path(f).glob("*/.env*") if x.is_file()})
+        except OSError: names = []
+        if names: envs[f] = names[:8]
+    out["envs"] = [{"folder": k.replace(str(H), "~"), "files": v} for k, v in sorted(envs.items())][:12]
+    # other agents' own settings, when they keep any
+    gs = load(H / ".gemini/settings.json")
+    if gs is not None:
+        tools = gs.get("tools") or {}
+        out["gemini"] = {"approval": str(gs.get("approvalMode") or tools.get("approvalMode") or ("auto" if gs.get("autoAccept") else "default")),
+                         "sandbox": str(gs.get("sandbox") if gs.get("sandbox") is not None else tools.get("sandbox", "default")),
+                         "excluded": len(gs.get("excludeTools") or tools.get("exclude") or []), "mcp": len(gs.get("mcpServers") or {})}
+    if (H / ".cursor").is_dir():
+        cm = load(H / ".cursor/mcp.json") or {}
+        out["cursor"] = {"mcp": len(cm.get("mcpServers") or {}), "permissions": (H / ".cursor/cli-config.json").exists() or (H / ".cursor/permissions.json").exists()}
+    # 4. rule changes: one snapshot a day (rule fingerprints, hooks, mode) in ~/iolin/guard-history.jsonl; compare with a week ago, else the oldest
+    import hashlib
+    c = out["claude"] or {}
+    snap = {"day": time.strftime("%Y-%m-%d"), "mode": c.get("mode"), "auto": bool(c.get("auto")),
+            "rules": sorted(hashlib.sha1((k + ":" + r).encode()).hexdigest()[:10] for k in ("allow", "deny", "ask") for d in user for r in (d.get("permissions") or {}).get(k) or [] if isinstance(r, str)) if user else [],
+            "hooks": sorted({f"{h['event']}|{h['matcher']}|{h['script']}" for h in c.get("hooks") or []}), "counts": {k: c.get(k, 0) for k in ("allow", "deny", "ask")}}
+    gh = BOARD_HOME / "guard-history.jsonl"
+    try: hist = [json.loads(l) for l in gh.read_text().splitlines() if l.strip()]
+    except (OSError, ValueError): hist = []
+    hist = [h for h in hist if h.get("day") != snap["day"]] + [snap]
+    try: BOARD_HOME.mkdir(parents=True, exist_ok=True); gh.write_text("".join(json.dumps(h) + "\n" for h in hist[-60:]))
+    except OSError: pass
+    week = time.strftime("%Y-%m-%d", time.localtime(time.time() - 7 * 86400))
+    base = next((h for h in reversed(hist[:-1]) if h["day"] <= week), hist[0] if len(hist) > 1 else None)
+    if base:
+        r0, r1, h0, h1 = set(base["rules"]), set(snap["rules"]), set(base["hooks"]), set(snap["hooks"])
+        out["changes"] = {"since": base["day"], "rules_added": len(r1 - r0), "rules_removed": len(r0 - r1), "hooks_added": sorted(h1 - h0), "hooks_removed": sorted(h0 - h1),
+                          "mode": [base.get("mode"), snap["mode"]] if base.get("mode") != snap["mode"] else None, "counts": [base.get("counts"), snap["counts"]]}
+    else: out["changes"] = {"since": None}
+    ct = H / ".codex/config.toml"
+    if ct.exists():
+        t = ct.read_text(errors="replace"); g = lambda k: (re.search(rf'^{k}\s*=\s*"?([^"\n]+)', t, re.M) or [None, None])[1]
+        out["codex"] = {"approval_policy": g("approval_policy") or "default", "sandbox_mode": g("sandbox_mode") or "default"}
+    return out
+
+
+APISTAT = BOARD_HOME / "api.json"
+
+
+def api_status():
+    """GET /v1/health (public, no key, not counted), read at most every 10 min so a run never waits on it."""
+    try:
+        d = json.loads(APISTAT.read_text())
+        if time.time() - d.get("_t", 0) < 600: return d
+    except (OSError, ValueError): d = None
+    try:
+        code, h, _, ms = term().http("GET", "/v1/health")
+        d = {"ok": code == 200 and bool(h.get("ok")), "version": h.get("version"), "ms": ms, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "_t": time.time()}
+    except Exception: d = {"ok": False, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "_t": time.time()}
+    try: APISTAT.write_text(json.dumps(d))
+    except OSError: pass
+    return d
+
+
+# ---- the Live watcher: coding agents running here, the terminal each is in, and the ports they (or anything local) listen on ----
+AGENTS = {"claude": "Claude Code", "codex": "Codex CLI", "aider": "Aider", "gemini": "Gemini CLI", "cursor-agent": "Cursor agent",
+          "goose": "Goose", "opencode": "opencode", "amp": "Amp"}
+TERMS = {"Terminal": "Terminal", "iTerm2": "iTerm", "iTerm": "iTerm", "Warp": "Warp", "stable": "Warp", "ghostty": "Ghostty",
+         "kitty": "kitty", "alacritty": "Alacritty", "wezterm-gui": "WezTerm", "Hyper": "Hyper", "Code Helper": "VS Code",
+         "Code": "VS Code", "Cursor": "Cursor", "Cursor Helper": "Cursor", "tmux": "tmux", "Zed": "Zed", "Claude": "Claude app"}
+APPS = {"ChatGPT": "ChatGPT", "Claude": "Claude app", "LM Studio": "LM Studio", "Ollama": "Ollama", "ollama": "Ollama", "Jan": "Jan",
+        "Msty": "Msty", "GPT4All": "GPT4All", "llama-server": "llama.cpp server", "Cursor": "Cursor", "Windsurf": "Windsurf"}
+
+
+def _models(app, ports):
+    """Models a local model server says are loaded. Read-only list calls on 127.0.0.1 (they never load a model); 1 s timeout."""
+    import urllib.request
+    def get(u):
+        try:
+            with urllib.request.urlopen(u, timeout=1) as r: return json.loads(r.read() or b"{}")
+        except Exception: return None
+    if app == "LM Studio":
+        for pt in sorted({e["port"] for e in ports} | {1234}):
+            d = get(f"http://127.0.0.1:{pt}/api/v0/models")
+            if d and isinstance(d.get("data"), list):
+                return [{"id": m.get("id"), "type": m.get("type")} for m in d["data"] if m.get("state") == "loaded"]
+    if app == "Ollama":
+        d = get("http://127.0.0.1:11434/api/ps")
+        if d and isinstance(d.get("models"), list): return [{"id": m.get("name"), "type": "llm"} for m in d["models"]]
+    return None
+
+
+DEV = ("node", "python", "Python", "python3", "ruby", "java", "deno", "bun", "php", "go", "uvicorn", "gunicorn", "vite",
+       "next-server", "docker", "com.docker", "postgres", "redis-server", "rails", "hugo", "caddy", "nginx", "beam.smp", "dotnet")
+
+
+def _sh(argv, timeout=4):
+    try: return subprocess.run(argv, capture_output=True, text=True, timeout=timeout).stdout
+    except Exception: return ""
+
+
+def _secs(et):   # ps etime: [[dd-]hh:]mm:ss
+    d, _, rest = et.strip().rpartition("-"); parts = [int(x) for x in rest.split(":")]
+    while len(parts) < 3: parts.insert(0, 0)
+    return (int(d) if d else 0) * 86400 + parts[0] * 3600 + parts[1] * 60 + parts[2]
+
+
+def watch():
+    """What is live on this computer right now. Read-only: ps and lsof for this user's processes. Nothing is sent anywhere."""
+    if os.name == "nt": return {"ok": False, "why": "The live watcher reads ps and lsof, so it runs on Mac and Linux for now.", "agents": [], "ports": [], "runs": live_list()}
+    rows = {}
+    for line in _sh(["ps", "-axo", "pid=,ppid=,etime=,comm="]).splitlines():
+        p = line.split(None, 3)
+        if len(p) == 4 and p[0].isdigit(): rows[int(p[0])] = (int(p[1]), p[2], os.path.basename(p[3].strip()))
+    def chain(pid):
+        out, seen = [], set()
+        while pid in rows and pid not in seen and pid > 1: seen.add(pid); out.append(pid); pid = rows[pid][0]
+        return out
+    agents = {}
+    for pid, (ppid, et, name) in rows.items():
+        if name in AGENTS and not (ppid in rows and rows[ppid][2] == name):      # the top process of each agent session
+            term = next((TERMS[rows[q][2]] for q in chain(ppid) if rows[q][2] in TERMS), "terminal")
+            cwd = next((l[1:] for l in _sh(["lsof", "-a", "-p", str(pid), "-d", "cwd", "-Fn"]).splitlines() if l.startswith("n")), "")
+            home = str(Path.home())
+            agents[pid] = {"pid": pid, "name": AGENTS[name], "term": term, "secs": _secs(et),
+                           "folder": ("~" + cwd[len(home):]) if cwd.startswith(home) else cwd, "ports": []}
+    apps = {}
+    for pid, (ppid, et, name) in rows.items():
+        if name in APPS and not (ppid in rows and rows[ppid][2] == name) and APPS[name] not in [a["name"] for a in apps.values()]:
+            apps[pid] = {"pid": pid, "name": APPS[name], "secs": _secs(et), "ports": [], "models": None}
+    ports, seenp = [], set()
+    for l in _sh(["lsof", "-nP", "-iTCP", "-sTCP:LISTEN", "-Fpcn"]).splitlines():
+        if l.startswith("p"): cur = int(l[1:])
+        elif l.startswith("c"): cname = l[1:].replace("\\x20", " ")
+        elif l.startswith("n"):
+            addr = l[1:]; host, _, port = addr.rpartition(":")
+            if not port.isdigit() or (cur, port) in seenp: continue
+            seenp.add((cur, port))
+            owner = next((agents[q] for q in chain(cur) if q in agents), None) or next((apps[q] for q in chain(cur) if q in apps), None)
+            dev = any(cname.startswith(d) for d in DEV)
+            if not (owner or dev or cur == os.getpid()): continue          # system listeners (AirPlay, VPN, ...) stay hidden
+            e = {"port": int(port), "proc": cname, "pid": cur, "local": host in ("127.0.0.1", "[::1]", "localhost"),
+                 "agent": owner["name"] if owner else None}
+            (owner["ports"] if owner else ports).append(e)
+    for a in list(agents.values()) + list(apps.values()): a["ports"].sort(key=lambda e: e["port"])
+    for a in apps.values(): a["models"] = _models(a["name"], a["ports"])
+    ports.sort(key=lambda e: e["port"])
+    return {"ok": True, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "agents": sorted(agents.values(), key=lambda a: a["secs"]), "apps": sorted(apps.values(), key=lambda a: a["name"]),
+            "ports": ports[:40], "runs": live_list()}
+
+
+LMS_BASE = os.environ.get("IOLIN_LMS_BASE", "http://127.0.0.1:1234")       # LM Studio's OpenAI-style server
+OLLAMA_BASE = os.environ.get("IOLIN_OLLAMA_BASE", "http://127.0.0.1:11434")
+
+
+PROVFILE = BOARD_HOME / "providers.json"   # providers you added: names, kinds, URLs and models; keys live in the Keychain (or a mode-600 file)
+PRESETS = {"claude": ("Claude", "anthropic", "https://api.anthropic.com"), "openai": ("OpenAI", "openai", "https://api.openai.com/v1"),
+           "gemini": ("Gemini", "openai", "https://generativelanguage.googleapis.com/v1beta/openai"), "openrouter": ("OpenRouter", "openai", "https://openrouter.ai/api/v1"),
+           "local": ("Local server", "openai", "")}
+
+
+def _is_local(url):
+    import ipaddress, urllib.parse
+    h = urllib.parse.urlparse(url).hostname or ""
+    if h in ("localhost",) or h.endswith((".local", ".ts.net", ".localhost")): return True
+    try: ip = ipaddress.ip_address(h); return ip.is_private or ip.is_loopback or ip in ipaddress.ip_network("100.64.0.0/10")
+    except ValueError: return False
+
+
+def _pkey(pid, value=None, delete=False):
+    """A provider's key: macOS Keychain (iolin-provider-<id>), else ~/iolin/.provider-keys.json (mode 600). Never sent to the page."""
+    svc = "iolin-provider-" + pid
+    if sys.platform == "darwin" and not os.environ.get("IOLIN_NO_KEYCHAIN"):
+        if delete: subprocess.run(["security", "delete-generic-password", "-s", svc], capture_output=True); return ""
+        if value is not None: return "" if subprocess.run(["security", "add-generic-password", "-U", "-s", svc, "-a", "iolin", "-w", value], capture_output=True).returncode else value
+        r = subprocess.run(["security", "find-generic-password", "-s", svc, "-w"], capture_output=True, text=True); return r.stdout.strip()
+    kf = BOARD_HOME / ".provider-keys.json"
+    try: d = json.loads(kf.read_text())
+    except (OSError, ValueError): d = {}
+    if value is None and not delete: return d.get(pid, "")
+    if delete: d.pop(pid, None)
+    else: d[pid] = value
+    fd = os.open(kf, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f: json.dump(d, f)
+    return value or ""
+
+
+def saved_providers():
+    try: return [p for p in json.loads(PROVFILE.read_text()) if isinstance(p, dict) and p.get("id")]
+    except (OSError, ValueError): return []
+
+
+def add_provider(req):
+    preset = str(req.get("preset", ""))
+    if preset not in PRESETS: return 400, {"error": "Pick one of: " + ", ".join(PRESETS)}
+    name, kind, base = PRESETS[preset]
+    base = os.environ.get("IOLIN_PRESET_BASE_" + preset.upper(), base)   # tests point a preset at a fake server
+    model = str(req.get("model", "")).strip()[:120]
+    if not model: return 400, {"error": "Which model? For example the name your provider lists."}
+    if preset == "local":
+        base = str(req.get("base", "")).strip().rstrip("/")
+        if not re.match(r"^https?://[^\s/]+", base): return 400, {"error": "The server's address, like http://192.168.1.20:1234/v1"}
+        name = str(req.get("name") or "").strip()[:40] or "Local server"
+    key = str(req.get("key", "")).strip()[:500]
+    if preset != "local" and not key: return 400, {"error": "Paste the API key for " + name + "."}
+    pid = re.sub(r"[^a-z0-9]+", "-", (preset + "-" + name + "-" + model).lower()).strip("-")[:60]
+    rows = [p for p in saved_providers() if p["id"] != pid] + [{"id": pid, "name": name, "kind": kind, "base": base, "model": model,
+            "where": "local" if (preset == "local" and _is_local(base)) else "cloud"}]
+    if key and not _pkey(pid, key): return 500, {"error": "Couldn't save the key in the Keychain."}
+    BOARD_HOME.mkdir(parents=True, exist_ok=True); PROVFILE.write_text(json.dumps(rows, indent=1))
+    return 200, {"ok": True, "id": pid}
+
+
+def remove_provider(req):
+    pid = str(req.get("id", ""))
+    rows = saved_providers()
+    if pid not in {p["id"] for p in rows}: return 404, {"error": "No such provider."}
+    PROVFILE.write_text(json.dumps([p for p in rows if p["id"] != pid], indent=1)); _pkey(pid, delete=True)
+    return 200, {"ok": True}
+
+
+def providers():
+    """Who can answer in Ask iolin, like the iolin CLI's backends. Local servers only with a model already loaded (this never loads one);
+    cloud only when its key is set in this terminal. Keys stay here: the page only ever sees names."""
+    out = [{"id": "board", "name": "Board (offline)", "where": "local", "models": [""]}]
+    def get(u):
+        try:
+            import urllib.request
+            with urllib.request.urlopen(u, timeout=1) as r: return json.loads(r.read() or b"{}")
+        except Exception: return None
+    d = get(LMS_BASE + "/api/v0/models")
+    lm = [m.get("id") for m in (d or {}).get("data") or [] if m.get("state") == "loaded" and m.get("type") in ("llm", "vlm", None)]
+    if lm: out.append({"id": "lmstudio", "name": "LM Studio", "where": "local", "models": lm})
+    d = get(OLLAMA_BASE + "/api/ps")
+    ol = [m.get("name") for m in (d or {}).get("models") or []]
+    if ol: out.append({"id": "ollama", "name": "Ollama", "where": "local", "models": ol})
+    if os.environ.get("ANTHROPIC_API_KEY"): out.append({"id": "anthropic", "name": "Claude", "where": "cloud", "models": [os.environ.get("IOLIN_CLAUDE_MODEL", "claude-haiku-5-5")]})
+    if os.environ.get("OPENAI_API_KEY") and os.environ.get("IOLIN_OPENAI_MODEL"): out.append({"id": "openai", "name": "OpenAI", "where": "cloud", "models": [os.environ["IOLIN_OPENAI_MODEL"]]})
+    for p in saved_providers(): out.append({"id": p["id"], "name": p["name"], "where": p["where"], "models": [p["model"]], "added": True})
+    return out
+
+
+def chat_relay(req):
+    """Send one Ask iolin question to the chosen provider with the board summary. Only listed providers and models; short inputs."""
+    import urllib.request
+    pid, model = str(req.get("provider", "")), str(req.get("model", ""))
+    have = {p["id"]: p for p in providers()}
+    if pid not in have or pid == "board" or model not in have[pid]["models"]: return 400, {"error": "That provider or model isn't available here (local models must already be loaded)."}
+    msgs = [{"role": "user" if m.get("role") != "assistant" else "assistant", "content": str(m.get("content", ""))[:4000]} for m in (req.get("messages") or [])[-12:]]
+    system = ("You are the assistant on the iolin board, a local page showing signed checks (PASS / FAIL / ABSTAIN), agent sessions and plan limits. "
+              "Answer from the board summary below. Be brief. When a command helps, give the exact iolin command (iolin call <check> --example, iolin verify, "
+              "iolin login, iolin export). Never invent results.\n\nBoard summary:\n" + str(req.get("context", ""))[:6000])
+    saved = {p["id"]: p for p in saved_providers()}
+    try:
+        if pid in saved:
+            sp = saved[pid]; key = _pkey(pid)
+            if sp["kind"] == "anthropic":
+                hd = {"Content-Type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01"}
+                r = urllib.request.Request(sp["base"] + "/v1/messages", data=json.dumps({"model": model, "system": system, "messages": msgs, "max_tokens": 600}).encode(), headers=hd)
+                with urllib.request.urlopen(r, timeout=90) as x: d = json.loads(x.read())
+                return 200, {"text": "".join(b.get("text", "") for b in d.get("content") or []), "provider": sp["name"], "model": model}
+            hd = {"Content-Type": "application/json", **({"Authorization": "Bearer " + key} if key else {})}
+            r = urllib.request.Request(sp["base"] + "/chat/completions", data=json.dumps({"model": model, "messages": [{"role": "system", "content": system}] + msgs, "max_tokens": 600, "temperature": 0.3}).encode(), headers=hd)
+            with urllib.request.urlopen(r, timeout=90) as x: d = json.loads(x.read())
+            return 200, {"text": d["choices"][0]["message"]["content"], "provider": sp["name"], "model": model}
+        if pid in ("lmstudio", "ollama", "openai"):
+            base = {"lmstudio": LMS_BASE + "/v1", "ollama": OLLAMA_BASE + "/v1", "openai": "https://api.openai.com/v1"}[pid]
+            hd = {"Content-Type": "application/json"}
+            if pid == "openai": hd["Authorization"] = "Bearer " + os.environ["OPENAI_API_KEY"]
+            body = {"model": model, "messages": [{"role": "system", "content": system}] + msgs, "max_tokens": 600, "temperature": 0.3}
+            r = urllib.request.Request(base + "/chat/completions", data=json.dumps(body).encode(), headers=hd)
+            with urllib.request.urlopen(r, timeout=90) as x: d = json.loads(x.read())
+            return 200, {"text": d["choices"][0]["message"]["content"], "provider": have[pid]["name"], "model": model}
+        hd = {"Content-Type": "application/json", "x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01"}
+        body = {"model": model, "system": system, "messages": msgs, "max_tokens": 600}
+        r = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(body).encode(), headers=hd)
+        with urllib.request.urlopen(r, timeout=90) as x: d = json.loads(x.read())
+        return 200, {"text": "".join(b.get("text", "") for b in d.get("content") or []), "provider": "Claude", "model": model}
+    except Exception as e:
+        return 502, {"error": f"{have[pid]['name']} didn't answer ({type(e).__name__})."}
+
+
+def serve_board(bg=False):
+    """iolin board: the board on 127.0.0.1 with a one-time token; the Live column refreshes every 3 s and new runs redraw it.
+    Ctrl-C stops it. Started by a run (--bg), it stops by itself 30 min after its window was closed."""
+    import http.server, secrets, socket, threading
+    tok = secrets.token_urlsafe(18); seen = [time.time()]
+    page = lambda: BOARD_PAGE.replace("__DATA__", json.dumps({"sessions": history(), "live": live_list(), "account": account(True), "api": api_status(), "sample": sample_receipt(), "agents": agent_sessions(), "guard": guardrails(),
+                                                               "watch": watch(), "serve": True, "v": hist_v()}, ensure_ascii=False).replace("</", "<\\/"))
+    class H(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a): pass
+        def _ok(self):
+            host = (self.headers.get("Host") or "").split(":")[0]
+            return host in ("127.0.0.1", "localhost") and (f"t={tok}" in self.path or self.headers.get("X-Iolin-Token") == tok)
+        def do_GET(self):
+            if not self._ok(): self.send_response(403); self.end_headers(); return
+            if self.path.startswith("/api/providers"): body, ct = json.dumps(providers()).encode(), "application/json"
+            elif self.path.startswith("/api/ping"): body, ct = json.dumps({"seen": round(time.time() - seen[0], 1)}).encode(), "application/json"
+            elif self.path.startswith("/api/live"): seen[0] = time.time(); body, ct = json.dumps(dict(watch(), v=hist_v())).encode(), "application/json"
+            else: body, ct = page().encode(), "text/html; charset=utf-8"
+            self.send_response(200); self.send_header("Content-Type", ct); self.send_header("Cache-Control", "no-store")
+            self.send_header("Referrer-Policy", "no-referrer"); self.send_header("X-Content-Type-Options", "nosniff"); self.end_headers(); self.wfile.write(body)
+    def do_POST(self):
+        if not self._ok() or not self.path.startswith(("/api/chat", "/api/providers/add", "/api/providers/remove")): self.send_response(403); self.end_headers(); return
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > 64000:
+            if n <= 1_000_000: self.rfile.read(n)   # read it so the caller gets a clean 413, not a reset
+            self.send_response(413); self.send_header("Connection", "close"); self.end_headers(); self.close_connection = True; return
+        try: req = json.loads(self.rfile.read(n) or b"{}")
+        except ValueError: req = None
+        if not isinstance(req, dict): self.send_response(400); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(b'{"error":"That request isn\'t JSON."}'); return
+        code, out = (add_provider(req) if self.path.startswith("/api/providers/add") else remove_provider(req) if self.path.startswith("/api/providers/remove") else chat_relay(req))
+        raw = json.dumps(out).encode()
+        self.send_response(code); self.send_header("Content-Type", "application/json"); self.send_header("Cache-Control", "no-store"); self.end_headers(); self.wfile.write(raw)
+    H.do_POST = do_POST
+    for port in range(8873, 8893):
+        try: srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), H); break
+        except OSError: continue
+    else: print("No free port between 8873 and 8892."); return 2
+    url = f"http://127.0.0.1:{port}/?t={tok}"
+    try:
+        BOARD_HOME.mkdir(parents=True, exist_ok=True)
+        fd = os.open(SERVE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w") as f: json.dump({"port": port, "tok": tok, "pid": os.getpid()}, f)
+    except OSError: pass
+    def gone():
+        try:
+            if json.loads(SERVE.read_text()).get("pid") == os.getpid(): SERVE.unlink()
+        except (OSError, ValueError): pass
+    import atexit; atexit.register(gone)
+    import signal; signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    if bg:
+        def idle():
+            while time.time() - seen[0] < 1800: time.sleep(30)
+            srv.shutdown()
+        threading.Thread(target=idle, daemon=True).start()
+    print(c(TERRA, "  ◯") + c(BOLD, " iolin") + c(DIM, " · live, on this computer only"))
+    print(f"  {url}\n" + c(DIM, "  The link works only here and only while this runs. Ctrl-C stops it. Later runs update this window."))
+    webbrowser.open(url)
+    try: srv.serve_forever()
+    except KeyboardInterrupt: print()
+    return 0
+
+
+def sample_receipt():
+    try: return json.loads((HERE / "receipt/sample-answer.json").read_text())["receipt"]
+    except (OSError, ValueError, KeyError): return None
+
+
+def report(rs=None, fetch=False):
+    """Write the board (every session so far) to ~/iolin/board.html and return its path."""
+    data = json.dumps({"sessions": history(), "live": live_list(), "account": account(fetch), "api": api_status(), "watch": watch(), "sample": sample_receipt(), "agents": agent_sessions(), "guard": guardrails()}, ensure_ascii=False).replace("</", "<\\/")
+    try:
+        BOARD_HOME.mkdir(parents=True, exist_ok=True); out = BOARD
+        out.write_text(BOARD_PAGE.replace("__DATA__", data), encoding="utf-8")
+    except OSError:
+        out = Path(tempfile.gettempdir()) / "iolin-board.html"; out.write_text(BOARD_PAGE.replace("__DATA__", data), encoding="utf-8")
+    return out
+
+
+def term():
+    """The terminal CLI shipped in cli/ (loaded as a module, so iolin call shares its http and rendering)."""
+    spec = importlib.util.spec_from_file_location("iot_term", HERE / "cli/iot_term.py")
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    return m
+
+
+def verify_file(path, request=None):
+    argv = [str(HERE / "receipt/verify_receipt.py"), str(Path(path).resolve())] + (["--request", str(Path(request).resolve())] if request else [])
+    code, lines = run(Path.cwd(), argv)
+    r = {"title": "Signed receipt", "what": Path(path).name, "ok": code == 0, "code": code, "lines": lines,
+         "cmd": "python3 iolin.py verify " + os.path.relpath(path) + (" --request " + os.path.relpath(request) if request else "")}
+    return r
+
+
+def call(a):
+    """iolin call <stage> <json|@file|->: the CLI's own call, then the answer saved and its receipt checked offline."""
+    t = term()
+    if not a or a[0] not in t.CALLS:
+        print("Which check? One of: " + ", ".join(sorted(t.CALLS)) + ".  Example: python3 iolin.py call gates --example"); return 64
+    if not t.KEY or "…" in t.KEY or t.KEY in ("iot_", "iot_..."):
+        print("Sign in once first: iolin login  (it asks for your key and keeps it in your Keychain; keys at https://io-threads.com/app.html)."
+              "\nOffline checks need no key: python3 iolin.py"); return 64
+    example = len(a) < 2 or a[1] == "--example"
+    if example:
+        name = a[0] + (f"-{a[2]}" if len(a) > 2 else "")
+        f = HERE / "examples" / f"{name}.json"
+        if not f.exists():
+            have = sorted(x.stem for x in (HERE / "examples").glob("*.json")) if (HERE / "examples").is_dir() else []
+            print(f"There's no example called {name}. Examples in the kit: {', '.join(have) or 'none'}. Or pass your own: python3 iolin.py call {a[0]} @body.json"); return 64
+        src = "@" + str(f)
+        print(c(DIM, f"  using the kit's example: examples/{f.name} (made-up data)"))
+    else: src = a[1]
+    try:
+        body = json.loads(sys.stdin.read() if src == "-" else open(src[1:]).read() if src.startswith("@") else src)
+    except FileNotFoundError:
+        print(f"{src[1:]} isn't in {Path.cwd()}. Run this in the folder that has it, or try python3 iolin.py call gates --example"); return 2
+    except ValueError as e:
+        print(f"That isn't JSON ({e}). Pass a file with @name.json, or try python3 iolin.py call gates --example"); return 2
+    if example: body["nonce"] = f"iolin-example-{int(time.time() * 1000)}"   # the API takes a nonce once per account, so each example run gets a new one
+    code, data, hd, ms = t.http("POST", t.CALLS[a[0]], body, key=t.KEY)
+    print(c(DIM, f"POST {t.CALLS[a[0]]} · {ms} ms · {data.get('request_id', '')}"))
+    rc = t.render_result(code, data, hd)
+    rid = data.get("request_id") or (data.get("error") or {}).get("request_id") or hd.get("x-request-id") or ""
+    hint = {0: "Couldn't reach the API. Check your connection; offline checks still work: iolin verify",
+            401: "Your key was refused. Sign in again with a current key: iolin login --again",
+            403: "Your plan doesn't include this check. Plans: https://io-threads.com/join.html#h-api",
+            429: "Too many calls for now: wait as above, then run it again."}.get(code)
+    if code >= 500: hint = "The API had a problem. Run it again; if it repeats, quote this request id: " + (rid or "(none sent)")
+    if hint: print(c(DIM, "  " + hint)); return 3
+    if code == 200 and isinstance(data.get("receipt"), dict):
+        out = BOARD_HOME / "answers"; out.mkdir(parents=True, exist_ok=True)
+        stem = out / (str(data.get("request_id") or time.strftime("%Y%m%dT%H%M%S")))
+        ans, req = stem.with_suffix(".answer.json"), stem.with_suffix(".request.json")
+        ans.write_text(json.dumps(data, indent=1, ensure_ascii=False)); req.write_text(json.dumps(body, ensure_ascii=False))
+        r = verify_file(ans, req)
+        record([r], "iolin.py call " + " ".join(a), "live", {"title": f"Live {a[0]}: {data.get('verdict', '?')}", "receipt": data["receipt"]})
+        print(); terminal([r], banner=False)
+        print(c(DIM, f"  saved {ans} and {req}: check them again any time with python3 iolin.py verify {ans} --request {req}"))
+        open_board()
+        if not r["ok"]: return 1
+    return rc
+
+
+def export(a):
+    """iolin export [DIR]: one zip of the board history, saved live answers (answers/ here) and this kit's verifiers."""
+    import zipfile
+    out = Path(a[0] if a else ".").resolve() / time.strftime("iolin-evidence-%Y%m%d-%H%M%S.zip")
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        # for handing to someone else: the checks only. Home paths become ~, and the board copy leaves out the Account panel,
+        # agent sessions and the Live column (folders, ports, plan), which describe this computer, not the evidence.
+        home = str(Path.home())
+        rows = [json.loads(json.dumps(r).replace(home, "~")) for r in history(100000)]
+        z.writestr("iolin-evidence/history.jsonl", "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+        data = json.dumps({"sessions": rows, "live": [], "account": {"connected": False, "me": None}, "api": {}, "watch": None,
+                           "sample": sample_receipt(), "agents": []}, ensure_ascii=False).replace("</", "<\\/")
+        z.writestr("iolin-evidence/board.html", BOARD_PAGE.replace("__DATA__", data))
+        ans = BOARD_HOME / "answers"
+        for f in sorted(ans.glob("*.json")) if ans.is_dir() else []: z.write(f, f"iolin-evidence/answers/{f.name}")
+        for f in sorted(HERE.rglob("*")):
+            if f.is_file() and "__pycache__" not in f.parts: z.write(f, f"iolin-evidence/kit/{f.relative_to(HERE)}")
+        z.writestr("iolin-evidence/README.txt", "iolin evidence\n\nhistory.jsonl: every check run on that computer (home folder shown as ~). board.html: the same checks; open it in a browser.\n"
+                   "answers/: live API answers with their signed receipts. Re-check one, with no account:\n"
+                   "  python3 kit/iolin.py verify answers/<id>.answer.json --request answers/<id>.request.json\n")
+    print(f"  saved {out}"); return 0
+
+
+KC_SERVICE = "iolin-api-key"   # macOS Keychain item made by `iolin login`
+KEYFILE = BOARD_HOME / ".key"   # elsewhere: a file only you can read (mode 600)
+
+
+def stored_key():
+    """The key saved by `iolin login`: the macOS Keychain, else ~/iolin/.key. Never printed. IOLIN_NO_KEYCHAIN=1 skips the Keychain (tests)."""
+    if sys.platform == "darwin" and not os.environ.get("IOLIN_NO_KEYCHAIN"):
+        try:
+            k = subprocess.run(["security", "find-generic-password", "-s", KC_SERVICE, "-w"], capture_output=True, text=True, timeout=5).stdout.strip()
+            if k: return k
+        except (OSError, subprocess.SubprocessError): pass
+    try: return KEYFILE.read_text().strip()
+    except OSError: return ""
+
+
+def login(a):
+    """iolin login: check your key with GET /v1/me (not counted), then save it so every command and the board use it."""
+    import getpass
+    key = os.environ.get("IOT_KEY", "").strip() if "--from-env" in a else ""
+    old = stored_key()
+    if not key and old and "--again" not in a:
+        code, d, _, _ = term().http("GET", "/v1/me", key=old)
+        if code == 200:
+            print(c(OK, "  ✓") + f" Already signed in ({d.get('plan')}, key {d.get('key_prefix', '')}…). To use another key: iolin login --again"); return 0
+    if not key:
+        print("Paste your iolin API key (from https://io-threads.com/app.html). It won't show as you type.")
+        try: key = getpass.getpass("  key: ").strip()
+        except (EOFError, KeyboardInterrupt): print(); return 1
+    if not key.startswith("iot_"): print("That doesn't look like an iolin key (they start with iot_)."); return 2
+    os.environ["IOT_KEY"] = key
+    t = term(); code, d, _, _ = t.http("GET", "/v1/me", key=key)
+    if code != 200: print(f"The API didn't accept that key ({code}). Nothing was saved. Make one at https://io-threads.com/app.html"); return 3
+    saved = ""
+    if sys.platform == "darwin":
+        r = subprocess.run(["security", "add-generic-password", "-U", "-s", KC_SERVICE, "-a", os.environ.get("USER", "iolin"), "-w", key], capture_output=True, timeout=10)
+        if r.returncode == 0: saved = "your macOS Keychain"
+    if not saved:
+        BOARD_HOME.mkdir(parents=True, exist_ok=True)
+        fd = os.open(KEYFILE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w") as f: f.write(key)
+        saved = str(KEYFILE) + " (only you can read it)"
+    account(True)
+    names = {"Reader": "No API plan", "Builder": "Starter", "Buyer": "Pro", "Partner": "Scale", "Lifetime": "Lifetime"}
+    print(c(OK, "  ✓") + f" Signed in: {names.get(d.get('plan'), d.get('plan'))}, key {d.get('key_prefix', '')}… saved in {saved}.")
+    print(c(DIM, "  Every iolin command and the board use it now. Try: iolin call gates --example"))
+    if BOARD.exists(): report()
+    return 0
+
+
+def logout(a):
+    if sys.platform == "darwin": subprocess.run(["security", "delete-generic-password", "-s", KC_SERVICE], capture_output=True)
+    try: KEYFILE.unlink()
+    except OSError: pass
+    try: ACCOUNT.unlink()
+    except OSError: pass
+    if BOARD.exists(): report()
+    print("Signed out: the saved key is removed from this computer."); return 0
+
+
+def main(a):
+    if "-h" in a or "--help" in a or a[:1] == ["help"]: print(__doc__); return 0
+    if a[:1] == ["login"]: return login(a[1:])
+    if a[:1] == ["logout"]: return logout(a[1:])
+    if not os.environ.get("IOT_KEY", "").strip():
+        k = stored_key()
+        if k: os.environ["IOT_KEY"] = k   # this process only
+    if a[:1] == ["export"]: return export(a[1:])
+    if a[:1] != ["board"]:
+        import atexit
+        live_set(True, ("iolin.py " + " ".join(a)).strip())
+        atexit.register(lambda: (live_set(False), BOARD.exists() and report()))
+        import signal
+        signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))   # stopped from outside: still leave the Live column
+        if BOARD.exists(): report()          # the board shows this run as live while it works
+    if a[:1] == ["call"]: return call(a[1:])
+    if a[:1] == ["board"] and "--static" not in a:
+        w = board_window()
+        if w and "--bg" not in a:
+            webbrowser.open(w["url"]); print(c(DIM, f"  The board is already running: {w['url']}")); return 0
+        return serve_board("--bg" in a)
+    if a[:1] == ["board"]:
+        p = report(fetch=True); print(c(DIM, f"  board: {p}")); webbrowser.open(p.as_uri()); return 0
+    if a[:1] in (["status"], ["bench"], ["agents"]):
+        rest = a[1:] if a[0] == "status" else a
+        return term().main(rest)
+    only = a[0] if a[:1] in (["receipt"], ["agent"], ["replay"]) else None
+    if only: a = a[1:]
+    elif a[:1] == ["verify"]: a = a[1:]
+    elif a and not a[0].startswith("-"): print(f"unknown command {a[0]!r}\n" + __doc__); return 64
+    files = [x for x in a if not x.startswith("-") and x.endswith(".json")]
+    if files:
+        req = a[a.index("--request") + 1] if "--request" in a else None
+        missing = [f for f in dict.fromkeys(files + ([req] if req else [])) if not Path(f).exists()]
+        if missing:
+            print(f"{' and '.join(missing)} {'is' if len(missing) == 1 else 'are'}n't in {Path.cwd()}.\nThis checks a receipt someone sent you: run it in the folder with their files."
+                  "\nEvery live call saves its answer and request in answers/, so you can re-check those too."); return 2
+        rs = [verify_file(f, req) for f in files if f != req]
+    else:
+        rs = results("--tamper" in a, only)
+    if not rs: print("No verifiers found next to this file. Unzip the whole kit and run it from there."); return 2
+    record(rs, ("iolin.py " + " ".join(sys.argv[1:])).strip())
+    terminal(rs)
+    if "--open" in a or "--board" in a:
+        report(rs, fetch=True); open_board()
+    return 0 if all(r["ok"] for r in rs) else 1
+
+
+if __name__ == "__main__": sys.exit(main(sys.argv[1:]))
