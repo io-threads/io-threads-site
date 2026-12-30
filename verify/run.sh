@@ -1,7 +1,7 @@
 #!/bin/sh
 # iolin, in one line:  curl -fsSL https://io-threads.com/verify/run.sh | sh -s -- [iolin args]
 # Downloads the iolin CLI kit into ~/iolin (refreshed each run, 69 KB) and runs it from where you are.
-# No args: check every signed sample offline and open the board. Also installs an `iolin` command; then `iolin login` once.
+# No args: check every signed sample offline and open the bridge. Also installs an `iolin` command; then `iolin login` once.
 set -e
 BASE="${IOLIN_BASE:-https://io-threads.com/verify}"
 DIR="${IOLIN_HOME:-$HOME/iolin}"
@@ -17,7 +17,7 @@ rm -f "$TMP"
 rm -rf "$DIR/iolin-verify-kit"
 mv "$DIR/iolin-verify-kit.new/iolin-verify-kit" "$DIR/iolin-verify-kit"
 rmdir "$DIR/iolin-verify-kit.new"
-# a real `iolin` command, so lines copied from the board or the site work in any new terminal
+# a real `iolin` command, so lines copied from the bridge or the site work in any new terminal
 mkdir -p "$DIR/bin"
 printf '#!/bin/sh\nexec "%s" "%s/iolin-verify-kit/iolin.py" "$@"\n' "$PY" "$DIR" > "$DIR/bin/iolin"
 chmod +x "$DIR/bin/iolin"

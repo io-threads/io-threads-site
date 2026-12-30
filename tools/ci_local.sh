@@ -13,6 +13,8 @@ step "kit build + guards"  # text guard, terminal matrix, relay test, board matr
 python3 tools/build_verify_kits.py | grep -E "guard|matrix|relay|KB"
 step "break test";         python3 tools/break_test.py
 step "watcher test";       python3 tools/watch_test.py
+step "host test";          python3 tools/host_test.py
+step "hook test";          python3 tools/hook_test.py
 step "ui integration";     node tools/ui_integration_test.js
 step "visual check"
 if [ "$VISUAL" = "force" ]; then python3 tools/visual_check.py --force; else python3 tools/visual_check.py; fi
