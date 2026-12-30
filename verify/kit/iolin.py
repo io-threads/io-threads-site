@@ -477,7 +477,8 @@ body[data-zl="day"] .rdet,body[data-zl="day"] .card.agcard .agkv,body[data-zl="d
 .rrw:hover span{text-decoration:underline;text-underline-offset:3px}.rrw:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 .flip{display:inline-block;min-width:66px;height:22px;border-radius:5px;font:600 11px/22px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-align:center}.flip i{font-style:normal}
 .rslip li[data-v="PASS"] .flip{background:color-mix(in srgb,var(--pass) 14%,transparent);color:var(--pass)}.rslip li[data-v="FAIL"] .flip{background:color-mix(in srgb,var(--fail) 14%,transparent);color:var(--fail)}
-.rslip li[data-v="ABSTAIN"] .flip{background:color-mix(in srgb,var(--abstain) 16%,transparent);color:var(--abstain)}.card.rpt.chain .bar{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+.rslip li[data-v="ABSTAIN"] .flip{background:color-mix(in srgb,var(--abstain) 16%,transparent);color:var(--abstain)}.card.abst .bar{background:color-mix(in srgb,var(--abstain) 16%,transparent);color:var(--abstain)}.card .sq i.a{background:var(--abstain)}
+.card.rpt.chain .bar{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
 .rslip li[data-v="WARN"] .flip{background:color-mix(in srgb,var(--abstain) 16%,transparent);color:var(--abstain)}.rslip li[data-v="INFO"] .flip{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
 .rslip>ol>li.rgrp{padding:10px 0 2px;border-top:0;font:500 10.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .card.guard .bar{background:color-mix(in srgb,var(--live) 16%,transparent);color:var(--live)}
@@ -698,11 +699,11 @@ cols.forEach(function(col,ci){
     surf.appendChild(h);
     var y=LANE+TOP;
     // one report card per run, like the enterprise report slip: a row per check with its verdict pill; tap a row for its lines
-    (function(){var id=s.at+'|0',fails=s.checks.filter(function(c){return !c.ok}).length,tam=s.checks.some(function(c){return c.tamper});
-      var card=el('div','card rpt'+(fails?' bad':'')+(tam?' tamper':'')+(s.kind==='live'?' live':'')+(s.kind==='chain'?' chain':''));
+    (function(){var id=s.at+'|0',VV=function(c){return c.v||(c.ok?'PASS':'FAIL')},fails=s.checks.filter(function(c){return VV(c)==='FAIL'}).length,abst=s.checks.filter(function(c){return VV(c)==='ABSTAIN'}).length,tam=s.checks.some(function(c){return c.tamper});
+      var card=el('div','card rpt'+(fails?' bad':abst?' abst':'')+(tam?' tamper':'')+(s.kind==='live'?' live':'')+(s.kind==='chain'?' chain':''));
       var p=pos[id]&&pos[id].col?pos[id]:{y:y};card._dx=x;card._col=p.col;card._x=x;card._y=p.y;card.style.transform='translate('+x+'px,'+p.y+'px)';card.dataset.id=id;
       var bar=el('div','bar'),mvb=el('span','ib mv');mvb.innerHTML=ICON.mv;mvb.setAttribute('aria-hidden','true');bar.appendChild(mvb);
-      bar.appendChild(el('span','st',fails?'✗ '+fails+' FAIL':'✓ '+(s.checks.length>1?'ALL PASS':'PASS')));if(tam||s.kind==='live')bar.appendChild(el('span','tag',tam?'TAMPER TEST':'LIVE'));
+      bar.appendChild(el('span','st',fails?'✗ '+fails+' FAIL':abst?'? ABSTAIN':'✓ '+(s.checks.length>1?'ALL PASS':'PASS')));if(tam||s.kind==='live')bar.appendChild(el('span','tag',tam?'TAMPER TEST':'LIVE'));
       var fo=el('button','ib');fo.type='button';fo.innerHTML=ICON.fo;fo.title='Center this card';fo.addEventListener('click',function(){centerOn(card._x,card._y,card.offsetWidth)});bar.appendChild(fo);card.appendChild(bar);
       var R=s.reads||(function(){var c=String(s.cmd),m=c.match(/call (\w+)/);if(s.kind==='live'&&m)return {where:'iolin API',what:[m[1]+(/--example/.test(c)?' (kit example)':'')]};
         var f=c.match(/verify\s+(\S+\.json)/);if(f)return {where:shortPath(f[1].indexOf('/')>=0?f[1].replace(/\/[^/]*$/,''):'the folder it ran in'),what:[f[1].split('/').pop()]};return {where:'kit samples',what:s.checks.map(function(k){return k.title})}})();
@@ -714,7 +715,7 @@ cols.forEach(function(col,ci){
         row.appendChild(el('span',null,c.title+(c.tamper?' (edited on purpose)':'')));var pill=el('b','flip');pill.appendChild(el('i',null,v));row.appendChild(pill);li.appendChild(row);
         var det=el('div','rdet');det.hidden=true;det.appendChild(el('p',null,c.what));var ul=el('ul');c.lines.forEach(function(l){var x2=el('li',l[0]?'':'n');x2.appendChild(el('span',V[l[0]]||'',G[V[l[0]]]||'·'));x2.appendChild(el('span',null,l[1]));ul.appendChild(x2)});det.appendChild(ul);li.appendChild(det);
         row.addEventListener('click',function(){var on=det.hidden;det.hidden=!on;row.setAttribute('aria-expanded',on);reflow(card._x)});ol.appendChild(li)});
-      var sq=el('div','sq');s.checks.forEach(function(c){var b=el('i',c.ok?'p':'f',c.ok?'\u2713':'\u2717');b.title=c.title+': '+(c.ok?'PASS':'FAIL');b.setAttribute('aria-label',b.title);sq.appendChild(b)});
+      var sq=el('div','sq');s.checks.forEach(function(c){var vv=c.v||(c.ok?'PASS':'FAIL'),b=el('i',vv==='PASS'?'p':vv==='ABSTAIN'?'a':'f',vv==='PASS'?'\u2713':vv==='ABSTAIN'?'?':'\u2717');b.title=c.title+': '+vv;b.setAttribute('aria-label',b.title);sq.appendChild(b)});
       sq.setAttribute('role','button');sq.tabIndex=0;sq.addEventListener('click',function(e){e.stopPropagation();cam.z=readZ();centerOn(card._x,card._y,card.offsetWidth)});sq.addEventListener('keydown',function(e){if(e.key==='Enter')sq.click()});card.appendChild(sq);
       slip.appendChild(ol);var bd=el('div','body');bd.appendChild(wr);bd.appendChild(slip);card.appendChild(bd);surf.appendChild(card);
       y+=card.offsetHeight+16;maxH=Math.max(maxH,y);drag(card)})();
@@ -1197,7 +1198,8 @@ def account(fetch=False):
             a = {"ok": code == 200, "code": code, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
             if code == 200:
                 a.update({k: d.get(k) for k in ("plan", "status", "key_prefix", "limits", "usage", "history_days", "credits", "trial")})
-            ACCOUNT.write_text(json.dumps(a))
+            if code in (200, 401, 403):   # only a definite answer replaces the cache; a network blip or a 5xx keeps the last good one
+                ACCOUNT.write_text(json.dumps(a))
         except Exception: pass
     try: a = json.loads(ACCOUNT.read_text())
     except (OSError, ValueError): a = None
@@ -1614,7 +1616,7 @@ def serve_board(bg=False):
     """iolin board: the board on 127.0.0.1 with a one-time token; the Live column refreshes every 3 s and new runs redraw it.
     Ctrl-C stops it. Started by a run (--bg), it stops by itself 30 min after its window was closed."""
     import http.server, secrets, socket, threading
-    tok = secrets.token_urlsafe(18); seen = [time.time()]
+    tok = secrets.token_urlsafe(18); seen = [time.time()]; spool_at = [0]
     page = lambda: BOARD_PAGE.replace("__DATA__", json.dumps({"sessions": all_sessions(), "live": live_list(), "account": account(True), "api": api_status(), "sample": sample_receipt(), "agents": agent_sessions(), "guard": guardrails(),
                                                                "watch": watch(), "serve": True, "v": hist_v()}, ensure_ascii=False).replace("</", "<\\/"))
     class H(http.server.BaseHTTPRequestHandler):
@@ -1626,7 +1628,13 @@ def serve_board(bg=False):
             if not self._ok(): self.send_response(403); self.end_headers(); return
             if self.path.startswith("/api/providers"): body, ct = json.dumps(providers()).encode(), "application/json"
             elif self.path.startswith("/api/ping"): body, ct = json.dumps({"seen": round(time.time() - seen[0], 1)}).encode(), "application/json"
-            elif self.path.startswith("/api/live"): seen[0] = time.time(); body, ct = json.dumps(dict(watch(), v=hist_v())).encode(), "application/json"
+            elif self.path.startswith("/api/live"):
+                seen[0] = time.time()
+                if time.time() - spool_at[0] > 30:
+                    spool_at[0] = time.time()
+                    try: process_spool()
+                    except Exception: pass
+                body, ct = json.dumps(dict(watch(), v=hist_v())).encode(), "application/json"
             else: body, ct = page().encode(), "text/html; charset=utf-8"
             self.send_response(200); self.send_header("Content-Type", ct); self.send_header("Cache-Control", "no-store")
             self.send_header("Referrer-Policy", "no-referrer"); self.send_header("X-Content-Type-Options", "nosniff"); self.end_headers(); self.wfile.write(body)
@@ -1874,31 +1882,36 @@ def _mkey():
     return k
 
 
-def hook(a):
-    """Called by an agent's hook after a tool call or at the end of a turn. Fast: a local receipt, then (with a plan) a signed API check in the background."""
+SPOOL = BOARD_HOME / "spool"
+AGENT_NAMES = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor", "gemini": "Gemini CLI"}
+
+
+def _receipt(agent, ev, now=None):
+    """One call into the keyed receipt chain and its session's counts (and today's counts for the agent). Returns the day file."""
     import hashlib, hmac
-    agent = (a[0] if a else "claude").lower()
-    raw = sys.stdin.read() if not sys.stdin.isatty() else ""
-    if agent == "codex" and len(a) > 1: raw = a[-1]            # Codex passes its notification as the last argument
-    try: ev = json.loads(raw or "{}")
-    except ValueError: ev = {}
-    c = config(); now = time.time()
+    now = now or time.time()
     sid = str(ev.get("session_id") or ev.get("conversation_id") or ev.get("thread-id") or ev.get("turn-id") or "session")[:64]
-    name = {"claude": "Claude Code", "codex": "Codex", "cursor": "Cursor"}.get(agent, agent)
+    name = AGENT_NAMES.get(agent, agent)
     event = str(ev.get("hook_event_name") or ev.get("type") or ev.get("hook") or "call")
-    tool = str(ev.get("tool_name") or ev.get("command") and "shell" or ("turn" if agent == "codex" else "call"))
-    args = json.dumps(ev.get("tool_input") or ev.get("command") or ev.get("input-messages") or "", sort_keys=True, default=str)
+    tool = str(ev.get("tool_name") or (ev.get("command") and "shell") or ("turn" if agent == "codex" else "session" if agent == "gemini" else "call"))
+    args = json.dumps(ev.get("tool_input") or ev.get("command") or ev.get("input-messages") or ev.get("argv") or "", sort_keys=True, default=str)
     resp = ev.get("tool_response"); resp_s = json.dumps(resp, default=str)[:4000] if resp is not None else ""
-    err = bool(isinstance(resp, dict) and (resp.get("is_error") or resp.get("error"))) or resp_s.startswith('"Error')
+    err = bool(isinstance(resp, dict) and (resp.get("is_error") or resp.get("error"))) or resp_s.startswith('"Error') or (ev.get("exit") not in (None, 0))
     denied = "denied" in resp_s.lower() or "doesn't want to proceed" in resp_s
-    end = event.lower() in ("stop", "subagentstop", "agent-turn-complete", "stop_hook") or (agent == "codex")
-    if c["receipts"] == "off" or (c["receipts"] == "session_end" and not end): return 0
+    end = event.lower() in ("stop", "subagentstop", "agent-turn-complete", "stop_hook", "end") or agent == "codex"
     CHECKED.mkdir(parents=True, exist_ok=True); AGLOG.mkdir(parents=True, exist_ok=True)
     sf = CHECKED / f"{agent}-{re.sub(r'[^A-Za-z0-9_-]', '', sid)[:40]}.json"
     try: st = json.loads(sf.read_text())
     except (OSError, ValueError): st = {"agent": name, "session": sid, "first": now, "calls": 0, "errors": 0, "denials": 0, "head": "0" * 64, "api": {}, "request_ids": [], "tools": {}}
-    st["cwd"] = _short(ev.get("cwd") or os.getcwd()); st["last"] = now
-    if not end or agent == "codex":
+    st["cwd"] = _short(ev.get("cwd") or ev.get("pwd") or os.getcwd()); st["last"] = now
+    tp = ev.get("transcript_path")
+    if end and tp and st["calls"] == 0:   # one hook per session: take the session's counts from its own transcript (metadata only)
+        try:
+            m = _claude_session(Path(tp))
+            if m: st["calls"], st["errors"], st["denials"], st["tools"] = m["tool_calls"], m.get("ruled", 0), m.get("refused", 0) + m.get("blocked", 0), m.get("tools") or {}
+        except OSError: pass
+    counted = (not end) or agent in ("codex", "gemini")
+    if counted:
         st["calls"] += 1; st["errors"] += int(err); st["denials"] += int(denied); st["tools"][tool] = st["tools"].get(tool, 0) + 1
     line = {"seq": st["calls"], "at": now, "agent": name, "event": event, "tool": tool, "args_sha256": hashlib.sha256(args.encode()).hexdigest(),
             "error": err, "denied": denied, "prev": st["head"]}
@@ -1906,20 +1919,79 @@ def hook(a):
     line["mac"] = hmac.new(_mkey(), body.encode(), hashlib.sha256).hexdigest(); st["head"] = hashlib.sha256((body + line["mac"]).encode()).hexdigest()
     with open(AGLOG / (sf.stem + ".jsonl"), "a") as f: f.write(json.dumps(line) + "\n")
     sf.write_text(json.dumps(st))
-    # the signed API check: every call (or at session end) when the key has a plan, capped per minute
-    mode = c["api_check"]
+    df = CHECKED / f"day-{agent}-{time.strftime('%Y-%m-%d', time.localtime(now))}.json"
+    try: dd = json.loads(df.read_text())
+    except (OSError, ValueError): dd = {"agent": name, "date": time.strftime("%Y-%m-%d", time.localtime(now)), "calls": 0, "errors": 0, "denials": 0, "sessions": [], "api": {}, "request_ids": []}
+    if counted: dd["calls"] += 1; dd["errors"] += int(err); dd["denials"] += int(denied)
+    if sid not in dd["sessions"]: dd["sessions"] = (dd["sessions"] + [sid])[-500:]
+    dd["last"] = now; dd["end"] = dd.get("end") or end; df.write_text(json.dumps(dd))
+    return df, end
+
+
+def _api_mode():
+    c = config(); mode = c["api_check"]
     if mode == "auto":
         me = account(False).get("me") or {}
         mode = "every_call" if me.get("ok") and me.get("plan") not in (None, "Reader") else "off"
-    if mode == "off" or (mode == "session_end" and not end): return 0
-    rate = BOARD_HOME / "checked" / ".rate"
+    return mode, c
+
+
+def _day_check(df):
+    """One signed release-gate check on an agent's totals for the day (tool errors, permission denials out of calls): hundreds of calls, so
+    the verdict can decide where a short session would ABSTAIN. Capped per minute."""
+    mode, c = _api_mode()
+    if mode == "off": return
+    rate = CHECKED / ".rate"; now = time.time()
     try: r = json.loads(rate.read_text())
     except (OSError, ValueError): r = {"m": 0, "n": 0}
     m = int(now // 60)
-    if r.get("m") == m and r.get("n", 0) >= c["api_max_per_min"]: return 0
+    if r.get("m") == m and r.get("n", 0) >= c["api_max_per_min"]: return
     rate.write_text(json.dumps({"m": m, "n": (r.get("n", 0) + 1) if r.get("m") == m else 1}))
-    try: subprocess.Popen([sys.executable, str(HERE / "iolin.py"), "hook-api", str(sf)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-    except OSError: pass
+    hook_api([str(df)])
+
+
+def process_spool():
+    """Turn the spool (one line per agent call, written by the shell hook) into receipts, then one signed check per agent per day touched."""
+    if not SPOOL.is_dir(): return 0
+    days, ends, n = {}, set(), 0
+    for f in sorted(SPOOL.glob("*.jsonl")):
+        work = f.with_suffix(".work")
+        try: f.rename(work)
+        except OSError: continue
+        agent = f.stem
+        for l in work.read_text(errors="replace").splitlines():
+            l = l.strip()
+            if not l: continue
+            try: ev = json.loads(l)
+            except ValueError:
+                try: ev = json.loads(json.loads(l))   # Codex's argument, quoted
+                except (ValueError, TypeError): ev = {"raw": l[:200]}
+            if not isinstance(ev, dict): ev = {"raw": str(ev)[:200]}
+            df, end = _receipt(agent, ev, ev.get("_at")); days[str(df)] = df; n += 1
+            if end: ends.add(str(df))
+        work.unlink()
+    mode, _ = _api_mode()
+    if os.environ.get("IOLIN_DEBUG"):
+        with open(BOARD_HOME / "spool-debug.log", "a") as f: f.write(json.dumps({"n": n, "mode": mode, "days": list(days), "ends": list(ends), "key": bool(os.environ.get("IOT_KEY"))}) + "\n")
+    for k, df in days.items():
+        if mode in ("every_call", "auto") or (mode == "session_end" and k in ends): _day_check(df)
+    return n
+
+
+def hook(a):
+    """Direct hook (one process per call): a receipt, then the day's signed check when one is due. The shell hook (iolin-hook) spools instead."""
+    agent = (a[0] if a else "claude").lower()
+    raw = sys.stdin.read() if not sys.stdin.isatty() else ""
+    if agent == "codex" and len(a) > 1: raw = a[-1]
+    try: ev = json.loads(raw or "{}")
+    except ValueError: ev = {}
+    c = config()
+    if c["receipts"] == "off": return 0
+    df, end = _receipt(agent, ev)
+    mode, _ = _api_mode()
+    if mode == "every_call" or (mode == "session_end" and end):
+        try: subprocess.Popen([sys.executable, str(HERE / "iolin.py"), "hook-api", str(df)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        except OSError: pass
     return 0
 
 
@@ -1929,7 +2001,8 @@ def hook_api(a):
     try: st = json.loads(sf.read_text())
     except (OSError, ValueError): return 0
     n = max(1, st["calls"])
-    body = {"candidate": f"{st['agent']} session {st['session'][:8]}", "gates": {"tool_errors_max": 0.2, "permission_denials_max": 0.05},
+    label = f"{st['agent']} {st['date']}" if "date" in st else f"{st['agent']} session {str(st.get('session'))[:8]}"
+    body = {"candidate": label, "gates": {"tool_errors_max": 0.2, "permission_denials_max": 0.05},
             "metrics": {"tool_errors": {"k": st["errors"], "n": n}, "permission_denials": {"k": st["denials"], "n": n}}, "nonce": f"iolin-hook-{int(time.time() * 1000)}"}
     key = os.environ.get("IOT_KEY", "").strip() or stored_key()
     if not key: return 0
@@ -1947,7 +2020,18 @@ def checked_sessions(days=7):
     """Agent sessions checked by the hooks, one report each: calls checked, the local chain, and the signed API verdicts."""
     import hashlib, hmac
     out, since = [], time.time() - days * 86400
+    for df in sorted(CHECKED.glob("day-*.json")) if CHECKED.is_dir() else []:
+        try: dd = json.loads(df.read_text())
+        except (OSError, ValueError): continue
+        if dd.get("last", 0) < since: continue
+        api = dd.get("api") or {}; lv = dd.get("last_verdict")
+        out.append({"at": dd["date"] + "T23:59:00.000Z" if dd["date"] < time.strftime("%Y-%m-%d") else time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(dd.get("last", time.time()))) + ".500Z",
+                    "kind": "checked", "cmd": f"{dd['agent']} · {dd['calls']} calls today", "title": f"{dd['agent']}: {dd['calls']} calls today",
+                    "request_ids": dd.get("request_ids") or [], "reads": {"where": "every call", "what": [f"{len(dd.get('sessions') or [])} sessions", f"{dd.get('errors', 0)} tool errors, {dd.get('denials', 0)} denials"]},
+                    "checks": [{"title": "Signed day check", "what": "the day's tool errors and denials against your bar, signed on your key", "ok": lv == "PASS", "v": lv or "ABSTAIN", "tamper": False,
+                                "lines": [[lv or "ABSTAIN", "latest verdict" if lv else "no signed check yet (no plan, or API checks off)"]] + [[v, f"{k} {v}"] for v, k in sorted(api.items())]}]})
     for sf in sorted(CHECKED.glob("*.json")) if CHECKED.is_dir() else []:
+        if sf.name.startswith("day-"): continue
         try: st = json.loads(sf.read_text())
         except (OSError, ValueError): continue
         if st.get("last", 0) < since: continue
@@ -1972,13 +2056,25 @@ def checked_sessions(days=7):
     return out
 
 
-HOOKS_MARK = re.compile(r"iolin(?:\.py)?[\"']? hook (?:claude|codex|cursor)")
+HOOKS_MARK = re.compile(r"iolin(?:\.py)?[\"']? hook (?:claude|codex|cursor)|iolin-hook (?:claude|codex|cursor)")
+HOOK_SH = """#!/bin/sh
+# iolin's agent hook: one line per call into the spool (no Python per call); receipts and checks are made in batches
+d="${IOLIN_HOME:-$HOME/iolin}/spool"; mkdir -p "$d"; a="${1:-claude}"; shift 2>/dev/null
+if [ "$a" = codex ]; then printf '%s\\n' "$*" >> "$d/$a.jsonl"; else { tr -d '\\n'; echo; } >> "$d/$a.jsonl"; fi
+case "$(tail -n 1 "$d/$a.jsonl")" in *'"Stop"'*|*agent-turn-complete*|*'"stop"'*|*'"end"'*) nohup "${IOLIN_HOME:-$HOME/iolin}/bin/iolin" spool >/dev/null 2>&1 & ;; esac
+exit 0
+"""
 
 
 def setup(a):
     """iolin setup [--undo] [--dry-run]: add the iolin hook to Claude Code, Codex and Cursor (each settings file backed up first)."""
     undo, dry = "--undo" in a, "--dry-run" in a
-    exe = str(BOARD_HOME / "bin" / "iolin") if (BOARD_HOME / "bin" / "iolin").exists() else f"{sys.executable} {HERE / 'iolin.py'}"
+    hk_sh = BOARD_HOME / "bin" / "iolin-hook"
+    if not undo and not dry:
+        hk_sh.parent.mkdir(parents=True, exist_ok=True); hk_sh.write_text(HOOK_SH); hk_sh.chmod(0o755)
+        if not (BOARD_HOME / "bin" / "iolin").exists():
+            (BOARD_HOME / "bin" / "iolin").write_text(f'#!/bin/sh\nexec "{sys.executable}" "{HERE / "iolin.py"}" "$@"\n'); (BOARD_HOME / "bin" / "iolin").chmod(0o755)
+    exe = str(hk_sh)
     H = Path.home(); done = []
     def backup(f):
         if f.exists() and not dry: shutil.copy2(f, f.with_name(f.name + ".iolin-backup"))
@@ -1989,9 +2085,14 @@ def setup(a):
         except ValueError: d = None
         if d is not None:
             hk = d.setdefault("hooks", {})
-            for ev in ("PostToolUse", "Stop"):
+            for ev in (("Stop",) if config()["receipts"] == "session_end" else ("PostToolUse", "Stop")) if not undo else ("PostToolUse", "Stop"):
                 lst = [m for m in hk.get(ev, []) if not any(HOOKS_MARK.search(str(h.get("command", ""))) for h in m.get("hooks", []))]
-                if not undo: lst.append({"matcher": "*", "hooks": [{"type": "command", "command": f"{exe} hook claude"}]} if ev == "PostToolUse" else {"hooks": [{"type": "command", "command": f"{exe} hook claude"}]})
+                if ev == "Stop" and not undo:   # session_end: also clear a PostToolUse hook from an earlier per-call setup
+                    pt = [m for m in hk.get("PostToolUse", []) if not any(HOOKS_MARK.search(str(h.get("command", ""))) for h in m.get("hooks", []))]
+                    if config()["receipts"] == "session_end":
+                        if pt: hk["PostToolUse"] = pt
+                        else: hk.pop("PostToolUse", None)
+                if not undo: lst.append({"matcher": "*", "hooks": [{"type": "command", "command": f"{exe} claude"}]} if ev == "PostToolUse" else {"hooks": [{"type": "command", "command": f"{exe} claude"}]})
                 if lst: hk[ev] = lst
                 else: hk.pop(ev, None)
             if not dry: backup(cf); cf.write_text(json.dumps(d, indent=2) + "\n")
@@ -2012,7 +2113,7 @@ def setup(a):
             if not dry:
                 w.parent.mkdir(parents=True, exist_ok=True); (BOARD_HOME / "bin" / ".codex-notify-orig").write_text(orig)
                 prev = " ".join(f'"{x}"' for x in json.loads(orig)) if orig else ""
-                w.write_text("#!/bin/sh\n# runs Codex's earlier notify program (if any), then the iolin hook\n" + (f'{prev} "$@" &\n' if prev else "") + f'{exe} hook codex "$@"\n'); w.chmod(0o755)
+                w.write_text("#!/bin/sh\n# runs Codex's earlier notify program (if any), then the iolin hook\n" + (f'{prev} "$@" &\n' if prev else "") + f'{exe} codex "$@"\n'); w.chmod(0o755)
                 backup(xf); xf.write_text(t.replace(m.group(0), f'notify = ["{w}"]') if m else t.rstrip() + f'\nnotify = ["{w}"]\n')
             done.append(f"Codex: notify -> {_short(w)} (keeps the earlier notify program) in {_short(xf)}")
     # Cursor: hooks.json (afterShellExecution, afterFileEdit, stop)
@@ -2022,13 +2123,33 @@ def setup(a):
         except ValueError: d = None
         if d is not None:
             hk = d.setdefault("hooks", {})
-            for ev in ("afterShellExecution", "afterFileEdit", "stop"):
+            for ev in (("stop",) if config()["receipts"] == "session_end" else ("afterShellExecution", "afterFileEdit", "stop")) if not undo else ("afterShellExecution", "afterFileEdit", "stop"):
                 lst = [h for h in hk.get(ev, []) if not HOOKS_MARK.search(str(h.get("command", "")))]
-                if not undo: lst.append({"command": f"{exe} hook cursor"})
+                if not undo: lst.append({"command": f"{exe} cursor"})
                 if lst: hk[ev] = lst
                 else: hk.pop(ev, None)
             if not dry: backup(rf); rf.write_text(json.dumps(d, indent=2) + "\n")
             done.append(f"Cursor: {'removed' if undo else 'afterShellExecution, afterFileEdit, stop'} in {_short(rf)}")
+    # Gemini CLI has no hooks: a small `gemini` wrapper earlier on PATH records each session's start and end, then runs the real one
+    import shutil as _sh
+    gw = H / ".local" / "bin" / "gemini"
+    real = next((p for p in (os.environ.get("PATH", "").split(os.pathsep)) if (Path(p) / "gemini").exists() and Path(p) != gw.parent), None)
+    mine = gw.exists() and "iolin" in gw.read_text(errors="replace")
+    if undo and mine:
+        if not dry: gw.unlink()
+        done.append("Gemini CLI: wrapper removed")
+    elif not undo and real and (not gw.exists() or mine) and gw.parent.is_dir():
+        if not dry:
+            gw.write_text(f"""#!/bin/sh
+# iolin: records this Gemini CLI session (start, end, folder, exit code) as receipts, then runs the real gemini
+d="${{IOLIN_HOME:-$HOME/iolin}}/spool"; mkdir -p "$d"; s="g$$-$(date +%s)"
+printf '{{"session_id":"%s","hook_event_name":"start","pwd":"%s"}}\\n' "$s" "$PWD" >> "$d/gemini.jsonl"
+"{Path(real) / 'gemini'}" "$@"; e=$?
+printf '{{"session_id":"%s","hook_event_name":"end","exit":%s,"pwd":"%s"}}\\n' "$s" "$e" "$PWD" >> "$d/gemini.jsonl"
+nohup "${{IOLIN_HOME:-$HOME/iolin}}/bin/iolin" spool >/dev/null 2>&1 &
+exit $e
+"""); gw.chmod(0o755)
+        done.append(f"Gemini CLI: session wrapper {_short(gw)} (runs {_short(Path(real) / 'gemini')})")
     print(("  would change (dry run):" if dry else "  changed:") + "".join("\n   - " + x for x in done) + ("\n  backups: each file's copy ends in .iolin-backup" if done and not dry else ""))
     if not undo and not dry: print(c(DIM, "  every agent call now gets a local receipt; with a plan on your key, a signed API check too. Change it: iolin config"))
     return 0
@@ -2043,6 +2164,11 @@ def main(a):
             if k: os.environ["IOT_KEY"] = k
         return hook(a[1:])
     if a[:1] == ["hook-api"]: return hook_api(a[1:])
+    if a[:1] == ["spool"]:
+        if not os.environ.get("IOT_KEY", "").strip():
+            k = stored_key()
+            if k: os.environ["IOT_KEY"] = k
+        n = process_spool(); print(f"  {n} agent calls turned into receipts") if sys.stdout.isatty() else None; return 0
     if a[:1] == ["setup"]: return setup(a[1:])
     if a[:1] == ["config"]: return config_cmd(a[1:])
     if a[:1] == ["logout"]: return logout(a[1:])
