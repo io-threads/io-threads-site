@@ -142,7 +142,8 @@ def record(rs, cmd, kind="offline", extra=None):
             if r.get("tamper") and v == "FAIL": v = "PASS"
             lines.append([v or "", t[:200]])
         rows.append({"title": r["title"], "what": r["what"], "ok": r["ok"], "tamper": bool(r.get("tamper")), "lines": lines[:16]})
-    s = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "cmd": cmd, "kind": kind, "checks": rows, **(extra or {})}
+    t = time.time()   # milliseconds: two runs in the same second must stay two sessions on the board
+    s = {"at": time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(t)) + ".%03dZ" % int(t % 1 * 1000), "cmd": cmd, "kind": kind, "checks": rows, **(extra or {})}
     try:
         BOARD_HOME.mkdir(parents=True, exist_ok=True)
         with open(HISTORY, "a", encoding="utf-8") as f: f.write(json.dumps(s, ensure_ascii=False) + "\n")
@@ -474,7 +475,10 @@ body{animation:bin .22s ease-out both}body.out #surface{opacity:.55;transition:o
 (function(){
 var D=JSON.parse(document.getElementById('data').textContent),S=D.sessions||D,
 // a run whose input file wasn't there checked nothing: it is set aside (the history file keeps it), not drawn as a FAIL
-NOTRUN=0,LV=D.live||[];S=S.filter(function(s){var k=s.checks.filter(function(c){return !(!c.ok&&c.lines.some(function(l){return /couldn't read the input/.test(l[1])}))});NOTRUN+=s.checks.length-k.length;s.checks=k;return k.length});var view=document.getElementById('view'),surf=document.getElementById('surface');
+NOTRUN=0,LV=D.live||[];S=S.filter(function(s){var k=s.checks.filter(function(c){return !(!c.ok&&c.lines.some(function(l){return /couldn't read the input/.test(l[1])}))});NOTRUN+=s.checks.length-k.length;s.checks=k;return k.length});
+// every session needs its own time key (cards, columns and saved positions are keyed by it): older history kept whole seconds, so same-second runs get a 1 ms step
+(function(){var seen={};S.forEach(function(s){var a=s.at;while(seen[a]){var t=new Date(a).getTime()+1;a=new Date(t).toISOString()}seen[a]=1;s.at=a})})();
+var view=document.getElementById('view'),surf=document.getElementById('surface');
 // every folder, path or id shown on a card goes through shortPath: temp folders by name, home as ~, long ones cut in the middle (full value on hover)
 function shortPath(f){f=String(f||'');if(!f)return 'folder unknown';if(/^\/(private\/)?var\/folders\/|^\/private\/tmp(\/|$)|^\/tmp(\/|$)/.test(f))return 'Temporary folder';
   f=f.replace(/^\/Users\/[^/]+/,'~');if(f.length<=48)return f;var p=f.split('/');return p.length>4?p.slice(0,2).join('/')+'/\u2026/'+p.slice(-2).join('/'):f.slice(0,22)+'\u2026'+f.slice(-22)}

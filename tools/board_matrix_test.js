@@ -19,6 +19,9 @@ for (let d = 6; d >= 0; d--) {
   if (d === 2) sessions.push({at: iso(now - d * DAY - 1800e3), cmd: 'iolin.py --tamper', kind: 'offline', checks: [chk('Tamper test', true, true)]});
   if (d === 3) sessions.push({at: iso(now - d * DAY - 1700e3), cmd: 'iolin.py verify answer.json', kind: 'offline', checks: [{title: 'Signed receipt', what: 'x', ok: false, tamper: false, lines: [['', "couldn't read the input: FileNotFoundError"]]}]});
 }
+const same = iso(now - 400e3);   // two runs recorded in the same second (older history keeps whole seconds)
+sessions.push({at: same, cmd: 'iolin.py call otel --example', kind: 'live', title: 'Live otel: PASS', checks: [chk('Signed receipt', true)]});
+sessions.push({at: same, cmd: 'iolin.py verify answers/x.answer.json --request answers/x.request.json', kind: 'offline', checks: [chk('Signed receipt', true)]});
 sessions.push({at: iso(now - 3000e3), cmd: 'iolin.py --open', kind: 'offline', checks: [chk('Signed receipt', true), chk('Agent log', true), chk('Replay bundle', true)]});   // a repeat of today's run
 ['pretrain --example', 'intratrain --example', 'gates --example', 'gates --example per-provider', 'otel --example'].forEach((c, i) =>
   sessions.push({at: iso(now - 600e3 + i * 1000), cmd: 'iolin.py call ' + c, kind: 'live', title: 'Live ' + c.split(' ')[0] + ': PASS', checks: [chk('Signed receipt', true)]}));
@@ -157,8 +160,16 @@ const INDS = ['ai', 'train', 'bio', 'fin', 'hw', 'media', 'people', 'compliance'
   ok(b.$$('.card.rpt').every(c => c.querySelectorAll('.rslip > ol > li').length >= 1), n + ': every run is one report with a row per check');
   const row = card && card.querySelector('.rrw'); b.click(row);
   ok(row && row.getAttribute('aria-expanded') === 'true' && !row.nextSibling.hidden, n + ': a row opens its lines');
-  ok(b.$$('.card.rpt.live').length === 5, n + ': live calls stay one report each (got ' + b.$$('.card.rpt.live').length + ')');
+  ok(b.$$('.card.rpt.live').length === 6, n + ': live calls stay one report each (got ' + b.$$('.card.rpt.live').length + ')');
   noErr(b, n);
+}
+
+// 3c. Same-second runs: every run header has its own card, even with saved positions from before
+for (const saved of [null, JSON.stringify({[same + '|0']: {col: same, y: 210}})]) {
+  const b = board(saved ? {local: {'iolin-board-pos': saved}} : {}), n = 'same-second runs' + (saved ? ' with saved positions' : '');
+  const heads = b.$$('.sess:not(.ags-h)').map(h => parseFloat(h.style.left)), cards = b.$$('.card.rpt');
+  ok(heads.every(x => cards.filter(c => Math.abs(c._x - x) < 1).length === 1), n + ': every run header has exactly one card under it');
+  ok(new Set(cards.map(c => c.dataset.id)).size === cards.length, n + ': card ids are unique');
 }
 
 // 4. Ask iolin: every chip and free-text route
