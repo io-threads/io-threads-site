@@ -4341,7 +4341,7 @@ if(document.readyState==="complete")run();else window.addEventListener("load",ru
 html:root #oceans.stem-api .ph-gets>.ph-track{order:0;margin:30px -12px 22px!important;padding:16px 12px 18px!important;gap:20px!important}
 html:root #oceans.stem-api .ph-gets>.ph-track>article.ph{padding:14px 16px!important;gap:8px!important}
 /* one axis with the after-launch row: same column widths, the strip follows that row's scroll (ph-under-js) */
-html:root #oceans.stem-api .ph-gets>.ph-track.ax{overflow-x:hidden!important;scroll-snap-type:none!important;scroll-behavior:auto}
+html:root #oceans.stem-api .ph-gets>.ph-track.ax{overflow-x:auto!important;overscroll-behavior-x:contain;scroll-snap-type:none!important;scroll-behavior:auto;scrollbar-width:none}html:root #oceans.stem-api .ph-gets>.ph-track.ax::-webkit-scrollbar{display:none}
 html:root #oceans.stem-api .ph-gets>.ph-track.ax>article.ph{cursor:pointer;transition:box-shadow .2s,border-color .2s}html:root #oceans.stem-api .ph-gets>.ph-track.ax>article.ph.ax-on{border-color:#9DBBFF!important;box-shadow:0 0 0 1px #9DBBFF}
 html:root #oceans.stem-api .sp-panel .ph-gets>.ph-track:not(.lc-track)>article.ph .ph-k{flex-wrap:wrap!important;white-space:normal!important;row-gap:6px}
 html:root #oceans.stem-api .sp-panel .ph-gets>.ph-track:not(.lc-track)>article.ph .ph-k>*{flex:none!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important;white-space:nowrap!important}
@@ -4359,9 +4359,12 @@ html:root #oceans.stem-api .pg-board{margin:10px 0 0;font:400 .85rem/1.45 var(--
   function fit(t){GEO=geo();if(!GEO||!t)return;t.classList.add("ax");imp(t,"gap",GEO.g+"px");imp(t,"column-gap",GEO.g+"px");
     [].forEach.call(t.querySelectorAll(":scope>article.ph"),function(a){imp(a,"flex","0 0 "+GEO.w+"px");imp(a,"width",GEO.w+"px");imp(a,"min-width",GEO.w+"px");imp(a,"max-width",GEO.w+"px")});
     imp(t,"margin-left","0px");imp(t,"padding-left",getComputedStyle(GEO.B).paddingLeft);imp(t,"padding-right",getComputedStyle(GEO.B).paddingRight);
-    var dx=GEO.B.getBoundingClientRect().left-t.getBoundingClientRect().left;imp(t,"margin-left",dx+"px");imp(t,"width",GEO.B.getBoundingClientRect().width+"px");imp(t,"max-width","none")}
-  function follow(key,pos){var t=strip(key);if(!t)return;if(!t.classList.contains("ax")||!GEO)fit(t);if(!GEO)return;t.scrollLeft=pos*(GEO.w+GEO.g);
+    var dx=GEO.B.getBoundingClientRect().left-t.getBoundingClientRect().left;imp(t,"margin-left",dx+"px");imp(t,"width",GEO.B.getBoundingClientRect().width+"px");imp(t,"max-width","none");   /* room after the last card, so it can line up on the left like the row below */
+    imp(t,"padding-right",Math.max(0,GEO.B.getBoundingClientRect().width-parseFloat(getComputedStyle(GEO.B).paddingLeft||0)-GEO.w)+"px")}
+  function follow(key,pos){var t=strip(key);if(!t)return;if(!t.classList.contains("ax")||!GEO)fit(t);if(!GEO)return;var n=t.querySelectorAll(":scope>article.ph").length;t._prog=Date.now();t.scrollLeft=Math.max(0,Math.min(pos,n-1))*(GEO.w+GEO.g);hand(t);   /* fewer cards than the after-launch row: stop with the last card whole */
     var on=Math.round(pos);[].forEach.call(t.querySelectorAll(":scope>article.ph"),function(a,i){a.classList.toggle("ax-on",i===on)})}
+  function hand(t){if(t._hand)return;t._hand=1;var tm=0;t.addEventListener("scroll",function(){if(Date.now()-(t._prog||0)<250||!GEO)return;clearTimeout(tm);tm=setTimeout(function(){   /* swiped or dragged by hand: the after-launch row follows */
+    var n=t.querySelectorAll(":scope>article.ph").length,i=Math.max(0,Math.min(n-1,Math.round(t.scrollLeft/(GEO.w+GEO.g)))),p=t.closest(".sp-panel"),lc=document.getElementById("lc");if(p&&lc)lc.dispatchEvent(new CustomEvent("lc:seek",{detail:{key:p.getAttribute("data-i"),pos:i,end:true}}))},140)},{passive:true})}
   document.addEventListener("lc:pos",function(e){var d=e.detail||{};if(!d.key)return;LAST=d;follow(d.key,+d.pos||0)});
   document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("#oceans .ph-gets>.ph-track.ax>article.ph");if(!a||e.target.closest("a,button"))return;
     var t=a.parentNode,i=[].indexOf.call(t.querySelectorAll(":scope>article.ph"),a),p=t.closest(".sp-panel"),lc=document.getElementById("lc");if(!lc||!p)return;
