@@ -391,6 +391,7 @@ for (const saved of [null, JSON.stringify({[same + '|0']: {col: same, y: 210}})]
   ok(d0 && !d0.hidden && /4 edits today/.test(d0.textContent) && /session aaaa1111/.test(d0.textContent), n + ': tapping a row opens its detail');
   const tb = cc && cc.querySelector('.agterm'); if (tb) b.click(tb);
   ok(tb && !tb.nextSibling.hidden && /running/.test(tb.nextSibling.textContent) && tb.nextSibling.querySelector('a,button,.pl,span'), n + ': the terminals and their ports are one tap away');
+  ok(tb && tb.nextSibling.querySelectorAll('.agtr').length === 3 && tb.nextSibling.querySelector('.agpt a').textContent === ':8816' && !/terminal · /.test(tb.nextSibling.textContent), n + ': one tidy row per terminal (folder, then Terminal · running), ports as small links');
   noErr(b, n); noTemp(b, n);
 }
 

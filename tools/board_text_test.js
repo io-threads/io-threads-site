@@ -52,7 +52,7 @@ assert(out.includes('Temporary folder'), 'the temp folder should read "Temporary
 // one naming pattern: "Claude Code · Terminal", "Claude Code · terminal", never "in a terminal"
 assert(!/ in a terminal| in Terminal/.test(out), 'app names should read "Name · terminal", not "in a terminal"');
 assert(out.includes('Claude Code · 2 running'), 'expected one "Claude Code · 2 running" card for both terminals');
-assert(out.includes('Terminal · ') && out.includes('terminal · '), 'each terminal in the list reads "Terminal · folder" or "terminal · folder"');
+assert(out.includes('Terminal · running') && !/terminal · running/.test(out), 'each terminal reads "Terminal · running …", capitalised the same way');
 // (b) no run longer than 48 characters without a space, hyphen, slash or dot to break at
 const runs = out.split(/[\s\-\/.·…,]+/).filter(r => r.length > 48);
 assert(runs.length === 0, 'unbroken text over 48 chars: ' + runs.slice(0, 3).join(' | '));
