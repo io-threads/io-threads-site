@@ -10,7 +10,8 @@ const PAGE = execFileSync('python3', ['-c', `import importlib.util,sys
 sp=importlib.util.spec_from_file_location('k',sys.argv[1]);m=importlib.util.module_from_spec(sp);sp.loader.exec_module(m);sys.stdout.write(m.BOARD_PAGE)`, KIT]).toString();
 
 // ---- fixture: a week of checks, live calls for every stage, agent sessions, a Live watch ----
-const DAY = 864e5, now = Date.now(), iso = t => new Date(t).toISOString().slice(0, 19) + 'Z';
+// just after midnight, "today's" fixtures (minutes to hours ago) would fall on yesterday: they are anchored at 8 am then (the 12 agent sessions span 5 hours)
+const DAY = 864e5, now = (function () { var d = new Date(); if (d.getHours() < 8) { d.setHours(8, 0, 0, 0); } return d.getTime(); })(), iso = t => new Date(t).toISOString().slice(0, 19) + 'Z';
 const chk = (title, ok, tamper) => ({title, what: 'fixture', ok, tamper: !!tamper, lines: [['PASS', 'signature valid'], ['', 'note']]});
 const sessions = [];
 for (let d = 6; d >= 0; d--) {

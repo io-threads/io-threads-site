@@ -347,6 +347,10 @@ BOARD_PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><met
 .lgrid{display:grid;grid-template-columns:300px 300px;gap:20px;align-items:start}
 .lgrid .gcol>h4{margin:0 0 10px;font:600 11px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .card.glive{position:relative;transform:none!important;width:100%}
+.hsv{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}.hsv li{display:grid;grid-template-columns:10px auto 1fr;align-items:baseline;gap:7px;font:400 12.5px/1.35 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}.hsv li b{color:var(--ink);font-weight:600}.hsv li span{min-width:0;overflow-wrap:anywhere}
+.hd{width:8px;height:8px;border-radius:50%;background:var(--abstain)}.hd.ok{background:var(--pass)}.hd.bad{background:var(--fail)}
+.hpv{display:flex;align-items:center;gap:8px;margin-top:8px;font:400 12.5px/1.35 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}.hpill{font:650 11px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.04em;padding:5px 8px;border-radius:5px;background:color-mix(in srgb,var(--abstain) 18%,transparent);color:var(--abstain)}.hpill.ok{background:color-mix(in srgb,var(--pass) 18%,transparent);color:var(--pass)}.hpill.bad{background:color-mix(in srgb,var(--fail) 18%,transparent);color:var(--fail)}
+.hact{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}.hbtn{all:unset;cursor:pointer;font:600 12px/1 "Helvetica Neue",Arial,sans-serif;padding:7px 10px;border-radius:999px;border:1px solid var(--rule);color:var(--ink)}.hbtn:hover{border-color:var(--live)}.hbtn:disabled{opacity:.5;cursor:default}.hsel{font:400 12.5px/1 "Helvetica Neue",Arial,sans-serif;padding:6px 8px;border-radius:8px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink)}.hsay{font:400 12px/1.3 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}
 .edc{margin:0 0 18px}.edc .eh{display:flex;justify-content:space-between;align-items:baseline;font:600 11px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.edc .eh b{color:var(--ink);letter-spacing:0;font-size:12px}
 .ehrs{display:flex;align-items:flex-end;gap:3px;height:64px;margin-top:10px}.ehrs i{flex:1;display:flex;flex-direction:column-reverse;height:100%;min-width:0}.ehrs i s{display:block;text-decoration:none;border-radius:2px 2px 0 0}.ehrs i s+s{border-radius:0}
 .edc .hrl{display:flex;justify-content:space-between;font:400 11px/1 ui-monospace,Menlo,monospace;color:var(--muted);margin-top:6px}
@@ -730,7 +734,7 @@ cols.forEach(function(col,ci){
       var fo=el('button','ib');fo.type='button';fo.innerHTML=ICON.fo;fo.title='Center this card';fo.addEventListener('click',function(){centerOn(card._x,card._y,card.offsetWidth)});bar.appendChild(fo);card.appendChild(bar);
       var R=s.reads||(function(){var c=String(s.cmd),m=c.match(/call (\w+)/);if(s.kind==='live'&&m)return {where:'iolin API',what:[m[1]+(/--example/.test(c)?' (kit example)':'')]};
         var f=c.match(/verify\s+(\S+\.json)/);if(f)return {where:shortPath(f[1].indexOf('/')>=0?f[1].replace(/\/[^/]*$/,''):'the folder it ran in'),what:[f[1].split('/').pop()]};return {where:'kit samples',what:s.checks.map(function(k){return k.title})}})();
-      var wr=el('p','rwhere');wr.appendChild(el('span','rw-k',s.kind==='live'?'sent to':s.kind==='chain'?'signed on your key':s.kind==='checked'?(R.where==='session files'?'counted from':'checked in'):'read'));wr.appendChild(el('b',null,R.where==='kit samples'?'kit samples':shortPath(R.where)));
+      var wr=el('p','rwhere');wr.appendChild(el('span','rw-k',s.kind==='live'?'sent to':s.kind==='chain'?'signed on your key':s.kind==='checked'?(R.where==='session files'?'counted from':'checked in'):s.kind==='host'?'signed by':'read'));wr.appendChild(el('b',null,R.where==='kit samples'?'kit samples':shortPath(R.where)));
       if(R.what&&R.what.length)wr.appendChild(el('span','rw-w',R.what.join(', ')));wr.title=(R.kit?R.kit+' \u00B7 ':'')+(R.what||[]).join(', ');
       var slip=el('div','rslip'),cap=el('div','rcap');cap.appendChild(el('b',null,'report'));cap.appendChild(el('span','rs-v',s.kind==='live'?'live':s.kind==='chain'?'other client':s.kind==='checked'?'every call':'offline'));if(s.runs&&s.runs.length>1)cap.appendChild(el('span','rs-v','\u00D7'+s.runs.length+' runs'));
       cap.appendChild(el('span','rs-d',new Date(s.at).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'})));slip.appendChild(cap);
@@ -779,6 +783,28 @@ function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}try{p
   if(W&&W.agents&&W.agents.length){lbox.appendChild(el('div','lvh','Coding agents'));W.agents.forEach(function(a){n++;var c=card('ag',keyOf('a',a),appName(a.name,a.term));
     var wc=wcol(a.folder);if(wc){c.style.borderColor=wc;var dt=el('span','wsdot');dt.style.background=wc;c.firstChild.insertBefore(dt,c.firstChild.firstChild)}
     var mt=el('div','meta',shortPath(a.folder)+' · running '+dur(a.secs));if(a.folder)mt.title=a.folder;c.appendChild(mt);if(a.ports.length)c.appendChild(plinks(a.ports));lbox.appendChild(c)})}
+  // iopearl lives here now: the iolin host on this computer, its health rows, the model probe and gate, and the guests
+  var HS=W&&W.host;if(HS&&HS.up){lbox.appendChild(el('div','lvh','iolin host'));
+    var hc=card('host',keyOf('h',{name:'host'}),'Host · up '+dur(HS.uptime_s||0));var sv=HS.services||{},hl=el('ul','hsv');
+    Object.keys(sv).forEach(function(nm){var r=sv[nm],li=el('li'),d=el('i','hd '+(/^(up|ok|pass)/i.test(r.status)?'ok':/^(down|fail|error)/i.test(r.status)?'bad':'warn'));li.appendChild(d);li.appendChild(el('b',null,nm));li.appendChild(el('span',null,r.status+(r.summary?' · '+r.summary:'')));hl.appendChild(li)});
+    hc.appendChild(hl);if(HS.policy_version)hc.appendChild(el('div','meta','policy '+HS.policy_version+(HS.offline_mode?' · offline mode':'')));lbox.appendChild(hc);
+    var P2=HS.probe||{},pc=card('host',keyOf('h',{name:'probe'}),'Model probe');var vr=P2.verdict||'NOT YET',pr=el('div','hpv');var pill=el('b','hpill '+(vr==='PASS'?'ok':vr==='FAIL'?'bad':'warn'),vr);pr.appendChild(pill);
+    pr.appendChild(el('span',null,(P2.n?P2.passed+' of '+P2.n+' right'+(P2.p95_ms?' · p95 '+P2.p95_ms+' ms':''):'no result yet')+' · gate '+(P2.gate||'pending')));pc.appendChild(pr);
+    if(P2.reason)pc.appendChild(el('div','meta',P2.reason));if(P2.model)pc.appendChild(el('div','meta',(P2.kind?P2.kind+' · ':'')+P2.model));
+    if(HS.admin){var act=el('div','hact'),run=el('button','hbtn','Run probe now');run.type='button';act.appendChild(run);
+      var acc=null;if(vr==='PASS'){acc=el('button','hbtn','Accept as last-known-good');acc.type='button';act.appendChild(acc)}
+      var said=el('span','hsay');act.appendChild(said);pc.appendChild(act);
+      function go(path,body,b){b.disabled=true;said.textContent='working…';fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Iolin-Token':TOK},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){said.textContent=r.ok?'done':(j.error||j.detail||'the host said no');b.disabled=false})}).catch(function(){said.textContent='the board could not reach the host';b.disabled=false})}
+      run.addEventListener('click',function(){go('/api/host/probe',{},run)});if(acc)acc.addEventListener('click',function(){go('/api/host/probe',{accept:true},acc)})}
+    lbox.appendChild(pc);
+    var gc=card('host',keyOf('h',{name:'guests'}),'Guests');var GL=HS.guests||[];
+    if(GL.length){var gl=el('ul','hsv');GL.forEach(function(g){var li=el('li');li.appendChild(el('i','hd '+(g.state==='running'?'ok':'warn')));li.appendChild(el('b',null,g.template||'guest'));li.appendChild(el('span',null,(g.state||'?')+(g.size?' · '+g.size:'')+' · '+String(g.id||'').slice(0,8)));gl.appendChild(li)});gc.appendChild(gl)}
+    else gc.appendChild(el('div','meta','No guests from the board yet.'));
+    if(HS.admin&&(HS.templates||[]).length){var ga=el('div','hact'),sel=el('select','hsel');HS.templates.forEach(function(t){var o=el('option',null,t);o.value=t;sel.appendChild(o)});ga.appendChild(sel);
+      var add=el('button','hbtn','Add a guest');add.type='button';ga.appendChild(add);var gs=el('span','hsay');ga.appendChild(gs);gc.appendChild(ga);
+      add.addEventListener('click',function(){add.disabled=true;gs.textContent='starting…';fetch('/api/host/guest',{method:'POST',headers:{'Content-Type':'application/json','X-Iolin-Token':TOK},body:JSON.stringify({template:sel.value})}).then(function(r){return r.json().then(function(j){gs.textContent=r.ok?'started':(j.error||j.detail||'the host said no');add.disabled=false})}).catch(function(){gs.textContent='the board could not reach the host';add.disabled=false})})}
+    else if(!HS.admin)gc.appendChild(el('div','meta','Actions need the host console token (~/.iolin/console.token).'));
+    lbox.appendChild(gc)}
   if(W&&W.apps&&W.apps.length){lbox.appendChild(el('div','lvh','AI apps and local models'));W.apps.forEach(function(a){n++;var c=card('app',keyOf('p',a),a.name);
     var m=a.models;c.appendChild(el('div','meta',(m?(m.length?m.length+' model'+(m.length>1?'s':'')+' loaded':'no model loaded')+' · ':'')+'running '+dur(a.secs)));
     if(m&&m.length){var md=el('div','md');m.forEach(function(x){md.appendChild(el('span',null,x.id+(x.type&&x.type!=='llm'?' · '+x.type:'')))});c.appendChild(md)}
@@ -1220,11 +1246,172 @@ def chain_sessions(days=7):
     return keep
 
 
+HOST_BASE = os.environ.get("IOLIN_HOST_BASE", "http://127.0.0.1:18787").rstrip("/")
+HOST_HOME = Path(os.path.expanduser(os.environ.get("IOLIN_HOST_HOME", "~/.iolin")))   # the host's own home: console.token lives there
+HOST_TENANT = BOARD_HOME / ".host-tenant.json"
+_HOSTC = {"at": 0, "v": None, "sess_at": 0, "sess": []}
+
+
+def _host_tok():
+    try: return (HOST_HOME / "console.token").read_text().strip() or None
+    except OSError: return None
+
+
+def _host_call(path, body=None, admin=False, bearer=None, timeout=2.0):
+    """One call to the iolin host on this computer. The console token and tenant key are read here and never reach the page."""
+    import urllib.request, urllib.error
+    h = {"Accept": "application/json"}
+    t = _host_tok() if admin else None
+    if t: h["X-Iolin-Console"] = t
+    if bearer: h["Authorization"] = "Bearer " + bearer
+    data = json.dumps(body).encode() if body is not None else None
+    if data is not None: h["Content-Type"] = "application/json"
+    try:
+        with urllib.request.urlopen(urllib.request.Request(HOST_BASE + path, data=data, headers=h), timeout=timeout) as r:
+            return r.status, json.loads(r.read() or b"{}")
+    except urllib.error.HTTPError as e:
+        try: return e.code, json.loads(e.read() or b"{}")
+        except ValueError: return e.code, {}
+    except (OSError, ValueError): return 0, None
+
+
+def _svc_summary(d):
+    out = []
+    for k, v in (d or {}).items():
+        if k in ("probe", "gate") or isinstance(v, (dict, list)) or v in (None, ""): continue
+        out.append(f"{k.replace('_', ' ')} {v}")
+        if len(out) == 3: break
+    return " · ".join(out)
+
+
+def _host_key():
+    try: return json.loads(HOST_TENANT.read_text()).get("key")
+    except (OSError, ValueError): return None
+
+
+def host_status(fresh=False):
+    """iopearl, on the board: the host's /v1/health rows (host, policy, sandbox, receipts, model), the model probe and
+    gate, and the board's guests. Read every live poll, cached 8 s. Nothing here when no host is running."""
+    if not fresh and _HOSTC["v"] is not None and time.time() - _HOSTC["at"] < 8: return _HOSTC["v"]
+    st, hl = _host_call("/v1/health", admin=True, timeout=1.5)
+    if st != 200 or not isinstance(hl, dict): v = {"up": False, "base": HOST_BASE}
+    else:
+        _, pr = _host_call("/v1/health/model-probe", admin=True, timeout=1.5); pr = pr if isinstance(pr, dict) else {}
+        svcs = {}
+        for n, sv in (hl.get("services") or {}).items():
+            if isinstance(sv, dict): svcs[n] = {"status": str(sv.get("status") or "?"), "checked_at": sv.get("checked_at"), "summary": _svc_summary(sv.get("detail") if isinstance(sv.get("detail"), dict) else {})}
+        g = pr.get("gate") or {}; pb = pr.get("probe") or {}
+        v = {"up": True, "base": HOST_BASE, "admin": bool(_host_tok()), "uptime_s": hl.get("uptime_s"), "policy_version": hl.get("policy_version"),
+             "offline_mode": hl.get("offline_mode"), "services": svcs,
+             "probe": {"verdict": pb.get("verdict"), "passed": pb.get("passed"), "answered": pb.get("answered"), "n": pb.get("n"), "p95_ms": pb.get("p95_ms"),
+                       "gate": g.get("state"), "reason": g.get("reason"), "model": pr.get("model"), "kind": pr.get("kind")}}
+        k = _host_key()
+        if k:
+            gs, ga = _host_call("/v1/agents", bearer=k, timeout=1.5)
+            lst = ga.get("agents", ga) if isinstance(ga, dict) else ga
+            v["guests"] = [{"id": a.get("id"), "template": a.get("template"), "state": a.get("state"), "size": a.get("size")} for a in (lst if isinstance(lst, list) else []) if isinstance(a, dict)]
+        if v["admin"]:
+            _, tp = _host_call("/v1/templates", timeout=1.5)
+            v["templates"] = sorted(tp) if isinstance(tp, dict) else []
+    _HOSTC.update(at=time.time(), v=v); return v
+
+
+def host_probe(req):
+    """Run the model probe now; with accept, a PASS becomes the last-known-good (a signed admin event on the host)."""
+    if not _host_tok(): return 403, {"error": "no host console token in " + str(HOST_HOME)}
+    st, out = _host_call("/v1/health/model-probe", body={"accept": bool(req.get("accept"))}, admin=True, timeout=180)
+    _HOSTC["at"] = 0; _HOSTC["sess_at"] = 0
+    return (st or 502), (out if isinstance(out, dict) else {"error": "the host did not answer"})
+
+
+def host_guest(req):
+    """Add the next guest: the board keeps one tenant on the host (made once with the console token; its key stays in
+    ~/iolin/.host-tenant.json, owner-only) and asks the host for a sandboxed agent from a template."""
+    tpl = str(req.get("template") or "")
+    if not _host_tok(): return 403, {"error": "no host console token in " + str(HOST_HOME)}
+    key = _host_key()
+    if not key:
+        st, t = _host_call("/v1/console/tenants", body={"name": "board", "max_agents": 8, "kind": "internal"}, admin=True)
+        if st != 200 or not isinstance(t, dict) or not t.get("key"): return (st or 502), {"error": "could not make the board's tenant on the host"}
+        key = t["key"]
+        try:
+            BOARD_HOME.mkdir(parents=True, exist_ok=True); fd = os.open(HOST_TENANT, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w") as f: json.dump({"key": key, "tenant": (t.get("tenant") or {}).get("id")}, f)
+        except OSError: pass
+    st, out = _host_call("/v1/agents", body={"template": tpl}, bearer=key, timeout=180)
+    _HOSTC["at"] = 0; _HOSTC["sess_at"] = 0
+    return (st or 502), (out if isinstance(out, dict) else {"error": "the host did not answer"})
+
+
+def _edv():
+    for f in (HERE / "receipt" / "verify_receipt.py", HERE.parent / "verify_receipt.py"):
+        if f.exists():
+            sp = importlib.util.spec_from_file_location("iolin_vr", f); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+            return m.ed25519_verify
+    return None
+
+
+def _hcanon(o): return json.dumps(o, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+
+
+def host_sessions():
+    """The host's signed admin events land on the board, one report per day: each event's Ed25519 signature checked
+    against the host key and its link to the one before (the host's own verify_chain rule), plus the run receipts it indexed."""
+    if time.time() - _HOSTC["sess_at"] < 30: return _HOSTC["sess"]
+    out = []
+    if _host_tok():
+        st, ev = _host_call("/v1/admin/events?limit=500", admin=True, timeout=3)
+        _, pk = _host_call("/v1/host/pubkey", timeout=2)
+        _, rc = _host_call("/v1/admin/receipts?limit=200", admin=True, timeout=3)
+        evs = (ev or {}).get("events") if isinstance(ev, dict) else None
+        if st == 200 and isinstance(evs, list):
+            import base64, hashlib
+            vf = _edv()
+            try: pub = base64.b64decode((pk or {}).get("pubkey") or (ev or {}).get("host_pubkey") or "")
+            except ValueError: pub = b""
+            prev, days = None, {}
+            for i, e in enumerate(evs):
+                rec = e.get("record", e) if isinstance(e, dict) else {}
+                if isinstance(rec, str):
+                    try: rec = json.loads(rec)
+                    except ValueError: rec = {}
+                body = {k: v for k, v in rec.items() if k != "signature"}
+                try: sig = base64.b64decode(rec.get("signature") or "")
+                except ValueError: sig = b""
+                sig_ok = bool(vf and pub and body.get("alg", "ed25519") == "ed25519" and vf(pub, _hcanon(body), sig))
+                link_ok = i == 0 or rec.get("prev_event_digest") == prev   # the first in this window may link to an older one
+                prev = "sha256:" + hashlib.sha256(_hcanon(rec)).hexdigest()
+                at = rec.get("at") or rec.get("signed_at") or ""
+                try: d = time.strftime("%Y-%m-%d", time.localtime(_ts(at)))
+                except (ValueError, TypeError): continue
+                days.setdefault(d, []).append((sig_ok and link_ok, rec, at))
+            rcs = (rc or {}).get("receipts") if isinstance(rc, dict) else []
+            for r in rcs if isinstance(rcs, list) else []:
+                try: d = time.strftime("%Y-%m-%d", time.localtime(_ts(r.get("created") or "")))
+                except (ValueError, TypeError): continue
+                days.setdefault(d, [])
+            for d, items in sorted(days.items()):
+                runs = [r for r in (rcs if isinstance(rcs, list) else []) if str(r.get("created", ""))[:10] == d]
+                bad = [x for x in items if not x[0]]
+                last = max([x[2] for x in items] + [str(r.get("created") or "") for r in runs] or [d + "T12:00:00Z"])
+                lines = [["PASS" if ok else "FAIL", f"#{rec.get('seq')} {rec.get('event', '?')} · {rec.get('actor', '?')}"] for ok, rec, _ in items[-40:]]
+                lines += [["LISTED", f"run receipt · {r.get('kind', '?')} · {str(r.get('digest', ''))[:23]}"] for r in runs[:40]]
+                n = len(items)
+                out.append({"at": last if "T" in last else d + "T12:00:00.000Z", "kind": "host", "cmd": f"iolin host · {n} signed events · {len(runs)} run receipts",
+                            "title": f"iolin host: {n} signed event{'s' if n != 1 else ''}, {len(runs)} run receipt{'s' if len(runs) != 1 else ''}",
+                            "reads": {"where": "iolin host", "what": [("chain intact" if not bad else f"{len(bad)} event(s) failed the check"), "checked offline with the host's public key"]},
+                            "checks": [{"title": "Signed admin log", "what": "each event signed by the host key and linked to the one before", "ok": not bad,
+                                        "v": "PASS" if not bad else "FAIL", "tamper": bool(bad), "lines": lines or [["LISTED", "no admin events this day"]]}]})
+    _HOSTC.update(sess_at=time.time(), sess=out); return out
+
+
 def all_sessions():
     """The kit's own runs plus signed answers from other clients on your key (a request the kit made is shown once)."""
     h = history(); ck = checked_sessions()
     seen = ({str((x.get("receipt") or {}).get("request_id") or "") for x in h} | {r for x in ck for r in x.get("request_ids", []) if r}) - {""}
-    return sorted(h + ck + [c for c in chain_sessions() if c["request_id"] not in seen], key=lambda x: x["at"])[-600:]
+    try: hs = host_sessions()
+    except Exception: hs = []
+    return sorted(h + ck + hs + [c for c in chain_sessions() if c["request_id"] not in seen], key=lambda x: x["at"])[-600:]
 
 
 def account(fetch=False):
@@ -1762,12 +1949,14 @@ def serve_board(bg=False):
                 for df in CHECKED.glob("day-*-" + time.strftime("%Y-%m-%d") + ".json"):
                     try: dd = json.loads(df.read_text()); today[dd["agent"]] = {"calls": dd.get("calls", 0), "sessions": len(dd.get("sessions") or []), "verdict": dd.get("last_verdict")}
                     except (OSError, ValueError, KeyError): pass
-                body, ct = json.dumps(dict(watch(), v=hist_v(), guard=guard_at[1], edits=edit_at[1], today=today)).encode(), "application/json"
+                try: hst = host_status()
+                except Exception: hst = {"up": False}
+                body, ct = json.dumps(dict(watch(), v=hist_v(), guard=guard_at[1], edits=edit_at[1], today=today, host=hst)).encode(), "application/json"
             else: body, ct = page().encode(), "text/html; charset=utf-8"
             self.send_response(200); self.send_header("Content-Type", ct); self.send_header("Cache-Control", "no-store")
             self.send_header("Referrer-Policy", "no-referrer"); self.send_header("X-Content-Type-Options", "nosniff"); self.end_headers(); self.wfile.write(body)
     def do_POST(self):
-        if not self._ok() or not self.path.startswith(("/api/chat", "/api/providers/add", "/api/providers/remove")): self.send_response(403); self.end_headers(); return
+        if not self._ok() or not self.path.startswith(("/api/chat", "/api/providers/add", "/api/providers/remove", "/api/host/probe", "/api/host/guest")): self.send_response(403); self.end_headers(); return
         n = int(self.headers.get("Content-Length") or 0)
         if n > 64000:
             if n <= 1_000_000: self.rfile.read(n)   # read it so the caller gets a clean 413, not a reset
@@ -1775,7 +1964,7 @@ def serve_board(bg=False):
         try: req = json.loads(self.rfile.read(n) or b"{}")
         except ValueError: req = None
         if not isinstance(req, dict): self.send_response(400); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(b'{"error":"That request isn\'t JSON."}'); return
-        code, out = (add_provider(req) if self.path.startswith("/api/providers/add") else remove_provider(req) if self.path.startswith("/api/providers/remove") else chat_relay(req))
+        code, out = (add_provider(req) if self.path.startswith("/api/providers/add") else remove_provider(req) if self.path.startswith("/api/providers/remove") else host_probe(req) if self.path.startswith("/api/host/probe") else host_guest(req) if self.path.startswith("/api/host/guest") else chat_relay(req))
         raw = json.dumps(out).encode()
         self.send_response(code); self.send_header("Content-Type", "application/json"); self.send_header("Cache-Control", "no-store"); self.end_headers(); self.wfile.write(raw)
     H.do_POST = do_POST
