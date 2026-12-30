@@ -384,7 +384,7 @@ for (const saved of [null, JSON.stringify({[same + '|0']: {col: same, y: 210}})]
   const rows = cc ? [...cc.querySelectorAll('.agl .agr')] : [];
   ok(rows.length === 3 && /last edit iolin\.py · 2 min ago/.test(rows[0].textContent) && /\.wt-kit/.test(rows[0].textContent), n + ': a row per session, newest first, with its workspace and last edit');
   ok(rows[2] && /no edits today/.test(rows[2].textContent), n + ': a session with no edits says so');
-  { const css = [...b.w.document.querySelectorAll('style')].map(x => x.textContent).join(''), m = css.match(/\.agrow-t\{[^}]*\}/); ok(m && /flex:1/.test(m[0]), n + ': the row text takes the free width (it collapsed to one letter per line)'); ok((css.match(/\.agrow-t\{/g) || []).length === 1, n + ': its class name is used once (a shared .agt name squeezed it)'); }
+  { const css = [...b.w.document.querySelectorAll('style')].map(x => x.textContent).join(''), m = css.match(/\.agrow-t\{[^}]*\}/); ok(m && /flex:1/.test(m[0]), n + ': the row text takes the free width (it collapsed to one letter per line)'); ok(/\.agl li\{display:block/.test(css), n + ': rows are blocks, not the page-wide two-column li grid that squeezed them'); ok((css.match(/\.agrow-t\{/g) || []).length === 1, n + ': its class name is used once (a shared .agt name squeezed it)'); }
   ok(!/PASS/.test(cc ? cc.textContent : 'PASS'), n + ': no verdict on the agent card');
   if (rows[0]) b.click(rows[0]);
   const d0 = rows[0] && rows[0].nextSibling;
