@@ -172,6 +172,10 @@ const INDS = ['ai', 'train', 'bio', 'fin', 'hw', 'media', 'people', 'compliance'
   const row = card && card.querySelector('.rrw'); b.click(row);
   ok(row && row.getAttribute('aria-expanded') === 'true' && !row.nextSibling.hidden, n + ': a row opens its lines');
   ok(b.$$('.card.rpt.live').length === 6, n + ': live calls stay one report each (got ' + b.$$('.card.rpt.live').length + ')');
+  const rp = b.$$('.card.rpt:not(.guard)');
+  ok(rp.every(c => c.querySelector('.rwhere b') && c.querySelector('.rwhere b').textContent.trim()), n + ': every report says what it read, above the dotted line');
+  ok(b.$$('.card.rpt.live').every(c => /sent to/.test(c.querySelector('.rwhere').textContent) && /iolin API/.test(c.querySelector('.rwhere').textContent)), n + ': live reports say they were sent to the iolin API');
+  ok(rp.filter(c => !c.classList.contains('live')).some(c => /kit samples/.test(c.querySelector('.rwhere').textContent)), n + ': offline kit runs say kit samples');
   noErr(b, n);
 }
 
