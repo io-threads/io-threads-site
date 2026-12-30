@@ -887,9 +887,8 @@ html:root[data-site="light"] .fly:not(.fly2){background:radial-gradient(closest-
       document.body.appendChild(svg);
       var zaps=[].slice.call(svg.querySelectorAll(".zap")),grad=svg.querySelector("#bmg"),s0=grad.children[0],s1=grad.children[1],tip=svg.querySelector(".tip"),src=svg.querySelector(".src"),beam=null,cur=-1,tk=false;
       var col={pass:"#7FC8A0",fail:"#E58474",abst:"#E6BC5C"};
-      function geo(k){
-        var r=st[k].getBoundingClientRect(),tg=document.querySelector('.spire-lab[data-k="'+k+'"] i'),core=tg.getBoundingClientRect(),vh=innerHeight;
-        var x1=r.right,y1=Math.max(r.top+28,Math.min(r.bottom-28,vh*.5));y1=Math.max(84,Math.min(vh-24,y1));
+      function geo(k){ var tgc=st[k].querySelector(".ide")||st[k].querySelector(".vbox")||st[k],r=tgc.getBoundingClientRect(),tg=document.querySelector('.spire-lab[data-k="'+k+'"] i'),core=tg.getBoundingClientRect(),vh=innerHeight;
+        var x1=r.right,y1=tgc===st[k]?Math.max(r.top+28,Math.min(r.bottom-28,vh*.5)):r.top+r.height/2;   /* the wire lands on the test log card itself, mid left edge */y1=Math.max(84,Math.min(vh-24,y1));
         var x2=core.left+2,y2=core.top+core.height/2,dx=Math.max(40,(x2-x1)*.45);
         if(!wide.matches){x1=r.left+22;y1=Math.max(fly.getBoundingClientRect().bottom+10,r.top+14);x2=core.left+core.width/2;y2=core.bottom-1;var dy=Math.max(30,(y1-y2)*.45);
           return {d:"M"+x1+" "+y1+" C"+x1+" "+(y1-dy)+" "+x2+" "+(y2+dy)+" "+x2+" "+y2,x1:x1,y1:y1,x2:x2,y2:y2}}
