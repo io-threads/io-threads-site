@@ -562,6 +562,7 @@ html:root body .hero .steps>.stp .vbox,html:root body .hero .steps>.stp .ide{bor
 html:root body .wpt-tree .nd.now{position:relative;right:auto;bottom:auto;z-index:auto;display:grid;align-items:normal;gap:4px;background:none;color:inherit;font:inherit;
   padding:2px 0 2px 34px;border-radius:0;opacity:1;transform:none;pointer-events:auto;max-width:none}
 html:root body .wpt-tree .nd.now.br{padding-left:62px}
+html:root body .hero .spire .sp-cv{-webkit-mask-image:radial-gradient(ellipse 58% 60% at 46% 50%,#000 46%,transparent 100%);mask-image:radial-gradient(ellipse 58% 60% at 46% 50%,#000 46%,transparent 100%)}
 html:root body .hero .steps>.stp>.sn,html:root body .hero .steps>.stp>h3,html:root body .hero .steps>.stp>p,html:root body .hero .steps>.stp .vt-btn{display:none!important}
 </style>
 </head>
@@ -1829,7 +1830,7 @@ F.addEventListener("click",function(){if(!busy){if(runs>=SETS.length-1){runs=0;v
   var fly=document.querySelector(".hero .fly"),st=[].slice.call(document.querySelectorAll(".stp"));if(!fly||!st.length)return;
   var VC={pass:"#7FC8A0",fail:"#E58474",abst:"#E6BC5C"},N=st.length,PER=5,S=N*PER,TOP=-170,SP=9,TILT=-20;
   var RM=function(){return window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches};
-  var wrap=document.createElement("div");wrap.className="spire";wrap.tabIndex=0;wrap.setAttribute("role","slider");wrap.setAttribute("aria-label","The checks as a spire, one band of slices per step: drag, hold or use the arrow keys to turn it");
+  var wrap=document.createElement("div");wrap.className="spire";wrap.tabIndex=0;wrap.setAttribute("role","slider");wrap.setAttribute("aria-label","The checks as pins on a globe, one per step: drag, hold or use the arrow keys to spin it");
   wrap.setAttribute("aria-valuemin","0");wrap.setAttribute("aria-valuemax","359");
   // 2026-12-04: drawn on one canvas. The ~80 clipped CSS-3D layers it was built from cost up to 2 s a frame on desktop.
   var cv=document.createElement("canvas");cv.className="sp-cv";cv.setAttribute("aria-hidden","true");wrap.appendChild(cv);var cx=cv.getContext("2d"),SL=[],PL=[],kOn=-1,bands=[];
@@ -1850,47 +1851,75 @@ F.addEventListener("click",function(){if(!busy){if(runs>=SETS.length-1){runs=0;v
     b.setAttribute("data-v",card.getAttribute("data-v")||"pass");b.append(dot,tx);b.setAttribute("aria-label","Go to step "+(k+1)+": "+tx.textContent);
     b.addEventListener("click",function(){var t=st[k].parentNode;if(t&&t._go)t._go(k);else st[k].scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"})});labs.appendChild(b);lab.push(b)});}
   build();addEventListener("steps-swap",function(){build();kOn=-2;sync()});
-  var hint=document.createElement("span");hint.className="spire-hint";hint.textContent="drag or hold to turn · ← →";
+  var hint=document.createElement("span");hint.className="spire-hint";hint.textContent="drag to spin · ← →";
   wrap.appendChild(labs);wrap.appendChild(hint);fly.insertBefore(wrap,fly.firstChild);fly.classList.add("spire-on");
 
-  var DPR=Math.min(devicePixelRatio||1,2),W=0,H=0,COL=null,HEX=[[0,-1],[.866,-.5],[.866,.5],[0,1],[-.866,.5],[-.866,-.5]];
+  // 12-29 operator: the spire becomes a globe, zoomed in on one region like the home page's council globe. Each step is a pin on a route; the
+  // labels stack beside it on leader lines; the active pin gets the pulse ring and the three council dots; drag or swipe spins the globe.
+  var DPR=Math.min(devicePixelRatio||1,2),W=0,H=0,COL=null,RAD=Math.PI/180;
+  var MASK=["............................................................", "..........##########..........#.....########################", "....###############.######...#####..########################", "..#################..####.....###..#########################", "....##############....##.....#####.#########################", ".....##############..........#############################..", "......############..........###########################.....", ".......##########...........#########.##############..#.....", "........######..............###########.#####.#####.........", ".........####..............############...####..##..........", "...........###.............#############...##...#...........", "............#####...........###########.........##..........", "............#######...........#######...........###.#.......", ".............#######..........######.............##.##.##...", "..............######..........#####...................######", "...............####............###...................#######", "...............###.............##.....................######", "...............##.......................................##..", "................#...........................................", "................#...........................................", "............................................................", ".........................########################...........", "...................#########################################", "............................................................"],ISL=[[139,36,4],[138,43,3],[-2,54,3.5],[-8,53,2],[174,-41,4],[170,-45,3],[47,-19,4],[110,-7,3],[115,0,4],[122,12,4],[80,8,2],[-77,21,3],[-66,18,1.8],[-18,65,3],[145,-6,4],[125,-8,2.5],[100,0,3],[-155,20,1.8],[166,-21,1.8]];
+  function land(L,B){for(var i=0;i<ISL.length;i++){if(Math.hypot((L-ISL[i][0])*Math.cos(B*RAD),B-ISL[i][1])<ISL[i][2])return true}
+    var c=Math.floor((L+180)/6),r=Math.floor((90-B)/7.5);if(r<2||r>=MASK.length-1)return false;return MASK[r].charAt(((c%60)+60)%60)==="#"}
+  var LG=null;function lg(l,b){if(!LG){LG=new Float32Array(360*181);for(var y=-90;y<=90;y++)for(var x=-180;x<180;x++){var n=0;for(var i=-1;i<=1;i++)for(var j=-1;j<=1;j++)n+=land(x+j*2.6,y+i*2.2)?1:0;LG[(y+90)*360+x+180]=n/9}}
+    var X=((Math.round(l)+180)%360+360)%360,Y=Math.max(-90,Math.min(90,Math.round(b)));return LG[(Y+90)*360+X]}
+  var C0=[-105.4,39.1],OFF=[[-4.4,5.0],[-0.6,4.4],[1.8,2.2],[-3.0,1.0],[0.6,-0.9],[1.9,-3.4],[-2.0,-4.6],[-5.0,-2.1],[0.8,-5.9],[-1.2,2.2]];
+  function pin(k){var o=OFF[k%OFF.length];return [C0[0]+o[0],C0[1]+o[1]]}
+  var CO=[[194,155,255],[255,125,192],[255,212,92]],Z=[[127,167,232],[114,227,203],[255,166,201],[240,178,58]];
   function rgb(c){var p=document.createElement("i");p.style.color=c;wrap.appendChild(p);var m=getComputedStyle(p).color.match(/[\d.]+/g)||[0,0,0];p.remove();return m.slice(0,3).map(Number)}
-  function mix(a,b,f){return [a[0]*f+b[0]*(1-f),a[1]*f+b[1]*(1-f),a[2]*f+b[2]*(1-f)]}
-  function css(c,al){return "rgba("+(c[0]|0)+","+(c[1]|0)+","+(c[2]|0)+","+al+")"}
-  function colours(){var sp=getComputedStyle(document.documentElement).getPropertyValue("--spc").trim()||"#F2C46D",c=rgb(sp),K=[0,0,0],Wh=[255,255,255];
-    COL={sl:mix(c,K,.62),edge:mix(c,K,.48),hi:mix(c,Wh,.3),lo:c,pl:[207,202,194],plt:[241,238,233]}}
+  function mix(a,b,f){return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]}
+  function css(c,al){return "rgba("+(c[0]|0)+","+(c[1]|0)+","+(c[2]|0)+","+al.toFixed(3)+")"}
+  function colours(){var r=getComputedStyle(document.documentElement);COL={ink:rgb(r.getPropertyValue("--ink").trim()||"#F2EEE6"),acc:rgb(r.getPropertyValue("--spc").trim()||"#F2C46D")}}
   function size(){var r=wrap.getBoundingClientRect();if(Math.abs(r.width-W)<1&&Math.abs(r.height-H)<1)return;W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR)}
-  function poly(o,dy,inset,ry,ty){var c=Math.cos(o.tw*Math.PI/180),s=Math.sin(o.tw*Math.PI/180),R=o.r-inset,out=[],zs=0;
-    var cy_=Math.cos(ry),sy_=Math.sin(ry),cx_=Math.cos(ty),sx_=Math.sin(ty),sh=SH,
-        ox=W*(.5+sh),oy=H*.5,px=W*.5,py=H*.22,D=1100;
-    for(var i=0;i<6;i++){var u=HEX[i][0]*R,v=HEX[i][1]*R,X=u*c-v*s+o.x,Z=u*s+v*c+o.z,Y=o.y+dy;   // rotateZ, rotateX(90): (u,v,0) -> (u,0,v)
-      var x1=X*cy_+Z*sy_,z1=-X*sy_+Z*cy_,y2=Y*cx_-z1*sx_,z2=Y*sx_+z1*cx_,k=D/(D-z2);                   // rotateY(yaw), then rotateX(TILT)
-      out.push([px+(ox+x1-px)*k,py+(oy+y2-py)*k]);zs+=z2}
-    out.z=zs/6;return out}
-  function path(p){cx.beginPath();cx.moveTo(p[0][0],p[0][1]);for(var i=1;i<6;i++)cx.lineTo(p[i][0],p[i][1]);cx.closePath()}
-  var SH=0;function draw(){size();if(!W)return;if(!COL){colours();SH=parseFloat(getComputedStyle(wrap).getPropertyValue("--sp-shift"))||0}var ry=(typeof yaw==="number"?yaw:-24)*Math.PI/180,ty=TILT*Math.PI/180,L=[];
-    cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);bands=[];
-    PL.forEach(function(o){var p=poly(o,0,0,ry,ty);L.push({p:p,z:p.z,y:o.y,f:o.top?css(COL.plt,1):css(COL.pl,1)})});
-    SL.forEach(function(o){var on=o.k===kOn,vc=on?(o.vcc||(o.vcc=rgb(o.vc))):null,al=on?.95:.55,e=poly(o,2.5,0,ry,ty),f=poly(o,0,0,ry,ty),fi=poly(o,0,2.3,ry,ty);
-      L.push({p:e,z:e.z,y:o.y+2.5,f:css(on?vc:COL.edge,al),edge:1});L.push({p:f,z:f.z,y:o.y,f:css(COL.sl,al),inner:fi,on:on,vc:vc,al:al});
-      var b=bands[o.k]||(bands[o.k]={L:1e9,R:-1e9,T:1e9,B:-1e9});f.forEach(function(q){b.L=Math.min(b.L,q[0]);b.R=Math.max(b.R,q[0]);b.T=Math.min(b.T,q[1]);b.B=Math.max(b.B,q[1])})});
-    L.sort(function(a,b){return a.z-b.z||b.y-a.y});
-    // 2026-12-18 (operator): see-through spire, colour only on the edges: each slice is a thin hex outline, no fill
-    cx.lineJoin="round";
-    L.forEach(function(o){if(o.edge)return;   // one outline per slice (the old under-edge layer is skipped)
-      path(o.p);
-      if(o.inner){cx.lineWidth=o.on?1.4:.9;cx.strokeStyle=o.on?css(o.vc,.95):css(COL.lo,.5);if(o.on){cx.shadowColor=css(o.vc,.55);cx.shadowBlur=6}cx.stroke();cx.shadowBlur=0}
-      else{cx.lineWidth=.8;cx.strokeStyle=css(COL.pl,.45);cx.stroke()}});
-    lab.forEach(function(el,k){var b=bands[k];if(b&&b.L<1e9){el.style.left=((b.L+b.R)/2).toFixed(1)+"px";el.style.top=((b.T+b.B)/2).toFixed(1)+"px"}})}   // 2026-12-18: the words sit on the spire
-  window.__spireBand=function(k){var b=bands[k],r=cv.getBoundingClientRect();return b&&b.L<1e9?{L:r.left+b.L,T:r.top+b.T,B:r.top+b.B}:null};
+  var vL=C0[0],vB=C0[1],vOff=0,base=-24,R=0,Cx=0,Cy=0,TH=0.98,PH=0,cP=1,sP=0,LC=0,lbX=0,PIN=[];
+  function view(){R=H*2.1;Cx=W*.34;Cy=H*.52+Math.sin(TH)*R;PH=vB*RAD-TH;cP=Math.cos(PH);sP=Math.sin(PH);LC=vL+vOff}
+  function proj(l,b){var a=(l-LC)*RAD,B=b*RAD,cb=Math.cos(B),x0=cb*Math.sin(a),z0=cb*Math.cos(a),y0=Math.sin(B),y1=y0*cP-z0*sP,z1=y0*sP+z0*cP;return [Cx+x0*R,Cy-y1*R,z1]}
+  function draw(now){size();if(!W)return;if(!COL)colours();view();var t=(now||performance.now())/1000,still=RM();
+    cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
+    // the planet: a faint disc, then the atmosphere along its edge
+    var g=cx.createRadialGradient(Cx,Cy,R*.9,Cx,Cy,R);g.addColorStop(0,css(COL.ink,.0));g.addColorStop(1,css(COL.ink,.045));cx.fillStyle=g;cx.beginPath();cx.arc(Cx,Cy,R,0,6.2832);cx.fill();
+    var at=cx.createRadialGradient(Cx,Cy,R*.95,Cx,Cy,R*1.05);at.addColorStop(0,css(COL.acc,0));at.addColorStop(.47,css(COL.acc,.10));at.addColorStop(.5,css(COL.acc,.34));at.addColorStop(.62,css(COL.acc,.12));at.addColorStop(1,css(COL.acc,0));cx.fillStyle=at;cx.beginPath();cx.arc(Cx,Cy,R*1.05,0,6.2832);cx.fill();
+    cx.strokeStyle=css(COL.acc,.5);cx.lineWidth=1;cx.beginPath();cx.arc(Cx,Cy,R,0,6.2832);cx.stroke();
+    // dots: land in the ink colour, sea as small tinted triangles (the home globe's look), on a staggered grid that follows the view
+    var st0=.62,b0=Math.floor((vB-16)/st0)*st0,sw=(t*.05)%1;
+    for(var b=b0,row=0;b<vB+24;b+=st0,row++){var cl=Math.max(.2,Math.cos(b*RAD)),sl=st0/cl,l0=Math.floor((LC-22/cl)/sl)*sl+(row%2?sl/2:0);
+      for(var l=l0;l<LC+22/cl;l+=sl){var q=proj(l,b);if(q[2]<.02||q[0]<-4||q[0]>W+4||q[1]<-4||q[1]>H+4)continue;var d=Math.min(1,q[2]*3.2),ln=lg(l,b),fx=q[0]/W,
+        e=Math.max(0,1-Math.abs(fx-.36)*1.25)*Math.max(0,1-Math.abs(q[1]/H-.52)*1.35);
+        if(ln>.34){cx.fillStyle=css(COL.ink,(.10+.55*d*ln)*(.45+.55*e));cx.beginPath();cx.arc(q[0],q[1],.75+.95*d*ln,0,6.2832);cx.fill()}
+        else{var u=((l+180)/360-sw+2)%1,zi=Math.floor(u*4)%4,col=mix(Z[zi],Z[(zi+1)%4],u*4%1),s2=(.55+.7*d);cx.fillStyle=css(col,(.08+.32*d)*(.5+.5*e));
+          cx.beginPath();cx.moveTo(q[0],q[1]-s2);cx.lineTo(q[0]+s2*.85,q[1]+s2*.55);cx.lineTo(q[0]-s2*.85,q[1]+s2*.55);cx.closePath();cx.fill()}}}
+    // the route and the pins
+    PIN=[];for(var k=0;k<N;k++){var pk=pin(k),q2=proj(pk[0],pk[1]);PIN.push({x:q2[0],y:q2[1],z:q2[2],vc:rgb(VC[st[k].getAttribute("data-v")]||VC.pass)})}
+    cx.lineCap="round";for(var k2=0;k2<N-1;k2++){var A=PIN[k2],B2=PIN[k2+1];if(A.z<.02||B2.z<.02)continue;var lit=kOn>k2;cx.setLineDash(lit?[]:[2,5]);
+      cx.strokeStyle=lit?css(COL.acc,.85):css(COL.ink,.32);cx.lineWidth=lit?1.6:1;var mx=(A.x+B2.x)/2,my=(A.y+B2.y)/2-Math.hypot(B2.x-A.x,B2.y-A.y)*.18;
+      cx.beginPath();cx.moveTo(A.x,A.y);cx.quadraticCurveTo(mx,my,B2.x,B2.y);cx.stroke()}cx.setLineDash([]);
+    // leader lines from each pin to its label in the stack
+    lbX=Math.max(W*.52,W-178);var gap=Math.min(40,(H-60)/Math.max(1,N-1)),top0=H*.52-gap*(N-1)/2;
+    lab.forEach(function(el,k){var P=PIN[k],y=top0+k*gap,on=k===kOn,vis=P&&P.z>.02&&P.x>-10&&P.x<W+10;
+      el.style.setProperty("left",lbX.toFixed(1)+"px","important");el.style.setProperty("right","auto","important");el.style.setProperty("top",y.toFixed(1)+"px","important");
+      el.style.setProperty("transform","translateY(-50%)","important");if(!P)return;
+      if(vis){cx.strokeStyle=on?css(P.vc,.9):css(COL.ink,.22);cx.lineWidth=on?1.3:.8;cx.beginPath();cx.moveTo(P.x,P.y);var hx=lbX-10;
+        cx.bezierCurveTo(P.x+(hx-P.x)*.55,P.y,hx-(hx-P.x)*.35,y,hx,y);cx.lineTo(lbX-2,y);cx.stroke()}});
+    PIN.forEach(function(P,k){if(P.z<.02)return;var on=k===kOn;
+      if(on){var gl=cx.createRadialGradient(P.x,P.y,0,P.x,P.y,46);gl.addColorStop(0,css(P.vc,.32));gl.addColorStop(1,css(P.vc,0));cx.fillStyle=gl;cx.beginPath();cx.arc(P.x,P.y,46,0,6.2832);cx.fill()}
+      cx.fillStyle=css(P.vc,on?1:.8);cx.beginPath();cx.arc(P.x,P.y,on?4.6:3,0,6.2832);cx.fill();
+      cx.strokeStyle=css(COL.ink,on?.85:.35);cx.lineWidth=1;cx.beginPath();cx.arc(P.x,P.y,on?(9+(still?0:2.2*Math.sin(t*3.6))):5.5,0,6.2832);cx.stroke();
+      if(on)for(var c3=0;c3<3;c3++){var an=(still?0:t*1.6)+c3*2.094;cx.fillStyle=css(CO[c3],1);cx.beginPath();cx.arc(P.x+Math.cos(an)*15,P.y+Math.sin(an)*5.5-1,2.3,0,6.2832);cx.fill()}});
+  }
+  window.__spireBand=function(k){var P=PIN[k],r=cv.getBoundingClientRect();return P?{L:r.left+P.x,T:r.top+P.y-6,B:r.top+P.y+6}:null};
+  // the view glides to the active pin; a swipe spins it, and picking a step brings that pin back to the centre
+  var loopOn=false,seen=true,lastD=0;function loop(now){if(!drag&&!hold&&now-lastD<31){requestAnimationFrame(loop);return}lastD=now;   /* idle: about 30 frames a second */
+    var k=kOn>=0?kOn:Math.floor(N/2),pk=pin(k),tg=(yaw-base);
+    var f=RM()?1:.085;vL+=(pk[0]-vL)*f;vB+=(pk[1]-vB)*f;if(!drag&&!RM())base+=(yaw-base)*.045;vOff+=(-tg*.3-vOff)*(drag?.5:f*1.4);   /* after a swipe the globe settles back onto the active pin */draw(now);if(seen&&!RM()){requestAnimationFrame(loop)}else loopOn=false}
+  function kick(){if(!loopOn){loopOn=true;requestAnimationFrame(loop)}}
+  if("IntersectionObserver" in window)new IntersectionObserver(function(e){seen=e[0].isIntersecting;if(seen)kick()}).observe(wrap);
   addEventListener("resize",function(){COL=null;draw()});
   new MutationObserver(function(){COL=null;draw()}).observe(document.documentElement,{attributes:true,attributeFilter:["data-site","data-theme"]});
   function sync(){var k=-1;for(var i=0;i<N;i++)if(st[i].classList.contains("on")){k=i;break}
-    if(k!==kOn){kOn=k;draw()}lab.forEach(function(b,i){b.classList.toggle("on",i===k);if(i===k)b.classList.add("seen")})}
+    if(k!==kOn){kOn=k;base=typeof yaw==="number"?yaw:-24;kick()}lab.forEach(function(b,i){b.classList.toggle("on",i===k);if(i===k)b.classList.add("seen")})}
   new MutationObserver(sync).observe(document.querySelector(".steps")||document.body,{subtree:true,attributes:true,attributeFilter:["class"]});sync();
   // turning: still by default; drag, press-and-hold (turns toward the side pressed) or keys; a released drag coasts to a stop
   var yaw=-24,vel=0,raf=0,drag=null,holdT=0,hold=0,last=0;
-  function apply(){draw();wrap.setAttribute("aria-valuenow",String(((Math.round(yaw)%360)+360)%360));dispatchEvent(new Event("spire-turn"))}
+  function apply(){kick();wrap.setAttribute("aria-valuenow",String(((Math.round(yaw)%360)+360)%360));dispatchEvent(new Event("spire-turn"))}
   function tick(now){raf=0;var dt=Math.min(50,now-(last||now));last=now;
     if(hold){yaw+=hold*0.06*dt;vel=hold*0.06*16}else if(!drag&&Math.abs(vel)>.02){yaw+=vel;vel*=.92}else if(!drag){vel=0;last=0;apply();return}
     apply();raf=requestAnimationFrame(tick)}
