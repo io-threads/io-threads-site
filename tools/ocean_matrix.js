@@ -5,7 +5,7 @@
 //   beam   - the graph box keeps the drawing's shape (viewBox ratio) and every node button sits on a drawn node (the globe's line aims at the button)
 //   pills  - "Who it's for" pills in one ocean are one height
 //   panel  - opening the card: it stays inside the ocean, has left padding, nothing spills sideways, each run's endpoint label heads its run
-//   text   - no text runs past its tile or hides behind clipped overflow
+//   text   - no text runs past its tile, hides behind clipped overflow, or splits a word across lines
 //   page   - no sideways scroll
 // Returns {pass, fail, fails[]} and logs a table. Pure DOM reads; it clicks only the page's own card buttons.
 const WIDTHS = [390, 820, 1280], THEMES = ['dark', 'light'];
@@ -27,6 +27,16 @@ function checkDoc(doc, tag, res) {
         if (e.closest('.okg-g,.ide,.bn-cli pre')) return;   // drawings and the code screen scroll or scale on purpose
         const cs = getComputedStyle(e), clipped = (cs.overflow !== 'visible' || cs.textOverflow === 'ellipsis') && e.scrollWidth > e.clientWidth + 1;
         ok(q.right <= tr.right + 1 && !clipped, `${name}: text cut off "${e.textContent.trim().slice(0, 40)}"`);
+        // and no word is split across lines ("Securit / y"): a single word's box is never taller than one line
+        if (e.classList.contains('bn-now') || e.matches('h3,h4')) {
+          const words = e.textContent.trim().split(/\s+/), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
+          const rg = document.createRange ? e.ownerDocument.createRange() : null;
+          if (rg && e.firstChild && e.firstChild.nodeType === 3) {
+            let i = 0; const txt = e.firstChild.textContent;
+            for (const w of words) { const at = txt.indexOf(w, i); if (at < 0) break; rg.setStart(e.firstChild, at); rg.setEnd(e.firstChild, at + w.length); i = at + w.length;
+              ok(rg.getClientRects().length <= 1, `${name}: word split across lines "${w}"`); }
+          }
+        }
       });
     });
     // pills
