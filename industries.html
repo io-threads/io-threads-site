@@ -1616,9 +1616,8 @@ html:root body .eng .eng-steps>li:not(#ent-flight)>p{color:color-mix(in srgb,var
 .lanes.lworld .lg::before{display:none}
 .lanes.lworld .lane{grid-row:auto!important;grid-template-rows:none!important;grid-column:2;display:none}
 .lanes.lworld .lane.on{display:grid}
-.lw-stage{grid-column:1;grid-row:1 / span 2;position:relative;min-height:520px;border-radius:18px;overflow:hidden;touch-action:pan-y;cursor:grab;
-  background:radial-gradient(90% 80% at 40% 45%,color-mix(in oklch,var(--accent) 10%,transparent),transparent 70%)}
-.lw-stage.drag{cursor:grabbing}.lw-stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.lw-stage{grid-column:1;grid-row:1 / span 2;position:relative;min-height:520px;touch-action:pan-y;cursor:grab;background:none}
+.lw-stage.drag{cursor:grabbing}.lw-stage canvas{position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent);mask-image:radial-gradient(closest-side,#000 82%,transparent)}
 .lw-hint{position:absolute;left:16px;bottom:12px;font:500 .78rem/1 var(--f-display);color:var(--muted);letter-spacing:.04em}
 .lw-pin{position:absolute;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 8px;border-radius:999px;
   border:1px solid color-mix(in oklch,var(--zc) 55%,transparent);background:color-mix(in oklch,var(--paper) 78%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
@@ -1656,15 +1655,15 @@ function pick(k,spin){if(k===on)return;on=k;lanes.forEach(function(ln,i){ln.clas
 // Fibonacci dots; each takes the colour of its nearest group region
 var PTS=[],NP=2200;for(var i=0;i<NP;i++){var y=1-2*(i+.5)/NP,r=Math.sqrt(1-y*y),th=i*2.39996,lon=Math.atan2(Math.sin(th)*r,Math.cos(th)*r)/D,lat=Math.asin(y)/D,best=0,bd=1e9;
   for(var k=0;k<POS.length;k++){var dl=((lon-POS[k][0]+540)%360)-180,dd=dl*dl*Math.cos(lat*D)+(lat-POS[k][1])*(lat-POS[k][1]);if(dd<bd){bd=dd;best=k}}PTS.push([lon,lat,best,Math.sqrt(bd)])}
-function hex(h){return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}var ZR=ZC.map(hex);
+function hex(h){return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}var ZR=ZC.map(hex),ZD=ZR.map(function(c){return c.map(function(v){return Math.round(v*.62)})});var PC=document.createElement("i");function hexOr(v,d){if(!v)return d;PC.style.color=v;L.appendChild(PC);var mm=(getComputedStyle(PC).color.match(/[\d.]+/g)||[]).slice(0,3).map(Number);PC.remove();return mm.length===3?mm:d}
 function proj(lon,lat){var a=(lon-rotL)*D,b=lat*D,cb=Math.cos(b),x=cb*Math.sin(a),z=cb*Math.cos(a),y=Math.sin(b),c=Math.cos(rotB*D),s=Math.sin(rotB*D),y1=y*c-z*s,z1=y*s+z*c;return [W*.5+x*R,H*.5-y1*R,z1]}
 function size(){var r=stage.getBoundingClientRect();if(Math.abs(r.width-W)<1&&Math.abs(r.height-H)<1)return;W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);R=Math.min(W,H)*.4}
-var drag=null,idle=0,last=0;
+var drag=null,idle=0,last=0,TH=null;
 function frame(now){size();if(!W)return;now=now||performance.now();var dt=Math.min(.05,(now-(last||now))/1000);last=now;
   if(drag==null){if(tgtL!=null){var dl=((tgtL-rotL+540)%360)-180;rotL+=dl*Math.min(1,dt*4);rotB+=(tgtB-rotB)*Math.min(1,dt*4);if(Math.abs(dl)<.2&&Math.abs(tgtB-rotB)<.2)tgtL=null}else if(!RM&&now-idle>2500)rotL+=dt*6}
-  cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);var ink=getComputedStyle(L).color;
-  var gr=cx.createRadialGradient(W*.5,H*.5,R*.92,W*.5,H*.5,R*1.08);gr.addColorStop(0,"rgba(0,0,0,0)");gr.addColorStop(.45,"rgba(127,167,232,.12)");gr.addColorStop(.52,"rgba(127,167,232,.35)");gr.addColorStop(1,"rgba(0,0,0,0)");cx.fillStyle=gr;cx.beginPath();cx.arc(W*.5,H*.5,R*1.08,0,6.2832);cx.fill();
-  for(var i=0;i<PTS.length;i++){var q=PTS[i],p=proj(q[0],q[1]);if(p[2]<0)continue;var c=ZR[q[2]],hot=q[2]===on,near=Math.max(0,1-q[3]/38),a=(.18+.55*p[2])*(hot?.55+.45*near:.35+.25*near);
+  cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);if(!TH||now-TH.t>1000){var m=(getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g)||[0,0,0]).map(Number),lt=(m[0]*.3+m[1]*.59+m[2]*.11)>150;TH={t:now,L:lt,AR:hexOr((getComputedStyle(L).getPropertyValue("--accent")||"").trim(),[127,167,232])}}var LIGHT=TH.L,AR=TH.AR,DS=LIGHT?1.7:1;
+  var gr=cx.createRadialGradient(W*.5,H*.5,R*.92,W*.5,H*.5,R*1.08);var ar=AR.join(",");gr.addColorStop(0,"rgba("+ar+",0)");gr.addColorStop(.45,"rgba("+ar+","+(LIGHT?.05:.12)+")");gr.addColorStop(.52,"rgba("+ar+","+(LIGHT?.16:.35)+")");gr.addColorStop(1,"rgba("+ar+",0)");cx.fillStyle=gr;cx.beginPath();cx.arc(W*.5,H*.5,R*1.08,0,6.2832);cx.fill();
+  for(var i=0;i<PTS.length;i++){var q=PTS[i],p=proj(q[0],q[1]);if(p[2]<0)continue;var c=LIGHT?ZD[q[2]]:ZR[q[2]],hot=q[2]===on,near=Math.max(0,1-q[3]/38),a=Math.min(1,(.18+.55*p[2])*(hot?.55+.45*near:.35+.25*near)*DS);
     cx.fillStyle="rgba("+c[0]+","+c[1]+","+c[2]+","+a.toFixed(3)+")";cx.beginPath();cx.arc(p[0],p[1],(hot?1.5:1.1)+p[2]*.9,0,6.2832);cx.fill()}
   var t=now/1000;
   pins.forEach(function(pn,k){var p=proj(POS[k][0],POS[k][1]),vis=p[2]>.08;pn.classList.toggle("back",!vis);pn.style.left=p[0]+"px";pn.style.top=(p[1]-22)+"px";
@@ -1675,7 +1674,7 @@ function frame(now){size();if(!W)return;now=now||performance.now();var dt=Math.m
       // leader to the council panel on the right
       var sr=stage.getBoundingClientRect(),lr=lanes[k].getBoundingClientRect(),ex=Math.min(W,lr.left-sr.left),ey=Math.max(20,Math.min(H-20,lr.top-sr.top+40));
       if(ex>p[0]+20){var gl=cx.createLinearGradient(p[0],p[1],ex,ey);gl.addColorStop(0,"rgba("+c.join(",")+",.85)");gl.addColorStop(1,"rgba("+c.join(",")+",.15)");cx.strokeStyle=gl;cx.lineWidth=1.2;cx.beginPath();cx.moveTo(p[0],p[1]);cx.bezierCurveTo(p[0]+(ex-p[0])*.5,p[1],p[0]+(ex-p[0])*.5,ey,ex,ey);cx.stroke()}}});
-  hint.style.color=ink===""?"":""}
+}
 var raf=0,vis=false;function loop(n){frame(n);raf=vis&&!RM?requestAnimationFrame(loop):0}
 new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis&&!raf&&!RM)raf=requestAnimationFrame(loop);if(RM)frame()},{threshold:0}).observe(stage);
 stage.addEventListener("pointerdown",function(e){if(e.target.closest(".lw-pin"))return;drag={x:e.clientX,y:e.clientY,l:rotL,b:rotB};tgtL=null;stage.classList.add("drag");stage.setPointerCapture(e.pointerId)});
