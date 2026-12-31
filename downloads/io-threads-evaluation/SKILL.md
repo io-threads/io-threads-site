@@ -26,7 +26,6 @@ If the claim can't be quoted, stop and ask for it. A vague claim can't be checke
 | Quality checked by hand as volume grows | Production pipeline |
 | Self-hosting or data that can't leave a jurisdiction | Sovereign deployment |
 | An agent in production that nobody watches | Agent ops |
-| Needing an agent built with its evaluations | Agent build |
 | Evaluation being nobody's job | Fractional head of evaluation |
 | A report that is more than a year old | Annual re-check |
 | Sensors, cameras, optics, firmware or device-to-cloud security | Connected hardware check |
