@@ -33,10 +33,16 @@ with tempfile.TemporaryDirectory() as home:
     check(calls[0] == 2, "watch_cached(): scans again after the window")
     k.watch = real
     check(k.kg_summary() is None, "kg_summary(): None when there is no local knowledge base")
+    os.environ["IOLIN_SEND_DRY"] = "1"
+    code, ans = k.run_in_terminal({"cmd": "kg"})
+    check(code == 404, "Send kg: refused when there is no local knowledge base")
     kg = Path(home, "kg"); (kg / "drop-intake").mkdir(parents=True); (kg / "review-desk").mkdir(parents=True)
     (kg / "drop-intake" / "freshness.json").write_text(json.dumps({"at": "x", "problems": ["source a: broken"],
         "graph": {"nodes": [{"k": "H", "n": "Knowledge base", "t": "hub"}, {"k": "S", "n": "<script>", "t": "x", "v": "broken"}], "edges": [[0, 1], [0, 1, 1], ["bad"]], "day24": 12}}))
     (kg / "review-desk" / "items.json").write_text(json.dumps({"kgp-ui-1": {"title": "UI: odometer", "status": "open"}, "pr-x": {"title": "no"}}))
+    (kg / "drop-intake" / "kg_freshness.py").write_text("print('ok')\n")
+    code, ans = k.run_in_terminal({"cmd": "kg", "path": "/etc/passwd"})
+    check(code == 200 and (ans.get("dry") or sys.platform != "darwin") and "kg_freshness.py" in json.dumps(ans) and "passwd" not in json.dumps(ans), "Send kg: runs only the fixed freshness script")
     s = k.kg_summary()
     g = s.get("graph") or {}
     check(len(g.get("nodes", [])) == 2 and g.get("edges") == [[0, 1], [0, 1, 1]] and g.get("day24") == 12, "kg_summary(): graph passes through, bad edges dropped")

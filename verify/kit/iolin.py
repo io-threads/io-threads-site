@@ -403,6 +403,15 @@ BOARD_PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><met
 .rywr i.td{outline:0!important;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--ink) 55%,transparent),0 0 10px -2px color-mix(in srgb,var(--ink) 40%,transparent)}
 .rywd span{font-size:10px!important}.rywd span:last-child{color:var(--ink);font-weight:600}
 @media (prefers-reduced-motion:reduce){.kgr,.kgp,.rywr i{animation:none}}
+.ehrs{height:76px!important;gap:2px!important;margin-top:12px!important}.ehrs i{gap:1px;border-radius:4px;background:color-mix(in srgb,var(--ink) 4%,transparent)}.ehrs i.now{background:color-mix(in srgb,var(--ink) 10%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 22%,transparent)}
+.ehrs i s{border-radius:1.5px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12);animation:edUp .5s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom}.ehrs i s.top{border-radius:4px 4px 1.5px 1.5px!important}
+@keyframes edUp{from{transform:scaleY(.2);opacity:0}to{transform:none;opacity:1}}
+.edc .hrl{display:grid!important;grid-template-columns:repeat(24,1fr);gap:2px;font:500 10.5px/1 "Helvetica Neue",Arial,sans-serif!important}.edc .hrl span{white-space:nowrap;overflow:visible}.edc .hrl span.now{color:var(--ink);font-weight:600}
+.elg2{display:grid!important;grid-template-columns:1fr 1fr;gap:6px 16px!important;margin-top:12px!important}
+.elg2 span{display:grid!important;grid-template-columns:8px minmax(0,1fr) auto;grid-template-rows:auto 3px;column-gap:7px;row-gap:3px;align-items:center;padding:0!important;border:0!important;border-radius:0!important;font:500 12px/1.2 "Helvetica Neue",Arial,sans-serif!important}
+.elg2 span i{grid-row:1}.elg2 em{font-style:normal;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.elg2 b{font:600 11px/1 "IBM Plex Mono",ui-monospace,Menlo,monospace;color:var(--muted)}
+.elg2 u{grid-column:2/4;grid-row:2;display:block;height:3px;border-radius:2px;background:color-mix(in srgb,var(--ink) 7%,transparent);position:relative;overflow:hidden;text-decoration:none}.elg2 u::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--c);border-radius:2px;opacity:.85}
+@media (prefers-reduced-motion:reduce){.ehrs i s{animation:none}}
 .ryt{min-width:0}.ryt b{display:block;font:600 13px/1.3 "Helvetica Neue",Arial,sans-serif;color:var(--ink)}.ryt code{display:block;font:400 11.5px/1.3 ui-monospace,Menlo,monospace;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rys{grid-column:1;grid-row:2;font:500 11.5px/1.3 "Helvetica Neue",Arial,sans-serif;color:var(--muted);text-align:left}.ryt{grid-column:1;grid-row:1}.ryb{grid-column:2;grid-row:1/3;align-self:center}.ryr.ran .rys{color:var(--pass)}.ryb{all:unset;cursor:pointer;font:600 11.5px/1 "Helvetica Neue",Arial,sans-serif;padding:6px 9px;border-radius:999px;border:1px solid var(--rule);color:var(--ink)}.ryn{margin-top:6px;font:400 11.5px/1.4 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}
 .hsv{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}.hsv li{display:grid;grid-template-columns:10px auto 1fr;align-items:baseline;gap:7px;font:400 12.5px/1.35 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}.hsv li b{color:var(--ink);font-weight:600}.hsv li span{min-width:0;overflow-wrap:anywhere}
@@ -898,13 +907,15 @@ function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}try{f
       var wg=el('div','ryw');wg.setAttribute('aria-label','Signed calls per command, last 7 days');var wh=el('div','rywh');wh.appendChild(el('span',null,'Last 7 days'));var whb=el('b',null,tn.toLocaleString()+' call'+(tn===1?'':'s'));if(tf){whb.appendChild(document.createTextNode(' \u00B7 '));whb.appendChild(el('span','rywf',tf+' fail'))}wh.appendChild(whb);wg.appendChild(wh);
       CMDS.forEach(function(c){var r=el('div','rywr');r.appendChild(el('span','rywl',c[1]));(WK.by[c[2]]||[]).forEach(function(d,i){var q=el('i',d.f&&d.f>=d.n?'f':d.f?'m':d.n?'p':'');if(d.n)q.style.setProperty('--a',String(Math.round(40+60*d.n/mx))+'%');if(d.f&&d.f<d.n)q.style.setProperty('--fr',Math.round(100*d.f/d.n)+'%');q.style.setProperty('--d',(i*35)+'ms');if(i===6)q.classList.add('td');q.title=c[1]+' \u00B7 '+WK.days[i]+': '+d.n+' call'+(d.n===1?'':'s')+(d.f?', '+d.f+' fail':'');r.appendChild(q)});wg.appendChild(r)});
       var dr=el('div','rywr rywd');dr.appendChild(el('span','rywl',''));WK.days.forEach(function(dd,i){dr.appendChild(el('span',null,i===6?'today':new Date(dd+'T12:00').toLocaleDateString([],{weekday:'narrow'})))});wg.appendChild(dr);rc.appendChild(wg)}
-    window.__seenRun=window.__seenRun||{};var newRun='';CMDS.forEach(function(c){var r=RUNS.filter(function(x){return x.ep===c[2]})[0],row=el('div','ryr'+(r?' ran':''));
+    var KGW=(W&&W.kg)||D.kg,ROWS=CMDS.slice();if(KGW&&D.serve)ROWS.push(['kg','Knowledge base freshness','kg']);
+    if(KGW){var nfx=(KGW.rows||KGW.problems||[]).length;RUNS=RUNS.filter(function(x){return x.ep!=='kg'}).concat(KGW.at?[{ep:'kg',at:KGW.at,v:nfx?'ABSTAIN':'PASS',kgn:nfx}]:[])}
+    window.__seenRun=window.__seenRun||{};var newRun='';ROWS.forEach(function(c){var r=RUNS.filter(function(x){return x.ep===c[2]})[0],row=el('div','ryr'+(r?' ran':''));
       window.__flashT=window.__flashT||{};if(r&&window.__seenRun[c[2]]!==undefined&&window.__seenRun[c[2]]!==r.at){window.__flashT[c[2]]=Date.now()+12000;newRun=c[1]+' '+(r.v||'')}var fl=(window.__flashT[c[2]]||0)-Date.now();if(fl>0){row.classList.add('flash');setTimeout(function(){row.classList.remove('flash')},fl)}   /* the column redraws every 3 s: keep the flash for 12 s */if(window.__seenRun[c[2]]===undefined)window.__seenRun[c[2]]=r?r.at:'';else if(r)window.__seenRun[c[2]]=r.at;
       var vv=r?String(r.v||'').toUpperCase():'',vk=vv==='FAIL'?'fail':vv==='ABSTAIN'?'abst':vv==='PASS'?'pass':'none';row.classList.add('v-'+vk);   /* the same verdict header as the cards on the left */
       var hh=el('div','ryh');hh.appendChild(el('span','st',vk==='fail'?'✗ FAIL':vk==='abst'?'? ABSTAIN':vk==='pass'?'✓ PASS':r?'… RAN':'… NOT RUN TODAY'));
       if(r)hh.appendChild(el('span','tm',new Date(r.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})));row.appendChild(hh);
-      var tx=el('div','ryt');tx.appendChild(el('b',null,c[1]));var cmd='iolin call '+c[0]+' --example';tx.appendChild(el('code',null,cmd));row.appendChild(tx);
-      var st=el('span','rys',r?'receipt saved':'not run today');row.appendChild(st);
+      var tx=el('div','ryt');tx.appendChild(el('b',null,c[1]));var cmd=c[0]==='kg'?'python3 kg_freshness.py':'iolin call '+c[0]+' --example';tx.appendChild(el('code',null,cmd));row.appendChild(tx);
+      var st=el('span','rys',r?(c[0]==='kg'?(r.kgn?r.kgn+' to fix · graph redrawn':'every source fresh'):'receipt saved'):'not run today');row.appendChild(st);
       window.__sentT=window.__sentT||{};var sent=(window.__sentT[c[0]]||0)>Date.now()&&!(r&&new Date(r.at).getTime()>(window.__sentT[c[0]]-45000));
       var cp=el('button','ryb'+(sent?' sending':''),D.serve?(sent?'Running\u2026':'Send'):'Copy');cp.type='button';cp.title=D.serve?'Opens Terminal and runs: '+cmd:'Copy: '+cmd;
       cp.addEventListener('click',function(){if(!D.serve){try{navigator.clipboard.writeText(cmd).then(function(){cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy'},1200)})}catch(e){}return}
@@ -916,13 +927,16 @@ function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}try{f
   var ED=(W&&W.edits)||null,PAL=['#8FA8F0','#7FD6A4','#F2C46D','#F08A80','#C29BFF','#5FC9D6','#FF9FCB','#B8C77A'],WS=ED?ED.ws.slice(0,7):[],wcol=function(f){if(!f)return null;var best=-1,bl=-1;for(var i=0;i<WS.length;i++){var w=WS[i].cwd;if(f===w)return PAL[i];if(w!=='~'&&f.indexOf(w+'/')===0&&w.length>bl){best=i;bl=w.length}}return best>=0?PAL[best]:null};   // exact folder first, then the closest enclosing workspace
   if(ED&&ED.total){var ec=el('div','edc'),eh=el('div','eh');eh.appendChild(el('span',null,'Code edits today'));eh.appendChild(el('b',null,ED.total.toLocaleString()));ec.appendChild(eh);
     var rest=ED.ws.slice(7),mx=1;for(var q=0;q<24;q++){var tot=0;ED.ws.forEach(function(w){tot+=w.h[q]});mx=Math.max(mx,tot)}
-    var hs=el('div','ehrs');hs.setAttribute('aria-label','Code edits by hour and workspace');for(var q2=0;q2<24;q2++){var col=el('i'),tt=[];
+    var hs=el('div','ehrs');hs.setAttribute('aria-label','Code edits by hour and workspace');var nowH=new Date().getHours();for(var q2=0;q2<24;q2++){var col=el('i',q2===nowH?'now':''),tt=[];
       WS.forEach(function(w,i){var v=w.h[q2];if(!v)return;var sg=el('s');sg.style.height=(100*v/mx)+'%';sg.style.background=PAL[i];col.appendChild(sg);tt.push(shortPath(w.cwd)+' '+v)});
       var ov=rest.reduce(function(a,w){return a+w.h[q2]},0);if(ov){var so=el('s');so.style.height=(100*ov/mx)+'%';so.style.background='var(--rule)';col.appendChild(so);tt.push('other '+ov)}
-      col.title=((q2%12)||12)+(q2<12?' am':' pm')+(tt.length?': '+tt.join(', '):': no edits');hs.appendChild(col)}ec.appendChild(hs);
-    var hl=el('div','hrl');['12a','6a','12p','6p',''].forEach(function(t){hl.appendChild(el('span',null,t))});ec.appendChild(hl);
-    var lg=el('div','elg');WS.forEach(function(w,i){var sp=el('span');var d=el('i');d.style.background=PAL[i];sp.appendChild(d);sp.appendChild(document.createTextNode(shortPath(w.cwd).split('/').pop()+' · '+w.n));sp.title=w.cwd;lg.appendChild(sp)});
-    if(rest.length){var sp2=el('span');var d2=el('i');d2.style.background='var(--rule)';sp2.appendChild(d2);sp2.appendChild(document.createTextNode('other · '+rest.reduce(function(a,w){return a+w.n},0)));lg.appendChild(sp2)}
+      if(col.lastChild)col.lastChild.classList.add('top');col.title=((q2%12)||12)+(q2<12?' am':' pm')+(tt.length?': '+tt.join(', '):': no edits');hs.appendChild(col)}ec.appendChild(hs);
+    var hl=el('div','hrl');for(var q3=0;q3<24;q3++){hl.appendChild(el('span',q3===nowH?'now':'',q3===nowH?'now':q3%6===0?(['12a','6a','12p','6p'][q3/6]):''))}ec.appendChild(hl);
+    var lg=el('div','elg elg2'),emx=Math.max.apply(null,WS.map(function(w){return w.n}).concat([1]));
+    function lrow(color,name,n,title){var sp=el('span');sp.title=title;var d=el('i');d.style.background=color;sp.appendChild(d);sp.appendChild(el('em',null,name));sp.appendChild(el('b',null,String(n)));
+      var br=el('u');br.style.setProperty('--w',Math.max(6,Math.round(100*n/emx))+'%');br.style.setProperty('--c',color);sp.appendChild(br);lg.appendChild(sp)}
+    WS.forEach(function(w,i){lrow(PAL[i],shortPath(w.cwd).split('/').pop(),w.n,w.cwd)});
+    if(rest.length)lrow('var(--muted)','other',rest.reduce(function(a,w){return a+w.n},0),rest.length+' more workspaces')
     ec.appendChild(lg);lbox.appendChild(ec)}
   // one card per agent (all the Claude Code terminals together): a row per recent session with its workspace and last edit; tap a row for more
   if(W&&W.agents&&W.agents.length){lbox.appendChild(el('div','lvh','Coding agents'));var AG={},AO=[];W.agents.forEach(function(a){if(!AG[a.name]){AG[a.name]=[];AO.push(a.name)}AG[a.name].push(a)});
@@ -1750,7 +1764,13 @@ def ran_week():
 
 
 _SEND_AT = [0.0]
-SEND_CMDS = ("gates", "pretrain", "intratrain", "agents", "otel", "threads")
+SEND_CMDS = ("gates", "pretrain", "intratrain", "agents", "otel", "threads", "kg")
+
+
+def _kg_check_script():
+    """The local knowledge base's freshness check, if this computer has one (KG_DIR/drop-intake/kg_freshness.py); else None."""
+    p = KG_DIR / "drop-intake" / "kg_freshness.py"
+    return p if p.is_file() else None
 
 
 def run_in_terminal(req):
@@ -1759,9 +1779,13 @@ def run_in_terminal(req):
     name = str(req.get("cmd") or "")
     _SEND_AT[0] = time.time()
     if name not in SEND_CMDS: return 400, {"error": "That isn't one of the Monitor's commands."}
-    if sys.platform != "darwin": return 501, {"error": "Send opens Terminal on a Mac. Here, copy the command instead.", "copy": f"iolin call {name} --example"}
+    kgs = _kg_check_script() if name == "kg" else None
+    if name == "kg" and not kgs: return 404, {"error": "No local knowledge base on this computer."}
+    shown = f"python3 {kgs}" if kgs else f"iolin call {name} --example"
+    if sys.platform != "darwin": return 501, {"error": "Send opens Terminal on a Mac. Here, copy the command instead.", "copy": shown}
     exe = shutil.which("iolin")
-    line = (shlex.quote(exe) if exe else f"{shlex.quote(sys.executable)} {shlex.quote(str(Path(__file__).resolve()))}") + f" call {name} --example"
+    if kgs: line = f"{shlex.quote(sys.executable)} {shlex.quote(str(kgs))}"   # a fixed file next to the knowledge base; the page never sends a path
+    else: line = (shlex.quote(exe) if exe else f"{shlex.quote(sys.executable)} {shlex.quote(str(Path(__file__).resolve()))}") + f" call {name} --example"
     look = req.get("look") if isinstance(req.get("look"), dict) else {}
     hexok = lambda v: isinstance(v, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", v) is not None
     rgb = lambda v: "{" + ", ".join(str(int(v[i:i + 2], 16) * 257) for i in (1, 3, 5)) + "}"   # Terminal takes 16-bit channels
@@ -1769,14 +1793,14 @@ def run_in_terminal(req):
     if hexok(look.get("bg")) and hexok(look.get("fg")):   # only colours, checked one by one: nothing from the page reaches the script as text
         paint = [f"set background color of t to {rgb(look['bg'])}", f"set normal text color of t to {rgb(look['fg'])}", f"set bold text color of t to {rgb(look['fg'])}"]
         if hexok(look.get("accent")): paint.append(f"set cursor color of t to {rgb(look['accent'])}")
-    title = "iolin · " + {"gates": "Release gate", "pretrain": "Training data checks", "intratrain": "Checkpoint scores", "agents": "Agent scores", "otel": "Production traces", "threads": "Metered agent use"}[name]
+    title = "iolin · " + {"gates": "Release gate", "pretrain": "Training data checks", "intratrain": "Checkpoint scores", "agents": "Agent scores", "otel": "Production traces", "threads": "Metered agent use", "kg": "Knowledge base freshness"}[name]
     if os.environ.get("IOLIN_SEND_DRY"): return 200, {"ok": True, "ran": line, "dry": True, "paint": paint, "title": title}
     q = line.replace("\\", "\\\\").replace('"', '\\"')
     script = ["tell application \"Terminal\"", f'set t to do script "{q}"'] + paint + [f'set custom title of t to "{title}"', "set title displays custom title of t to true", "activate", "end tell"]
     try:
         subprocess.Popen(["osascript"] + [a for l in script for a in ("-e", l)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except OSError as e: return 500, {"error": f"Couldn't open Terminal ({e})."}
-    return 200, {"ok": True, "ran": f"iolin call {name} --example"}
+    return 200, {"ok": True, "ran": shown}
 
 def all_sessions():
     """The kit's own runs plus signed answers from other clients on your key (a request the kit made is shown once)."""
@@ -2398,7 +2422,7 @@ def serve_board(bg=False):
                         except Exception: pass
                         ran_at[2] = False
                     threading.Thread(target=_rn, daemon=True).start()
-                if time.time() - kg_at[0] > 60 * m:
+                if time.time() - kg_at[0] > (5 if time.time() - _SEND_AT[0] < 120 else 60 * m):   # right after a Send, pick up the new check fast
                     try: kg_at[1] = kg_summary(); kg_at[0] = time.time()
                     except Exception: pass
                 body, ct = json.dumps(dict(watch_cached(15 * m), v=hist_v(), kg=kg_at[1], guard=guard_at[1], edits=edit_at[1], today=today, host=hst, ran=ran_at[1], week=ran_at[4])).encode(), "application/json"
