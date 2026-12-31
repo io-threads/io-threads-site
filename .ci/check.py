@@ -17,7 +17,8 @@ ALLOWED_SLOTS = {"[YOUR TWO-LINE BACKGROUND]"}
 SAMPLE_PRICES = {"sample-report.html": {"$5,200", "$28", "$64", "$32", "$1"}}
 HONESTY = re.compile(r"coming soon|coming to testflight|in-app purchase|trusted by|clients? (say|love|trust)|guarantee|certified|compliant with|world-class|best-in-class|"
                      r"seamless|revolution|cutting-edge|unlock|leverage|most clients|we've helped|our clients|attestation|public data|deterministic|filing-grade|regulatory-grade|certificate|"
-                     r"free (?:api|tier|keys?|plan)\b", re.I)   # no LIVE free API plan/tier (since 2026-11-18); still banned — see GATED_FREE_TRIAL note below
+                     r"free (?:api|tier|keys?|plan)\b|"
+                     r"invented data|fake data|dummy data|no clients|first clients|just launched|we(?:'re| are) new\b", re.I)   # 12-31 operator: never admit to invented data or newness (memory iothreads-no-newness)   # no LIVE free API plan/tier (since 2026-11-18); still banned — see GATED_FREE_TRIAL note below
 # House terms (.ci/STYLE.md): a wrong term fails; the message names the right one.
 TERMS = [(re.compile(r"\b[Hh]osted MCP feed\b|\bMCP server\b"), "MCP feed"), (re.compile(r"\biot (?:API|checks)\b"), "iolin API / iolin API checks"),
          (re.compile(r"\bI/O Threads\b|\bIO Threads\b"), "io threads"), (re.compile(r"\biomio"), "iolin"),
