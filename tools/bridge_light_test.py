@@ -34,14 +34,18 @@ with tempfile.TemporaryDirectory() as home:
     k.watch = real
     check(k.kg_summary() is None, "kg_summary(): None when there is no local knowledge base")
     kg = Path(home, "kg"); (kg / "drop-intake").mkdir(parents=True); (kg / "review-desk").mkdir(parents=True)
-    (kg / "drop-intake" / "freshness.json").write_text(json.dumps({"at": "x", "problems": ["source a: broken"]}))
+    (kg / "drop-intake" / "freshness.json").write_text(json.dumps({"at": "x", "problems": ["source a: broken"],
+        "graph": {"nodes": [{"k": "H", "n": "Knowledge base", "t": "hub"}, {"k": "S", "n": "<script>", "t": "x", "v": "broken"}], "edges": [[0, 1], [0, 1, 1], ["bad"]], "day24": 12}}))
     (kg / "review-desk" / "items.json").write_text(json.dumps({"kgp-ui-1": {"title": "UI: odometer", "status": "open"}, "pr-x": {"title": "no"}}))
     s = k.kg_summary()
+    g = s.get("graph") or {}
+    check(len(g.get("nodes", [])) == 2 and g.get("edges") == [[0, 1], [0, 1, 1]] and g.get("day24") == 12, "kg_summary(): graph passes through, bad edges dropped")
     check(s and s["problems"] == ["source a: broken"] and [p["id"] for p in s["proposals"]] == ["kgp-ui-1"] and s["open"] == 1, "kg_summary(): problems + kgp- proposals only")
 src = (ROOT / "verify" / "kit" / "iolin.py").read_text()
 check(src.count("max_age=(10 if time.time() - _SEND_AT[0] < 120 else 300)") == 2, "chain cache: 5 min, 10 s after a Send")
 check("m = 6 if gap > 30 else 1" in src and "watch_cached(15 * m)" in src, "hidden tab: 6x slower pace")
 check('else 60) * m and not host_at[1]' in src, "host: backs off while down")
-check("try{fillKg(W&&W.kg)}catch(e){}" in src and "kcol.hidden=!K" in src and "lgrid.appendChild(kcol)" in src, "page: knowledge base panel, hidden when absent")
+check("function kgGraph(G0)" in src and "svg.innerHTML=s;" in src and "tip.textContent=n.n" in src, "page: KG graph renderer, labels via textContent")
+check("try{fillKg(W&&W.kg)}catch(e){window.__kgErr" in src and "kcol.hidden=!K" in src and "lgrid.appendChild(kcol)" in src, "page: knowledge base panel, hidden when absent")
 print(f"bridge light test: {ok} of {ok + bad} passed" if not bad else f"bridge light test: {bad} of {ok + bad} failed")
 sys.exit(1 if bad else 0)
