@@ -387,6 +387,10 @@ def main():
     for n, f in pages.items():
         src, p = f.read_text(), parsed[n]
         text = " ".join(p.text)
+        # 12-31 operator: the merch store is not linked from the site footer (store/ keeps its own redirect page)
+        for ft in re.findall(r"(?is)<footer\b.*?</footer>", src):
+            if "store.io-threads.com" in ft or re.search(r">\s*Store\s*</a>", ft):
+                fails.append(f"{n}: footer links the store (removed 12-31)")
         for m in HONESTY.finditer(text):
             before = text[max(0, m.start() - 80):m.start()]
             # 2026-12-13: allow "coming soon" ONLY as the gated "Free trial — coming soon" label (see GATED_FREE_TRIAL).
