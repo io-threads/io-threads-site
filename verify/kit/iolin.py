@@ -412,6 +412,11 @@ BOARD_PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><met
 .elg2 span i{grid-row:1}.elg2 em{font-style:normal;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.elg2 b{font:600 11px/1 "IBM Plex Mono",ui-monospace,Menlo,monospace;color:var(--muted)}
 .elg2 u{grid-column:2/4;grid-row:2;display:block;height:3px;border-radius:2px;background:color-mix(in srgb,var(--ink) 7%,transparent);position:relative;overflow:hidden;text-decoration:none}.elg2 u::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--c);border-radius:2px;opacity:.85}
 @media (prefers-reduced-motion:reduce){.ehrs i s{animation:none}}
+.kgact{display:flex;align-items:center;gap:6px}.kgbtn{all:unset;cursor:pointer;font:600 11.5px/1 "Helvetica Neue",Arial,sans-serif;padding:6px 10px;border-radius:999px;border:1px solid color-mix(in srgb,#E07A52 60%,var(--rule));color:var(--ink);background:color-mix(in srgb,#E07A52 14%,transparent);transition:background-color .2s,transform .1s}
+.kgbtn:hover{background:color-mix(in srgb,#E07A52 26%,transparent)}.kgbtn:active{transform:scale(.96)}.kgbtn:disabled{opacity:.7;cursor:default}.kgbtn:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.kgdesk{font:500 11.5px/1 "Helvetica Neue",Arial,sans-serif;color:var(--muted);text-decoration:none;padding:6px 4px}.kgdesk:hover{color:var(--ink);text-decoration:underline}
+.btip{position:fixed;z-index:9999;max-width:300px;padding:8px 11px;border-radius:10px;background:rgba(14,10,12,.96);color:#F4EFE6;border:1px solid rgba(255,255,255,.14);border-left:3px solid #E07A52;box-shadow:0 10px 28px rgba(0,0,0,.45);pointer-events:none;animation:kgIn .15s ease both}
+.btip[hidden]{display:none}.btip b{display:block;font:600 12.5px/1.35 "Helvetica Neue",Arial,sans-serif}.btip i{display:block;font:400 12px/1.4 "Helvetica Neue",Arial,sans-serif;font-style:normal;color:rgba(244,239,230,.78);margin-top:2px;overflow-wrap:anywhere}
 .ryt{min-width:0}.ryt b{display:block;font:600 13px/1.3 "Helvetica Neue",Arial,sans-serif;color:var(--ink)}.ryt code{display:block;font:400 11.5px/1.3 ui-monospace,Menlo,monospace;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rys{grid-column:1;grid-row:2;font:500 11.5px/1.3 "Helvetica Neue",Arial,sans-serif;color:var(--muted);text-align:left}.ryt{grid-column:1;grid-row:1}.ryb{grid-column:2;grid-row:1/3;align-self:center}.ryr.ran .rys{color:var(--pass)}.ryb{all:unset;cursor:pointer;font:600 11.5px/1 "Helvetica Neue",Arial,sans-serif;padding:6px 9px;border-radius:999px;border:1px solid var(--rule);color:var(--ink)}.ryn{margin-top:6px;font:400 11.5px/1.4 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}
 .hsv{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}.hsv li{display:grid;grid-template-columns:10px auto 1fr;align-items:baseline;gap:7px;font:400 12.5px/1.35 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}.hsv li b{color:var(--ink);font-weight:600}.hsv li span{min-width:0;overflow-wrap:anywhere}
@@ -837,6 +842,15 @@ var prevKeys=null,gone=[],lastOk=D.serve?Date.now():0,firstSeen={};
 function keyOf(kind,x){return kind+':'+(x.pid||x.port||x.name)}
 function patchToday(T){if(!T)return;Object.keys(T).forEach(function(a){var t=T[a],ti=a+' today: '+t.calls.toLocaleString()+' calls in '+t.sessions+' session'+(t.sessions===1?'':'s'),cm='$ '+a+' · '+t.calls+' calls in '+t.sessions+' sessions';
   [].forEach.call(document.querySelectorAll('.sess b,.sess div,.sess code,.sess span'),function(e){if(e.children.length)return;var x=e.textContent;if(x.indexOf(a+' today:')===0&&x!==ti)e.textContent=ti;else if(x.indexOf('$ '+a+' · ')===0&&x!==cm)e.textContent=cm})})}   // today's counts move without a reload
+(function(){   /* hover cards: any element with a title shows a styled card at once (instead of the browser's slow plain tooltip) */
+  var tip=null,cur=null;function mk(){tip=document.createElement('div');tip.className='btip';tip.hidden=true;document.body.appendChild(tip)}
+  function show(e){if(!tip)mk();var t=e.getAttribute('data-tip');if(!t)return;cur=e;tip.textContent='';t.split('\n').forEach(function(l,i){var d=document.createElement(i?'i':'b');d.textContent=l;tip.appendChild(d)});tip.hidden=false;
+    var r=e.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,x=Math.max(8,Math.min(r.left+r.width/2-w/2,innerWidth-w-8)),y=r.top-h-8;if(y<8)y=r.bottom+8;tip.style.left=x+'px';tip.style.top=y+'px'}
+  function hide(){if(tip)tip.hidden=true;cur=null}
+  document.addEventListener('mouseover',function(ev){if(matchMedia('(hover:none)').matches)return;var e=ev.target&&ev.target.closest?ev.target.closest('[title],[data-tip]'):null;if(!e||e.closest('.kgg'))return;
+    if(e.hasAttribute('title')){var t=e.getAttribute('title');if(t)e.setAttribute('data-tip',t);e.removeAttribute('title')}if(e!==cur)show(e)});
+  document.addEventListener('mouseout',function(ev){if(cur&&(!ev.relatedTarget||!cur.contains(ev.relatedTarget)))hide()});
+  addEventListener('scroll',hide,true);addEventListener('pointerdown',hide,true);document.addEventListener('keydown',function(e){if(e.key==='Escape')hide()})})();
 var KG={W:300,H:250,R:96,TILT:.42,g:null,raf:0,cur:null,pin:false,t0:0};
 var KC={S:{healthy:'#7FC8A0',saturated:'#E6BC5C',stale:'#E6BC5C',broken:'#E58474'},H:'#F4EFE6',F:'#9DBBFF',D:'#F0A07E',P:{open:'#7FD6A4',done:'#8A8F98'},X:'#E58474'};
 function kgColor(n){var c=KC[n.k];return typeof c==='string'?c:((c&&c[n.v])||'#9DBBFF')}
@@ -865,7 +879,7 @@ function kgGraph(G0){var W=KG.W,H=KG.H,CX=W/2,CY=H/2+10,R=KG.R,cT=Math.cos(KG.TI
   function hide(){KG.cur=null;KG.pin=false;tip.hidden=true;S.on=-1;render(now())}
   N.forEach(function(n,i){var b=el('button','kgg-b');b.type='button';b.setAttribute('data-i',i);b.setAttribute('aria-label',n.n+' · '+n.t);g.appendChild(b);S.b.push(b);
     b.addEventListener('mouseenter',function(){if(!KG.pin&&!S.moved)show(b)});b.addEventListener('mouseleave',function(){if(!KG.pin)hide()});b.addEventListener('focus',function(){show(b)});b.addEventListener('blur',function(){if(KG.cur===b)hide()});
-    b.addEventListener('click',function(e){e.stopPropagation();if(S.moved){S.moved=false;return}if(n.k==='P'&&n.id){window.open('http://127.0.0.1:8802/#'+encodeURIComponent(n.id),'_blank','noopener');return}if(KG.cur===b&&KG.pin){hide();return}show(b);KG.pin=true})});
+    b.addEventListener('click',function(e){e.stopPropagation();if(S.moved){S.moved=false;return}if(n.k==='P'&&n.id){window.open('/api/kg/desk?id='+encodeURIComponent(n.id)+'&t='+encodeURIComponent(TOK),'_blank','noopener');return}if(KG.cur===b&&KG.pin){hide();return}show(b);KG.pin=true})});
   g.addEventListener('pointerdown',function(e){e.stopPropagation();if(e.button>0)return;S.drag={x:e.clientX,th:S.th};S.moved=false});   /* the board doesn't pan from the graph */
   g.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')S.hold=true});g.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')S.hold=false});
   addEventListener('pointermove',function(e){if(!S.drag)return;var dx=e.clientX-S.drag.x;if(!S.moved&&Math.abs(dx)>5){S.moved=true;g.classList.add('drag')}if(S.moved){S.th=S.drag.th+dx*.01;render(now())}});
@@ -888,10 +902,15 @@ var kSig='';function fillKg(K){K=K||D.kg||null;var sig=JSON.stringify(K);if(sig=
   if(!rows.length)pr.slice(0,2).forEach(function(t){kbox.appendChild(stag(el('p','kgi',t)))});
   var props=K.proposals||[];if(props.length){var h2=el('div','kgh');h2.appendChild(el('span',null,'Proposals'));h2.appendChild(el('b','kgn',(K.open||0)+' waiting on you'));kbox.appendChild(h2)}
   var DEPT={ui:['UI','#9DBBFF'],feature:['Feature','#F0A07E'],outreach:['Outreach','#7FD6A4'],infra:['Infra','#E6BC5C']};
-  props.forEach(function(x){var rule=String(x.id||'').split('-')[1]||'',dp=DEPT[rule]||[rule,'#9DBBFF'],a=stag(el('a','kgp'));a.href='http://127.0.0.1:8802/#'+encodeURIComponent(x.id);a.target='_blank';a.rel='noopener noreferrer';
-    var chip=el('span','kgc',dp[0]);chip.style.setProperty('--c',dp[1]);a.appendChild(chip);
+  props.forEach(function(x){var rule=String(x.id||'').split('-')[1]||'',dp=DEPT[rule]||[rule,'#9DBBFF'],a=stag(el('div','kgp'));
+    a.title=(x.found||x.title||'')+'\nStart: approve and open Claude Code on it · Desk: the full card';var chip=el('span','kgc',dp[0]);chip.style.setProperty('--c',dp[1]);a.appendChild(chip);
     a.appendChild(el('span','kgpt',String(x.title||'').replace(/^(UI|Infra|Feature watch|Outreach angle):\s*/,'').replace(/\s*\(unverified cause\)$/,'')));
-    a.appendChild(el('span','kga',x.status!=='open'?x.status:'\u2197'));kbox.appendChild(a)})}   /* local knowledge base: shown only when it exists on this computer */
+    var act=el('span','kgact');
+    if(K.can_start&&x.status==='open'){var go=el('button','kgbtn',"Start");go.type='button';go.title='Approve this card and open Claude Code in the right workspace on it';
+      go.addEventListener('click',function(e){e.stopPropagation();go.disabled=true;go.textContent='Starting\u2026';fetch('/api/kg/start',{method:'POST',headers:{'Content-Type':'application/json','X-Iolin-Token':TOK},body:JSON.stringify({id:x.id})}).then(function(r){return r.json().then(function(j){go.textContent=r.ok?'Started':(j.error?'Not started':'Error');go.title=j.error||j.ran||'';if(!r.ok)setTimeout(function(){go.textContent='Start';go.disabled=false},3000)})}).catch(function(){go.textContent='Start';go.disabled=false})});act.appendChild(go)}
+    else if(x.status!=='open')act.appendChild(el('span','kga',x.status));
+    var dk=el('a','kgdesk','Desk');dk.href='/api/kg/desk?id='+encodeURIComponent(x.id)+'&t='+encodeURIComponent(TOK);dk.target='_blank';dk.rel='noopener noreferrer';dk.title='Open this card on the review desk';act.appendChild(dk);
+    a.appendChild(act);kbox.appendChild(a)})}   /* local knowledge base: shown only when it exists on this computer */
 function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}try{fillKg(W&&W.kg)}catch(e){window.__kgErr=String(e&&e.stack||e)}try{patchToday(W&&W.today)}catch(e){}
   lbox.textContent='';var n=0,now={};
   function card(cls,k,title){now[k]=1;var isNew=prevKeys&&!prevKeys[k];if(isNew)firstSeen[k]=Date.now();var c=el('div','lv '+cls+(isNew?' new':''));var b=el('b',null,title);
@@ -911,6 +930,8 @@ function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}try{f
     if(KGW){var nfx=(KGW.rows||KGW.problems||[]).length;RUNS=RUNS.filter(function(x){return x.ep!=='kg'}).concat(KGW.at?[{ep:'kg',at:KGW.at,v:nfx?'ABSTAIN':'PASS',kgn:nfx}]:[])}
     window.__seenRun=window.__seenRun||{};var newRun='';ROWS.forEach(function(c){var r=RUNS.filter(function(x){return x.ep===c[2]})[0],row=el('div','ryr'+(r?' ran':''));
       window.__flashT=window.__flashT||{};if(r&&window.__seenRun[c[2]]!==undefined&&window.__seenRun[c[2]]!==r.at){window.__flashT[c[2]]=Date.now()+12000;newRun=c[1]+' '+(r.v||'')}var fl=(window.__flashT[c[2]]||0)-Date.now();if(fl>0){row.classList.add('flash');setTimeout(function(){row.classList.remove('flash')},fl)}   /* the column redraws every 3 s: keep the flash for 12 s */if(window.__seenRun[c[2]]===undefined)window.__seenRun[c[2]]=r?r.at:'';else if(r)window.__seenRun[c[2]]=r.at;
+      var WHAT={gates:'Release gate: holds a candidate model to your bar (accuracy, injection, regression) before it ships',pretrain:'Training data checks: leakage, duplicates and label noise before training',intratrain:'Checkpoint scores: is each checkpoint better than the last, within its interval',agents:'Agent scores: tool-use success and refusals across your agent runs',otel:'Production traces: your OTel spans checked against your bar while you run',threads:'Metered agent use: each use signed, plus thread reads',kg:'Knowledge base freshness: every source, output and intake step, and what needs fixing'};
+      row.title=(WHAT[c[0]]||c[1])+'\n'+(c[2]!=='kg'?'Endpoint '+c[2]+'\n':'')+(r?'Last: '+(r.v||'ran')+' at '+new Date(r.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+(c[0]!=='kg'?' · signed receipt saved':''):'Not run today')+'\nSend runs: '+(c[0]==='kg'?'python3 kg_freshness.py':'iolin call '+c[0]+' --example');
       var vv=r?String(r.v||'').toUpperCase():'',vk=vv==='FAIL'?'fail':vv==='ABSTAIN'?'abst':vv==='PASS'?'pass':'none';row.classList.add('v-'+vk);   /* the same verdict header as the cards on the left */
       var hh=el('div','ryh');hh.appendChild(el('span','st',vk==='fail'?'✗ FAIL':vk==='abst'?'? ABSTAIN':vk==='pass'?'✓ PASS':r?'… RAN':'… NOT RUN TODAY'));
       if(r)hh.appendChild(el('span','tm',new Date(r.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})));row.appendChild(hh);
@@ -935,7 +956,7 @@ function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}try{f
     var lg=el('div','elg elg2'),emx=Math.max.apply(null,WS.map(function(w){return w.n}).concat([1]));
     function lrow(color,name,n,title){var sp=el('span');sp.title=title;var d=el('i');d.style.background=color;sp.appendChild(d);sp.appendChild(el('em',null,name));sp.appendChild(el('b',null,String(n)));
       var br=el('u');br.style.setProperty('--w',Math.max(6,Math.round(100*n/emx))+'%');br.style.setProperty('--c',color);sp.appendChild(br);lg.appendChild(sp)}
-    WS.forEach(function(w,i){lrow(PAL[i],shortPath(w.cwd).split('/').pop(),w.n,w.cwd)});
+    WS.forEach(function(w,i){lrow(PAL[i],shortPath(w.cwd).split('/').pop(),w.n,shortPath(w.cwd)+'\n'+w.n+' edit'+(w.n===1?'':'s')+' today · '+Math.round(100*w.n/Math.max(1,ED.total))+'% of all edits')});
     if(rest.length)lrow('var(--muted)','other',rest.reduce(function(a,w){return a+w.n},0),rest.length+' more workspaces')
     ec.appendChild(lg);lbox.appendChild(ec)}
   // one card per agent (all the Claude Code terminals together): a row per recent session with its workspace and last edit; tap a row for more
@@ -1802,6 +1823,57 @@ def run_in_terminal(req):
     except OSError as e: return 500, {"error": f"Couldn't open Terminal ({e})."}
     return 200, {"ok": True, "ran": shown}
 
+_KGID = re.compile(r"^kgp-[a-z]{2,12}-[0-9a-f]{10}$")
+
+
+def _kg_cfg():
+    """The local knowledge base's bridge.json (desk_py, tasks, workspaces), when there is one; else None."""
+    try: c = json.loads((KG_DIR / "drop-intake" / "bridge.json").read_text())
+    except (OSError, ValueError): return None
+    return c if isinstance(c, dict) and isinstance(c.get("workspaces"), dict) else None
+
+
+def kg_start(req):
+    """Start a proposal: mark its review-desk card approved, then open Terminal in that department's workspace with Claude Code reading
+    the card's task file. The page sends only the card id; the task file, workspace and desk script come from the local bridge.json."""
+    cid, c = str(req.get("id") or ""), _kg_cfg()
+    _SEND_AT[0] = time.time()
+    if not c: return 404, {"error": "No local knowledge base on this computer."}
+    if not _KGID.match(cid): return 400, {"error": "That isn't a proposal id."}
+    tasks, home = Path(str(c.get("tasks") or "")).expanduser(), Path.home().resolve()
+    task, ws = tasks / f"{cid}.md", Path(str(c["workspaces"].get(cid.split("-")[1]) or "")).expanduser()
+    if not task.is_file() or task.parent.resolve() != tasks.resolve(): return 404, {"error": "No task file for that proposal yet (the proposer writes them)."}
+    if not ws.is_dir() or home not in ws.resolve().parents: return 404, {"error": "No workspace set for that department."}
+    desk = Path(str(c.get("desk_py") or "")).expanduser()
+    prompt = (f"You were started from the iolin bridge on review-desk card {cid}, which the operator just approved. Read {task} "
+              "(what was found, the change, scope, and what approval allows) and do your part within that scope: work in a git worktree, "
+              "run the checks, open a PR; don't merge, send, publish or spend. When the PR is open, run: "
+              f"python3 {desk} set {cid} applied --by claude --note '<PR link>'")
+    line = f"cd {shlex.quote(str(ws))} && claude {shlex.quote(prompt)}"
+    if os.environ.get("IOLIN_SEND_DRY"): return 200, {"ok": True, "dry": True, "ran": line, "approved": desk.is_file()}
+    if desk.is_file():
+        subprocess.run([sys.executable, str(desk), "set", cid, "approved", "--by", "operator", "--note", "started from the bridge"],
+                       cwd=str(desk.parent.parent), capture_output=True, timeout=30)
+    if sys.platform != "darwin": return 501, {"error": "Start opens Terminal on a Mac.", "copy": line}
+    q = line.replace("\\", "\\\\").replace('"', '\\"')
+    script = ["tell application \"Terminal\"", f'set t to do script "{q}"', 'set custom title of t to "iolin · proposal"', "set title displays custom title of t to true", "activate", "end tell"]
+    try: subprocess.Popen(["osascript"] + [a for l in script for a in ("-e", l)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError as e: return 500, {"error": f"Couldn't open Terminal ({e})."}
+    return 200, {"ok": True, "ran": f"claude on {cid} in {ws.name}"}
+
+
+def kg_desk_url(cid):
+    """The review desk's own link (it carries the desk's access token) for one card, or None."""
+    c = _kg_cfg()
+    if not c or not _KGID.match(cid): return None
+    desk = Path(str(c.get("desk_py") or "")).expanduser()
+    if not desk.is_file(): return None
+    try: out = subprocess.run([sys.executable, str(desk), "url"], cwd=str(desk.parent.parent), capture_output=True, text=True, timeout=20).stdout
+    except (OSError, subprocess.TimeoutExpired): return None
+    u = next((l.strip() for l in out.splitlines() if l.strip().startswith("http://127.0.0.1:")), None)
+    return (u + "#" + cid) if u else None
+
+
 def all_sessions():
     """The kit's own runs plus signed answers from other clients on your key (a request the kit made is shown once)."""
     h = history(); ck = checked_sessions()
@@ -2160,9 +2232,10 @@ def kg_summary():
     except (OSError, ValueError): pass
     try:
         d = json.loads(desk.read_text())
-        ps = [dict(id=k, title=str(v.get("title", ""))[:140], status=v.get("status")) for k, v in d.items() if k.startswith("kgp-") and isinstance(v, dict)]
+        ps = [dict(id=k, title=str(v.get("title", ""))[:140], status=v.get("status"), found=re.sub(r"\s*\[iot gate:[^\]]*\]", "", str(v.get("found", "")))[:260])
+              for k, v in d.items() if k.startswith("kgp-") and isinstance(v, dict)]
         ps.sort(key=lambda x: (x["status"] != "open", x["id"]))
-        out["proposals"] = ps[:6]; out["open"] = sum(x["status"] == "open" for x in ps)
+        out["proposals"] = ps[:6]; out["open"] = sum(x["status"] == "open" for x in ps); out["can_start"] = bool(_kg_cfg())
     except (OSError, ValueError, AttributeError): pass
     return out
 
@@ -2377,6 +2450,10 @@ def serve_board(bg=False):
         def do_GET(self):
             if not self._ok(): self.send_response(403); self.end_headers(); return
             if self.path.startswith("/api/providers"): body, ct = json.dumps(providers()).encode(), "application/json"
+            elif self.path.startswith("/api/kg/desk"):
+                m = re.search(r"[?&]id=([a-z0-9-]{1,40})", self.path); u = kg_desk_url(m.group(1)) if m else None
+                if u: self.send_response(302); self.send_header("Location", u); self.send_header("Referrer-Policy", "no-referrer"); self.end_headers(); return
+                body, ct = b"The review desk isn't running, or that card doesn't exist.", "text/plain; charset=utf-8"
             elif self.path.startswith("/api/ping"): body, ct = json.dumps({"seen": round(time.time() - seen[0], 1)}).encode(), "application/json"
             elif self.path.startswith("/api/live"):
                 gap = time.time() - seen[0]; seen[0] = time.time()
@@ -2430,7 +2507,7 @@ def serve_board(bg=False):
             self.send_response(200); self.send_header("Content-Type", ct); self.send_header("Cache-Control", "no-store")
             self.send_header("Referrer-Policy", "no-referrer"); self.send_header("X-Content-Type-Options", "nosniff"); self.end_headers(); self.wfile.write(body)
     def do_POST(self):
-        if not self._ok() or not self.path.startswith(("/api/chat", "/api/providers/add", "/api/providers/remove", "/api/host/probe", "/api/host/guest", "/api/run")): self.send_response(403); self.end_headers(); return
+        if not self._ok() or not self.path.startswith(("/api/chat", "/api/providers/add", "/api/providers/remove", "/api/host/probe", "/api/host/guest", "/api/run", "/api/kg/start")): self.send_response(403); self.end_headers(); return
         n = int(self.headers.get("Content-Length") or 0)
         if n > 64000:
             if n <= 1_000_000: self.rfile.read(n)   # read it so the caller gets a clean 413, not a reset
@@ -2438,7 +2515,7 @@ def serve_board(bg=False):
         try: req = json.loads(self.rfile.read(n) or b"{}")
         except ValueError: req = None
         if not isinstance(req, dict): self.send_response(400); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(b'{"error":"That request isn\'t JSON."}'); return
-        code, out = (add_provider(req) if self.path.startswith("/api/providers/add") else remove_provider(req) if self.path.startswith("/api/providers/remove") else host_probe(req) if self.path.startswith("/api/host/probe") else host_guest(req) if self.path.startswith("/api/host/guest") else run_in_terminal(req) if self.path.startswith("/api/run") else chat_relay(req))
+        code, out = (add_provider(req) if self.path.startswith("/api/providers/add") else remove_provider(req) if self.path.startswith("/api/providers/remove") else host_probe(req) if self.path.startswith("/api/host/probe") else host_guest(req) if self.path.startswith("/api/host/guest") else run_in_terminal(req) if self.path.startswith("/api/run") else kg_start(req) if self.path.startswith("/api/kg/start") else chat_relay(req))
         raw = json.dumps(out).encode()
         self.send_response(code); self.send_header("Content-Type", "application/json"); self.send_header("Cache-Control", "no-store"); self.end_headers(); self.wfile.write(raw)
     H.do_POST = do_POST
