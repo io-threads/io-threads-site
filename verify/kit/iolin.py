@@ -24,7 +24,7 @@ Python 3.9 or newer, standard library only. The offline checks send nothing anyw
 and agents talk to the API. The key comes from IOT_KEY and is never printed or saved.
 Exit 0 when every check passed, 1 when one failed. NO_COLOR turns colour off.
 """
-import html, importlib.util, json, os, re, shlex, shutil, subprocess, sys, tempfile, time, webbrowser
+import copy, html, importlib.util, json, os, re, shlex, shutil, subprocess, sys, tempfile, time, webbrowser
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -191,8 +191,15 @@ def live_set(on, cmd=""):
     except OSError: pass
 
 
+_HISTC = {"k": None, "rows": []}
+
+
 def history(limit=60):
-    """Runs from ~/iolin/history.jsonl, newest last. A damaged or odd line is skipped, never the whole history."""
+    """Runs from ~/iolin/history.jsonl, newest last. A damaged or odd line is skipped, never the whole history.
+    Parsed once per change of the file (size + mtime); callers get copies, so they can't change the cache."""
+    try: st = HISTORY.stat(); k = (st.st_size, st.st_mtime_ns)
+    except OSError: return []
+    if _HISTC["k"] == k: return copy.deepcopy(_HISTC["rows"][-limit:])
     try: text = HISTORY.read_text(encoding="utf-8", errors="replace")
     except OSError: return []
     rows = []
@@ -203,7 +210,8 @@ def history(limit=60):
             r["checks"] = [c for c in r["checks"] if isinstance(c, dict) and "title" in c]
             for c in r["checks"]: c.setdefault("lines", []); c.setdefault("what", ""); c.setdefault("ok", False)
             rows.append(r)
-    return rows[-limit:]
+    _HISTC["k"], _HISTC["rows"] = k, rows
+    return copy.deepcopy(rows[-limit:])
 
 
 def hist_v():
@@ -363,6 +371,7 @@ BOARD_PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><met
 .edc .hrl{display:flex;justify-content:space-between;font:400 11px/1 ui-monospace,Menlo,monospace;color:var(--muted);margin-top:6px}
 .elg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.elg span{display:inline-flex;align-items:center;gap:6px;font:400 11px/1.3 ui-monospace,Menlo,monospace;color:var(--ink);padding:3px 8px;border:1px solid var(--rule);border-radius:999px}.elg span i{width:8px;height:8px;border-radius:50%}
 .agtr{display:flex;align-items:center;gap:10px;padding:6px 2px;border-top:1px solid color-mix(in srgb,var(--rule) 60%,transparent)}.agtr:first-child{border-top:0}.agpt{flex:none;display:flex;gap:4px}.agpt a{font:500 11px/1 "Helvetica Neue",Arial,sans-serif;color:var(--muted);text-decoration:none;border:1px solid var(--rule);border-radius:999px;padding:3px 7px}.agpt a:hover{color:var(--ink);border-color:var(--ink)}
+.kgb{display:grid;gap:6px;margin:0 0 12px;padding:14px 16px;background:var(--sheet);border:1px solid var(--rule);border-radius:16px;box-shadow:0 16px 36px -24px rgba(0,0,0,.5)}.kgb[hidden]{display:none}.kgb p{margin:0}.kgs{font:600 14px/1.35 "Helvetica Neue",Arial,sans-serif}.kgi{font:400 12px/1.45 "IBM Plex Mono",ui-monospace,Menlo,monospace;color:var(--muted);overflow-wrap:anywhere}.kgp{display:block;font:500 13.5px/1.4 "Helvetica Neue",Arial,sans-serif;color:inherit;text-decoration:none;padding:7px 0 0;margin-top:2px;border-top:1px solid var(--rule);overflow-wrap:anywhere}.kgp:hover{text-decoration:underline}.kgt{color:var(--muted);font-weight:400}
 .agl{list-style:none;margin:8px 0 0;padding:0}.agl li{display:block;padding:0;border-top:1px solid var(--rule)}.agl li:first-child{border-top:0}.agr{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:7px 2px;cursor:pointer;border-radius:8px}.agr:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}.agr:focus-visible{outline:2px solid var(--ring)}.agr .wsdot{flex:none;width:8px;height:8px;border-radius:50%}.agrow-t{flex:1 1 auto;width:0;display:flex;flex-direction:column;min-width:0;text-align:left}.agrow-t b{font:600 12.5px/1.3 "Helvetica Neue",Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.agrow-t span{font:400 12px/1.35 "Helvetica Neue",Arial,sans-serif;color:var(--muted);overflow-wrap:anywhere}.agd{padding:0 2px 8px 18px;font:400 12px/1.4 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}.agterm{font:600 11.5px/1.2 "Helvetica Neue",Arial,sans-serif;color:var(--muted);margin-top:4px;border-top:1px solid var(--rule);border-radius:0;padding-top:8px}
 .lv.ag .wsdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
 .livecol h3{margin:0;font:700 13px/1 "Helvetica Neue",Arial,sans-serif;color:var(--live);display:flex;align-items:center;gap:8px}
@@ -768,7 +777,7 @@ cols.forEach(function(col,ci){
 // Live: coding agents running here (terminal, folder, ports), iolin runs, local servers, then the last 15 minutes
 var LX=x,lc=el('div','livecol');lc.style.left=LX+'px';lc.style.top='0px';var lh=el('h3');lh.appendChild(el('span','pulse'));lh.appendChild(document.createTextNode('Live now'));lc.appendChild(lh);
 var lsub=el('div');lsub.style.cssText='font:400 12px/1.3 Helvetica Neue,Arial,sans-serif;color:var(--muted);margin-top:4px';lc.appendChild(lsub);
-var lgrid=el('div','lgrid');lgrid.style.marginTop=(LANE+30-40)+'px';var lbox=el('div');var gcol=el('div','gcol');var mbox=el('div');gcol.appendChild(mbox);gcol.appendChild(el('h4',null,'Guardrails · live'));   /* Monitor sits above the guardrails */var gbox=el('div');gcol.appendChild(gbox);lgrid.appendChild(lbox);lgrid.appendChild(gcol);lc.appendChild(lgrid);
+var lgrid=el('div','lgrid');lgrid.style.marginTop=(LANE+30-40)+'px';var lbox=el('div');var gcol=el('div','gcol');var mbox=el('div');gcol.appendChild(mbox);gcol.appendChild(el('h4',null,'Guardrails · live'));   /* Monitor sits above the guardrails */var gbox=el('div');gcol.appendChild(gbox);var kh=el('h4',null,'Knowledge base · today');kh.hidden=true;gcol.appendChild(kh);var kbox=el('div','kgb');kbox.hidden=true;gcol.appendChild(kbox);lgrid.appendChild(lbox);lgrid.appendChild(gcol);lc.appendChild(lgrid);
 var gSig='';function fillGuard(G){if(G)window.__guard=G;var sig=JSON.stringify(window.__guard||D.guard||null)+'|'+((window.__w||{}).apps||[]).length;if(sig===gSig)return;gSig=sig;gbox.textContent='';guardCard(0,D.agents||[],gbox)}   // redrawn only when the figures change, so an open row stays open
 function dur(s){return s<3600?Math.max(1,Math.round(s/60))+' min':s<86400?Math.floor(s/3600)+' h '+Math.round(s%3600/60)+' min':Math.floor(s/86400)+' d '+Math.floor(s%86400/3600)+' h'}
 function plinks(list){var w=el('div','pl');list.forEach(function(p){var a=el('a',null,':'+p.port+' '+p.proc);a.href='http://127.0.0.1:'+p.port+'/';a.target='_blank';a.rel='noopener noreferrer';a.title=(p.local?'This computer only':'Open to your network')+' · pid '+p.pid;w.appendChild(a)});return w}
@@ -776,7 +785,12 @@ var prevKeys=null,gone=[],lastOk=D.serve?Date.now():0,firstSeen={};
 function keyOf(kind,x){return kind+':'+(x.pid||x.port||x.name)}
 function patchToday(T){if(!T)return;Object.keys(T).forEach(function(a){var t=T[a],ti=a+' today: '+t.calls.toLocaleString()+' calls in '+t.sessions+' session'+(t.sessions===1?'':'s'),cm='$ '+a+' · '+t.calls+' calls in '+t.sessions+' sessions';
   [].forEach.call(document.querySelectorAll('.sess b,.sess div,.sess code,.sess span'),function(e){if(e.children.length)return;var x=e.textContent;if(x.indexOf(a+' today:')===0&&x!==ti)e.textContent=ti;else if(x.indexOf('$ '+a+' · ')===0&&x!==cm)e.textContent=cm})})}   // today's counts move without a reload
-function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}try{patchToday(W&&W.today)}catch(e){}
+var kSig='';function fillKg(K){K=K||D.kg||null;var sig=JSON.stringify(K);if(sig===kSig)return;kSig=sig;kbox.textContent='';kh.hidden=kbox.hidden=!K;if(!K)return;
+  var pr=K.problems||[];var s=el('p','kgs',pr.length?pr.length+' freshness problem'+(pr.length===1?'':'s'):'Every source is fresh');kbox.appendChild(s);
+  pr.slice(0,4).forEach(function(t){kbox.appendChild(el('p','kgi',t))});
+  (K.proposals||[]).forEach(function(x){var a=el('a','kgp',x.title);a.href='http://127.0.0.1:8802/#'+encodeURIComponent(x.id);a.target='_blank';a.rel='noopener noreferrer';
+    if(x.status!=='open')a.appendChild(el('span','kgt',' · '+x.status));kbox.appendChild(a)})}   /* local knowledge base: shown only when it exists on this computer */
+function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}try{fillKg(W&&W.kg)}catch(e){}try{patchToday(W&&W.today)}catch(e){}
   lbox.textContent='';var n=0,now={};
   function card(cls,k,title){now[k]=1;var isNew=prevKeys&&!prevKeys[k];if(isNew)firstSeen[k]=Date.now();var c=el('div','lv '+cls+(isNew?' new':''));var b=el('b',null,title);
     if(firstSeen[k]&&Date.now()-firstSeen[k]<30000)b.appendChild(el('span','tg','STARTED'));c.appendChild(b);return c}
@@ -1480,7 +1494,7 @@ def ran_today():
         if time.strftime("%Y-%m-%d", time.localtime(ts)) != today: return
         if ep not in out or ts > out[ep]["ts"]: out[ep] = {"ep": ep, "at": at, "ts": ts, "v": v}
     try:
-        for c in chain_sessions(7, max_age=10): add(c["cmd"].split(" ", 1)[-1], c["at"], (c.get("title") or "").rsplit(": ", 1)[-1])
+        for c in chain_sessions(7, max_age=(10 if time.time() - _SEND_AT[0] < 120 else 300)): add(c["cmd"].split(" ", 1)[-1], c["at"], (c.get("title") or "").rsplit(": ", 1)[-1])
     except Exception: pass
     try:
         for hst in history():
@@ -1627,7 +1641,7 @@ def ran_week():
             cell = out[ep][days.index(d)]; cell["n"] += 1
             if str(v).upper() == "FAIL": cell["f"] += 1
     try:
-        for c in chain_sessions(7, max_age=10): add(c["cmd"].split(" ", 1)[-1], c["at"], (c.get("title") or "").rsplit(": ", 1)[-1], c.get("request_id"))
+        for c in chain_sessions(7, max_age=(10 if time.time() - _SEND_AT[0] < 120 else 300)): add(c["cmd"].split(" ", 1)[-1], c["at"], (c.get("title") or "").rsplit(": ", 1)[-1], c.get("request_id"))
     except Exception: pass
     try:
         for hst in history():
@@ -1995,6 +2009,36 @@ def _secs(et):   # ps etime: [[dd-]hh:]mm:ss
     return (int(d) if d else 0) * 86400 + parts[0] * 3600 + parts[1] * 60 + parts[2]
 
 
+_CWD, _LSN, _WATCHC = {}, {"k": None, "at": 0.0, "out": ""}, {"at": 0.0, "v": None}
+
+
+def watch_cached(ttl=15):
+    """watch() at most every ttl seconds (the ps/lsof scan was the bridge's heaviest work on every 3 s poll); runs stay live."""
+    if _WATCHC["v"] is not None and time.time() - _WATCHC["at"] < ttl: return dict(_WATCHC["v"], runs=live_list())
+    _WATCHC["v"] = watch(); _WATCHC["at"] = time.time()
+    return _WATCHC["v"]
+
+
+KG_DIR = Path(os.environ.get("IOLIN_KG_DIR", str(Path.home() / ".iothreads")))
+
+
+def kg_summary():
+    """Your local knowledge base, if you run one: freshness problems and the newest proposals waiting on the review desk.
+    Read-only; None when those files don't exist (most installs)."""
+    fr, desk = KG_DIR / "drop-intake" / "freshness.json", KG_DIR / "review-desk" / "items.json"
+    if not fr.exists() and not desk.exists(): return None
+    out = {"problems": [], "proposals": [], "at": None}
+    try: f = json.loads(fr.read_text()); out["problems"] = [str(x)[:160] for x in (f.get("problems") or [])][:8]; out["at"] = f.get("at")
+    except (OSError, ValueError): pass
+    try:
+        d = json.loads(desk.read_text())
+        ps = [dict(id=k, title=str(v.get("title", ""))[:140], status=v.get("status")) for k, v in d.items() if k.startswith("kgp-") and isinstance(v, dict)]
+        ps.sort(key=lambda x: (x["status"] != "open", x["id"]))
+        out["proposals"] = ps[:6]; out["open"] = sum(x["status"] == "open" for x in ps)
+    except (OSError, ValueError, AttributeError): pass
+    return out
+
+
 def watch():
     """What is live on this computer right now. Read-only: ps and lsof for this user's processes. Nothing is sent anywhere."""
     if os.name == "nt": return {"ok": False, "why": "The live watcher reads ps and lsof, so it runs on Mac and Linux for now.", "agents": [], "ports": [], "runs": live_list()}
@@ -2010,7 +2054,8 @@ def watch():
     for pid, (ppid, et, name) in rows.items():
         if name in AGENTS and not (ppid in rows and rows[ppid][2] == name):      # the top process of each agent session
             term = next((TERMS[rows[q][2]] for q in chain(ppid) if rows[q][2] in TERMS), "terminal")
-            cwd = next((l[1:] for l in _sh(["lsof", "-a", "-p", str(pid), "-d", "cwd", "-Fn"]).splitlines() if l.startswith("n")), "")
+            cwd = _CWD.get(pid)
+            if cwd is None: cwd = _CWD[pid] = next((l[1:] for l in _sh(["lsof", "-a", "-p", str(pid), "-d", "cwd", "-Fn"]).splitlines() if l.startswith("n")), "")
             home = str(Path.home())
             agents[pid] = {"pid": pid, "name": AGENTS[name], "term": term, "secs": _secs(et),
                            "folder": ("~" + cwd[len(home):]) if cwd.startswith(home) else cwd, "ports": []}
@@ -2018,8 +2063,12 @@ def watch():
     for pid, (ppid, et, name) in rows.items():
         if name in APPS and not (ppid in rows and rows[ppid][2] == name) and APPS[name] not in [a["name"] for a in apps.values()]:
             apps[pid] = {"pid": pid, "name": APPS[name], "secs": _secs(et), "ports": [], "models": None}
+    for q in [q for q in _CWD if q not in rows]: _CWD.pop(q, None)
     ports, seenp = [], set()
-    for l in _sh(["lsof", "-nP", "-iTCP", "-sTCP:LISTEN", "-Fpcn"]).splitlines():
+    pk = frozenset(rows)
+    if _LSN["k"] != pk or time.time() - _LSN["at"] > 60:   # the same processes as last time: their listening ports rarely change
+        _LSN["k"], _LSN["at"], _LSN["out"] = pk, time.time(), _sh(["lsof", "-nP", "-iTCP", "-sTCP:LISTEN", "-Fpcn"])
+    for l in _LSN["out"].splitlines():
         if l.startswith("p"): cur = int(l[1:])
         elif l.startswith("c"): cname = l[1:].replace("\\x20", " ")
         elif l.startswith("n"):
@@ -2189,9 +2238,9 @@ def serve_board(bg=False):
             BOARD_HOME.mkdir(parents=True, exist_ok=True); fd = os.open(tf, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
             with os.fdopen(fd, "w") as f: f.write(tok)
         except OSError: pass
-    seen = [time.time()]; spool_at = [0]; spool_busy = [False]; ran_at = [0, [], False, False, None]; host_at = [0, False]; edit_at = [0, None, False]; guard_at = [0, None]   # edit_at: last read, result, read running; guard_at: when the guardrails were last read, and what they were
+    seen = [time.time()]; spool_at = [0]; spool_busy = [False]; ran_at = [0, [], False, False, None]; host_at = [0, False]; edit_at = [0, None, False]; guard_at = [0, None]; kg_at = [0, None]   # edit_at: last read, result, read running; guard_at: when the guardrails were last read, and what they were
     page = lambda: BOARD_PAGE.replace("__DATA__", json.dumps({"sessions": all_sessions(), "live": live_list(), "account": account(True), "api": api_status(), "sample": sample_receipt(), "agents": agent_sessions(), "guard": guardrails(),
-                                                               "watch": watch(), "serve": True, "v": hist_v()}, ensure_ascii=False).replace("</", "<\\/"))
+                                                               "watch": watch(), "serve": True, "v": hist_v(), "kg": kg_summary()}, ensure_ascii=False).replace("</", "<\\/"))
     class H(http.server.BaseHTTPRequestHandler):
         def log_message(self, *a): pass
         def _ok(self):
@@ -2202,7 +2251,8 @@ def serve_board(bg=False):
             if self.path.startswith("/api/providers"): body, ct = json.dumps(providers()).encode(), "application/json"
             elif self.path.startswith("/api/ping"): body, ct = json.dumps({"seen": round(time.time() - seen[0], 1)}).encode(), "application/json"
             elif self.path.startswith("/api/live"):
-                seen[0] = time.time()
+                gap = time.time() - seen[0]; seen[0] = time.time()
+                m = 6 if gap > 30 else 1   # a hidden tab polls about once a minute: read everything 6x less often then
                 if time.time() - spool_at[0] > 30 and not spool_busy[0]:   # in the background: recounting the day and signing a check can take seconds under load
                     spool_at[0] = time.time(); spool_busy[0] = True
                     def _sp():
@@ -2210,10 +2260,10 @@ def serve_board(bg=False):
                         except Exception: pass
                         spool_busy[0] = False
                     threading.Thread(target=_sp, daemon=True).start()
-                if time.time() - guard_at[0] > 30:
+                if time.time() - guard_at[0] > 30 * m:
                     try: guard_at[1] = guardrails(); guard_at[0] = time.time()
                     except Exception: pass
-                if time.time() - edit_at[0] > 30 and not edit_at[2]:
+                if time.time() - edit_at[0] > 30 * m and not edit_at[2]:
                     edit_at[0] = time.time(); edit_at[2] = True
                     def _ed():
                         try: edit_at[1] = edits_today()
@@ -2224,7 +2274,7 @@ def serve_board(bg=False):
                 for df in CHECKED.glob("day-*-" + time.strftime("%Y-%m-%d") + ".json"):
                     try: dd = json.loads(df.read_text()); today[dd["agent"]] = {"calls": dd.get("calls", 0), "sessions": len(dd.get("sessions") or []), "verdict": dd.get("last_verdict")}
                     except (OSError, ValueError, KeyError): pass
-                if time.time() - host_at[0] > 8 and not host_at[1]:   # read the host in the background: a slow health check never holds up the live poll
+                if time.time() - host_at[0] > (8 if (_HOSTC["v"] is None or _HOSTC["v"].get("up")) else 60) * m and not host_at[1]:   # back off while the host is down   # read the host in the background: a slow health check never holds up the live poll
                     host_at[0] = time.time(); host_at[1] = True
                     def _hs():
                         try: host_status(fresh=True)
@@ -2232,7 +2282,7 @@ def serve_board(bg=False):
                         host_at[1] = False
                     threading.Thread(target=_hs, daemon=True).start()
                 hst = _HOSTC["v"] or {"up": False, "checking": True}
-                if time.time() - ran_at[0] > (2 if time.time() - _SEND_AT[0] < 120 else 15) and not ran_at[2]:   # every 2 s for two minutes after a Send
+                if time.time() - ran_at[0] > (2 if time.time() - _SEND_AT[0] < 120 else 15 * m) and not ran_at[2]:   # every 2 s for two minutes after a Send
                     ran_at[0] = time.time(); ran_at[2] = True
                     def _rn():
                         try:
@@ -2244,7 +2294,10 @@ def serve_board(bg=False):
                         except Exception: pass
                         ran_at[2] = False
                     threading.Thread(target=_rn, daemon=True).start()
-                body, ct = json.dumps(dict(watch(), v=hist_v(), guard=guard_at[1], edits=edit_at[1], today=today, host=hst, ran=ran_at[1], week=ran_at[4])).encode(), "application/json"
+                if time.time() - kg_at[0] > 60 * m:
+                    try: kg_at[1] = kg_summary(); kg_at[0] = time.time()
+                    except Exception: pass
+                body, ct = json.dumps(dict(watch_cached(15 * m), v=hist_v(), kg=kg_at[1], guard=guard_at[1], edits=edit_at[1], today=today, host=hst, ran=ran_at[1], week=ran_at[4])).encode(), "application/json"
             else: body, ct = page().encode(), "text/html; charset=utf-8"
             self.send_response(200); self.send_header("Content-Type", ct); self.send_header("Cache-Control", "no-store")
             self.send_header("Referrer-Policy", "no-referrer"); self.send_header("X-Content-Type-Options", "nosniff"); self.end_headers(); self.wfile.write(body)
