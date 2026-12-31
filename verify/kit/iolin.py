@@ -211,9 +211,13 @@ def hist_v():
     try: st = HISTORY.stat(); v = f"{st.st_size}:{int(st.st_mtime)}"
     except OSError: v = "0"
     # day files change every few seconds while agents work; they move the version at most every 10 minutes (the live poll updates the counts in place)
-    try: v += ":" + str(max((int(f.stat().st_mtime) // (600 if f.name.startswith("day-") else 1) for f in CHECKED.glob("*.json")), default=0))
+    # day files and other checked files are compared separately: one max() over both let the larger raw mtimes always win, so the day files never moved it
+    try:
+        fs = list(CHECKED.glob("*.json"))
+        v += ":" + str(max((int(f.stat().st_mtime) for f in fs if not f.name.startswith("day-")), default=0))
+        v += ":" + str(max((int(f.stat().st_mtime) // 600 for f in fs if f.name.startswith("day-")), default=0))
     except OSError: pass
-    return v
+    return v + ":" + time.strftime("%Y-%m-%d")   # a new day redraws the window too
 
 
 SERVE = BOARD_HOME / "serve.json"   # the one open bridge window: port, token, pid, last time its page asked for news
@@ -804,7 +808,7 @@ function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}try{p
     if(newRun){var ch=window.__chips;if(ch&&ch.length&&!document.hidden)ch[ch.length-1].click();var t0=document.title;document.title='\u25CF '+newRun.trim()+' \u00B7 receipt saved';clearTimeout(window.__tt);window.__tt=setTimeout(function(){document.title=t0.replace(/^\u25CF .*$/,'iolin | io threads')},15000)}}
   // today's code edits by workspace, coloured to match the agent cards below
   var ED=(W&&W.edits)||null,PAL=['#8FA8F0','#7FD6A4','#F2C46D','#F08A80','#C29BFF','#5FC9D6','#FF9FCB','#B8C77A'],WS=ED?ED.ws.slice(0,7):[],wcol=function(f){if(!f)return null;var best=-1,bl=-1;for(var i=0;i<WS.length;i++){var w=WS[i].cwd;if(f===w)return PAL[i];if(w!=='~'&&f.indexOf(w+'/')===0&&w.length>bl){best=i;bl=w.length}}return best>=0?PAL[best]:null};   // exact folder first, then the closest enclosing workspace
-  if(ED&&ED.total){var ec=el('div','edc'),eh=el('div','eh');eh.appendChild(el('span',null,'Code edits today'));eh.appendChild(el('b',null,ED.total.toLocaleString()));ec.appendChild(eh);
+  if(ED){var ec=el('div','edc'),eh=el('div','eh');eh.appendChild(el('span',null,'Code edits today'));eh.appendChild(el('b',null,ED.total.toLocaleString()));ec.appendChild(eh);
     var rest=ED.ws.slice(7),mx=1;for(var q=0;q<24;q++){var tot=0;ED.ws.forEach(function(w){tot+=w.h[q]});mx=Math.max(mx,tot)}
     var hs=el('div','ehrs');hs.setAttribute('aria-label','Code edits by hour and workspace');for(var q2=0;q2<24;q2++){var col=el('i'),tt=[];
       WS.forEach(function(w,i){var v=w.h[q2];if(!v)return;var sg=el('s');sg.style.height=(100*v/mx)+'%';sg.style.background=PAL[i];col.appendChild(sg);tt.push(shortPath(w.cwd)+' '+v)});
