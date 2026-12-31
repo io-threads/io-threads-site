@@ -21,6 +21,9 @@ function checkDoc(doc, tag, res) {
     // text  - no text is cut off: a text element never runs past its tile, and nothing with clipped overflow hides text
     oc.querySelectorAll('.bn-t').forEach(tile => {
       const tr = box(tile); if (!tr.width) return;
+      // breathing room: the last line of text in a tile sits at least 12px above the tile's bottom edge
+      const lastTxt = [...tile.querySelectorAll('p,span,b,h3,h4')].filter(e => box(e).height && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).pop();
+      if (lastTxt && !tile.classList.contains('bn-cli') && !tile.classList.contains('bn-panel')) ok(tr.bottom - box(lastTxt).bottom >= 12, `${name}: text too close to the bottom edge "${lastTxt.textContent.trim().slice(0, 30)}"`);
       tile.querySelectorAll('h3,h4,p,span,b,a,button,li,em').forEach(e => {
         const own = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()); if (!own) return;
         const q = box(e); if (!q.width || getComputedStyle(e).visibility === 'hidden') return;
