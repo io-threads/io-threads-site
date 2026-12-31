@@ -42,6 +42,8 @@ function checkDoc(doc, tag, res) {
         }
       });
     });
+    // header: every ocean carries its 'iolin in' label above the title
+    ok(!!oc.querySelector('.ohead .oin, .oin'), `${name}: missing its "iolin in" label`);
     // pills
     const pills = [...oc.querySelectorAll('.bn-cats .bn-row')].filter(b => box(b).height > 0).map(b => Math.round(box(b).height));
     if (pills.length) ok(Math.max(...pills) - Math.min(...pills) <= 1, `${name}: pills differ in height (${Math.min(...pills)}-${Math.max(...pills)})`);
