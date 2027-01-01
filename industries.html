@@ -3429,5 +3429,18 @@ html:root body .hero .path-head .sf-tag{font:400 .92rem/1.5 var(--f-display)!imp
 <script id="path-head-thin-js">(function(){/* align the path title with the result card's left edge (the card column moves with the layout) */
 function fit(){var h=document.querySelector(".hero .path-head"),c=document.querySelector(".hero .stp .vbox");if(!h||!c)return;h.style.setProperty("--ph-x","0px");
  if(innerWidth<=860)return;var d=c.getBoundingClientRect().left-h.getBoundingClientRect().left;h.style.setProperty("--ph-x",Math.max(0,Math.round(d))+"px")}
-addEventListener("load",fit);addEventListener("resize",fit);document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest(".steps-for"))setTimeout(fit,60)})})();</script></body>
+addEventListener("load",fit);addEventListener("resize",fit);document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest(".steps-for"))setTimeout(fit,60)})})();</script><style id="who-hl-css">/* 12-31 operator: "make the cards highlight on hover, not just the status circle changing to a pause; when we click it, it stays highlighted". A later flat-pill rule forced border and background with !important, so hover never showed; these win by specificity. Selected = the card whose panel is open. */
+html:root body #oceans .ocean .bn-cats .bn-rows>li>.bn-row{transition:border-color .2s,background-color .2s,box-shadow .2s,transform .2s!important}
+html:root body #oceans .ocean .bn-cats .bn-rows>li>.bn-row:hover,html:root body #oceans .ocean .bn-cats .bn-rows>li>.bn-row:focus-visible{border-color:color-mix(in srgb,var(--oac,#7FA7E8) 55%,transparent)!important;background-color:color-mix(in srgb,var(--oac,#7FA7E8) 10%,transparent)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--oac,#7FA7E8) 18%,transparent),0 0 24px -10px var(--oac,#7FA7E8)!important;transform:translateY(-1px)}
+html:root body #oceans .ocean .bn-cats .bn-rows>li>.bn-row.bn-sel{border-color:var(--oac,#7FA7E8)!important;background-color:color-mix(in srgb,var(--oac,#7FA7E8) 16%,transparent)!important;box-shadow:0 0 0 1px var(--oac,#7FA7E8),0 0 28px -8px var(--oac,#7FA7E8)!important}
+html:root body #oceans .ocean .bn-cats .bn-rows>li>.bn-row:hover .bn-ic,html:root body #oceans .ocean .bn-cats .bn-rows>li>.bn-row.bn-sel .bn-ic{color:var(--oac,#7FA7E8)!important;stroke:var(--oac,#7FA7E8)!important}
+html:root body #oceans .ocean .bn-cats .bn-rows>li>.bn-row:focus-visible{outline:2px solid var(--oac,#7FA7E8)!important;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){html:root body #oceans .ocean .bn-cats .bn-rows>li>.bn-row:hover{transform:none}}
+</style>
+<script id="who-hl-js">(function(){/* keep the clicked card lit while its panel is open; clear it when the panel closes or another card is picked */
+function clear(oc,keep){[].forEach.call(oc.querySelectorAll(".bn-row.bn-sel"),function(b){if(b!==keep){b.classList.remove("bn-sel");b.removeAttribute("aria-pressed")}})}
+document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest(".bn-row, .bn-x");if(!t)return;var oc=t.closest(".ocean");if(!oc)return;
+ if(t.classList.contains("bn-x")){clear(oc,null);return}
+ setTimeout(function(){var pn=oc.querySelector(".bn-panel"),open=pn&&!pn.hidden;if(!open){clear(oc,null);return}clear(oc,t);t.classList.add("bn-sel");t.setAttribute("aria-pressed","true")},0)});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")setTimeout(function(){[].forEach.call(document.querySelectorAll("#oceans .ocean"),function(oc){var pn=oc.querySelector(".bn-panel");if(!pn||pn.hidden)clear(oc,null)})},0)})})();</script></body>
 </html>
