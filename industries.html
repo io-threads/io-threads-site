@@ -3418,5 +3418,16 @@ html:root body :is(.num,td,.n,.sf-n){font-variant-numeric:tabular-nums}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}}
 :root[data-theme="dark"] body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 </style>
-</body>
+<style id="path-head-thin-css">/* 12-31 operator: "clean up Launch an agent that acts / Defines what an agent may do…: make the font thinner, do a designer pass".
+   The path title takes the hero's light display weight; the line under it is the same sans, lighter and a touch smaller, with a measure
+   that breaks in two even lines; both sit on the result card's left edge. */
+html:root body .hero .path-head{gap:6px!important;padding-left:var(--ph-x,0px)!important}
+html:root body .hero .path-head .sf-name{font:300 1.55rem/1.15 var(--f-display)!important;letter-spacing:-.015em!important;color:var(--ink)!important;text-wrap:balance}
+html:root body .hero .path-head .sf-tag{font:400 .92rem/1.5 var(--f-display)!important;letter-spacing:.002em!important;color:color-mix(in srgb,var(--ink) 62%,transparent)!important;max-width:44ch!important;text-wrap:pretty}
+@media (max-width:860px){html:root body .hero .path-head{padding-left:0!important}html:root body .hero .path-head .sf-name{font-size:1.35rem!important}}
+</style>
+<script id="path-head-thin-js">(function(){/* align the path title with the result card's left edge (the card column moves with the layout) */
+function fit(){var h=document.querySelector(".hero .path-head"),c=document.querySelector(".hero .stp .vbox");if(!h||!c)return;h.style.setProperty("--ph-x","0px");
+ if(innerWidth<=860)return;var d=c.getBoundingClientRect().left-h.getBoundingClientRect().left;h.style.setProperty("--ph-x",Math.max(0,Math.round(d))+"px")}
+addEventListener("load",fit);addEventListener("resize",fit);document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest(".steps-for"))setTimeout(fit,60)})})();</script></body>
 </html>
