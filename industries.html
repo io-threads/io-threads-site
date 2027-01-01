@@ -1780,6 +1780,18 @@ html:root body .lanes.lworld .lw-body li i{grid-area:i!important;grid-row:auto!i
 html:root body .lanes.lworld .lw-body li a:hover i,html:root body .lanes.lworld .lw-body li a:focus-visible i{color:var(--zc)!important;border-color:var(--zc);background:color-mix(in oklch,var(--zc) 14%,transparent)}
 html:root body .lanes.lworld .lw-body li a:not(:has(.lw-code)){grid-template-areas:"n i" "s i"}
 html:root body .lanes.lworld .lw-body li b em{font:700 10px/1 ui-monospace,Menlo,var(--f-mono),monospace!important;border-radius:6px!important;padding:3px 5px!important}
+</style><style id="lw-grid-css">/* 12-31 operator: "add three other rows so it's a 4x4". Each group is a row: its icon square, then one square per service with its code (hover names it, click opens the service). Opening the group hides that row's squares and grows the card. */
+html:root body .lanes.lworld .lw-list{justify-items:stretch!important}
+html:root body .lanes.lworld .lw-grp{display:flex;gap:8px;align-items:flex-start;min-width:0}
+html:root body .lanes.lworld .lw-grp>.lane{flex:none}
+html:root body .lanes.lworld .lw-grp>.lane.open{flex:1 1 auto;min-width:0}
+html:root body .lanes.lworld .lw-grp:has(.lane.open) .lw-sq{display:none}
+html:root body .lanes.lworld .lw-sq{display:flex;gap:8px;min-width:0}
+html:root body .lanes.lworld .lw-t{box-sizing:border-box;display:grid;place-items:center;width:64px;height:64px;border-radius:16px;text-decoration:none;border:1px solid color-mix(in oklch,var(--zc) 32%,var(--rule));background:radial-gradient(circle,color-mix(in oklch,var(--zc) 18%,transparent) 1px,transparent 1.4px) 0 0/12px 12px,color-mix(in oklch,var(--zc) 6%,var(--sheet));color:var(--zc);font:700 12px/1 ui-monospace,Menlo,var(--f-mono),monospace;letter-spacing:.05em;transition:transform .2s,border-color .2s,box-shadow .2s,background-color .2s}
+html:root body .lanes.lworld .lw-t:hover,html:root body .lanes.lworld .lw-t:focus-visible{transform:translateY(-2px);border-color:var(--zc);box-shadow:0 0 22px -8px var(--zc);outline:none}
+html:root body .lanes.lworld .lw-grp:has(.lane.on:not(.open)) .lw-t{border-color:color-mix(in oklch,var(--zc) 55%,var(--rule))}
+@media (max-width:860px){html:root body .lanes.lworld .lw-list{grid-template-columns:minmax(0,1fr)!important;justify-content:stretch!important}html:root body .lanes.lworld .lw-grp{justify-content:flex-start}}
+@media (max-width:420px){html:root body .lanes.lworld .lw-grp,html:root body .lanes.lworld .lw-sq{gap:6px}html:root body .lanes.lworld .lw-t,html:root body .lanes.lworld .lane:not(.open),html:root body .lanes.lworld .lane:not(.open) .lw-hb,html:root body .lanes.lworld .lane:not(.open) .lw-hb>header{width:56px!important;height:56px!important}html:root body .lanes.lworld .lw-t{font-size:11px}}
 </style><script id="ent-world-js">(function(){
 var L=document.getElementById("all-services");if(!L)return;var g=L.querySelector(".lg"),lanes=[].slice.call(g.querySelectorAll(".lane"));if(lanes.length<2)return;
 var ZC=["#7FA7E8","#72E3CB","#FFA6C9","#F0B23A"],POS=[[-100,38],[10,48],[105,30],[150,-28]],RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1801,7 +1813,11 @@ lanes.forEach(function(ln,k){ln.removeAttribute("role");var h=ln.querySelector("
   var body=document.createElement("div");body.className="lw-body";body.id=ln.id+"-body";[].slice.call(ln.children).forEach(function(c){if(c.matches(".lsub,ul"))body.appendChild(c)});ln.appendChild(body);
   var hd=ln.querySelector("header");hb.appendChild(hd);if(h)hb.appendChild(h);ln.insertBefore(hb,body);hb.addEventListener("click",function(){openL(k)});var _n=(h||{}).textContent||"",_c=ln.querySelectorAll("li").length;hb.title=_n;hb.setAttribute("aria-label",_n+", "+_c+(_c===1?" service":" services"))});
 pins.forEach(function(p,k){p.addEventListener("click",function(){if(!lanes[k].classList.contains("open"))openL(k)})});
-[].forEach.call(L.querySelectorAll(".lw-body li a"),function(a){var h=(a.getAttribute("href")||"").split("#")[1]||"";if(!h||/^way-/.test(h))return;var c=document.createElement("s");c.className="lw-code";c.setAttribute("aria-hidden","true");c.textContent=h.toUpperCase();a.insertBefore(c,a.querySelector("i"))});
+var CODE={"Pull Test":"DX","Eval review":"EA","Agent Team test":"SEC","Connected hardware check":"HW","Release gate":"GATE","Production pipeline":"PIPE","Annual re-check":"RE","Agent ops":"OPS","Fractional head of evaluation":"FRAC","iolin for teams":"iolin","Sovereign deployment":"SOV","Offline install":"OFF","Research sprint":"R&D","Custom benchmark":"BENCH"};
+lanes.forEach(function(ln,k){var row=document.createElement("div");row.className="lw-grp";row.style.setProperty("--zc",ZC[k%4]);LIST.insertBefore(row,ln);row.appendChild(ln);var sq=document.createElement("div");sq.className="lw-sq";row.appendChild(sq);
+  [].forEach.call(ln.querySelectorAll(".lw-body li a"),function(a){var nm=((a.querySelector("b")||{}).firstChild||{}).textContent||"",cd=CODE[nm.trim()]||"";if(!cd)return;
+    var c=document.createElement("s");c.className="lw-code";c.setAttribute("aria-hidden","true");c.textContent=cd;a.insertBefore(c,a.querySelector("i"));
+    var t=document.createElement("a");t.href=a.getAttribute("href");t.className="lw-t";t.title=nm;t.setAttribute("aria-label",nm);t.textContent=cd;sq.appendChild(t)})});
 var TB=[].slice.call(tabs.querySelectorAll("[role=tab]"));
 tabs.addEventListener("keydown",function(e){var d=e.key==="ArrowRight"||e.key==="ArrowDown"?1:e.key==="ArrowLeft"||e.key==="ArrowUp"?-1:0;if(!d)return;e.preventDefault();pick((on+d+lanes.length)%lanes.length,true);TB[on].focus()});
 var on=-1,rotL=POS[0][0],rotB=20,tgtL=null,tgtB=null,R=0,W=0,H=0,DPR=Math.min(devicePixelRatio||1,2),cx=cv.getContext("2d"),D=Math.PI/180;
