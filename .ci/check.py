@@ -388,6 +388,11 @@ def main():
         src, p = f.read_text(), parsed[n]
         text = " ".join(p.text)
         # 12-31 operator: the merch store is not linked from the site footer (store/ keeps its own redirect page)
+        # 12-31 operator: buttons keep the home page's squarer shape; no pill-shaped .btn rule on any page
+        for css in re.findall(r"(?is)<style\b[^>]*>(.*?)</style>", src):
+            for sel, body in re.findall(r"([^{}]*)\{([^{}]*)\}", css):
+                if re.search(r"\.btn\b", sel) and re.search(r"border-radius:\s*(?:9{3,}|[2-9]\d|\d{3,})px", body):
+                    fails.append(f"{n}: pill-shaped button rule '{sel.strip()[-60:]}' (use var(--radius))")
         for ft in re.findall(r"(?is)<footer\b.*?</footer>", src):
             if "store.io-threads.com" in ft or re.search(r">\s*Store\s*</a>", ft):
                 fails.append(f"{n}: footer links the store (removed 12-31)")
