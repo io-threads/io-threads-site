@@ -97,7 +97,7 @@ async function checkPaths(win, tag, res) {
   if (win.innerWidth > 560) ok(tops.size === 1, `path buttons wrap onto ${tops.size} rows`);
   for (const [i, b] of btns.entries()) {
     b.click(); await wait(700);
-    const name = (doc.querySelector('.steps-for .sf-name') || {}).textContent || `path ${i + 1}`;
+    const name = (doc.querySelector('.path-head .sf-name, .steps-for .sf-name') || {}).textContent || `path ${i + 1}`;
     const steps = [...doc.querySelectorAll('.hero .steps > .stp')], labs = [...doc.querySelectorAll('.spire-lab')];
     ok(steps.length >= 3, `${name}: only ${steps.length} steps`);
     if (labs.length) ok(labs.length === steps.length, `${name}: ${labs.length} globe labels for ${steps.length} steps`);
@@ -105,7 +105,9 @@ async function checkPaths(win, tag, res) {
       const sr = box(st); if (!sr.width || sr.left > win.innerWidth || sr.right < 0) return;   // only cards on screen
       st.querySelectorAll('.vread, h3, .sn').forEach(e => { const q = box(e); if (q.width) ok(q.right <= sr.right + 1 && q.left >= sr.left - 1, `${name}: "${e.textContent.trim().slice(0, 30)}" runs past its step card`); });
     });
-    const cap = doc.querySelector('.steps-for .sf-tag');
+    const head = doc.querySelector('.path-head');
+    if (head && win.innerWidth > 860) { const st = doc.querySelector('.hero .stp.on .vbox') || doc.querySelector('.hero .vbox'); if (st && box(st).width) ok(box(head).bottom <= box(st).top + 2, `${name}: path title overlaps the result card`); }
+    const cap = doc.querySelector('.path-head .sf-tag, .steps-for .sf-tag');
     if (cap) { const cs = getComputedStyle(cap); ok(!(cs.overflow !== 'visible' && cap.scrollWidth > cap.clientWidth + 1), `${name}: path line is cut off`); }
   }
   if (btns[0]) { btns[0].click(); await wait(300); }
