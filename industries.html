@@ -622,16 +622,6 @@ html:root body #oceans .ocean .bn-out .okg-g{background:none!important;border:0!
 html:root body #oceans .ocean .bn-out .okg-g::before{display:none!important}
 html:root body #oceans .ocean .bn-out .okg-g{-webkit-mask-image:radial-gradient(ellipse 58% 60% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 58% 60% at 50% 50%,#000 62%,transparent 100%)}   /* nodes fade out at the edges instead of being cut */
 html:root body #oceans .ocean .bn-out>.bn-h{background:none!important;border-bottom-color:color-mix(in srgb,var(--oac) 22%,transparent)!important}
-/* phones: one column. The 6-column compact grid above squeezed each card to ~110px at 390 wide (12-30 operator screenshots) */
-@media (max-width:760px){
-html:root body #oceans .ocean .bn{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"cats" "env" "out" "flow" "cli" "panel" "act" "res"!important;gap:12px!important}
-html:root body #oceans .ocean .bn-env,html:root body #oceans .ocean .bn-out{height:auto!important;min-height:250px!important}
-html:root body #oceans .ocean .bn-env{grid-template-columns:auto minmax(0,1fr)!important;grid-template-areas:"h h" "cv tx" "ch ch"!important;justify-items:start!important;text-align:left!important}
-html:root body #oceans .ocean .bn-res,html:root body #oceans .ocean .bn-t.bn-res{grid-area:res!important;justify-self:stretch!important;height:auto!important;padding:4px 2px 0!important;margin:0!important;flex-wrap:wrap}
-html:root body #oceans .ocean .bn-res .bn-bar{flex:1 1 80px}
-html:root body #oceans .ocean .bn-cli,html:root body #oceans .ocean .bn-cli *{overflow-wrap:break-word;word-break:normal}
-html:root body #oceans .ocean .bn-cli code,html:root body #oceans .ocean .bn-cli pre{white-space:pre-wrap;word-break:break-all}
-}
 </style>
 <style id="pager-circles">/* 12-29 operator: uniform circles for the step arrows and the path numbers */
 html:root body .hero .loop-nav>button,html:root body .hero .steps-for .sf-n{box-sizing:border-box!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0!important;border-radius:50%!important;display:inline-grid!important;place-items:center!important;line-height:1!important;flex:0 0 40px!important;aspect-ratio:1!important}
