@@ -343,7 +343,7 @@ BOARD_PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><met
 .card.flow{transition:transform .22s cubic-bezier(.2,0,.2,1)}
 @media (prefers-reduced-motion:reduce){.card.flow{transition:none}}
 .card.moving{z-index:9;box-shadow:0 28px 56px -20px rgba(0,0,0,.6)}
-.bar{height:38px;touch-action:none;cursor:grab;user-select:none;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent);font:700 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;background:color-mix(in srgb,var(--pass) 16%,transparent);color:var(--pass)}
+.bar{height:34px;touch-action:none;cursor:grab;user-select:none;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent);font:700 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;background:color-mix(in srgb,var(--pass) 16%,transparent);color:var(--pass)}
 .card.bad .bar{background:color-mix(in srgb,var(--fail) 16%,transparent);color:var(--fail)}
 .card.tamper .bar{background:color-mix(in srgb,var(--ring) 18%,transparent);color:var(--ring)}
 .ib{all:unset;cursor:pointer;width:26px;height:26px;display:grid;place-items:center;border-radius:7px;color:inherit;flex:none}
@@ -373,7 +373,7 @@ BOARD_PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><met
 .rcul{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 8px;margin:8px 0 2px;padding:7px 9px;border-radius:8px;border-left:3px solid var(--ring,#e5674f);background:color-mix(in srgb,var(--ring,#e5674f) 8%,transparent);font:400 12px/1.4 "Helvetica Neue",Arial,sans-serif}.rcul b{font-weight:600;color:var(--ink)}
 .ryc{margin:0 0 18px}.ryc .eh{display:flex;justify-content:space-between;align-items:baseline;font:600 12.5px/1.2 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}.ryc .eh b{color:var(--ink);font-size:12.5px}
 .ryr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:10px;row-gap:3px;margin-top:6px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;transition:border-color .3s,background-color .3s,box-shadow .3s}.ryr.ran{border-color:color-mix(in srgb,var(--pass) 60%,var(--rule));background:color-mix(in srgb,var(--pass) 9%,transparent)}.ryr.flash{box-shadow:0 0 0 3px color-mix(in srgb,var(--pass) 35%,transparent);animation:ryf 1.2s ease-out 3}@keyframes ryf{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--pass) 18%,transparent)}}
-.ryr{padding-top:0!important;overflow:hidden}.ryh{grid-column:1/-1;grid-row:1;display:flex;align-items:center;gap:10px;height:30px;margin:0 -10px 6px;padding:0 12px;border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent);font:700 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;background:color-mix(in srgb,var(--muted) 12%,transparent);color:var(--muted)}
+.ryr{padding-top:0!important;overflow:hidden}.ryh{grid-column:1/-1;grid-row:1;display:flex;align-items:center;gap:10px;height:34px;margin:0 -10px 6px;padding:0 12px;border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent);font:700 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;background:color-mix(in srgb,var(--muted) 12%,transparent);color:var(--muted)}
 .ryh .st{flex:1}.ryh .tm{font-weight:500;letter-spacing:.02em;opacity:.85}
 .ryr.v-pass .ryh{background:color-mix(in srgb,var(--pass) 16%,transparent);color:var(--pass)}.ryr.v-fail .ryh{background:color-mix(in srgb,var(--fail) 16%,transparent);color:var(--fail)}.ryr.v-abst .ryh{background:color-mix(in srgb,var(--abstain) 16%,transparent);color:var(--abstain)}
 .ryr.v-fail.ran{border-color:color-mix(in srgb,var(--fail) 55%,var(--rule))!important}.ryr.v-abst.ran{border-color:color-mix(in srgb,var(--abstain) 55%,var(--rule))!important}
@@ -610,10 +610,10 @@ body[data-zl="day"] .rdet,body[data-zl="day"] .card.agcard .agkv,body[data-zl="d
 .rwhere .rw-k{display:inline-block;color:var(--muted)}.rwhere .rw-k::first-letter{text-transform:uppercase}
 .rslip>ol>li.rgrp{color:var(--muted);padding-top:12px}
 .edc .eh b{font-family:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;font-weight:500;font-size:15px}
-.bar{font:650 13px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.01em}
+.bar{font:700 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em}/* 12-31 operator: card headers match the Monitor strips (.ryh) */
 .card.guard .bar .st,.card.agcard .bar .st,.bar .tag{display:inline-block;text-transform:lowercase}
 .card.guard .bar .st::first-letter,.card.agcard .bar .st::first-letter,.bar .tag::first-letter{text-transform:uppercase}
-.bar .tag{font-weight:500;font-size:12px}
+.bar .tag{font-weight:500;font-size:11px}
 .rcap{font:500 12.5px/1.2 "Helvetica Neue",Arial,sans-serif;letter-spacing:0}.rcap b{font-size:13px}.rcap .rs-v{font-size:12px}
 .flip{font:650 11px/22px "Helvetica Neue",Arial,sans-serif;letter-spacing:.04em}
 .stg .st{font-family:"Helvetica Neue",Arial,sans-serif;letter-spacing:.03em}
