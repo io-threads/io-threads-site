@@ -3116,4 +3116,27 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){var e=document.documentElement;
  try{var t=document.querySelector("#oceans .sp-tabs"),b=t&&t.querySelector('.ic[aria-selected="true"]');if(b&&b!==t.querySelector(".ic"))t.scrollLeft=b.offsetLeft-t.offsetLeft-(t.clientWidth-b.offsetWidth)/2}catch(x){}
  if(!e.classList.contains("iot-b"))return;e.classList.remove("iot-b");e.classList.add("iot-in");setTimeout(function(){e.classList.remove("iot-in")},400)},0)});</script>
+<style id="tabs-smooth-css">/* 12-31 operator: "do a click through, it's very jittery": the new industry panel fades in instead of popping */
+@media (prefers-reduced-motion:no-preference){#oceans .sp-panel.sp-in{animation:sp-in .32s cubic-bezier(.2,.7,.2,1) both}@keyframes sp-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#oceans .sp-tabs{scroll-behavior:smooth}}</style>
+<script id="tabs-smooth">(function(){
+/* 12-31 operator: clicking an industry tab moved the tab row by up to ~400px (each panel's graphs differ in height and the row follows them).
+   The row now stays where the pointer is: the page scrolls by the same amount in the same frame. The chosen tab glides into view. */
+function run(){var sec=document.getElementById("oceans");if(!sec)return;var tabs=sec.querySelector(".sp-tabs");if(!tabs)return;
+  var y0=null,hold=0;
+  function keep(){if(y0===null)return;var d=tabs.getBoundingClientRect().top-y0;if(Math.abs(d)>1)window.scrollBy({top:d,left:0,behavior:"instant"});if(--hold<=0)y0=null;else requestAnimationFrame(keep)}
+  function arm(){y0=tabs.getBoundingClientRect().top;hold=24;requestAnimationFrame(keep)}
+  function now(){if(y0===null)return;var d=tabs.getBoundingClientRect().top-y0;if(Math.abs(d)>1)window.scrollBy({top:d,left:0,behavior:"instant"})}
+  /* the row is moved by another script, and panels swap via the hidden attribute: correct in the same task, before the frame is painted */
+  new MutationObserver(now).observe(sec,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden"]});
+  sec.addEventListener("click",function(e){if(e.target.closest&&e.target.closest(".sp-tabs .ic, .sp-prog"))arm()},true);
+  sec.addEventListener("keydown",function(e){if(e.target.closest&&e.target.closest(".sp-tabs")&&/Arrow|Home|End/.test(e.key))arm()},true);
+  sec.addEventListener("touchend",function(){arm()},{capture:true,passive:true});
+  new MutationObserver(function(ms){ms.forEach(function(m){var el=m.target;if(el.classList&&el.classList.contains("sp-panel")&&!el.hidden){el.classList.remove("sp-in");void el.offsetWidth;el.classList.add("sp-in")}})})
+    .observe(sec,{subtree:true,attributes:true,attributeFilter:["hidden"]});
+  function glide(){var b=tabs.querySelector('.ic[aria-selected="true"]');if(!b)return;var x=b.offsetLeft-tabs.offsetLeft-(tabs.clientWidth-b.offsetWidth)/2;tabs.scrollTo({left:Math.max(0,x),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
+  new MutationObserver(function(){requestAnimationFrame(glide)}).observe(tabs,{subtree:true,attributes:true,attributeFilter:["aria-selected"]});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
+})();</script>
 </body></html>
