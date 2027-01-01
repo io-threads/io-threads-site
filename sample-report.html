@@ -4882,12 +4882,12 @@ html:root #oceans .ph-gets ol>li.pg-out,html:root #oceans .ph-gets ol>li.pg-ask,
   border:1px solid color-mix(in srgb,var(--pc) 38%,transparent)!important;overflow:hidden!important;
   background:radial-gradient(circle,color-mix(in srgb,var(--pc) 20%,transparent) 1px,transparent 1.4px) 0 0/14px 14px,linear-gradient(180deg,color-mix(in srgb,var(--pc) 9%,rgba(28,22,26,.72)),color-mix(in srgb,var(--pc) 4%,rgba(28,22,26,.72)))!important;
   box-shadow:0 0 0 1px color-mix(in srgb,var(--pc) 10%,transparent),0 18px 36px -24px rgba(0,0,0,.6)!important;padding-top:0!important}
-html:root #oceans .ph-gets ol>li[data-k]:not(.pg-bd-hid)>em{order:-1;grid-row:1;display:flex!important;align-items:center;height:32px;margin:0 -16px 12px!important;padding:0 16px!important;
+html:root #oceans .ph-gets ol>li[data-k]:not(.pg-bd-hid)>em{order:-1;grid-row:1;display:flex!important;align-items:center;height:42px;margin:0 -16px 14px!important;padding:4px 18px 0!important;box-sizing:border-box;
   background:color-mix(in srgb,var(--pc) 16%,transparent)!important;border-bottom:1px solid color-mix(in srgb,var(--pc) 28%,transparent)!important;border-top:0!important;
   color:var(--pc)!important;font:700 11px/1 ui-monospace,Menlo,monospace!important;letter-spacing:.06em!important;text-transform:uppercase!important}
 html:root #oceans .ph-gets ol>li[data-k]:not(.pg-bd-hid)>i{grid-row:2}html:root #oceans .ph-gets ol>li[data-k]:not(.pg-bd-hid)>b{grid-row:3}html:root #oceans .ph-gets ol>li[data-k]:not(.pg-bd-hid)>span:not(.pg-low){grid-row:4}
-html:root #oceans .ph-gets ol>li[data-k]:not(.pg-bd-hid){grid-template-rows:32px auto auto auto!important}
-html:root #oceans .ph-gets ol>li[data-k]:not(.pg-bd-hid)>.pg-low{top:40px!important;transform:scale(.8);transform-origin:top right}html:root #oceans .ph-gets ol>li[data-k]:not(.pg-bd-hid)>.tportal{top:54px!important}
+html:root #oceans .ph-gets ol>li[data-k]:not(.pg-bd-hid){grid-template-rows:42px auto auto auto!important}
+html:root #oceans .ph-gets ol>li[data-k]:not(.pg-bd-hid)>.pg-low{top:50px!important;transform:scale(.8);transform-origin:top right}html:root #oceans .ph-gets ol>li[data-k]:not(.pg-bd-hid)>.tportal{top:64px!important}
 </style>
 <script id="gets-receipt-js">(function(){
 /* each card's strip and border take its phase colour (the letter badge's own colour) */
@@ -4896,5 +4896,8 @@ if(document.readyState==="complete")setTimeout(paint,400);else addEventListener(
 document.addEventListener("pgbd:built",function(){setTimeout(paint,50)});
 new MutationObserver(function(){setTimeout(paint,50)}).observe(document.getElementById("oceans")||document.body,{subtree:true,attributes:true,attributeFilter:["hidden"]});
 })();</script>
+<style id="lc-shown-pad">/* 12-31 operator: the shown plan panel has the bordered box but no inner padding; title and link touched the edge */html:root #oceans.stem-api .lc-more.lc-shown{padding:16px 20px 18px!important}html:root #oceans.stem-api .lc-more.lc-shown>.lc-bars{padding:0!important}</style>
+<style id="pg-bd-lb-pad">/* 12-31: graph phase labels keep 8px from their edge (edge padding rule) */html:root #oceans .ph-gets .pg-bd-lb{padding:10px 12px 10px 8px!important}</style>
+<style id="status-fit">/* 12-31 (edge padding audit): on phones the live-calls list cut its verdict chips off at the right edge */#status>a{grid-template-columns:34px minmax(0,1fr) auto!important;gap:8px!important;padding-left:14px!important;padding-right:14px!important}#status>a>span:nth-child(2){min-width:0;overflow-wrap:anywhere}#status>div:first-child{gap:10px;flex-wrap:wrap}</style>
 </body>
 </html>

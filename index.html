@@ -3211,22 +3211,23 @@ document.addEventListener("pgbd:built",function(e){var p=e.target.closest&&e.tar
 <script id="pg-live-drive">(function(){
 /* 12-31 operator: "bring back the glowing line you could drag". The live line (pg-live-js, from the iolin API page) used to follow the
    after-launch row, which was removed (#188). This drives it on its own: it steps through the current industry's cards left to right
-   (one every 2.4 s while the chart is on screen), and a drag or the keyboard takes over (lc:seek); dragging past
+   (a slow continuous glide while the chart is on screen), and a drag or the keyboard takes over (lc:seek); dragging past
    the last card runs into the next industry's tab. Reduced motion: it holds still until dragged. */
 var lc=document.getElementById("lc");if(!lc){lc=document.createElement("div");lc.id="lc";lc.hidden=true;document.body.appendChild(lc)}
 var RM=matchMedia("(prefers-reduced-motion: reduce)").matches,st={},hold=0,vis=false,timer=0;
 function key(){var b=document.querySelector('#oceans .sp-tabs .ic[aria-selected="true"]');return b&&b.getAttribute("data-i")}
-function cards(k){var p=document.querySelector('#oceans .sp-panel[data-i="'+k+'"]');return p?[].slice.call(p.querySelectorAll(".ph-gets ol:not(.pg-infra)>li")).filter(function(li){return !li.classList.contains("pg-bd-hid")}):[]}
+function cards(k){var p=document.querySelector('#oceans .sp-panel[data-i="'+k+'"]');return p?[].slice.call(p.querySelectorAll(".ph-gets ol:not(.pg-infra)>li")):[]}   /* every step the graph plots (01..07), shown or folded into the graph */
 function emit(k,pos){var n=Math.max(2,cards(k).length||7);st[k]=Math.max(0,Math.min(n-1,pos));document.dispatchEvent(new CustomEvent("lc:pos",{detail:{key:k,pos:st[k],count:n}}));mark(k)}
 function mark(){}   /* the graph itself brightens the stage label under the line (pg-live-css data-lv) */
-function tick(){if(!vis||Date.now()<hold||RM)return;var k=key();if(!k)return;var n=Math.max(2,cards(k).length||7),p=(st[k]==null?-1:st[k])+1;emit(k,p>n-1?0:p)}
+/* 12-31 operator: "go across slower": a continuous glide, one card every 5 s, a short rest at the end, then back to the start */
+var rest=0;function tick(){if(!vis||Date.now()<hold||RM||document.hidden)return;var k=key();if(!k)return;var n=Math.max(2,cards(k).length||7),now=Date.now();if(now<rest)return;var p=(st[k]==null?0:st[k])+0.1/5*1;if(p>=n-1){emit(k,n-1);rest=now+2500;st[k]=-0.1/5;return}emit(k,p)}
 lc.addEventListener("lc:seek",function(e){var d=e.detail||{};hold=Date.now()+9000;var k=d.key||key();if(!k)return;
   if(d.step){var n=Math.max(2,cards(k).length||7),p=(st[k]||0)+d.step;if(p>n-1||p<0){var ks=[].map.call(document.querySelectorAll("#oceans .sp-tabs .ic[data-i]"),function(b){return b.getAttribute("data-i")}),i=ks.indexOf(k),nk=ks[(i+(p<0?-1:1)+ks.length)%ks.length],b=document.querySelector('#oceans .sp-tabs .ic[data-i="'+nk+'"]');if(b)b.click();setTimeout(function(){emit(nk,p<0?cards(nk).length-1:0)},60);return}emit(k,p);return}
   if(k!==key()){var tb=document.querySelector('#oceans .sp-tabs .ic[data-i="'+k+'"]');if(tb)tb.click()}
   if(d.pos!=null){st[k]=d.pos;mark(k);if(d.end)emit(k,Math.round(d.pos))}});
 new MutationObserver(function(){var k=key();if(k)setTimeout(function(){emit(k,st[k]==null?0:st[k])},80)}).observe(document.querySelector("#oceans .sp-tabs")||document.body,{subtree:true,attributes:true,attributeFilter:["aria-selected"]});
 var sec=document.getElementById("oceans");if(sec&&"IntersectionObserver" in window)new IntersectionObserver(function(es){vis=es[0].isIntersecting;if(vis){var k=key();if(k&&st[k]==null)emit(k,0)}},{threshold:.2}).observe(sec);else vis=true;
-timer=setInterval(tick,2400);
+timer=setInterval(tick,100);
 document.addEventListener("pgbd:built",function(){var k=key();if(k)emit(k,st[k]==null?0:st[k])});
 setTimeout(function(){var k=key();if(k)emit(k,0)},900);
 })();</script>
@@ -3236,12 +3237,12 @@ html:root #oceans .ph-gets ol>li.pg-out,html:root #oceans .ph-gets ol>li.pg-ask,
   border:1px solid color-mix(in srgb,var(--pc) 38%,transparent)!important;overflow:hidden!important;
   background:radial-gradient(circle,color-mix(in srgb,var(--pc) 20%,transparent) 1px,transparent 1.4px) 0 0/14px 14px,linear-gradient(180deg,color-mix(in srgb,var(--pc) 9%,rgba(28,22,26,.72)),color-mix(in srgb,var(--pc) 4%,rgba(28,22,26,.72)))!important;
   box-shadow:0 0 0 1px color-mix(in srgb,var(--pc) 10%,transparent),0 18px 36px -24px rgba(0,0,0,.6)!important;padding-top:0!important}
-html:root #oceans .ph-gets ol>li[data-k]:not(.pg-bd-hid)>em{order:-1;grid-row:1;display:flex!important;align-items:center;height:32px;margin:0 -16px 12px!important;padding:0 16px!important;
+html:root #oceans .ph-gets ol>li[data-k]:not(.pg-bd-hid)>em{order:-1;grid-row:1;display:flex!important;align-items:center;height:42px;margin:0 -16px 14px!important;padding:4px 18px 0!important;box-sizing:border-box;
   background:color-mix(in srgb,var(--pc) 16%,transparent)!important;border-bottom:1px solid color-mix(in srgb,var(--pc) 28%,transparent)!important;border-top:0!important;
   color:var(--pc)!important;font:700 11px/1 ui-monospace,Menlo,monospace!important;letter-spacing:.06em!important;text-transform:uppercase!important}
 html:root #oceans .ph-gets ol>li[data-k]:not(.pg-bd-hid)>i{grid-row:2}html:root #oceans .ph-gets ol>li[data-k]:not(.pg-bd-hid)>b{grid-row:3}html:root #oceans .ph-gets ol>li[data-k]:not(.pg-bd-hid)>span:not(.pg-low){grid-row:4}
-html:root #oceans .ph-gets ol>li[data-k]:not(.pg-bd-hid){grid-template-rows:32px auto auto auto!important}
-html:root #oceans .ph-gets ol>li[data-k]:not(.pg-bd-hid)>.pg-low{top:40px!important;transform:scale(.8);transform-origin:top right}html:root #oceans .ph-gets ol>li[data-k]:not(.pg-bd-hid)>.tportal{top:54px!important}
+html:root #oceans .ph-gets ol>li[data-k]:not(.pg-bd-hid){grid-template-rows:42px auto auto auto!important}
+html:root #oceans .ph-gets ol>li[data-k]:not(.pg-bd-hid)>.pg-low{top:50px!important;transform:scale(.8);transform-origin:top right}html:root #oceans .ph-gets ol>li[data-k]:not(.pg-bd-hid)>.tportal{top:64px!important}
 </style>
 <script id="gets-receipt-js">(function(){
 /* each card's strip and border take its phase colour (the letter badge's own colour) */
@@ -3250,4 +3251,5 @@ if(document.readyState==="complete")setTimeout(paint,400);else addEventListener(
 document.addEventListener("pgbd:built",function(){setTimeout(paint,50)});
 new MutationObserver(function(){setTimeout(paint,50)}).observe(document.getElementById("oceans")||document.body,{subtree:true,attributes:true,attributeFilter:["hidden"]});
 })();</script>
+<style id="pg-bd-lb-pad">/* 12-31: graph phase labels keep 8px from their edge (edge padding rule) */html:root #oceans .ph-gets .pg-bd-lb{padding:10px 12px 10px 8px!important}</style>
 </body></html>
