@@ -1755,6 +1755,18 @@ html:root body .lanes.lworld .lane.open .lw-body{display:block}
 html:root body .lanes.lworld .lane:not(.on):not(.open){box-shadow:none!important}
 html:root body .lanes.lworld .lane.open{animation:none!important}
 html:root body .lanes.lworld .lw-stage{grid-row:1!important}html:root body .lanes.lworld .lw-list{grid-column:2;grid-row:1;align-self:center;display:grid;gap:10px;min-width:0}@media (max-width:860px){html:root body .lanes.lworld .lg{grid-template-columns:minmax(0,1fr)}html:root body .lanes.lworld .lw-stage{grid-row:auto!important;grid-column:1;min-height:320px}html:root body .lanes.lworld .lw-list{grid-column:1;grid-row:auto}}
+</style><style id="lw-sq-css">/* 12-31 operator: "decrease the width and make them into squares with only icons". Closed groups are 64px icon squares in the group colour (name on hover and to screen readers); the open group grows into the full card. */
+html:root body .lanes.lworld .lw-list{justify-items:start}
+html:root body .lanes.lworld .lane:not(.open){width:64px;height:64px;border-radius:16px!important;transition:border-color .2s,box-shadow .2s,transform .2s}
+html:root body .lanes.lworld .lane:not(.open) .lw-hb{height:64px;display:grid;place-items:center}
+html:root body .lanes.lworld .lane:not(.open) .lw-hb>header{height:64px!important;width:64px;padding:0!important;justify-content:center!important;border-bottom:0!important;background:color-mix(in oklch,var(--zc) 12%,transparent)!important}
+html:root body .lanes.lworld .lane:not(.open) .lw-hb>header .lno{display:none!important}
+html:root body .lanes.lworld .lane:not(.open) .lw-hb>header svg{margin:0!important;width:24px!important;height:24px!important;opacity:1!important}
+html:root body .lanes.lworld .lane:not(.open) .lw-hb>h3{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0!important}
+html:root body .lanes.lworld .lane:not(.open):hover{transform:translateY(-2px);border-color:var(--zc)!important;box-shadow:0 0 22px -8px var(--zc)!important}
+html:root body .lanes.lworld .lane.on:not(.open){border-color:var(--zc)!important}
+html:root body .lanes.lworld .lane:not(.open){justify-self:start!important;margin:0!important}html:root body .lanes.lworld .lw-list>.lane{grid-column:1!important}@media (max-width:860px){html:root body .lanes.lworld .lw-list>.lane{grid-column:auto!important}html:root body .lanes.lworld .lw-list>.lane.open{grid-column:1 / -1!important}}html:root body .lanes.lworld .lane.open{width:100%}
+@media (max-width:860px){html:root body .lanes.lworld .lw-list{grid-template-columns:repeat(4,64px);grid-auto-flow:row dense;justify-content:center;justify-items:stretch}html:root body .lanes.lworld .lane.open{grid-column:1 / -1}}
 </style><script id="ent-world-js">(function(){
 var L=document.getElementById("all-services");if(!L)return;var g=L.querySelector(".lg"),lanes=[].slice.call(g.querySelectorAll(".lane"));if(lanes.length<2)return;
 var ZC=["#7FA7E8","#72E3CB","#FFA6C9","#F0B23A"],POS=[[-100,38],[10,48],[105,30],[150,-28]],RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1774,7 +1786,7 @@ var LIST=document.createElement("div");LIST.className="lw-list";g.insertBefore(L
 function openL(k){var was=lanes[k].classList.contains("open");lanes.forEach(function(ln,i){var o=i===k&&!was;ln.classList.toggle("open",o);var hb=ln.querySelector(".lw-hb");if(hb)hb.setAttribute("aria-expanded",o?"true":"false")});if(!was)pick(k,true)}
 lanes.forEach(function(ln,k){ln.removeAttribute("role");var h=ln.querySelector("h3"),hb=document.createElement("button");hb.type="button";hb.className="lw-hb";hb.setAttribute("aria-expanded","false");hb.setAttribute("aria-controls",ln.id+"-body");
   var body=document.createElement("div");body.className="lw-body";body.id=ln.id+"-body";[].slice.call(ln.children).forEach(function(c){if(c.matches(".lsub,ul"))body.appendChild(c)});ln.appendChild(body);
-  var hd=ln.querySelector("header");hb.appendChild(hd);if(h)hb.appendChild(h);ln.insertBefore(hb,body);hb.addEventListener("click",function(){openL(k)})});
+  var hd=ln.querySelector("header");hb.appendChild(hd);if(h)hb.appendChild(h);ln.insertBefore(hb,body);hb.addEventListener("click",function(){openL(k)});var _n=(h||{}).textContent||"",_c=ln.querySelectorAll("li").length;hb.title=_n;hb.setAttribute("aria-label",_n+", "+_c+(_c===1?" service":" services"))});
 pins.forEach(function(p,k){p.addEventListener("click",function(){if(!lanes[k].classList.contains("open"))openL(k)})});
 var TB=[].slice.call(tabs.querySelectorAll("[role=tab]"));
 tabs.addEventListener("keydown",function(e){var d=e.key==="ArrowRight"||e.key==="ArrowDown"?1:e.key==="ArrowLeft"||e.key==="ArrowUp"?-1:0;if(!d)return;e.preventDefault();pick((on+d+lanes.length)%lanes.length,true);TB[on].focus()});
