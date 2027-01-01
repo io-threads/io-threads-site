@@ -24,7 +24,7 @@ Python 3.9 or newer, standard library only. The offline checks send nothing anyw
 and agents talk to the API. The key comes from IOT_KEY and is never printed or saved.
 Exit 0 when every check passed, 1 when one failed. NO_COLOR turns colour off.
 """
-import html, importlib.util, json, os, re, shlex, shutil, subprocess, sys, tempfile, time, webbrowser
+import copy, html, importlib.util, json, os, re, shlex, shutil, subprocess, sys, tempfile, time, webbrowser
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -191,8 +191,15 @@ def live_set(on, cmd=""):
     except OSError: pass
 
 
+_HISTC = {"k": None, "rows": []}
+
+
 def history(limit=60):
-    """Runs from ~/iolin/history.jsonl, newest last. A damaged or odd line is skipped, never the whole history."""
+    """Runs from ~/iolin/history.jsonl, newest last. A damaged or odd line is skipped, never the whole history.
+    Parsed once per change of the file (size + mtime); callers get copies, so they can't change the cache."""
+    try: st = HISTORY.stat(); k = (st.st_size, st.st_mtime_ns)
+    except OSError: return []
+    if _HISTC["k"] == k: return copy.deepcopy(_HISTC["rows"][-limit:])
     try: text = HISTORY.read_text(encoding="utf-8", errors="replace")
     except OSError: return []
     rows = []
@@ -203,7 +210,8 @@ def history(limit=60):
             r["checks"] = [c for c in r["checks"] if isinstance(c, dict) and "title" in c]
             for c in r["checks"]: c.setdefault("lines", []); c.setdefault("what", ""); c.setdefault("ok", False)
             rows.append(r)
-    return rows[-limit:]
+    _HISTC["k"], _HISTC["rows"] = k, rows
+    return copy.deepcopy(rows[-limit:])
 
 
 def hist_v():
@@ -335,7 +343,7 @@ BOARD_PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><met
 .card.flow{transition:transform .22s cubic-bezier(.2,0,.2,1)}
 @media (prefers-reduced-motion:reduce){.card.flow{transition:none}}
 .card.moving{z-index:9;box-shadow:0 28px 56px -20px rgba(0,0,0,.6)}
-.bar{height:38px;touch-action:none;cursor:grab;user-select:none;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent);font:700 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;background:color-mix(in srgb,var(--pass) 16%,transparent);color:var(--pass)}
+.bar{height:34px;touch-action:none;cursor:grab;user-select:none;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent);font:700 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;background:color-mix(in srgb,var(--pass) 16%,transparent);color:var(--pass)}
 .card.bad .bar{background:color-mix(in srgb,var(--fail) 16%,transparent);color:var(--fail)}
 .card.tamper .bar{background:color-mix(in srgb,var(--ring) 18%,transparent);color:var(--ring)}
 .ib{all:unset;cursor:pointer;width:26px;height:26px;display:grid;place-items:center;border-radius:7px;color:inherit;flex:none}
@@ -344,7 +352,20 @@ BOARD_PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><met
 .ib.mv{cursor:grab}.card.moving .ib.mv{cursor:grabbing}
 .bar .st{flex:1}.bar .tag{opacity:.85;margin-right:2px}
 .livecol{position:absolute;width:620px}
-.lgrid{display:grid;grid-template-columns:300px 300px;gap:20px;align-items:start}
+.lgrid{display:grid;grid-template-columns:300px 300px;gap:20px;align-items:start}.lgrid.haskg{grid-template-columns:300px 300px 300px}.kcol[hidden]{display:none}
+.kgg{position:relative;width:100%;aspect-ratio:300/250;border-radius:16px;overflow:hidden;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none;margin:0 0 8px;
+  background:radial-gradient(120% 90% at 50% 0%,rgba(224,122,82,.16),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.03),rgba(0,0,0,.28)),var(--sheet);border:1px solid var(--rule);box-shadow:0 16px 36px -24px rgba(0,0,0,.5)}
+.kgg.drag{cursor:grabbing}.kgg>svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
+.kgg-e{stroke:#E07A52;stroke-width:1;vector-effect:non-scaling-stroke}.kgg-e.x{stroke:rgba(232,238,248,.6);stroke-dasharray:2 3}
+.kgg-dot{stroke:rgba(10,14,24,.6);stroke-width:1;filter:drop-shadow(0 0 4px var(--c))}.kgg-ring{fill:none;stroke-width:1.6;filter:drop-shadow(0 0 5px var(--c))}.kgg-bub{fill:none;stroke:rgba(232,238,248,.4);stroke-width:.8}
+.kgg-b{all:unset;position:absolute;box-sizing:border-box;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.kgg-b:focus-visible{outline:2px solid #E07A52;outline-offset:-3px}
+.kgg-tip{position:absolute;z-index:6;box-sizing:border-box;width:max-content;max-width:calc(100% - 16px);padding:6px 9px;border-radius:8px;background:rgba(10,14,24,.94);color:#F4EFE6;border:1px solid rgba(255,255,255,.16);border-left:3px solid var(--c,#E07A52);box-shadow:0 6px 18px rgba(0,0,0,.35);font:500 12px/1.35 "IBM Plex Mono",ui-monospace,Menlo,monospace;overflow-wrap:anywhere;pointer-events:none}
+.kgg-tip[hidden]{display:none}.kgg-tip i{display:block;font:400 12px/1.35 "Helvetica Neue",Arial,sans-serif;font-style:normal;color:rgba(232,238,248,.75)}
+.kgg-cap{position:absolute;left:12px;top:10px;right:12px;margin:0;display:flex;justify-content:space-between;gap:8px;font:500 11.5px/1.3 "IBM Plex Mono",ui-monospace,Menlo,monospace;color:var(--muted);pointer-events:none}
+.kgg-cap b{color:var(--ink,inherit);font:600 15px/1.1 "Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.kgg-key{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 2px 10px;font:500 11.5px/1.3 "IBM Plex Mono",ui-monospace,Menlo,monospace;color:var(--muted)}
+.kgg-key span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--c)}
 .lgrid .gcol>h4{margin:0 0 10px;font:600 11px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .card.glive{position:relative;transform:none!important;width:100%}
 .ryw{margin:8px 0 4px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px}.rywh{display:flex;justify-content:space-between;font:600 11.5px/1.2 "Helvetica Neue",Arial,sans-serif;color:var(--muted);margin-bottom:6px}.rywh b{color:var(--ink)}.rywr{display:grid;grid-template-columns:minmax(0,1fr) repeat(7,16px);gap:3px;align-items:center;margin-top:3px}.rywl{font:500 11px/1.2 "Helvetica Neue",Arial,sans-serif;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rywr i{display:block;height:12px;border-radius:3px;background:color-mix(in srgb,var(--muted) 14%,transparent)}.rywr i.p{background:var(--pass)}.rywr i.f{background:var(--ring,#e5674f)}.rywr i.td{outline:1.5px solid color-mix(in srgb,var(--ink) 45%,transparent);outline-offset:1px}.rywd span{font:500 9.5px/1 "Helvetica Neue",Arial,sans-serif;color:var(--muted);text-align:center}.ryb:hover{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}.ryb:active{transform:scale(.96)}.ryb:focus-visible{outline:2px solid var(--ring);outline-offset:2px}.ryb{transition:background-color .15s,border-color .15s,transform .08s}.ryb.sending{border-color:color-mix(in srgb,var(--pass) 60%,var(--rule));color:var(--pass)}.ryb[disabled]{opacity:.8;cursor:default}
@@ -352,6 +373,50 @@ BOARD_PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><met
 .rcul{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 8px;margin:8px 0 2px;padding:7px 9px;border-radius:8px;border-left:3px solid var(--ring,#e5674f);background:color-mix(in srgb,var(--ring,#e5674f) 8%,transparent);font:400 12px/1.4 "Helvetica Neue",Arial,sans-serif}.rcul b{font-weight:600;color:var(--ink)}
 .ryc{margin:0 0 18px}.ryc .eh{display:flex;justify-content:space-between;align-items:baseline;font:600 12.5px/1.2 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}.ryc .eh b{color:var(--ink);font-size:12.5px}
 .ryr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:10px;row-gap:3px;margin-top:6px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;transition:border-color .3s,background-color .3s,box-shadow .3s}.ryr.ran{border-color:color-mix(in srgb,var(--pass) 60%,var(--rule));background:color-mix(in srgb,var(--pass) 9%,transparent)}.ryr.flash{box-shadow:0 0 0 3px color-mix(in srgb,var(--pass) 35%,transparent);animation:ryf 1.2s ease-out 3}@keyframes ryf{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--pass) 18%,transparent)}}
+.ryr{padding-top:0!important;overflow:hidden}.ryh{grid-column:1/-1;grid-row:1;display:flex;align-items:center;gap:10px;height:34px;margin:0 -10px 6px;padding:0 12px;border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent);font:700 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;background:color-mix(in srgb,var(--muted) 12%,transparent);color:var(--muted)}
+.ryh .st{flex:1}.ryh .tm{font-weight:500;letter-spacing:.02em;opacity:.85}
+.ryr.v-pass .ryh{background:color-mix(in srgb,var(--pass) 16%,transparent);color:var(--pass)}.ryr.v-fail .ryh{background:color-mix(in srgb,var(--fail) 16%,transparent);color:var(--fail)}.ryr.v-abst .ryh{background:color-mix(in srgb,var(--abstain) 16%,transparent);color:var(--abstain)}
+.ryr.v-fail.ran{border-color:color-mix(in srgb,var(--fail) 55%,var(--rule))!important}.ryr.v-abst.ran{border-color:color-mix(in srgb,var(--abstain) 55%,var(--rule))!important}
+.ryr.ran.v-fail .rys{color:var(--fail)!important}.ryr.ran.v-abst .rys{color:var(--abstain)!important}
+.ryt{grid-row:2!important}.rys{grid-row:3!important}.ryb{grid-row:2/4!important}
+.kgh{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 2px;font:600 11px/1.2 "Helvetica Neue",Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.kgh+.kgh{margin-top:10px}
+.kgn{font:600 11px/1.2 "Helvetica Neue",Arial,sans-serif;letter-spacing:0;text-transform:none;color:var(--pass)}.kgn.bad{color:var(--abstain)}
+.kgr,.kgp{display:grid;align-items:center;gap:9px;padding:7px 8px;margin:0 -8px;border-radius:10px;transition:background-color .2s,box-shadow .2s;animation:kgIn .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms)}
+.kgr{grid-template-columns:8px minmax(0,1fr) auto}.kgp{grid-template-columns:auto minmax(0,1fr) auto;border-top:0!important;text-decoration:none!important;color:inherit;padding-top:7px!important;margin-top:0!important}
+.kgr:hover,.kgp:hover{background:color-mix(in srgb,var(--ink) 6%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent),0 0 18px -6px color-mix(in srgb,#E07A52 60%,transparent)}   /* edge glow */
+.kgd{width:8px;height:8px;border-radius:50%;background:var(--abstain);box-shadow:0 0 8px var(--abstain)}.kgr.s-broken .kgd{background:var(--fail);box-shadow:0 0 8px var(--fail)}.kgr.s-skip .kgd{background:var(--muted);box-shadow:none}
+.kgrt{font:500 13.5px/1.3 "Helvetica Neue",Arial,sans-serif;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kgpill{font:600 11px/1 "IBM Plex Mono",ui-monospace,Menlo,monospace;padding:4px 7px;border-radius:999px;background:color-mix(in srgb,var(--abstain) 16%,transparent);color:var(--abstain);white-space:nowrap}.kgr.s-broken .kgpill{background:color-mix(in srgb,var(--fail) 16%,transparent);color:var(--fail)}.kgr.s-skip .kgpill{background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--muted)}
+.kgc{font:600 10.5px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:4px 7px;border-radius:6px;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.kgpt{font:500 13px/1.35 "Helvetica Neue",Arial,sans-serif;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.kga{font:500 12px/1 "Helvetica Neue",Arial,sans-serif;color:var(--muted);transition:transform .2s,color .2s}.kgp:hover .kga{color:var(--ink);transform:translate(2px,-2px)}
+.kgi{margin:0;font:400 12px/1.45 "IBM Plex Mono",ui-monospace,Menlo,monospace;color:var(--muted);overflow-wrap:anywhere}
+@keyframes kgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ryw{padding:12px 12px 10px!important;border-radius:14px!important;background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 4%,transparent),transparent)}
+.rywh{font-size:12.5px!important;margin-bottom:8px!important}.rywh b{font-variant-numeric:tabular-nums}.rywf{color:var(--fail)}
+.rywr{grid-template-columns:minmax(0,1fr) repeat(7,18px)!important;gap:4px!important;margin-top:4px!important;border-radius:6px;transition:background-color .2s}.rywr:not(.rywd):hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}.rywr:not(.rywd):hover .rywl{color:var(--ink)}
+.rywl{font-size:12px!important;padding-left:2px}
+.rywr i{height:16px!important;border-radius:5px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);transition:transform .15s;animation:kgIn .35s ease both;animation-delay:var(--d,0ms)}.rywr i:hover{transform:scale(1.18)}
+.rywr i.p{background:color-mix(in srgb,var(--pass) var(--a,100%),transparent)!important}
+.rywr i.f{background:color-mix(in srgb,var(--fail) var(--a,100%),transparent)!important}
+.rywr i.m{background:linear-gradient(135deg,var(--fail) 0 var(--fr,50%),var(--pass) var(--fr,50%) 100%)!important;opacity:.9}
+.rywr i.td{outline:0!important;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--ink) 55%,transparent),0 0 10px -2px color-mix(in srgb,var(--ink) 40%,transparent)}
+.rywd span{font-size:10px!important}.rywd span:last-child{color:var(--ink);font-weight:600}
+@media (prefers-reduced-motion:reduce){.kgr,.kgp,.rywr i{animation:none}}
+.ehrs{height:76px!important;gap:2px!important;margin-top:12px!important}.ehrs i{gap:1px;border-radius:4px;background:color-mix(in srgb,var(--ink) 4%,transparent)}.ehrs i.now{background:color-mix(in srgb,var(--ink) 10%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 22%,transparent)}
+.ehrs i s{border-radius:1.5px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12);animation:edUp .5s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom}.ehrs i s.top{border-radius:4px 4px 1.5px 1.5px!important}
+@keyframes edUp{from{transform:scaleY(.2);opacity:0}to{transform:none;opacity:1}}
+.edc .hrl{display:grid!important;grid-template-columns:repeat(24,1fr);gap:2px;font:500 10.5px/1 "Helvetica Neue",Arial,sans-serif!important}.edc .hrl span{white-space:nowrap;overflow:visible}.edc .hrl span.now{color:var(--ink);font-weight:600}
+.elg2{display:grid!important;grid-template-columns:1fr 1fr;gap:6px 16px!important;margin-top:12px!important}
+.elg2 span{display:grid!important;grid-template-columns:8px minmax(0,1fr) auto;grid-template-rows:auto 3px;column-gap:7px;row-gap:3px;align-items:center;padding:0!important;border:0!important;border-radius:0!important;font:500 12px/1.2 "Helvetica Neue",Arial,sans-serif!important}
+.elg2 span i{grid-row:1}.elg2 em{font-style:normal;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.elg2 b{font:600 11px/1 "IBM Plex Mono",ui-monospace,Menlo,monospace;color:var(--muted)}
+.elg2 u{grid-column:2/4;grid-row:2;display:block;height:3px;border-radius:2px;background:color-mix(in srgb,var(--ink) 7%,transparent);position:relative;overflow:hidden;text-decoration:none}.elg2 u::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--c);border-radius:2px;opacity:.85}
+@media (prefers-reduced-motion:reduce){.ehrs i s{animation:none}}
+.kgact{display:flex;align-items:center;gap:6px}.kgbtn{all:unset;cursor:pointer;font:600 11.5px/1 "Helvetica Neue",Arial,sans-serif;padding:6px 10px;border-radius:999px;border:1px solid color-mix(in srgb,#E07A52 60%,var(--rule));color:var(--ink);background:color-mix(in srgb,#E07A52 14%,transparent);transition:background-color .2s,transform .1s}
+.kgbtn:hover{background:color-mix(in srgb,#E07A52 26%,transparent)}.kgbtn:active{transform:scale(.96)}.kgbtn:disabled{opacity:.7;cursor:default}.kgbtn:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.kgdesk{font:500 11.5px/1 "Helvetica Neue",Arial,sans-serif;color:var(--muted);text-decoration:none;padding:6px 4px}.kgdesk:hover{color:var(--ink);text-decoration:underline}
+.btip{position:fixed;z-index:9999;max-width:300px;padding:8px 11px;border-radius:10px;background:rgba(14,10,12,.96);color:#F4EFE6;border:1px solid rgba(255,255,255,.14);border-left:3px solid #E07A52;box-shadow:0 10px 28px rgba(0,0,0,.45);pointer-events:none;animation:kgIn .15s ease both}
+.btip[hidden]{display:none}.btip b{display:block;font:600 12.5px/1.35 "Helvetica Neue",Arial,sans-serif}.btip i{display:block;font:400 12px/1.4 "Helvetica Neue",Arial,sans-serif;font-style:normal;color:rgba(244,239,230,.78);margin-top:2px;overflow-wrap:anywhere}
 .ryt{min-width:0}.ryt b{display:block;font:600 13px/1.3 "Helvetica Neue",Arial,sans-serif;color:var(--ink)}.ryt code{display:block;font:400 11.5px/1.3 ui-monospace,Menlo,monospace;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rys{grid-column:1;grid-row:2;font:500 11.5px/1.3 "Helvetica Neue",Arial,sans-serif;color:var(--muted);text-align:left}.ryt{grid-column:1;grid-row:1}.ryb{grid-column:2;grid-row:1/3;align-self:center}.ryr.ran .rys{color:var(--pass)}.ryb{all:unset;cursor:pointer;font:600 11.5px/1 "Helvetica Neue",Arial,sans-serif;padding:6px 9px;border-radius:999px;border:1px solid var(--rule);color:var(--ink)}.ryn{margin-top:6px;font:400 11.5px/1.4 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}
 .hsv{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}.hsv li{display:grid;grid-template-columns:10px auto 1fr;align-items:baseline;gap:7px;font:400 12.5px/1.35 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}.hsv li b{color:var(--ink);font-weight:600}.hsv li span{min-width:0;overflow-wrap:anywhere}
@@ -363,6 +428,7 @@ BOARD_PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><met
 .edc .hrl{display:flex;justify-content:space-between;font:400 11px/1 ui-monospace,Menlo,monospace;color:var(--muted);margin-top:6px}
 .elg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.elg span{display:inline-flex;align-items:center;gap:6px;font:400 11px/1.3 ui-monospace,Menlo,monospace;color:var(--ink);padding:3px 8px;border:1px solid var(--rule);border-radius:999px}.elg span i{width:8px;height:8px;border-radius:50%}
 .agtr{display:flex;align-items:center;gap:10px;padding:6px 2px;border-top:1px solid color-mix(in srgb,var(--rule) 60%,transparent)}.agtr:first-child{border-top:0}.agpt{flex:none;display:flex;gap:4px}.agpt a{font:500 11px/1 "Helvetica Neue",Arial,sans-serif;color:var(--muted);text-decoration:none;border:1px solid var(--rule);border-radius:999px;padding:3px 7px}.agpt a:hover{color:var(--ink);border-color:var(--ink)}
+.kgb{display:grid;gap:6px;margin:0 0 12px;padding:14px 16px;background:var(--sheet);border:1px solid var(--rule);border-radius:16px;box-shadow:0 16px 36px -24px rgba(0,0,0,.5)}.kgb[hidden]{display:none}.kgb p{margin:0}
 .agl{list-style:none;margin:8px 0 0;padding:0}.agl li{display:block;padding:0;border-top:1px solid var(--rule)}.agl li:first-child{border-top:0}.agr{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:7px 2px;cursor:pointer;border-radius:8px}.agr:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}.agr:focus-visible{outline:2px solid var(--ring)}.agr .wsdot{flex:none;width:8px;height:8px;border-radius:50%}.agrow-t{flex:1 1 auto;width:0;display:flex;flex-direction:column;min-width:0;text-align:left}.agrow-t b{font:600 12.5px/1.3 "Helvetica Neue",Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.agrow-t span{font:400 12px/1.35 "Helvetica Neue",Arial,sans-serif;color:var(--muted);overflow-wrap:anywhere}.agd{padding:0 2px 8px 18px;font:400 12px/1.4 "Helvetica Neue",Arial,sans-serif;color:var(--muted)}.agterm{font:600 11.5px/1.2 "Helvetica Neue",Arial,sans-serif;color:var(--muted);margin-top:4px;border-top:1px solid var(--rule);border-radius:0;padding-top:8px}
 .lv.ag .wsdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
 .livecol h3{margin:0;font:700 13px/1 "Helvetica Neue",Arial,sans-serif;color:var(--live);display:flex;align-items:center;gap:8px}
@@ -528,7 +594,7 @@ body[data-zl="day"] .rdet,body[data-zl="day"] .card.agcard .agkv,body[data-zl="d
 .kpi.warn b{color:var(--fail)}
 .agview .grid{margin-top:22px;border-top:1px solid var(--rule)}
 .gr{display:grid;grid-template-columns:minmax(150px,1.3fr) repeat(7,minmax(34px,1fr)) minmax(90px,.8fr);gap:4px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
-.gr.hd{font:500 10.5px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.gr.hd{font:500 10.5px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.gr.hd,.gr.hd.ok,.gr.hd.bad{width:auto;height:auto;border-radius:0;background:none}/* 12-31: the header row shares the status-dot class name .hd; it was drawn as a yellow dot */
 .gr button.w{all:unset;cursor:pointer;min-width:0;font:500 14px/1.25 var(--f-head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gr button.w:hover{text-decoration:underline;text-underline-offset:3px}
 .gr .w small{display:block;font:400 11px/1.3 var(--f-mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis}
 .cell{height:30px;border-radius:5px;display:grid;place-items:center;font:500 11px/1 var(--f-mono);color:var(--ink);background:color-mix(in srgb,var(--ring) calc(var(--a,0)*80%),color-mix(in srgb,var(--ink) 5%,transparent))}
@@ -544,10 +610,10 @@ body[data-zl="day"] .rdet,body[data-zl="day"] .card.agcard .agkv,body[data-zl="d
 .rwhere .rw-k{display:inline-block;color:var(--muted)}.rwhere .rw-k::first-letter{text-transform:uppercase}
 .rslip>ol>li.rgrp{color:var(--muted);padding-top:12px}
 .edc .eh b{font-family:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;font-weight:500;font-size:15px}
-.bar{font:650 13px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.01em}
+.bar{font:700 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em}/* 12-31 operator: card headers match the Monitor strips (.ryh) */
 .card.guard .bar .st,.card.agcard .bar .st,.bar .tag{display:inline-block;text-transform:lowercase}
 .card.guard .bar .st::first-letter,.card.agcard .bar .st::first-letter,.bar .tag::first-letter{text-transform:uppercase}
-.bar .tag{font-weight:500;font-size:12px}
+.bar .tag{font-weight:500;font-size:11px}
 .rcap{font:500 12.5px/1.2 "Helvetica Neue",Arial,sans-serif;letter-spacing:0}.rcap b{font-size:13px}.rcap .rs-v{font-size:12px}
 .flip{font:650 11px/22px "Helvetica Neue",Arial,sans-serif;letter-spacing:.04em}
 .stg .st{font-family:"Helvetica Neue",Arial,sans-serif;letter-spacing:.03em}
@@ -768,7 +834,7 @@ cols.forEach(function(col,ci){
 // Live: coding agents running here (terminal, folder, ports), iolin runs, local servers, then the last 15 minutes
 var LX=x,lc=el('div','livecol');lc.style.left=LX+'px';lc.style.top='0px';var lh=el('h3');lh.appendChild(el('span','pulse'));lh.appendChild(document.createTextNode('Live now'));lc.appendChild(lh);
 var lsub=el('div');lsub.style.cssText='font:400 12px/1.3 Helvetica Neue,Arial,sans-serif;color:var(--muted);margin-top:4px';lc.appendChild(lsub);
-var lgrid=el('div','lgrid');lgrid.style.marginTop=(LANE+30-40)+'px';var lbox=el('div');var gcol=el('div','gcol');var mbox=el('div');gcol.appendChild(mbox);gcol.appendChild(el('h4',null,'Guardrails · live'));   /* Monitor sits above the guardrails */var gbox=el('div');gcol.appendChild(gbox);lgrid.appendChild(lbox);lgrid.appendChild(gcol);lc.appendChild(lgrid);
+var lgrid=el('div','lgrid');lgrid.style.marginTop=(LANE+30-40)+'px';var lbox=el('div');var gcol=el('div','gcol');var mbox=el('div');gcol.appendChild(mbox);gcol.appendChild(el('h4',null,'Guardrails · live'));   /* Monitor sits above the guardrails */var gbox=el('div');gcol.appendChild(gbox);var kcol=el('div','gcol kcol');kcol.hidden=true;var kh=el('h4',null,'Knowledge base · today');kcol.appendChild(kh);var kbox=el('div','kgb');kcol.appendChild(kbox);   /* its own column, right of Monitor */lgrid.appendChild(lbox);lgrid.appendChild(gcol);lgrid.appendChild(kcol);lc.appendChild(lgrid);
 var gSig='';function fillGuard(G){if(G)window.__guard=G;var sig=JSON.stringify(window.__guard||D.guard||null)+'|'+((window.__w||{}).apps||[]).length;if(sig===gSig)return;gSig=sig;gbox.textContent='';guardCard(0,D.agents||[],gbox)}   // redrawn only when the figures change, so an open row stays open
 function dur(s){return s<3600?Math.max(1,Math.round(s/60))+' min':s<86400?Math.floor(s/3600)+' h '+Math.round(s%3600/60)+' min':Math.floor(s/86400)+' d '+Math.floor(s%86400/3600)+' h'}
 function plinks(list){var w=el('div','pl');list.forEach(function(p){var a=el('a',null,':'+p.port+' '+p.proc);a.href='http://127.0.0.1:'+p.port+'/';a.target='_blank';a.rel='noopener noreferrer';a.title=(p.local?'This computer only':'Open to your network')+' · pid '+p.pid;w.appendChild(a)});return w}
@@ -776,7 +842,76 @@ var prevKeys=null,gone=[],lastOk=D.serve?Date.now():0,firstSeen={};
 function keyOf(kind,x){return kind+':'+(x.pid||x.port||x.name)}
 function patchToday(T){if(!T)return;Object.keys(T).forEach(function(a){var t=T[a],ti=a+' today: '+t.calls.toLocaleString()+' calls in '+t.sessions+' session'+(t.sessions===1?'':'s'),cm='$ '+a+' · '+t.calls+' calls in '+t.sessions+' sessions';
   [].forEach.call(document.querySelectorAll('.sess b,.sess div,.sess code,.sess span'),function(e){if(e.children.length)return;var x=e.textContent;if(x.indexOf(a+' today:')===0&&x!==ti)e.textContent=ti;else if(x.indexOf('$ '+a+' · ')===0&&x!==cm)e.textContent=cm})})}   // today's counts move without a reload
-function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}try{patchToday(W&&W.today)}catch(e){}
+(function(){   /* hover cards: any element with a title shows a styled card at once (instead of the browser's slow plain tooltip) */
+  var tip=null,cur=null;function mk(){tip=document.createElement('div');tip.className='btip';tip.hidden=true;document.body.appendChild(tip)}
+  function show(e){if(!tip)mk();var t=e.getAttribute('data-tip');if(!t)return;cur=e;tip.textContent='';t.split('\n').forEach(function(l,i){var d=document.createElement(i?'i':'b');d.textContent=l;tip.appendChild(d)});tip.hidden=false;
+    var r=e.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,x=Math.max(8,Math.min(r.left+r.width/2-w/2,innerWidth-w-8)),y=r.top-h-8;if(y<8)y=r.bottom+8;tip.style.left=x+'px';tip.style.top=y+'px'}
+  function hide(){if(tip)tip.hidden=true;cur=null}
+  document.addEventListener('mouseover',function(ev){if(matchMedia('(hover:none)').matches)return;var e=ev.target&&ev.target.closest?ev.target.closest('[title],[data-tip]'):null;if(!e||e.closest('.kgg'))return;
+    if(e.hasAttribute('title')){var t=e.getAttribute('title');if(t)e.setAttribute('data-tip',t);e.removeAttribute('title')}if(e!==cur)show(e)});
+  document.addEventListener('mouseout',function(ev){if(cur&&(!ev.relatedTarget||!cur.contains(ev.relatedTarget)))hide()});
+  addEventListener('scroll',hide,true);addEventListener('pointerdown',hide,true);document.addEventListener('keydown',function(e){if(e.key==='Escape')hide()})})();
+var KG={W:300,H:250,R:96,TILT:.42,g:null,raf:0,cur:null,pin:false,t0:0};
+var KC={S:{healthy:'#7FC8A0',saturated:'#E6BC5C',stale:'#E6BC5C',broken:'#E58474'},H:'#F4EFE6',F:'#9DBBFF',D:'#F0A07E',P:{open:'#7FD6A4',done:'#8A8F98'},X:'#E58474'};
+function kgColor(n){var c=KC[n.k];return typeof c==='string'?c:((c&&c[n.v])||'#9DBBFF')}
+function kgShell(n,rad,ph){var o=[];for(var i=0;i<n;i++){var y=n<2?0:(-1+2*i/(n-1))*.82,r=Math.sqrt(1-y*y),a=i*2.39996+ph;o.push({x:Math.cos(a)*r*rad,y:y*rad,z:Math.sin(a)*r*rad})}return o}
+function kgGraph(G0){var W=KG.W,H=KG.H,CX=W/2,CY=H/2+10,R=KG.R,cT=Math.cos(KG.TILT),sT=Math.sin(KG.TILT),RMq=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false},NS='http://www.w3.org/2000/svg';
+  var N=G0.nodes,E=G0.edges,pos=[],by={};N.forEach(function(n,i){(by[n.k]=by[n.k]||[]).push(i)});
+  [['H',0,0],['D',.38,1.2],['F',.62,2.3],['S',.92,.4],['P',.78,3.1],['X',1.02,4.2]].forEach(function(q){var L=by[q[0]]||[],P=kgShell(L.length,R*q[1],q[2]);L.forEach(function(i,j){pos[i]=P[j]})});
+  var g=el('div','kgg');g.setAttribute('role','group');g.setAttribute('aria-label','Knowledge base: '+N.length+' nodes, sources, kinds of entry, departments, proposals and freshness problems; drag to turn');
+  var svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('aria-hidden','true');g.appendChild(svg);
+  var cap=el('p','kgg-cap');var c1=el('span');var nb=el('b',null,'0');c1.appendChild(nb);c1.appendChild(document.createTextNode(' added in 24 h'));cap.appendChild(c1);cap.appendChild(el('span',null,N.length+' nodes · drag'));g.appendChild(cap);
+  var tip=el('div','kgg-tip');tip.hidden=true;g.appendChild(tip);
+  var S={th:.6,drag:null,moved:false,hold:false,on:-1,b:[],vis:true},bub=[];for(var k=0;k<7;k++)bub.push({x:20+((k*97)%260),o:k*37,v:6+(k%3)*3,r:(1+(k%3)*.6).toFixed(1)});
+  function proj(p){var ct=Math.cos(S.th),st=Math.sin(S.th),x1=p.x*ct+p.z*st,z1=-p.x*st+p.z*ct;return {x:CX+x1,y:CY+p.y*cT-z1*sT,d:p.y*sT+z1*cT}}
+  function f(v){return v.toFixed(1)}
+  function render(t){var T=function(d){return Math.max(0,Math.min(1,(d+R)/(2*R)))},P=pos.map(function(p,i){var q=proj(p);if(!RMq.matches){q.y+=Math.sin(t*.7+i*1.3)*2;q.x+=Math.sin(t*.35+i*2.1)*1.4}return q}),s='';
+    E.forEach(function(e){var a=P[e[0]],b=P[e[1]];if(!a||!b)return;s+='<line class="kgg-e'+(e[2]?' x':'')+'" x1="'+f(a.x)+'" y1="'+f(a.y)+'" x2="'+f(b.x)+'" y2="'+f(b.y)+'" style="opacity:'+((e[2]?.08:.12)+T((a.d+b.d)/2)*(e[2]?.22:.4)).toFixed(2)+'"/>'});
+    if(!RMq.matches)bub.forEach(function(b){var y=H+10-((t*b.v+b.o)%(H+30));s+='<circle class="kgg-bub" cx="'+f(b.x+Math.sin(t*1.3+b.o)*3)+'" cy="'+f(y)+'" r="'+b.r+'" style="opacity:'+Math.min(1,(y/H)*1.2).toFixed(2)+'"/>'});
+    P.map(function(p,i){return i}).sort(function(a,b){return P[a].d-P[b].d}).forEach(function(i){var p=P[i],n=N[i],tt=T(p.d),r=(n.k==='H'?7:n.k==='D'?5:n.k==='X'?3.2:3.8)+tt*3,op=.3+tt*.7,c=kgColor(n);
+      if(S.on===i){r+=1.5;op=1;s+='<circle class="kgg-ring" cx="'+f(p.x)+'" cy="'+f(p.y)+'" r="'+f(r+5)+'" style="--c:'+c+';stroke:'+c+'"/>'}
+      s+='<circle class="kgg-dot" cx="'+f(p.x)+'" cy="'+f(p.y)+'" r="'+f(r)+'" style="--c:'+c+';fill:'+c+';opacity:'+op.toFixed(2)+'"/>'});
+    svg.innerHTML=s;   /* numbers and fixed class names only; labels live in the buttons and the tooltip (textContent) */
+    S.b.forEach(function(b,i){var p=P[i];b.style.left=(p.x/W*100).toFixed(2)+'%';b.style.top=(p.y/H*100).toFixed(2)+'%';b.style.zIndex=String(Math.round(p.d+R+1))});if(KG.cur)place(KG.cur)}
+  function place(b){if(tip.hidden)return;var br=g.getBoundingClientRect(),nr=b.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight,cx=nr.left+nr.width/2-br.left,top=nr.top-br.top-th-4;if(top<30)top=nr.bottom-br.top+4;
+    tip.style.left=Math.max(8,Math.min(cx-tw/2,br.width-tw-8))+'px';tip.style.top=top+'px'}
+  function show(b){var i=+b.getAttribute('data-i'),n=N[i];KG.cur=b;tip.textContent=n.n;tip.appendChild(el('i',null,n.t+(n.k==='P'?' · click to open on the desk':'')));tip.style.setProperty('--c',kgColor(n));tip.hidden=false;S.on=i;render(now())}
+  function hide(){KG.cur=null;KG.pin=false;tip.hidden=true;S.on=-1;render(now())}
+  N.forEach(function(n,i){var b=el('button','kgg-b');b.type='button';b.setAttribute('data-i',i);b.setAttribute('aria-label',n.n+' · '+n.t);g.appendChild(b);S.b.push(b);
+    b.addEventListener('mouseenter',function(){if(!KG.pin&&!S.moved)show(b)});b.addEventListener('mouseleave',function(){if(!KG.pin)hide()});b.addEventListener('focus',function(){show(b)});b.addEventListener('blur',function(){if(KG.cur===b)hide()});
+    b.addEventListener('click',function(e){e.stopPropagation();if(S.moved){S.moved=false;return}if(n.k==='P'&&n.id){window.open('/api/kg/desk?id='+encodeURIComponent(n.id)+'&t='+encodeURIComponent(TOK),'_blank','noopener');return}if(KG.cur===b&&KG.pin){hide();return}show(b);KG.pin=true})});
+  g.addEventListener('pointerdown',function(e){e.stopPropagation();if(e.button>0)return;S.drag={x:e.clientX,th:S.th};S.moved=false});   /* the board doesn't pan from the graph */
+  g.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')S.hold=true});g.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')S.hold=false});
+  addEventListener('pointermove',function(e){if(!S.drag)return;var dx=e.clientX-S.drag.x;if(!S.moved&&Math.abs(dx)>5){S.moved=true;g.classList.add('drag')}if(S.moved){S.th=S.drag.th+dx*.01;render(now())}});
+  addEventListener('pointerup',function(){if(S.drag){S.drag=null;g.classList.remove('drag');setTimeout(function(){S.moved=false},0)}});
+  function now(){return (performance.now()-KG.t0)/1000}
+  if(!KG.t0)KG.t0=performance.now();var last=0;
+  function tick(ts){if(!g.isConnected){KG.raf=0;return}var dt=last?Math.min(50,ts-last):16;last=ts;
+    if(!document.hidden&&S.vis&&!RMq.matches){if(!S.drag&&!S.hold&&!KG.cur)S.th+=.0022*dt/16;render(now())}
+    KG.raf=setTimeout(function(){requestAnimationFrame(tick)},33)}   /* ~30 fps while shown */
+  if(window.IntersectionObserver)new IntersectionObserver(function(es){es.forEach(function(e){S.vis=e.isIntersecting})}).observe(g);
+  render(0);if(KG.raf)clearTimeout(KG.raf);requestAnimationFrame(tick);
+  var tot=G0.day24||0,st0=performance.now();(function up(){var k=Math.min(1,(performance.now()-st0)/900),v=Math.round(tot*(1-Math.pow(1-k,3)));nb.textContent=v.toLocaleString();if(k<1&&!RMq.matches)requestAnimationFrame(up);else nb.textContent=tot.toLocaleString()})();   /* odometer count-up */
+  var key=el('p','kgg-key');[['#7FC8A0','sources'],['#9DBBFF','kinds of entry'],['#F0A07E','departments'],['#7FD6A4','proposals'],['#E58474','problems']].forEach(function(q){var s=el('span',null,q[1]);s.style.setProperty('--c',q[0]);key.appendChild(s)});
+  var wrap=el('div');wrap.appendChild(g);wrap.appendChild(key);return wrap}
+var kSig='';function fillKg(K){K=K||D.kg||null;var sig=JSON.stringify(K);if(sig===kSig)return;kSig=sig;kbox.textContent='';kcol.hidden=!K;lgrid.classList.toggle('haskg',!!K);if(!K)return;
+  if(K.graph&&K.graph.nodes&&K.graph.nodes.length){var gsig=JSON.stringify(K.graph);if(gsig!==KG.sig){KG.sig=gsig;if(KG.g&&KG.g.parentNode)KG.g.parentNode.removeChild(KG.g);KG.g=kgGraph(K.graph)}kcol.insertBefore(KG.g,kbox)}
+  var rows=K.rows||[],pr=K.problems||[],nP=rows.length||pr.length,hd=el('div','kgh');hd.appendChild(el('span',null,'Freshness'));hd.appendChild(el('b','kgn'+(nP?' bad':''),nP?nP+' to fix':'all fresh'));kbox.appendChild(hd);
+  var ix=0;function stag(e){e.style.setProperty('--d',(ix++*45)+'ms');return e}   /* stagger: rows arrive one after another */
+  rows.forEach(function(r){var w=stag(el('div','kgr s-'+r.sev));w.title=r.detail||'';w.appendChild(el('i','kgd'));var t=el('span','kgrt',r.name);w.appendChild(t);w.appendChild(el('span','kgpill',r.badge));kbox.appendChild(w)});
+  if(!rows.length)pr.slice(0,2).forEach(function(t){kbox.appendChild(stag(el('p','kgi',t)))});
+  var props=K.proposals||[];if(props.length){var h2=el('div','kgh');h2.appendChild(el('span',null,'Proposals'));h2.appendChild(el('b','kgn',(K.open||0)+' waiting on you'));kbox.appendChild(h2)}
+  var DEPT={ui:['UI','#9DBBFF'],feature:['Feature','#F0A07E'],outreach:['Outreach','#7FD6A4'],infra:['Infra','#E6BC5C']};
+  props.forEach(function(x){var rule=String(x.id||'').split('-')[1]||'',dp=DEPT[rule]||[rule,'#9DBBFF'],a=stag(el('div','kgp'));
+    a.title=(x.found||x.title||'')+'\nStart: approve and open Claude Code on it · Desk: the full card';var chip=el('span','kgc',dp[0]);chip.style.setProperty('--c',dp[1]);a.appendChild(chip);
+    a.appendChild(el('span','kgpt',String(x.title||'').replace(/^(UI|Infra|Feature watch|Outreach angle):\s*/,'').replace(/\s*\(unverified cause\)$/,'')));
+    var act=el('span','kgact');
+    if(K.can_start&&x.status==='open'){var go=el('button','kgbtn',"Start");go.type='button';go.title='Approve this card and open Claude Code in the right workspace on it';
+      go.addEventListener('click',function(e){e.stopPropagation();go.disabled=true;go.textContent='Starting\u2026';fetch('/api/kg/start',{method:'POST',headers:{'Content-Type':'application/json','X-Iolin-Token':TOK},body:JSON.stringify({id:x.id})}).then(function(r){return r.json().then(function(j){go.textContent=r.ok?'Started':(j.error?'Not started':'Error');go.title=j.error||j.ran||'';if(!r.ok)setTimeout(function(){go.textContent='Start';go.disabled=false},3000)})}).catch(function(){go.textContent='Start';go.disabled=false})});act.appendChild(go)}
+    else if(x.status!=='open')act.appendChild(el('span','kga',x.status));
+    var dk=el('a','kgdesk','Desk');dk.href='/api/kg/desk?id='+encodeURIComponent(x.id)+'&t='+encodeURIComponent(TOK);dk.target='_blank';dk.rel='noopener noreferrer';dk.title='Open this card on the review desk';act.appendChild(dk);
+    a.appendChild(act);kbox.appendChild(a)})}   /* local knowledge base: shown only when it exists on this computer */
+function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}try{fillKg(W&&W.kg)}catch(e){window.__kgErr=String(e&&e.stack||e)}try{patchToday(W&&W.today)}catch(e){}
   lbox.textContent='';var n=0,now={};
   function card(cls,k,title){now[k]=1;var isNew=prevKeys&&!prevKeys[k];if(isNew)firstSeen[k]=Date.now();var c=el('div','lv '+cls+(isNew?' new':''));var b=el('b',null,title);
     if(firstSeen[k]&&Date.now()-firstSeen[k]<30000)b.appendChild(el('span','tg','STARTED'));c.appendChild(b);return c}
@@ -788,13 +923,20 @@ function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}try{p
   if(!(D.serve||RUNS.length))mbox.textContent='';
   if((D.serve||RUNS.length)&&!(monSig===window.__monSig&&mbox.firstChild)){window.__monSig=monSig;mbox.textContent='';var rc=el('div','ryc'),rh=el('div','eh');rh.appendChild(el('span',null,'Monitor'));var lit=CMDS.filter(function(c){return RUNS.some(function(r){return r.ep===c[2]})}).length;rh.appendChild(el('b',null,lit+' of '+CMDS.length+' today'));rc.appendChild(rh);
     var WK=W&&W.week;if(WK&&WK.by){var mx=1,tn=0,tf=0;CMDS.forEach(function(c){(WK.by[c[2]]||[]).forEach(function(d){mx=Math.max(mx,d.n);tn+=d.n;tf+=d.f})});
-      var wg=el('div','ryw');wg.setAttribute('aria-label','Signed calls per command, last 7 days');var wh=el('div','rywh');wh.appendChild(el('span',null,'Last 7 days'));wh.appendChild(el('b',null,tn+' call'+(tn===1?'':'s')+(tf?' \u00B7 '+tf+' fail':'')));wg.appendChild(wh);
-      CMDS.forEach(function(c){var r=el('div','rywr');r.appendChild(el('span','rywl',c[1]));(WK.by[c[2]]||[]).forEach(function(d,i){var q=el('i',d.f?'f':d.n?'p':'');if(d.n)q.style.opacity=String(.35+.65*d.n/mx);if(i===6)q.classList.add('td');q.title=c[1]+' \u00B7 '+WK.days[i]+': '+d.n+' call'+(d.n===1?'':'s')+(d.f?', '+d.f+' fail':'');r.appendChild(q)});wg.appendChild(r)});
+      var wg=el('div','ryw');wg.setAttribute('aria-label','Signed calls per command, last 7 days');var wh=el('div','rywh');wh.appendChild(el('span',null,'Last 7 days'));var whb=el('b',null,tn.toLocaleString()+' call'+(tn===1?'':'s'));if(tf){whb.appendChild(document.createTextNode(' \u00B7 '));whb.appendChild(el('span','rywf',tf+' fail'))}wh.appendChild(whb);wg.appendChild(wh);
+      CMDS.forEach(function(c){var r=el('div','rywr');r.appendChild(el('span','rywl',c[1]));(WK.by[c[2]]||[]).forEach(function(d,i){var q=el('i',d.f&&d.f>=d.n?'f':d.f?'m':d.n?'p':'');if(d.n)q.style.setProperty('--a',String(Math.round(40+60*d.n/mx))+'%');if(d.f&&d.f<d.n)q.style.setProperty('--fr',Math.round(100*d.f/d.n)+'%');q.style.setProperty('--d',(i*35)+'ms');if(i===6)q.classList.add('td');q.title=c[1]+' \u00B7 '+WK.days[i]+': '+d.n+' call'+(d.n===1?'':'s')+(d.f?', '+d.f+' fail':'');r.appendChild(q)});wg.appendChild(r)});
       var dr=el('div','rywr rywd');dr.appendChild(el('span','rywl',''));WK.days.forEach(function(dd,i){dr.appendChild(el('span',null,i===6?'today':new Date(dd+'T12:00').toLocaleDateString([],{weekday:'narrow'})))});wg.appendChild(dr);rc.appendChild(wg)}
-    window.__seenRun=window.__seenRun||{};var newRun='';CMDS.forEach(function(c){var r=RUNS.filter(function(x){return x.ep===c[2]})[0],row=el('div','ryr'+(r?' ran':''));
+    var KGW=(W&&W.kg)||D.kg,ROWS=CMDS.slice();if(KGW&&D.serve)ROWS.push(['kg','Knowledge base freshness','kg']);
+    if(KGW){var nfx=(KGW.rows||KGW.problems||[]).length;RUNS=RUNS.filter(function(x){return x.ep!=='kg'}).concat(KGW.at?[{ep:'kg',at:KGW.at,v:nfx?'ABSTAIN':'PASS',kgn:nfx}]:[])}
+    window.__seenRun=window.__seenRun||{};var newRun='';ROWS.forEach(function(c){var r=RUNS.filter(function(x){return x.ep===c[2]})[0],row=el('div','ryr'+(r?' ran':''));
       window.__flashT=window.__flashT||{};if(r&&window.__seenRun[c[2]]!==undefined&&window.__seenRun[c[2]]!==r.at){window.__flashT[c[2]]=Date.now()+12000;newRun=c[1]+' '+(r.v||'')}var fl=(window.__flashT[c[2]]||0)-Date.now();if(fl>0){row.classList.add('flash');setTimeout(function(){row.classList.remove('flash')},fl)}   /* the column redraws every 3 s: keep the flash for 12 s */if(window.__seenRun[c[2]]===undefined)window.__seenRun[c[2]]=r?r.at:'';else if(r)window.__seenRun[c[2]]=r.at;
-      var tx=el('div','ryt');tx.appendChild(el('b',null,c[1]));var cmd='iolin call '+c[0]+' --example';tx.appendChild(el('code',null,cmd));row.appendChild(tx);
-      var st=el('span','rys',r?((r.v?r.v+' · ':'')+'ran '+new Date(r.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · receipt saved'):'not run today');row.appendChild(st);
+      var WHAT={gates:'Release gate: holds a candidate model to your bar (accuracy, injection, regression) before it ships',pretrain:'Training data checks: leakage, duplicates and label noise before training',intratrain:'Checkpoint scores: is each checkpoint better than the last, within its interval',agents:'Agent scores: tool-use success and refusals across your agent runs',otel:'Production traces: your OTel spans checked against your bar while you run',threads:'Metered agent use: each use signed, plus thread reads',kg:'Knowledge base freshness: every source, output and intake step, and what needs fixing'};
+      row.title=(WHAT[c[0]]||c[1])+'\n'+(c[2]!=='kg'?'Endpoint '+c[2]+'\n':'')+(r?'Last: '+(r.v||'ran')+' at '+new Date(r.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+(c[0]!=='kg'?' · signed receipt saved':''):'Not run today')+'\nSend runs: '+(c[0]==='kg'?'python3 kg_freshness.py':'iolin call '+c[0]+' --example');
+      var vv=r?String(r.v||'').toUpperCase():'',vk=vv==='FAIL'?'fail':vv==='ABSTAIN'?'abst':vv==='PASS'?'pass':'none';row.classList.add('v-'+vk);   /* the same verdict header as the cards on the left */
+      var hh=el('div','ryh');hh.appendChild(el('span','st',vk==='fail'?'✗ FAIL':vk==='abst'?'? ABSTAIN':vk==='pass'?'✓ PASS':r?'… RAN':'… NOT RUN TODAY'));
+      if(r)hh.appendChild(el('span','tm',new Date(r.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})));row.appendChild(hh);
+      var tx=el('div','ryt');tx.appendChild(el('b',null,c[1]));var cmd=c[0]==='kg'?'python3 kg_freshness.py':'iolin call '+c[0]+' --example';tx.appendChild(el('code',null,cmd));row.appendChild(tx);
+      var st=el('span','rys',r?(c[0]==='kg'?(r.kgn?r.kgn+' to fix · graph redrawn':'every source fresh'):'receipt saved'):'not run today');row.appendChild(st);
       window.__sentT=window.__sentT||{};var sent=(window.__sentT[c[0]]||0)>Date.now()&&!(r&&new Date(r.at).getTime()>(window.__sentT[c[0]]-45000));
       var cp=el('button','ryb'+(sent?' sending':''),D.serve?(sent?'Running\u2026':'Send'):'Copy');cp.type='button';cp.title=D.serve?'Opens Terminal and runs: '+cmd:'Copy: '+cmd;
       cp.addEventListener('click',function(){if(!D.serve){try{navigator.clipboard.writeText(cmd).then(function(){cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy'},1200)})}catch(e){}return}
@@ -806,13 +948,16 @@ function fillLive(W,runs){window.__w=W;try{fillGuard(W&&W.guard)}catch(e){}try{p
   var ED=(W&&W.edits)||null,PAL=['#8FA8F0','#7FD6A4','#F2C46D','#F08A80','#C29BFF','#5FC9D6','#FF9FCB','#B8C77A'],WS=ED?ED.ws.slice(0,7):[],wcol=function(f){if(!f)return null;var best=-1,bl=-1;for(var i=0;i<WS.length;i++){var w=WS[i].cwd;if(f===w)return PAL[i];if(w!=='~'&&f.indexOf(w+'/')===0&&w.length>bl){best=i;bl=w.length}}return best>=0?PAL[best]:null};   // exact folder first, then the closest enclosing workspace
   if(ED&&ED.total){var ec=el('div','edc'),eh=el('div','eh');eh.appendChild(el('span',null,'Code edits today'));eh.appendChild(el('b',null,ED.total.toLocaleString()));ec.appendChild(eh);
     var rest=ED.ws.slice(7),mx=1;for(var q=0;q<24;q++){var tot=0;ED.ws.forEach(function(w){tot+=w.h[q]});mx=Math.max(mx,tot)}
-    var hs=el('div','ehrs');hs.setAttribute('aria-label','Code edits by hour and workspace');for(var q2=0;q2<24;q2++){var col=el('i'),tt=[];
+    var hs=el('div','ehrs');hs.setAttribute('aria-label','Code edits by hour and workspace');var nowH=new Date().getHours();for(var q2=0;q2<24;q2++){var col=el('i',q2===nowH?'now':''),tt=[];
       WS.forEach(function(w,i){var v=w.h[q2];if(!v)return;var sg=el('s');sg.style.height=(100*v/mx)+'%';sg.style.background=PAL[i];col.appendChild(sg);tt.push(shortPath(w.cwd)+' '+v)});
       var ov=rest.reduce(function(a,w){return a+w.h[q2]},0);if(ov){var so=el('s');so.style.height=(100*ov/mx)+'%';so.style.background='var(--rule)';col.appendChild(so);tt.push('other '+ov)}
-      col.title=((q2%12)||12)+(q2<12?' am':' pm')+(tt.length?': '+tt.join(', '):': no edits');hs.appendChild(col)}ec.appendChild(hs);
-    var hl=el('div','hrl');['12a','6a','12p','6p',''].forEach(function(t){hl.appendChild(el('span',null,t))});ec.appendChild(hl);
-    var lg=el('div','elg');WS.forEach(function(w,i){var sp=el('span');var d=el('i');d.style.background=PAL[i];sp.appendChild(d);sp.appendChild(document.createTextNode(shortPath(w.cwd).split('/').pop()+' · '+w.n));sp.title=w.cwd;lg.appendChild(sp)});
-    if(rest.length){var sp2=el('span');var d2=el('i');d2.style.background='var(--rule)';sp2.appendChild(d2);sp2.appendChild(document.createTextNode('other · '+rest.reduce(function(a,w){return a+w.n},0)));lg.appendChild(sp2)}
+      if(col.lastChild)col.lastChild.classList.add('top');col.title=((q2%12)||12)+(q2<12?' am':' pm')+(tt.length?': '+tt.join(', '):': no edits');hs.appendChild(col)}ec.appendChild(hs);
+    var hl=el('div','hrl');for(var q3=0;q3<24;q3++){hl.appendChild(el('span',q3===nowH?'now':'',q3===nowH?'now':q3%6===0?(['12a','6a','12p','6p'][q3/6]):''))}ec.appendChild(hl);
+    var lg=el('div','elg elg2'),emx=Math.max.apply(null,WS.map(function(w){return w.n}).concat([1]));
+    function lrow(color,name,n,title){var sp=el('span');sp.title=title;var d=el('i');d.style.background=color;sp.appendChild(d);sp.appendChild(el('em',null,name));sp.appendChild(el('b',null,String(n)));
+      var br=el('u');br.style.setProperty('--w',Math.max(6,Math.round(100*n/emx))+'%');br.style.setProperty('--c',color);sp.appendChild(br);lg.appendChild(sp)}
+    WS.forEach(function(w,i){lrow(PAL[i],shortPath(w.cwd).split('/').pop(),w.n,shortPath(w.cwd)+'\n'+w.n+' edit'+(w.n===1?'':'s')+' today · '+Math.round(100*w.n/Math.max(1,ED.total))+'% of all edits')});
+    if(rest.length)lrow('var(--muted)','other',rest.reduce(function(a,w){return a+w.n},0),rest.length+' more workspaces')
     ec.appendChild(lg);lbox.appendChild(ec)}
   // one card per agent (all the Claude Code terminals together): a row per recent session with its workspace and last edit; tap a row for more
   if(W&&W.agents&&W.agents.length){lbox.appendChild(el('div','lvh','Coding agents'));var AG={},AO=[];W.agents.forEach(function(a){if(!AG[a.name]){AG[a.name]=[];AO.push(a.name)}AG[a.name].push(a)});
@@ -1480,7 +1625,7 @@ def ran_today():
         if time.strftime("%Y-%m-%d", time.localtime(ts)) != today: return
         if ep not in out or ts > out[ep]["ts"]: out[ep] = {"ep": ep, "at": at, "ts": ts, "v": v}
     try:
-        for c in chain_sessions(7, max_age=10): add(c["cmd"].split(" ", 1)[-1], c["at"], (c.get("title") or "").rsplit(": ", 1)[-1])
+        for c in chain_sessions(7, max_age=(10 if time.time() - _SEND_AT[0] < 120 else 300)): add(c["cmd"].split(" ", 1)[-1], c["at"], (c.get("title") or "").rsplit(": ", 1)[-1])
     except Exception: pass
     try:
         for hst in history():
@@ -1627,7 +1772,7 @@ def ran_week():
             cell = out[ep][days.index(d)]; cell["n"] += 1
             if str(v).upper() == "FAIL": cell["f"] += 1
     try:
-        for c in chain_sessions(7, max_age=10): add(c["cmd"].split(" ", 1)[-1], c["at"], (c.get("title") or "").rsplit(": ", 1)[-1], c.get("request_id"))
+        for c in chain_sessions(7, max_age=(10 if time.time() - _SEND_AT[0] < 120 else 300)): add(c["cmd"].split(" ", 1)[-1], c["at"], (c.get("title") or "").rsplit(": ", 1)[-1], c.get("request_id"))
     except Exception: pass
     try:
         for hst in history():
@@ -1640,7 +1785,13 @@ def ran_week():
 
 
 _SEND_AT = [0.0]
-SEND_CMDS = ("gates", "pretrain", "intratrain", "agents", "otel", "threads")
+SEND_CMDS = ("gates", "pretrain", "intratrain", "agents", "otel", "threads", "kg")
+
+
+def _kg_check_script():
+    """The local knowledge base's freshness check, if this computer has one (KG_DIR/drop-intake/kg_freshness.py); else None."""
+    p = KG_DIR / "drop-intake" / "kg_freshness.py"
+    return p if p.is_file() else None
 
 
 def run_in_terminal(req):
@@ -1649,9 +1800,13 @@ def run_in_terminal(req):
     name = str(req.get("cmd") or "")
     _SEND_AT[0] = time.time()
     if name not in SEND_CMDS: return 400, {"error": "That isn't one of the Monitor's commands."}
-    if sys.platform != "darwin": return 501, {"error": "Send opens Terminal on a Mac. Here, copy the command instead.", "copy": f"iolin call {name} --example"}
+    kgs = _kg_check_script() if name == "kg" else None
+    if name == "kg" and not kgs: return 404, {"error": "No local knowledge base on this computer."}
+    shown = f"python3 {kgs}" if kgs else f"iolin call {name} --example"
+    if sys.platform != "darwin": return 501, {"error": "Send opens Terminal on a Mac. Here, copy the command instead.", "copy": shown}
     exe = shutil.which("iolin")
-    line = (shlex.quote(exe) if exe else f"{shlex.quote(sys.executable)} {shlex.quote(str(Path(__file__).resolve()))}") + f" call {name} --example"
+    if kgs: line = f"{shlex.quote(sys.executable)} {shlex.quote(str(kgs))}"   # a fixed file next to the knowledge base; the page never sends a path
+    else: line = (shlex.quote(exe) if exe else f"{shlex.quote(sys.executable)} {shlex.quote(str(Path(__file__).resolve()))}") + f" call {name} --example"
     look = req.get("look") if isinstance(req.get("look"), dict) else {}
     hexok = lambda v: isinstance(v, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", v) is not None
     rgb = lambda v: "{" + ", ".join(str(int(v[i:i + 2], 16) * 257) for i in (1, 3, 5)) + "}"   # Terminal takes 16-bit channels
@@ -1659,14 +1814,65 @@ def run_in_terminal(req):
     if hexok(look.get("bg")) and hexok(look.get("fg")):   # only colours, checked one by one: nothing from the page reaches the script as text
         paint = [f"set background color of t to {rgb(look['bg'])}", f"set normal text color of t to {rgb(look['fg'])}", f"set bold text color of t to {rgb(look['fg'])}"]
         if hexok(look.get("accent")): paint.append(f"set cursor color of t to {rgb(look['accent'])}")
-    title = "iolin · " + {"gates": "Release gate", "pretrain": "Training data checks", "intratrain": "Checkpoint scores", "agents": "Agent scores", "otel": "Production traces", "threads": "Metered agent use"}[name]
+    title = "iolin · " + {"gates": "Release gate", "pretrain": "Training data checks", "intratrain": "Checkpoint scores", "agents": "Agent scores", "otel": "Production traces", "threads": "Metered agent use", "kg": "Knowledge base freshness"}[name]
     if os.environ.get("IOLIN_SEND_DRY"): return 200, {"ok": True, "ran": line, "dry": True, "paint": paint, "title": title}
     q = line.replace("\\", "\\\\").replace('"', '\\"')
     script = ["tell application \"Terminal\"", f'set t to do script "{q}"'] + paint + [f'set custom title of t to "{title}"', "set title displays custom title of t to true", "activate", "end tell"]
     try:
         subprocess.Popen(["osascript"] + [a for l in script for a in ("-e", l)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except OSError as e: return 500, {"error": f"Couldn't open Terminal ({e})."}
-    return 200, {"ok": True, "ran": f"iolin call {name} --example"}
+    return 200, {"ok": True, "ran": shown}
+
+_KGID = re.compile(r"^kgp-[a-z]{2,12}-[0-9a-f]{10}$")
+
+
+def _kg_cfg():
+    """The local knowledge base's bridge.json (desk_py, tasks, workspaces), when there is one; else None."""
+    try: c = json.loads((KG_DIR / "drop-intake" / "bridge.json").read_text())
+    except (OSError, ValueError): return None
+    return c if isinstance(c, dict) and isinstance(c.get("workspaces"), dict) else None
+
+
+def kg_start(req):
+    """Start a proposal: mark its review-desk card approved, then open Terminal in that department's workspace with Claude Code reading
+    the card's task file. The page sends only the card id; the task file, workspace and desk script come from the local bridge.json."""
+    cid, c = str(req.get("id") or ""), _kg_cfg()
+    _SEND_AT[0] = time.time()
+    if not c: return 404, {"error": "No local knowledge base on this computer."}
+    if not _KGID.match(cid): return 400, {"error": "That isn't a proposal id."}
+    tasks, home = Path(str(c.get("tasks") or "")).expanduser(), Path.home().resolve()
+    task, ws = tasks / f"{cid}.md", Path(str(c["workspaces"].get(cid.split("-")[1]) or "")).expanduser()
+    if not task.is_file() or task.parent.resolve() != tasks.resolve(): return 404, {"error": "No task file for that proposal yet (the proposer writes them)."}
+    if not ws.is_dir() or home not in ws.resolve().parents: return 404, {"error": "No workspace set for that department."}
+    desk = Path(str(c.get("desk_py") or "")).expanduser()
+    prompt = (f"You were started from the iolin bridge on review-desk card {cid}, which the operator just approved. Read {task} "
+              "(what was found, the change, scope, and what approval allows) and do your part within that scope: work in a git worktree, "
+              "run the checks, open a PR; don't merge, send, publish or spend. When the PR is open, run: "
+              f"python3 {desk} set {cid} applied --by claude --note '<PR link>'")
+    line = f"cd {shlex.quote(str(ws))} && claude {shlex.quote(prompt)}"
+    if os.environ.get("IOLIN_SEND_DRY"): return 200, {"ok": True, "dry": True, "ran": line, "approved": desk.is_file()}
+    if desk.is_file():
+        subprocess.run([sys.executable, str(desk), "set", cid, "approved", "--by", "operator", "--note", "started from the bridge"],
+                       cwd=str(desk.parent.parent), capture_output=True, timeout=30)
+    if sys.platform != "darwin": return 501, {"error": "Start opens Terminal on a Mac.", "copy": line}
+    q = line.replace("\\", "\\\\").replace('"', '\\"')
+    script = ["tell application \"Terminal\"", f'set t to do script "{q}"', 'set custom title of t to "iolin · proposal"', "set title displays custom title of t to true", "activate", "end tell"]
+    try: subprocess.Popen(["osascript"] + [a for l in script for a in ("-e", l)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError as e: return 500, {"error": f"Couldn't open Terminal ({e})."}
+    return 200, {"ok": True, "ran": f"claude on {cid} in {ws.name}"}
+
+
+def kg_desk_url(cid):
+    """The review desk's own link (it carries the desk's access token) for one card, or None."""
+    c = _kg_cfg()
+    if not c or not _KGID.match(cid): return None
+    desk = Path(str(c.get("desk_py") or "")).expanduser()
+    if not desk.is_file(): return None
+    try: out = subprocess.run([sys.executable, str(desk), "url"], cwd=str(desk.parent.parent), capture_output=True, text=True, timeout=20).stdout
+    except (OSError, subprocess.TimeoutExpired): return None
+    u = next((l.strip() for l in out.splitlines() if l.strip().startswith("http://127.0.0.1:")), None)
+    return (u + "#" + cid) if u else None
+
 
 def all_sessions():
     """The kit's own runs plus signed answers from other clients on your key (a request the kit made is shown once)."""
@@ -1803,6 +2009,10 @@ _ED_RX = re.compile(rb'"name":"(Edit|Write|MultiEdit|NotebookEdit)","input"')
 _ED_TS = re.compile(rb'"timestamp":"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)')
 _ED_CWD = re.compile(rb'"cwd":"([^"]+)"')
 _ED_FP = re.compile(rb'"(?:file_path|notebook_path)":"([^"]{1,600})"')
+# 12-31 operator: "why isn't this accurate": most edits go through the shell (python - <<EOF ... write_text, sed -i, cat >, tee, cp/mv, git commit),
+# which the Edit/Write count never saw. A Bash call counts as one edit when its command writes a file.
+_ED_SH = re.compile(rb'"name":"Bash","input":\{"command":"((?:[^"\\]|\\.){1,20000})"')
+_ED_SHW = re.compile(rb'sed -i|\.write_text\(|open\([^)]*[\'\\"]w[\'\\"]|\bcat >|\btee |\bcp |\bmv |\bgit (?:commit|apply|revert)|\bpatch -p|>\s*[~/.\w-]+\.(?:py|js|ts|html|css|json|md|sh|swift|plist|txt|yml|yaml|toml)\b')
 
 
 def edits_today():
@@ -1831,6 +2041,7 @@ def edits_today():
             m = _ED_CWD.findall(line)
             if m: e["cwd"] = m[-1].decode("utf-8", "replace")
             n = len(_ED_RX.findall(line)) if b'"tool_use"' in line else 0
+            if b'"tool_use"' in line: n += sum(1 for c in _ED_SH.findall(line) if _ED_SHW.search(c))
             if not n: continue
             t = _ED_TS.findall(line)
             if not t: continue
@@ -1995,6 +2206,45 @@ def _secs(et):   # ps etime: [[dd-]hh:]mm:ss
     return (int(d) if d else 0) * 86400 + parts[0] * 3600 + parts[1] * 60 + parts[2]
 
 
+_CWD, _LSN, _WATCHC = {}, {"k": None, "at": 0.0, "out": ""}, {"at": 0.0, "v": None}
+
+
+def watch_cached(ttl=15):
+    """watch() at most every ttl seconds (the ps/lsof scan was the bridge's heaviest work on every 3 s poll); runs stay live."""
+    if _WATCHC["v"] is not None and time.time() - _WATCHC["at"] < ttl: return dict(_WATCHC["v"], runs=live_list())
+    _WATCHC["v"] = watch(); _WATCHC["at"] = time.time()
+    return _WATCHC["v"]
+
+
+KG_DIR = Path(os.environ.get("IOLIN_KG_DIR", str(Path.home() / ".iothreads")))
+
+
+def kg_summary():
+    """Your local knowledge base, if you run one: freshness problems and the newest proposals waiting on the review desk.
+    Read-only; None when those files don't exist (most installs)."""
+    fr, desk = KG_DIR / "drop-intake" / "freshness.json", KG_DIR / "review-desk" / "items.json"
+    if not fr.exists() and not desk.exists(): return None
+    out = {"problems": [], "proposals": [], "at": None}
+    try:
+        f = json.loads(fr.read_text()); out["problems"] = [str(x)[:160] for x in (f.get("problems") or [])][:8]; out["at"] = f.get("at")
+        out["rows"] = [{k: str(r.get(k, ""))[:90] for k in ("sev", "name", "badge", "detail")} for r in (f.get("problems_s") or [])[:10] if isinstance(r, dict)]
+        g = f.get("graph") or {}
+        if isinstance(g.get("nodes"), list) and isinstance(g.get("edges"), list):
+            out["graph"] = {"nodes": [{k: (str(n.get(k))[:120] if k in ("n", "t", "id") else str(n.get(k, ""))[:12]) for k in ("k", "n", "t", "v", "id") if n.get(k) is not None}
+                                      for n in g["nodes"][:80] if isinstance(n, dict)],
+                            "edges": [[int(e[0]), int(e[1])] + ([1] if len(e) > 2 and e[2] else []) for e in g["edges"][:200] if isinstance(e, list) and len(e) >= 2],
+                            "day24": int(g.get("day24") or 0)}
+    except (OSError, ValueError): pass
+    try:
+        d = json.loads(desk.read_text())
+        ps = [dict(id=k, title=str(v.get("title", ""))[:140], status=v.get("status"), found=re.sub(r"\s*\[iot gate:[^\]]*\]", "", str(v.get("found", "")))[:260])
+              for k, v in d.items() if k.startswith("kgp-") and isinstance(v, dict)]
+        ps.sort(key=lambda x: (x["status"] != "open", x["id"]))
+        out["proposals"] = ps[:6]; out["open"] = sum(x["status"] == "open" for x in ps); out["can_start"] = bool(_kg_cfg())
+    except (OSError, ValueError, AttributeError): pass
+    return out
+
+
 def watch():
     """What is live on this computer right now. Read-only: ps and lsof for this user's processes. Nothing is sent anywhere."""
     if os.name == "nt": return {"ok": False, "why": "The live watcher reads ps and lsof, so it runs on Mac and Linux for now.", "agents": [], "ports": [], "runs": live_list()}
@@ -2010,7 +2260,8 @@ def watch():
     for pid, (ppid, et, name) in rows.items():
         if name in AGENTS and not (ppid in rows and rows[ppid][2] == name):      # the top process of each agent session
             term = next((TERMS[rows[q][2]] for q in chain(ppid) if rows[q][2] in TERMS), "terminal")
-            cwd = next((l[1:] for l in _sh(["lsof", "-a", "-p", str(pid), "-d", "cwd", "-Fn"]).splitlines() if l.startswith("n")), "")
+            cwd = _CWD.get(pid)
+            if cwd is None: cwd = _CWD[pid] = next((l[1:] for l in _sh(["lsof", "-a", "-p", str(pid), "-d", "cwd", "-Fn"]).splitlines() if l.startswith("n")), "")
             home = str(Path.home())
             agents[pid] = {"pid": pid, "name": AGENTS[name], "term": term, "secs": _secs(et),
                            "folder": ("~" + cwd[len(home):]) if cwd.startswith(home) else cwd, "ports": []}
@@ -2018,8 +2269,12 @@ def watch():
     for pid, (ppid, et, name) in rows.items():
         if name in APPS and not (ppid in rows and rows[ppid][2] == name) and APPS[name] not in [a["name"] for a in apps.values()]:
             apps[pid] = {"pid": pid, "name": APPS[name], "secs": _secs(et), "ports": [], "models": None}
+    for q in [q for q in _CWD if q not in rows]: _CWD.pop(q, None)
     ports, seenp = [], set()
-    for l in _sh(["lsof", "-nP", "-iTCP", "-sTCP:LISTEN", "-Fpcn"]).splitlines():
+    pk = frozenset(rows)
+    if _LSN["k"] != pk or time.time() - _LSN["at"] > 60:   # the same processes as last time: their listening ports rarely change
+        _LSN["k"], _LSN["at"], _LSN["out"] = pk, time.time(), _sh(["lsof", "-nP", "-iTCP", "-sTCP:LISTEN", "-Fpcn"])
+    for l in _LSN["out"].splitlines():
         if l.startswith("p"): cur = int(l[1:])
         elif l.startswith("c"): cname = l[1:].replace("\\x20", " ")
         elif l.startswith("n"):
@@ -2189,9 +2444,9 @@ def serve_board(bg=False):
             BOARD_HOME.mkdir(parents=True, exist_ok=True); fd = os.open(tf, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
             with os.fdopen(fd, "w") as f: f.write(tok)
         except OSError: pass
-    seen = [time.time()]; spool_at = [0]; spool_busy = [False]; ran_at = [0, [], False, False, None]; host_at = [0, False]; edit_at = [0, None, False]; guard_at = [0, None]   # edit_at: last read, result, read running; guard_at: when the guardrails were last read, and what they were
+    seen = [time.time()]; spool_at = [0]; spool_busy = [False]; ran_at = [0, [], False, False, None]; host_at = [0, False]; edit_at = [0, None, False]; guard_at = [0, None]; kg_at = [0, None]   # edit_at: last read, result, read running; guard_at: when the guardrails were last read, and what they were
     page = lambda: BOARD_PAGE.replace("__DATA__", json.dumps({"sessions": all_sessions(), "live": live_list(), "account": account(True), "api": api_status(), "sample": sample_receipt(), "agents": agent_sessions(), "guard": guardrails(),
-                                                               "watch": watch(), "serve": True, "v": hist_v()}, ensure_ascii=False).replace("</", "<\\/"))
+                                                               "watch": watch(), "serve": True, "v": hist_v(), "kg": kg_summary()}, ensure_ascii=False).replace("</", "<\\/"))
     class H(http.server.BaseHTTPRequestHandler):
         def log_message(self, *a): pass
         def _ok(self):
@@ -2200,9 +2455,14 @@ def serve_board(bg=False):
         def do_GET(self):
             if not self._ok(): self.send_response(403); self.end_headers(); return
             if self.path.startswith("/api/providers"): body, ct = json.dumps(providers()).encode(), "application/json"
+            elif self.path.startswith("/api/kg/desk"):
+                m = re.search(r"[?&]id=([a-z0-9-]{1,40})", self.path); u = kg_desk_url(m.group(1)) if m else None
+                if u: self.send_response(302); self.send_header("Location", u); self.send_header("Referrer-Policy", "no-referrer"); self.end_headers(); return
+                body, ct = b"The review desk isn't running, or that card doesn't exist.", "text/plain; charset=utf-8"
             elif self.path.startswith("/api/ping"): body, ct = json.dumps({"seen": round(time.time() - seen[0], 1)}).encode(), "application/json"
             elif self.path.startswith("/api/live"):
-                seen[0] = time.time()
+                gap = time.time() - seen[0]; seen[0] = time.time()
+                m = 6 if gap > 30 else 1   # a hidden tab polls about once a minute: read everything 6x less often then
                 if time.time() - spool_at[0] > 30 and not spool_busy[0]:   # in the background: recounting the day and signing a check can take seconds under load
                     spool_at[0] = time.time(); spool_busy[0] = True
                     def _sp():
@@ -2210,10 +2470,10 @@ def serve_board(bg=False):
                         except Exception: pass
                         spool_busy[0] = False
                     threading.Thread(target=_sp, daemon=True).start()
-                if time.time() - guard_at[0] > 30:
+                if time.time() - guard_at[0] > 30 * m:
                     try: guard_at[1] = guardrails(); guard_at[0] = time.time()
                     except Exception: pass
-                if time.time() - edit_at[0] > 30 and not edit_at[2]:
+                if time.time() - edit_at[0] > 30 * m and not edit_at[2]:
                     edit_at[0] = time.time(); edit_at[2] = True
                     def _ed():
                         try: edit_at[1] = edits_today()
@@ -2224,7 +2484,7 @@ def serve_board(bg=False):
                 for df in CHECKED.glob("day-*-" + time.strftime("%Y-%m-%d") + ".json"):
                     try: dd = json.loads(df.read_text()); today[dd["agent"]] = {"calls": dd.get("calls", 0), "sessions": len(dd.get("sessions") or []), "verdict": dd.get("last_verdict")}
                     except (OSError, ValueError, KeyError): pass
-                if time.time() - host_at[0] > 8 and not host_at[1]:   # read the host in the background: a slow health check never holds up the live poll
+                if time.time() - host_at[0] > (8 if (_HOSTC["v"] is None or _HOSTC["v"].get("up")) else 60) * m and not host_at[1]:   # back off while the host is down   # read the host in the background: a slow health check never holds up the live poll
                     host_at[0] = time.time(); host_at[1] = True
                     def _hs():
                         try: host_status(fresh=True)
@@ -2232,7 +2492,7 @@ def serve_board(bg=False):
                         host_at[1] = False
                     threading.Thread(target=_hs, daemon=True).start()
                 hst = _HOSTC["v"] or {"up": False, "checking": True}
-                if time.time() - ran_at[0] > (2 if time.time() - _SEND_AT[0] < 120 else 15) and not ran_at[2]:   # every 2 s for two minutes after a Send
+                if time.time() - ran_at[0] > (2 if time.time() - _SEND_AT[0] < 120 else 15 * m) and not ran_at[2]:   # every 2 s for two minutes after a Send
                     ran_at[0] = time.time(); ran_at[2] = True
                     def _rn():
                         try:
@@ -2244,12 +2504,15 @@ def serve_board(bg=False):
                         except Exception: pass
                         ran_at[2] = False
                     threading.Thread(target=_rn, daemon=True).start()
-                body, ct = json.dumps(dict(watch(), v=hist_v(), guard=guard_at[1], edits=edit_at[1], today=today, host=hst, ran=ran_at[1], week=ran_at[4])).encode(), "application/json"
+                if time.time() - kg_at[0] > (5 if time.time() - _SEND_AT[0] < 120 else 60 * m):   # right after a Send, pick up the new check fast
+                    try: kg_at[1] = kg_summary(); kg_at[0] = time.time()
+                    except Exception: pass
+                body, ct = json.dumps(dict(watch_cached(15 * m), v=hist_v(), kg=kg_at[1], guard=guard_at[1], edits=edit_at[1], today=today, host=hst, ran=ran_at[1], week=ran_at[4])).encode(), "application/json"
             else: body, ct = page().encode(), "text/html; charset=utf-8"
             self.send_response(200); self.send_header("Content-Type", ct); self.send_header("Cache-Control", "no-store")
             self.send_header("Referrer-Policy", "no-referrer"); self.send_header("X-Content-Type-Options", "nosniff"); self.end_headers(); self.wfile.write(body)
     def do_POST(self):
-        if not self._ok() or not self.path.startswith(("/api/chat", "/api/providers/add", "/api/providers/remove", "/api/host/probe", "/api/host/guest", "/api/run")): self.send_response(403); self.end_headers(); return
+        if not self._ok() or not self.path.startswith(("/api/chat", "/api/providers/add", "/api/providers/remove", "/api/host/probe", "/api/host/guest", "/api/run", "/api/kg/start")): self.send_response(403); self.end_headers(); return
         n = int(self.headers.get("Content-Length") or 0)
         if n > 64000:
             if n <= 1_000_000: self.rfile.read(n)   # read it so the caller gets a clean 413, not a reset
@@ -2257,7 +2520,7 @@ def serve_board(bg=False):
         try: req = json.loads(self.rfile.read(n) or b"{}")
         except ValueError: req = None
         if not isinstance(req, dict): self.send_response(400); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(b'{"error":"That request isn\'t JSON."}'); return
-        code, out = (add_provider(req) if self.path.startswith("/api/providers/add") else remove_provider(req) if self.path.startswith("/api/providers/remove") else host_probe(req) if self.path.startswith("/api/host/probe") else host_guest(req) if self.path.startswith("/api/host/guest") else run_in_terminal(req) if self.path.startswith("/api/run") else chat_relay(req))
+        code, out = (add_provider(req) if self.path.startswith("/api/providers/add") else remove_provider(req) if self.path.startswith("/api/providers/remove") else host_probe(req) if self.path.startswith("/api/host/probe") else host_guest(req) if self.path.startswith("/api/host/guest") else run_in_terminal(req) if self.path.startswith("/api/run") else kg_start(req) if self.path.startswith("/api/kg/start") else chat_relay(req))
         raw = json.dumps(out).encode()
         self.send_response(code); self.send_header("Content-Type", "application/json"); self.send_header("Cache-Control", "no-store"); self.end_headers(); self.wfile.write(raw)
     H.do_POST = do_POST
