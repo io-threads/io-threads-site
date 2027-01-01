@@ -594,7 +594,7 @@ body[data-zl="day"] .rdet,body[data-zl="day"] .card.agcard .agkv,body[data-zl="d
 .kpi.warn b{color:var(--fail)}
 .agview .grid{margin-top:22px;border-top:1px solid var(--rule)}
 .gr{display:grid;grid-template-columns:minmax(150px,1.3fr) repeat(7,minmax(34px,1fr)) minmax(90px,.8fr);gap:4px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
-.gr.hd{font:500 10.5px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.gr.hd{font:500 10.5px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.gr.hd,.gr.hd.ok,.gr.hd.bad{width:auto;height:auto;border-radius:0;background:none}/* 12-31: the header row shares the status-dot class name .hd; it was drawn as a yellow dot */
 .gr button.w{all:unset;cursor:pointer;min-width:0;font:500 14px/1.25 var(--f-head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gr button.w:hover{text-decoration:underline;text-underline-offset:3px}
 .gr .w small{display:block;font:400 11px/1.3 var(--f-mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis}
 .cell{height:30px;border-radius:5px;display:grid;place-items:center;font:500 11px/1 var(--f-mono);color:var(--ink);background:color-mix(in srgb,var(--ring) calc(var(--a,0)*80%),color-mix(in srgb,var(--ink) 5%,transparent))}
