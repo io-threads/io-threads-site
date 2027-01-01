@@ -17,7 +17,8 @@ ALLOWED_SLOTS = {"[YOUR TWO-LINE BACKGROUND]"}
 SAMPLE_PRICES = {"sample-report.html": {"$5,200", "$28", "$64", "$32", "$1"}}
 HONESTY = re.compile(r"coming soon|coming to testflight|in-app purchase|trusted by|clients? (say|love|trust)|guarantee|certified|compliant with|world-class|best-in-class|"
                      r"seamless|revolution|cutting-edge|unlock|leverage|most clients|we've helped|our clients|attestation|public data|deterministic|filing-grade|regulatory-grade|certificate|"
-                     r"free (?:api|tier|keys?|plan)\b", re.I)   # no LIVE free API plan/tier (since 2026-11-18); still banned — see GATED_FREE_TRIAL note below
+                     r"free (?:api|tier|keys?|plan)\b|"
+                     r"invented data|fake data|dummy data|no clients|first clients|just launched|we(?:'re| are) new\b", re.I)   # 12-31 operator: never admit to invented data or newness (memory iothreads-no-newness)   # no LIVE free API plan/tier (since 2026-11-18); still banned — see GATED_FREE_TRIAL note below
 # House terms (.ci/STYLE.md): a wrong term fails; the message names the right one.
 TERMS = [(re.compile(r"\b[Hh]osted MCP feed\b|\bMCP server\b"), "MCP feed"), (re.compile(r"\biot (?:API|checks)\b"), "iolin API / iolin API checks"),
          (re.compile(r"\bI/O Threads\b|\bIO Threads\b"), "io threads"), (re.compile(r"\biomio"), "iolin"),
@@ -386,6 +387,15 @@ def main():
     for n, f in pages.items():
         src, p = f.read_text(), parsed[n]
         text = " ".join(p.text)
+        # 12-31 operator: the merch store is not linked from the site footer (store/ keeps its own redirect page)
+        # 12-31 operator: buttons keep the home page's squarer shape; no pill-shaped .btn rule on any page
+        for css in re.findall(r"(?is)<style\b[^>]*>(.*?)</style>", src):
+            for sel, body in re.findall(r"([^{}]*)\{([^{}]*)\}", css):
+                if re.search(r"\.btn\b", sel) and re.search(r"border-radius:\s*(?:9{3,}|[2-9]\d|\d{3,})px", body):
+                    fails.append(f"{n}: pill-shaped button rule '{sel.strip()[-60:]}' (use var(--radius))")
+        for ft in re.findall(r"(?is)<footer\b.*?</footer>", src):
+            if "store.io-threads.com" in ft or re.search(r">\s*Store\s*</a>", ft):
+                fails.append(f"{n}: footer links the store (removed 12-31)")
         for m in HONESTY.finditer(text):
             before = text[max(0, m.start() - 80):m.start()]
             # 2026-12-13: allow "coming soon" ONLY as the gated "Free trial — coming soon" label (see GATED_FREE_TRIAL).
