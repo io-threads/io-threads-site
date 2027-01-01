@@ -2,7 +2,7 @@
    Needs vendor/supabase-2.45.4.js loaded first. If it didn't load, gated pages show a message instead of staying blank. */
 (function () {
   var URL = "https://tckvatqkjfrvavleunzk.supabase.co", KEY = "sb_publishable_q1qGRS3znQOnod-6whZONg_OrhNQVwJ";
-  var GATED = ["app.html", "looop.html", "ops.html"];
+  var GATED = ["app.html", "looop.html", "ops.html", "team.html"];
   // Cloudflare Turnstile site key (public). Empty = no CAPTCHA widget. Production key: 0x4AAAAAAGGUVG4dTO_J01Xe.
   // It goes live in the same release that turns CAPTCHA on in Supabase production (secret in the Keychain,
   // "turnstile-secret"); a key here without that, or that without a key here, refuses sign-ins.

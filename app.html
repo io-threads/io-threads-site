@@ -377,6 +377,12 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
         <div class="ap-row"><button class="btn line" type="button" id="ap-sub-cancel">Cancel subscription</button></div>
       </div>
     </section>
+    <section class="ap-card" aria-labelledby="ap-h-team" id="ap-team" hidden>
+      <p class="ap-k">iolin for teams</p>
+      <h2 id="ap-h-team">Team</h2>
+      <p id="ap-team-desc">Members, agent seats, the runs your agents sent, and sign-in for your team.</p>
+      <p><a class="btn line" href="team.html" id="ap-team-go">Open your team</a></p>
+    </section>
     <section class="ap-card" aria-labelledby="ap-h-pw" id="ap-pw-card">
       <p class="ap-k">Sign-in</p>
       <h2 id="ap-h-pw">Password</h2>
@@ -658,6 +664,19 @@ $("ap-x-reg").onsubmit=function(){var say=$("ap-x-state");say.textContent="Addin
   x({action:"register_host",public_key:$("ap-x-pub").value.trim(),proof:$("ap-x-proof").value.trim(),label:$("ap-x-label").value}).then(function(r){
     if(r.ok){$("ap-x-pub").value="";$("ap-x-proof").value="";$("ap-x-label").value="";load(r.result==="reinstated"?"Host back on its seat.":"Host added.");return}say.textContent=r.error||"Couldn't add the host."})};
 iotAuth.session().then(function(s){if(s)load()});
+})();</script>
+<script id="ap-team-js">(function(){
+// Team entry (iolin for teams, team function). Shown to a member of a team, or when the server says teams are on sale.
+// Any failure (signed out, function not deployed here, offline) leaves it hidden. Server values go in with textContent.
+var $=function(i){return document.getElementById(i)};
+if(!window.iotAuth||!window.fetch)return;
+iotAuth.session().then(function(s){if(!s)return;
+  return fetch(iotAuth.fn+"/team?view=team",{headers:{Authorization:"Bearer "+s.access_token},cache:"no-store"}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j||{}}})});
+}).then(function(x){if(!x)return;var j=x.j,c=$("ap-team");
+  if(x.ok&&j.ok&&j.team){var role={owner:"an owner",admin:"an admin",member:"a member"}[j.role]||"a member";
+    $("ap-team-desc").textContent="You're "+role+" of "+(j.team.name||"your team")+". Members, agent seats, runs and sign-in are on the team page.";c.hidden=false;return}
+  if(j.code==="no_team"&&j.on_sale===true){$("ap-team-desc").textContent="Give your agents seats and pool API calls across your members.";$("ap-team-go").textContent="Create a team";c.hidden=false}
+}).catch(function(){});
 })();</script>
 <div class="band">
   <div><h2>Building agents, custom silicon, robotics or AI-native apps?</h2><p>Put a verdict on what your product says. Send its answers through the iolin API, the MCP feed or the agent skill and get PASS, FAIL or ABSTAIN back, with the evidence behind it.</p></div>

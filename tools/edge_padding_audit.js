@@ -4,7 +4,7 @@
 // It loads each page in an iframe at 1280 and 390 px and, for every visible box that draws an edge (a border or its own background
 // with rounded corners), checks that the text inside it sits at least 8 px from that edge (left, right, top, bottom) and is not clipped.
 // Returns {pass, fail, fails[]}; logs a table. Read-only.
-const PAGES = ['index.html', 'industries.html', 'services.html', 'sample-report.html', 'join.html', 'api.html', 'about.html', 'contact.html', 'security.html'];
+const PAGES = ['index.html', 'industries.html', 'services.html', 'sample-report.html', 'join.html', 'api.html', 'about.html', 'contact.html', 'security.html', 'team.html'];
 const gcs = e => e.ownerDocument.defaultView.getComputedStyle(e);
 const MIN = 7.5, wait = ms => new Promise(r => setTimeout(r, ms));
 function boxed(e, cs) {

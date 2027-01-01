@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>/* site theme before first paint; with no choice saved it follows the device (dark = Dusk), like the iolin app */try{var t=null;try{t=localStorage.getItem("iot-site-theme")}catch(x){}var e=document.documentElement;if(t!=="light"&&t!=="dawn"&&t!=="twilight"&&t!=="dusk"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dusk":"light";e.setAttribute("data-page-theme",t)}if(t==="dusk")e.setAttribute("data-theme","dark");else{e.setAttribute("data-site",t);e.setAttribute("data-theme",t==="twilight"?"dark":"light")}}catch(x){}</script>
+<meta charset="utf-8">
+<script>try{if(top!==self&&top.location.origin!==location.origin)throw 0}catch(e){document.documentElement.style.display="none"}</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Team | io threads</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Your iolin for teams admin: members and invites, agent seats, the runs each agent sent, SSO and SCIM, and billing state.">
+<link rel="canonical" href="https://io-threads.com/team.html">
+<meta property="og:title" content="Team | io threads">
+<meta property="og:description" content="Your iolin for teams admin: members and invites, agent seats, the runs each agent sent, SSO and SCIM, and billing state.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://io-threads.com/team.html">
+<meta property="og:site_name" content="io threads">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://io-threads.com/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="io threads: Your agents. Your rules. Your receipts. A receipt chain showing PASS, FAIL and ABSTAIN verdicts, Ed25519 signed.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Team | io threads">
+<meta name="twitter:description" content="Your iolin for teams admin: members and invites, agent seats, the runs each agent sent, SSO and SCIM, and billing state.">
+<meta name="twitter:image" content="https://io-threads.com/assets/og-card.png">
+<meta name="theme-color" content="#141D2D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%232a1416'/%3E%3Ccircle cx='256' cy='282' r='150' fill='none' stroke='%23E07A52' stroke-width='44'/%3E%3Cline x1='256' y1='58' x2='256' y2='108' stroke='%23E07A52' stroke-width='44' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style id="font-fallback">/* 12-20: metric-matched stand-ins (Arial and Georgia resized to the web fonts' width and line metrics) so the
+   swap to the web font no longer reflows headings and text. Only used until the web font arrives. */
+@font-face{font-family:"Hanken Fallback";src:local("Arial"),local("ArialMT");size-adjust:100.8%;ascent-override:99.2%;descent-override:30.1%;line-gap-override:0%}
+@font-face{font-family:"Schibsted Fallback";src:local("Arial"),local("ArialMT");font-weight:100 549;size-adjust:104.72%;ascent-override:93.26%;descent-override:24.62%;line-gap-override:0%}
+@font-face{font-family:"Schibsted Fallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:550 900;size-adjust:101.45%;ascent-override:96.26%;descent-override:25.41%;line-gap-override:0%}
+@font-face{font-family:"Source Serif Fallback";src:local("Georgia");size-adjust:108.11%;ascent-override:95.83%;descent-override:30.99%;line-gap-override:0%}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,300;8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>:root{color-scheme:light dark;--brand-h:262;--brand-c:.035;--brand-l:23%;--brand-l-dark:94%;--paper-h:85;--paper-c:.008;--ink-h:262;--radius:6px;--measure:65ch;--ratio:1.25;--paper: light-dark(oklch(97.6% var(--paper-c) var(--paper-h)),oklch(17% .014 var(--ink-h)));--sheet: light-dark(oklch(99.6% .002 var(--paper-h)),oklch(21% .016 var(--ink-h)));--ink: light-dark(oklch(23% .035 var(--ink-h)),oklch(94% .008 var(--paper-h)));--muted: light-dark(oklch(47% .025 var(--ink-h)),oklch(74% .018 var(--ink-h)));--rule: light-dark(oklch(89% .01 var(--paper-h)),oklch(31% .018 var(--ink-h)));--accent: light-dark(oklch(var(--brand-l) var(--brand-c) var(--brand-h)),oklch(var(--brand-l-dark) calc(var(--brand-c) * .7) var(--brand-h)));--accent-ink: light-dark(oklch(99% 0 0),oklch(19% .04 var(--brand-h)));--accent-soft: light-dark(oklch(94.5% calc(var(--brand-c) * .19) var(--brand-h)),oklch(27% calc(var(--brand-c) * .31) var(--brand-h)));--pass: light-dark(oklch(48% .13 150),oklch(78% .14 150));--fail: light-dark(oklch(50% .18 27),oklch(74% .14 27));--abstain: light-dark(oklch(52% .12 70),oklch(80% .13 80));--slot: light-dark(oklch(95% .06 95),oklch(30% .05 95));--slot-ink:light-dark(oklch(38% .08 85),oklch(90% .1 95));--f-display:"Schibsted Grotesk","Schibsted Fallback","Helvetica Neue",Arial,sans-serif;--f-body:"Source Serif 4","Source Serif Fallback",Georgia,"Times New Roman",serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--s0:1.0625rem;--s-1:calc(var(--s0) / var(--ratio));--s1:calc(var(--s0) * var(--ratio));--s2:calc(var(--s1) * var(--ratio));--s3:calc(var(--s2) * var(--ratio));--s4:clamp(calc(var(--s3) * .95),5vw,calc(var(--s3) * var(--ratio) * var(--ratio)));--sp1:4px;--sp2:8px;--sp3:12px;--sp4:16px;--sp5:24px;--sp6:32px;--sp7:48px;--sp8:64px;--section-y:48px;--label-col:180px;--ease-out:cubic-bezier(0,0,.38,.9);--ease-std:cubic-bezier(.2,0,.38,.9);--t-fast:110ms;--t-mid:240ms}:root[data-theme="light"]{color-scheme:light}:root[data-theme="dark"]{color-scheme:dark}@supports not (color:light-dark(#000,#fff)){:root{--paper:#FAF7F1;--sheet:#FEFEFC;--ink:#141D2D;--muted:#535B69;--rule:#DEDAD3;--accent:#141D2D;--accent-ink:#FCFCFC;--accent-soft:#EAEDF1;--pass:#067132;--fail:#B32322;--abstain:#945A00;--slot:#FBEFC2;--slot-ink:#563E00}}*{box-sizing:border-box}html{scroll-behavior:smooth}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}body{background:var(--paper);color:var(--ink);font:400 var(--s0)/1.6 var(--f-body);margin:0;padding-inline:var(--sp4)}a{color:var(--accent);text-underline-offset:.18em;text-decoration-thickness:1px}a:hover{text-decoration-thickness:2px}:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}::selection{background:var(--accent-soft);color:var(--ink)}.skip{position:absolute;left:-9999px}.skip:focus{left:var(--sp4);top:var(--sp2);background:var(--sheet);padding:var(--sp2) var(--sp3);z-index:9}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.wrap{max-width:1080px;margin-inline:auto}h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.12;margin:0}h1{font-size:var(--s4);font-weight:800;letter-spacing:-.025em}h2{font-size:var(--s3);font-weight:700;letter-spacing:-.015em}h3{font-size:var(--s1);font-weight:700}p{margin:0;max-width:var(--measure);text-wrap:pretty}.label,.h-label{font:500 var(--s-1)/1.3 var(--f-display);text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}.muted{color:var(--muted)}.fine{font-size:.92rem;color:var(--muted)}.slot{background:var(--slot);color:var(--slot-ink);font-family:var(--f-mono);font-size:.9em;padding:.05em .35em;border-radius:3px}.mt{margin-top:var(--sp3)}.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:12;margin-inline:calc(-1 * var(--sp4));padding-inline:var(--sp4);background:color-mix(in oklch,var(--paper) 72%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2)}.top::after{content:"";position:absolute;left:0;right:0;top:100%;height:28px;pointer-events:none;background:linear-gradient(180deg,color-mix(in oklch,var(--paper) 72%,transparent),transparent)}.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:var(--sp3) var(--sp5);padding-block:var(--sp3);flex-wrap:wrap}.mark{display:inline-flex;flex-direction:column;gap:3px;font:800 1.15rem/1 var(--f-display);color:var(--ink);text-decoration:none;letter-spacing:-.01em}.mark b{font:inherit}.mark span{color:var(--accent)}.mark .tag{font:500 .72rem/1 var(--f-display);letter-spacing:.04em;color:var(--muted)}.nav{display:flex;gap:var(--sp1) var(--sp4);flex-wrap:wrap;align-items:center}.nav a{font:500 .95rem/1 var(--f-display);color:var(--muted);text-decoration:none;padding-block:6px}.nav a:hover,.nav a[aria-current="page"]{color:var(--ink)}.nav a[aria-current="page"]{box-shadow:inset 0 -2px 0 var(--accent)}.nav a.btn{color:var(--accent-ink);padding:10px 14px}.page-head{padding-block:var(--sp7) var(--sp2);display:grid;gap:var(--sp3)}.page-head p:not(.label){font-size:var(--s1)}.page-head.tall{padding-block:80px var(--sp6)}section{display:grid;grid-template-columns:var(--label-col) minmax(0,1fr);gap:var(--sp5) 40px;padding-block:var(--section-y);border-bottom:1px solid var(--rule)}section>.label{padding-top:.55rem}.stack{display:grid;gap:var(--sp5);min-width:0}.stack.tight{gap:var(--sp3)}@media (max-width:760px){section{grid-template-columns:minmax(0,1fr);padding-block:var(--sp6);gap:var(--sp3)}section>.label{padding-top:0}}.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;padding-block:var(--sp8) var(--section-y);border-bottom:1px solid var(--rule);align-items:center}.hero h1{margin-top:var(--sp3)}.hero .lede{font-size:var(--s1);margin-top:var(--sp5)}.hero .cta{margin-top:var(--sp6)}@media (max-width:860px){.hero{grid-template-columns:minmax(0,1fr);padding-block:var(--sp6)}}.cta{display:flex;gap:var(--sp3) var(--sp4);flex-wrap:wrap;align-items:center}.btn{display:inline-flex;align-items:center;gap:var(--sp2);font:700 1rem/1 var(--f-display);padding:14px 18px;border-radius:var(--radius);text-decoration:none;border:1px solid var(--accent);cursor:pointer}.btn.solid{background:var(--accent);color:var(--accent-ink)}.btn.solid:hover{background:color-mix(in oklch,var(--accent) 88%,var(--ink))}.btn.line{background:transparent;color:var(--accent)}.btn.line:hover{background:var(--accent-soft)}.btn.sm{padding:10px 14px;font-size:.92rem}.more{font:700 .95rem/1.4 var(--f-display);white-space:nowrap;text-decoration:none}.more::after{content:"\00a0\2192";display:inline-block}.more.sm{font-size:.85rem;display:inline-block;margin-top:var(--sp1)}.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--radius);padding:var(--sp5);font-family:var(--f-mono);font-size:.86rem;line-height:1.5;min-width:0;margin:0;box-shadow:0 1px 2px color-mix(in oklch,var(--ink) 6%,transparent),0 12px 32px -16px color-mix(in oklch,var(--ink) 18%,transparent)}.sheet .hd{display:flex;justify-content:space-between;gap:var(--sp3);border-bottom:1px dashed var(--rule);padding-bottom:10px;margin-bottom:var(--sp3);color:var(--muted);flex-wrap:wrap}.sheet table{width:100%;border-collapse:collapse}.sheet td{padding:var(--sp2) 0;border-bottom:1px solid var(--rule);vertical-align:top}.sheet td:last-child{text-align:right;white-space:nowrap;padding-left:var(--sp3)}.sheet .ft{margin-top:var(--sp3);color:var(--muted);font-size:.78rem}.v{font-family:var(--f-mono);font-weight:500;letter-spacing:.04em}.v.pass{color:var(--pass)}.v.fail{color:var(--fail)}.v.abstain{color:var(--abstain)}.pains{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp6)}.pain{border-left:3px solid var(--accent-soft);padding-left:var(--sp4)}.pain q{display:block;font-size:var(--s1);line-height:1.4}.pain .label{margin-top:var(--sp2)}@media (max-width:640px){.pains{grid-template-columns:minmax(0,1fr)}}.card{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--radius);padding:var(--sp5);display:grid;gap:var(--sp3);align-content:start;scroll-margin-top:90px}.card ul,.entry ul{margin:0;padding-left:1.1em;display:grid;gap:var(--sp1)}.entry{border-color:var(--accent);border-top-width:4px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:var(--sp5)}.entry .side{display:grid;gap:var(--sp3);align-content:start}.entry .big{font:800 var(--s3)/1 var(--f-display)}@media (max-width:700px){.entry{grid-template-columns:minmax(0,1fr)}}.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp5)}.checks .cta{margin-top:var(--sp1)}@media (max-width:760px){.checks{grid-template-columns:minmax(0,1fr)}}.svc{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:var(--sp1) var(--sp4);padding-block:var(--sp4);border-top:1px solid var(--rule);align-items:baseline}.svc .code,.code-tag{font:500 .85rem/1.4 var(--f-mono);color:var(--accent)}.svc p{grid-column:2/4;color:var(--muted)}.svc h3 a{color:inherit;text-decoration:none}.svc h3 a:hover{text-decoration:underline}.svc .more{justify-self:end}@media (max-width:560px){.svc{grid-template-columns:52px minmax(0,1fr)}.svc p{grid-column:1/3}.svc .more{grid-column:2;justify-self:start}}.detail{border-top:2px solid var(--ink);padding-top:var(--sp4);display:grid;gap:var(--sp3);scroll-margin-top:90px}.detail+.detail{margin-top:var(--sp6)}.detail .hd{display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp2) var(--sp4);flex-wrap:wrap}.facts{display:grid;grid-template-columns:120px minmax(0,1fr);gap:var(--sp2) var(--sp5);margin:0}.facts dt{font:500 var(--s-1)/1.6 var(--f-display);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.facts dd{margin:0;max-width:var(--measure)}@media (max-width:560px){.facts{grid-template-columns:minmax(0,1fr)}.facts dd{margin-bottom:var(--sp2)}}.path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));counter-reset:step}.path li{counter-increment:step;padding:var(--sp4) 14px 0 0;border-top:3px solid var(--rule);min-width:0;position:relative}.path li.on{border-top-color:var(--accent)}.path li::before{content:"Step " counter(step);display:block;font:500 var(--s-1)/1 var(--f-display);text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:var(--sp2)}.path b{display:block;font:700 1.02rem/1.25 var(--f-display);margin-bottom:6px}.path span{font-size:.95rem;color:var(--muted)}@media (max-width:820px){.path{grid-template-columns:minmax(0,1fr)}.path li{padding:14px 0}}.scroll{overflow-x:auto;min-width:0}.tbl{width:100%;border-collapse:collapse;font-size:.98rem}.tbl th{font:500 var(--s-1)/1.3 var(--f-display);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:left;padding:var(--sp2) var(--sp3) var(--sp2) 0;border-bottom:1px solid var(--rule)}.tbl td{padding:var(--sp3) var(--sp3) var(--sp3) 0;border-bottom:1px solid var(--rule);vertical-align:top}.tbl tbody tr:hover{background:color-mix(in oklch,var(--accent-soft) 45%,transparent)}.tbl td.o{font-family:var(--f-mono);font-size:.85rem;white-space:nowrap}@media (max-width:560px){.tbl .opt{display:none}}.tbl td b{font-family:var(--f-display);font-weight:700}.filters{display:flex;gap:var(--sp2);flex-wrap:wrap}.chip{font:500 .9rem/1 var(--f-display);padding:9px var(--sp3);border:1px solid var(--rule);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}.chip:hover{border-color:var(--accent)}.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp5)}.figs div{border-top:1px solid var(--ink);padding-top:10px;display:grid;gap:var(--sp1);align-content:start}.figs b{font:800 var(--s2)/1.1 var(--f-display)}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp5)}.two>div{border-top:1px solid var(--ink);padding-top:var(--sp3);display:grid;gap:var(--sp2);align-content:start}@media (max-width:640px){.figs,.two{grid-template-columns:minmax(0,1fr)}}.note{border-left:3px solid var(--abstain);padding:var(--sp1) 0 var(--sp1) 14px}.page-shot{display:block;max-width:440px;border:1px solid var(--rule);border-radius:var(--radius);overflow:hidden}.page-shot img{display:block;width:100%;height:auto}details{border-top:1px solid var(--rule);padding-block:14px}details:last-child{border-bottom:1px solid var(--rule)}summary{font:700 1.05rem/1.35 var(--f-display);cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:var(--sp4)}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-family:var(--f-mono);color:var(--muted)}details[open] summary::after{content:"\2212"}details p{margin-top:10px;color:var(--muted)}.band{background:var(--ink);color:var(--paper);border-radius:var(--radius);padding:var(--sp6);margin-block:var(--sp7);display:flex;justify-content:space-between;align-items:center;gap:var(--sp5);flex-wrap:wrap}.band h2{font-size:var(--s2)}.band p{color:var(--paper);opacity:.85;margin-top:6px}.band .btn.solid{background:var(--paper);color:var(--ink);border-color:var(--paper)}.band .btn.line{color:var(--paper);border-color:var(--paper)}.band .btn.line:hover{background:color-mix(in oklch,var(--paper) 12%,transparent)}.addr{font:500 var(--s1)/1 var(--f-mono);user-select:all;padding:var(--sp3) 14px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--sheet);color:var(--ink);text-decoration:none;overflow-wrap:anywhere}footer.site{border-top:1px solid var(--rule);padding-block:28px 40px;color:var(--muted);font-size:.92rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp5)}footer.site a{color:var(--muted)}footer.site nav{display:grid;gap:6px}footer.site p{margin-top:var(--sp2)}@media (max-width:640px){footer.site{grid-template-columns:minmax(0,1fr)}}.btn,.chip,.more,.nav a,.card,.svc,.page-shot,.tbl tbody tr{transition:background-color var(--t-fast) var(--ease-std),color var(--t-fast) var(--ease-std),border-color var(--t-fast) var(--ease-std),box-shadow var(--t-fast) var(--ease-std),transform var(--t-fast) var(--ease-std)}.more::after{transition:transform var(--t-fast) var(--ease-std)}.check:hover,.check:focus-within{border-color:var(--accent)}.page-shot:hover{box-shadow:0 8px 24px -10px color-mix(in oklch,var(--ink) 30%,transparent)}@media (prefers-reduced-motion:no-preference){.btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(0)}.more:hover::after,.more:focus-visible::after{transform:translateX(3px)}.sheet .v{animation:verdict var(--t-mid) var(--ease-out) both}.sheet tr:nth-child(1) .v{animation-delay:150ms}.sheet tr:nth-child(2) .v{animation-delay:350ms}.sheet tr:nth-child(3) .v{animation-delay:550ms}@keyframes verdict{from{opacity:.15;transform:translateX(6px)}to{opacity:1;transform:none}}@supports (animation-timeline:view()){.path li::after{content:"";position:absolute;left:0;right:0;top:-3px;height:3px;background:var(--accent);transform-origin:left;transform:scaleX(0);animation:fill linear both;animation-timeline:view();animation-range:entry 20% cover 45%}.path li:nth-child(2)::after{animation-range:entry 25% cover 50%}.path li:nth-child(3)::after{animation-range:entry 30% cover 55%}.path li:nth-child(4)::after{animation-range:entry 35% cover 60%}.path li:nth-child(5)::after{animation-range:entry 40% cover 65%}@keyframes fill{to{transform:scaleX(1)}}}:root{interpolate-size:allow-keywords}details::details-content{height:0;overflow:clip;transition:height var(--t-mid) var(--ease-std),content-visibility var(--t-mid) allow-discrete}details[open]::details-content{height:auto}@view-transition{navigation:auto}.top{view-transition-name:site-header}::view-transition-old(root),::view-transition-new(root){animation-duration:180ms;animation-timing-function:var(--ease-std)}}@media print{.sheet .v,.path li::after{animation:none!important}.path li::after{transform:none}.top{position:static}}</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://io-threads.com/"}, {"@type": "ListItem", "position": 2, "name": "Team", "item": "https://io-threads.com/team.html"}]}</script>
+<style id="login-css">.nav a.login{display:inline-flex;align-items:center;gap:6px;color:var(--ink);border:1px solid var(--rule);border-radius:var(--radius);padding:9px 12px}.nav a.login:hover{border-color:var(--accent)}.nav a.login[aria-current="page"]{box-shadow:none;border-color:var(--accent)}</style>
+<style id="mark-css">
+a.mark.mark{display:inline-grid;grid-template-columns:auto auto;column-gap:10px;row-gap:3px;align-items:center;justify-content:start}
+a.mark.mark .mk{grid-row:1 / span 2;width:30px;height:30px;display:block}
+footer.site a.mark.mark .mk{grid-row:auto;width:24px;height:24px}
+a.mark.mark b{justify-self:start;font-weight:500;letter-spacing:-.015em;font-size:1.2rem;background:linear-gradient(90deg,#7A3FE0,#D6337F 55%,#B87700);-webkit-background-clip:text;background-clip:text;color:transparent}
+a.mark.mark b span{color:inherit}
+a.mark.mark .tag{font-weight:400;letter-spacing:.03em;color:var(--muted)}
+a.mark.mark .g1{stop-color:#7A3FE0}a.mark.mark .g2{stop-color:#D6337F}a.mark.mark .g3{stop-color:#B87700}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) a.mark.mark b{background-image:linear-gradient(90deg,#C29BFF,#FF7DC0 55%,#FFD45C)}:root:not([data-theme="light"]) a.mark.mark .g1{stop-color:#C29BFF}:root:not([data-theme="light"]) a.mark.mark .g2{stop-color:#FF7DC0}:root:not([data-theme="light"]) a.mark.mark .g3{stop-color:#FFD45C}}
+:root[data-theme="dark"] a.mark.mark b{background-image:linear-gradient(90deg,#C29BFF,#FF7DC0 55%,#FFD45C)}
+:root[data-theme="dark"] a.mark.mark .g1{stop-color:#C29BFF}:root[data-theme="dark"] a.mark.mark .g2{stop-color:#FF7DC0}:root[data-theme="dark"] a.mark.mark .g3{stop-color:#FFD45C}
+a.mark.mark.only{display:inline-flex}a.mark.mark.only .mk{width:38px;height:38px}a.mark.mark.only:hover .mk{filter:drop-shadow(0 0 8px rgba(255,111,181,.45))}
+</style>
+<style id="type-light">
+h1{font-weight:500;letter-spacing:-.03em}
+h2{font-weight:400;letter-spacing:-.02em}
+h3{font-weight:500}
+.btn,.more,summary{font-weight:500}
+.figs b,.entry .big{font-weight:500}
+.lede,.page-head p:not(.label):not(.kicker){font-weight:300}
+h1{text-shadow:0 0 30px rgba(70,110,220,.16),0 0 2px rgba(255,255,255,.6)}
+h2{text-shadow:0 0 22px rgba(70,110,220,.10)}
+.band h2{text-shadow:0 0 26px color-mix(in oklch,var(--paper) 40%,transparent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) h1{text-shadow:0 0 34px rgba(150,180,255,.32),0 0 3px rgba(255,255,255,.12)}:root:not([data-theme="light"]) h2{text-shadow:0 0 24px rgba(150,180,255,.22)}}
+:root[data-theme="dark"] h1{text-shadow:0 0 34px rgba(150,180,255,.32),0 0 3px rgba(255,255,255,.12)}
+:root[data-theme="dark"] h2{text-shadow:0 0 24px rgba(150,180,255,.22)}
+</style>
+<style id="logo-word">
+header a.mark.mark.only{display:inline-flex!important;flex-direction:row;gap:10px;align-items:center}header a.mark.mark.only .mk{grid-row:auto}
+a.mark.mark b{font-family:var(--f-display);font-weight:300;font-size:1.3rem;letter-spacing:-.02em;line-height:1}
+footer.site a.mark.mark b{font-size:1.05rem}
+</style>
+<style id="oring">
+/* o-ring identity (11-16): the I-tick + O-ring mark animates in the header; dark mode ("twilight") uses the mark's
+   maroon and terracotta on every page. Light mode keeps the paper and ink palette. */
+html:root{--ring:light-dark(#B5502E,#E07A52);
+--paper: light-dark(oklch(97.6% var(--paper-c) var(--paper-h)),#2A1416);
+--sheet: light-dark(oklch(99.6% .002 var(--paper-h)),#341A1C);
+--ink: light-dark(oklch(23% .035 var(--ink-h)),#F4E9E3);
+--muted: light-dark(oklch(47% .025 var(--ink-h)),#CDB0A6);
+--rule: light-dark(oklch(89% .01 var(--paper-h)),#4C2C2D);
+--accent: light-dark(oklch(var(--brand-l) var(--brand-c) var(--brand-h)),#F0A07E);
+--accent-ink: light-dark(oklch(99% 0 0),#2A1416);
+--accent-soft: light-dark(oklch(94.5% calc(var(--brand-c) * .19) var(--brand-h)),#4A2421)}
+a.mark.mark .mk.or{overflow:visible;width:36px;height:36px;shape-rendering:geometricPrecision}
+a.mark.mark .or-o,a.mark.mark .or-i{stroke:var(--ring)}
+a.mark.mark b{background:none!important;-webkit-text-fill-color:currentColor;color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){
+  header a.mark.mark .or-o{stroke-dasharray:100;stroke-dashoffset:100;animation:or-draw 1.1s cubic-bezier(.65,0,.35,1) .1s forwards}
+  header a.mark.mark .or-i{opacity:0;transform:translateY(-40px);animation:or-tick .5s cubic-bezier(.2,1.4,.4,1) 1.05s forwards}
+  header a.mark.mark:hover .or-i{animation:or-nod .6s ease}
+  @keyframes or-draw{to{stroke-dashoffset:0}}
+  @keyframes or-tick{to{opacity:1;transform:none}}
+  @keyframes or-nod{0%,100%{transform:none}40%{transform:translateY(-16px)}}
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) h1{text-shadow:0 0 34px rgba(224,122,82,.28),0 0 3px rgba(255,240,230,.12)}:root:not([data-theme="light"]) h2{text-shadow:0 0 24px rgba(224,122,82,.18)}}
+:root[data-theme="dark"] h1{text-shadow:0 0 34px rgba(224,122,82,.28),0 0 3px rgba(255,240,230,.12)}
+:root[data-theme="dark"] h2{text-shadow:0 0 24px rgba(224,122,82,.18)}
+/* Home and shared art (ocean band, globe, loop card) shift from night-blue into the o-ring maroon family; text stays as is. */
+.osec>canvas,figure.tri-sea>canvas{filter:hue-rotate(140deg) saturate(.78) brightness(.92)!important}
+html .osec{--sea:#2A1416!important}
+html .osec .ocean{--obg:#3A1D1F}
+.fly:not(.fly2){background:#341A1C!important}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fly:not(.fly2){background:transparent!important;border-color:transparent;box-shadow:none}}:root[data-theme="dark"] .fly:not(.fly2){background:transparent!important;border-color:transparent;box-shadow:none}
+.osec .ocean *{filter:none}
+.band{background:#2A1416!important;color:#F4E9E3!important}
+.band h2,.band p{color:#F4E9E3!important}
+.band .btn.solid{background:#E07A52!important;border-color:#E07A52!important;color:#2A1416!important}
+.band .btn.line{color:#F4E9E3!important;border-color:rgba(244,233,227,.5)!important}
+/* iot+ panel: Twilight (its default theme) takes the o-ring ground and the same dot pattern as Night and Day. */
+.ipnet:not(.th-day):not(.th-night) .ipn-main{background:radial-gradient(60% 70% at 20% 10%,rgba(224,122,82,.16),transparent 60%),radial-gradient(circle at 1px 1px,rgba(255,236,226,.06) 1px,transparent 1.5px) 0 0/18px 18px,linear-gradient(160deg,#341A1C,#2A1416 60%,#1F0E10)!important}
+</style>
+<style id="band-box">
+/* Agents CTA: always a visible box. Light: maroon card on paper. Dark: lifted maroon with a terracotta edge (the page ground is #2A1416 too). Never left hidden by the scroll reveal. */
+main .band{grid-column:1/-1;border:1px solid rgba(224,122,82,.55);border-radius:14px;padding:clamp(20px,4vw,40px);box-shadow:0 10px 30px -14px rgba(42,20,22,.55);position:relative}
+main .band.rv{opacity:1!important;transform:none!important}
+main .band h2,main .band p{color:#F4E9E3!important}main .band p{opacity:.88}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) main .band{background:#3E1F21!important;border-color:rgba(224,122,82,.7);box-shadow:0 0 0 1px rgba(224,122,82,.12),0 14px 40px -16px rgba(0,0,0,.7)}}
+:root[data-theme="dark"] main .band{background:#3E1F21!important;border-color:rgba(224,122,82,.7);box-shadow:0 0 0 1px rgba(224,122,82,.12),0 14px 40px -16px rgba(0,0,0,.7)}
+@media (max-width:560px){main .band{flex-direction:column;align-items:flex-start}main .band .cta{display:flex;flex-wrap:wrap;gap:10px}}
+</style>
+<style id="site-themes">
+/* Site themes (11-17), chosen with the footer toggle and kept in localStorage "iot-site-theme".
+   Dawn = kraft paper with Truchet arcs, like the LinkedIn banners (the default). Twilight = the original night-blue ocean.
+   Dusk = the maroon o-ring look (no data-site; data-theme=dark). */
+html:root[data-site="twilight"]{color-scheme:dark;--paper:oklch(17% .014 var(--ink-h));--sheet:oklch(21% .016 var(--ink-h));--ink:oklch(94% .008 var(--paper-h));--muted:oklch(74% .018 var(--ink-h));--rule:oklch(31% .018 var(--ink-h));--accent:oklch(var(--brand-l-dark) calc(var(--brand-c) * .7) var(--brand-h));--accent-ink:oklch(19% .04 var(--brand-h));--accent-soft:oklch(27% calc(var(--brand-c) * .31) var(--brand-h));--ring:#9DBBFF}
+html:root[data-site="twilight"] .osec>canvas,html:root[data-site="twilight"] figure.tri-sea>canvas{filter:none!important}
+html:root[data-site="twilight"] .osec{--sea:#0E2547!important}
+html:root[data-site="twilight"] .osec .ocean{--obg:#0F2A4A}
+html:root[data-site="twilight"] h1{text-shadow:0 0 34px rgba(150,180,255,.32),0 0 3px rgba(255,255,255,.12)}
+html:root[data-site="twilight"] h2{text-shadow:0 0 24px rgba(150,180,255,.22)}
+html:root[data-site="twilight"] .band,html:root[data-site="twilight"] main .band{background:#0E2547!important;border-color:rgba(140,175,255,.55)!important;box-shadow:0 0 0 1px rgba(140,175,255,.12),0 14px 40px -16px rgba(0,0,0,.7)!important}
+html:root[data-site="twilight"] .band .btn.solid{background:#9DBBFF!important;border-color:#9DBBFF!important;color:#0E2547!important}
+html:root[data-site="twilight"] .band .btn.line{color:#E8EEF8!important;border-color:rgba(232,238,248,.5)!important}
+html:root[data-site="twilight"] .band h2,html:root[data-site="twilight"] .band p{color:#E8EEF8!important}
+html:root[data-site="twilight"] .fly:not(.fly2){background:transparent!important}
+html:root[data-site="twilight"] .ipnet:not(.th-day):not(.th-night) .ipn-main{background:radial-gradient(60% 70% at 20% 10%,rgba(120,170,255,.16),transparent 60%),radial-gradient(circle at 1px 1px,rgba(230,238,255,.06) 1px,transparent 1.5px) 0 0/18px 18px,linear-gradient(160deg,#13294A,#0E2547)!important}
+html:root[data-site="light"]{color-scheme:light;--paper:#F6F5F2;--sheet:#FFFFFF;--ink:#17181C;--muted:#5B606B;--rule:#D8DAE0;--accent:#17181C;--accent-ink:#FFFFFF;--accent-soft:#E9EAEE;--ring:#B5502E}
+html:root[data-site="light"] body{background-color:#F6F5F2}
+html:root[data-site="light"] .band,html:root[data-site="light"] main .band{background:#17181C!important;border-color:#17181C!important}
+html:root[data-site="light"] .band .btn.solid{background:#FFFFFF!important;border-color:#FFFFFF!important;color:#17181C!important}
+html:root[data-site="light"] .band h2,html:root[data-site="light"] .band p{color:#F6F5F2!important}
+html:root[data-site="dawn"]{color-scheme:light;--paper:#D9C7A7;--sheet:#E6D8BF;--ink:#2B2118;--muted:#5A4835;--rule:#BFA983;--accent:#2B2118;--accent-ink:#F3EADB;--accent-soft:#CDB894;--ring:#8A4A26}
+html:root[data-site="dawn"] body{background-color:#D9C7A7}
+html:root[data-site="dawn"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='224' height='224'%3E%3Cpath d='M14.0 0A14.0 14.0 0 0 1 0 14.0M28 14.0A14.0 14.0 0 0 0 14.0 28M42.0 0A14.0 14.0 0 0 0 56 14.0M28 14.0A14.0 14.0 0 0 1 42.0 28M70.0 0A14.0 14.0 0 0 0 84 14.0M56 14.0A14.0 14.0 0 0 1 70.0 28M98.0 0A14.0 14.0 0 0 0 112 14.0M84 14.0A14.0 14.0 0 0 1 98.0 28M126.0 0A14.0 14.0 0 0 0 140 14.0M112 14.0A14.0 14.0 0 0 1 126.0 28M154.0 0A14.0 14.0 0 0 0 168 14.0M140 14.0A14.0 14.0 0 0 1 154.0 28M182.0 0A14.0 14.0 0 0 1 168 14.0M196 14.0A14.0 14.0 0 0 0 182.0 28M210.0 0A14.0 14.0 0 0 1 196 14.0M224 14.0A14.0 14.0 0 0 0 210.0 28M14.0 28A14.0 14.0 0 0 1 0 42.0M28 42.0A14.0 14.0 0 0 0 14.0 56M42.0 28A14.0 14.0 0 0 1 28 42.0M56 42.0A14.0 14.0 0 0 0 42.0 56M70.0 28A14.0 14.0 0 0 0 84 42.0M56 42.0A14.0 14.0 0 0 1 70.0 56M98.0 28A14.0 14.0 0 0 0 112 42.0M84 42.0A14.0 14.0 0 0 1 98.0 56M126.0 28A14.0 14.0 0 0 1 112 42.0M140 42.0A14.0 14.0 0 0 0 126.0 56M154.0 28A14.0 14.0 0 0 1 140 42.0M168 42.0A14.0 14.0 0 0 0 154.0 56M182.0 28A14.0 14.0 0 0 1 168 42.0M196 42.0A14.0 14.0 0 0 0 182.0 56M210.0 28A14.0 14.0 0 0 0 224 42.0M196 42.0A14.0 14.0 0 0 1 210.0 56M14.0 56A14.0 14.0 0 0 0 28 70.0M0 70.0A14.0 14.0 0 0 1 14.0 84M42.0 56A14.0 14.0 0 0 1 28 70.0M56 70.0A14.0 14.0 0 0 0 42.0 84M70.0 56A14.0 14.0 0 0 1 56 70.0M84 70.0A14.0 14.0 0 0 0 70.0 84M98.0 56A14.0 14.0 0 0 1 84 70.0M112 70.0A14.0 14.0 0 0 0 98.0 84M126.0 56A14.0 14.0 0 0 0 140 70.0M112 70.0A14.0 14.0 0 0 1 126.0 84M154.0 56A14.0 14.0 0 0 1 140 70.0M168 70.0A14.0 14.0 0 0 0 154.0 84M182.0 56A14.0 14.0 0 0 1 168 70.0M196 70.0A14.0 14.0 0 0 0 182.0 84M210.0 56A14.0 14.0 0 0 0 224 70.0M196 70.0A14.0 14.0 0 0 1 210.0 84M14.0 84A14.0 14.0 0 0 1 0 98.0M28 98.0A14.0 14.0 0 0 0 14.0 112M42.0 84A14.0 14.0 0 0 0 56 98.0M28 98.0A14.0 14.0 0 0 1 42.0 112M70.0 84A14.0 14.0 0 0 0 84 98.0M56 98.0A14.0 14.0 0 0 1 70.0 112M98.0 84A14.0 14.0 0 0 0 112 98.0M84 98.0A14.0 14.0 0 0 1 98.0 112M126.0 84A14.0 14.0 0 0 0 140 98.0M112 98.0A14.0 14.0 0 0 1 126.0 112M154.0 84A14.0 14.0 0 0 0 168 98.0M140 98.0A14.0 14.0 0 0 1 154.0 112M182.0 84A14.0 14.0 0 0 1 168 98.0M196 98.0A14.0 14.0 0 0 0 182.0 112M210.0 84A14.0 14.0 0 0 1 196 98.0M224 98.0A14.0 14.0 0 0 0 210.0 112M14.0 112A14.0 14.0 0 0 0 28 126.0M0 126.0A14.0 14.0 0 0 1 14.0 140M42.0 112A14.0 14.0 0 0 1 28 126.0M56 126.0A14.0 14.0 0 0 0 42.0 140M70.0 112A14.0 14.0 0 0 1 56 126.0M84 126.0A14.0 14.0 0 0 0 70.0 140M98.0 112A14.0 14.0 0 0 0 112 126.0M84 126.0A14.0 14.0 0 0 1 98.0 140M126.0 112A14.0 14.0 0 0 0 140 126.0M112 126.0A14.0 14.0 0 0 1 126.0 140M154.0 112A14.0 14.0 0 0 1 140 126.0M168 126.0A14.0 14.0 0 0 0 154.0 140M182.0 112A14.0 14.0 0 0 0 196 126.0M168 126.0A14.0 14.0 0 0 1 182.0 140M210.0 112A14.0 14.0 0 0 1 196 126.0M224 126.0A14.0 14.0 0 0 0 210.0 140M14.0 140A14.0 14.0 0 0 0 28 154.0M0 154.0A14.0 14.0 0 0 1 14.0 168M42.0 140A14.0 14.0 0 0 1 28 154.0M56 154.0A14.0 14.0 0 0 0 42.0 168M70.0 140A14.0 14.0 0 0 0 84 154.0M56 154.0A14.0 14.0 0 0 1 70.0 168M98.0 140A14.0 14.0 0 0 0 112 154.0M84 154.0A14.0 14.0 0 0 1 98.0 168M126.0 140A14.0 14.0 0 0 1 112 154.0M140 154.0A14.0 14.0 0 0 0 126.0 168M154.0 140A14.0 14.0 0 0 1 140 154.0M168 154.0A14.0 14.0 0 0 0 154.0 168M182.0 140A14.0 14.0 0 0 0 196 154.0M168 154.0A14.0 14.0 0 0 1 182.0 168M210.0 140A14.0 14.0 0 0 0 224 154.0M196 154.0A14.0 14.0 0 0 1 210.0 168M14.0 168A14.0 14.0 0 0 1 0 182.0M28 182.0A14.0 14.0 0 0 0 14.0 196M42.0 168A14.0 14.0 0 0 1 28 182.0M56 182.0A14.0 14.0 0 0 0 42.0 196M70.0 168A14.0 14.0 0 0 0 84 182.0M56 182.0A14.0 14.0 0 0 1 70.0 196M98.0 168A14.0 14.0 0 0 1 84 182.0M112 182.0A14.0 14.0 0 0 0 98.0 196M126.0 168A14.0 14.0 0 0 1 112 182.0M140 182.0A14.0 14.0 0 0 0 126.0 196M154.0 168A14.0 14.0 0 0 0 168 182.0M140 182.0A14.0 14.0 0 0 1 154.0 196M182.0 168A14.0 14.0 0 0 0 196 182.0M168 182.0A14.0 14.0 0 0 1 182.0 196M210.0 168A14.0 14.0 0 0 0 224 182.0M196 182.0A14.0 14.0 0 0 1 210.0 196M14.0 196A14.0 14.0 0 0 0 28 210.0M0 210.0A14.0 14.0 0 0 1 14.0 224M42.0 196A14.0 14.0 0 0 1 28 210.0M56 210.0A14.0 14.0 0 0 0 42.0 224M70.0 196A14.0 14.0 0 0 1 56 210.0M84 210.0A14.0 14.0 0 0 0 70.0 224M98.0 196A14.0 14.0 0 0 1 84 210.0M112 210.0A14.0 14.0 0 0 0 98.0 224M126.0 196A14.0 14.0 0 0 0 140 210.0M112 210.0A14.0 14.0 0 0 1 126.0 224M154.0 196A14.0 14.0 0 0 1 140 210.0M168 210.0A14.0 14.0 0 0 0 154.0 224M182.0 196A14.0 14.0 0 0 1 168 210.0M196 210.0A14.0 14.0 0 0 0 182.0 224M210.0 196A14.0 14.0 0 0 0 224 210.0M196 210.0A14.0 14.0 0 0 1 210.0 224' fill='none' stroke='%236B4E2E' stroke-width='1.6' stroke-linecap='round' opacity='.55'/%3E%3C/svg%3E") 0 0/224px 224px;opacity:.5;-webkit-mask-image:linear-gradient(90deg,#000,transparent 20%,transparent 80%,#000);mask-image:linear-gradient(90deg,#000,transparent 20%,transparent 80%,#000)}
+html:root[data-site="dawn"] h1,html:root[data-site="dawn"] h2{text-shadow:0 0 22px rgba(232,160,140,.35)}
+html:root[data-site="dawn"] .band,html:root[data-site="dawn"] main .band{background:#3B2A1C!important;border-color:rgba(138,74,38,.6)!important}
+html:root[data-site="dawn"] .band .btn.solid{background:#D9C7A7!important;border-color:#D9C7A7!important;color:#2B2118!important}
+html:root[data-site="dawn"] .band h2,html:root[data-site="dawn"] .band p{color:#F3EADB!important}
+.sitetheme{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px;font-size:13px}
+.sitetheme span{color:var(--muted)}
+.sitetheme button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--rule);border-radius:999px;padding:3px 11px;cursor:pointer}
+.sitetheme button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.sitetheme button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+/* Flywheel + step cards follow the theme: accent line and glow (also the beam the script draws from --exc), and the stage fades into the page instead of a hard block. */
+html:root:not([data-site]) .steps{--exc:#B5502E;--exb:rgba(181,80,46,.07)}
+@media (prefers-color-scheme:dark){html:root:not([data-site]) .steps{--exc:#E07A52;--exb:rgba(224,122,82,.08)}}
+html:root[data-site="twilight"] .steps{--exc:#9DBBFF;--exb:rgba(140,175,255,.08)}
+html:root[data-site="dawn"] .steps{--exc:#8A4A26;--exb:rgba(138,74,38,.09)}
+@media (prefers-color-scheme:light){html:root:not([data-site]) .fly:not(.fly2){background:radial-gradient(closest-side,#341A1C 86%,rgba(52,26,28,0) 100%)!important;border-color:transparent!important;box-shadow:none!important}}
+html:root[data-site="dawn"] .fly:not(.fly2),html:root[data-site="dawn"] .fly{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+html:root[data-site="dawn"] .fly .nt,html:root[data-site="dawn"] .fly .l2{fill:#2B2118;stroke:#D9C7A7}
+html:root[data-site="dawn"] .fly .ns{fill:#5A4835;stroke:#D9C7A7}
+html:root[data-site="dawn"] .fly .link{stroke:rgba(107,78,46,.35)}
+html:root[data-site="dawn"] .fly .bead{fill:#8A4A26}
+
+</style>
+<script>/* Chrome can skip the cross-page fade and report it as an uncaught error; listen before first paint and swallow it. */(function(){function q(e){var t=e.viewTransition;if(t)[t.ready,t.finished,t.updateCallbackDone].forEach(function(p){if(p)p.catch(function(){})})}addEventListener("pagereveal",q);addEventListener("pageswap",q);addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/Transition was skipped/.test(r.message||""))e.preventDefault()})})();</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;500&display=swap" id="f-head"><style id="type">/* Display headings: one light family on every page. */:root{--f-head:"Hanken Grotesk","Hanken Fallback","Schibsted Grotesk","Schibsted Fallback","Helvetica Neue",Arial,sans-serif}h1,.ph-big{font-family:var(--f-head)!important;font-weight:300!important;letter-spacing:-.035em!important;line-height:1.06}h2{font-family:var(--f-head)!important;font-weight:300!important;letter-spacing:-.025em!important}h1 b,h1 strong,h2 b,h2 strong,.ph-big b{font-weight:500}</style><style id="nav-fit">/* Phones: ring logo and every nav item on one line (Join now never wraps alone, nothing overlaps the logo). */
+@media (max-width:560px){.top .wrap{flex-wrap:nowrap!important;gap:8px!important}.top .nav{flex-wrap:nowrap!important;gap:0 clamp(6px,2.1vw,13px)!important;min-width:0;justify-content:flex-end}
+.top .nav a{font-size:clamp(12px,3.5vw,15px)!important;white-space:nowrap;flex:none}.top .nav a.login{padding:6px 8px!important}.top .nav a.login svg{display:none}.top .nav a.btn{padding:7px 10px!important}
+.top .mark.mark{flex:none}.top .mark.mark b{display:none}}
+@media (max-width:359px){.top .nav{gap:0 5px!important}.top .nav a{font-size:11px!important}.top .nav a.login{padding:5px 6px!important}.top .nav a.btn{padding:6px 8px!important}.top .mark.mark .mk{width:20px;height:20px}}
+/* 2026-12-04: the theme switch joined the nav after this block was tuned, so the nav ran 9-21px under the mark at 320-414px. Tighter below 431px. */
+@media (max-width:430px){.top .wrap{gap:6px!important}.top .nav{gap:0 clamp(7px,2vw,11px)!important}.top .nav .envtog{margin:0!important}.top .nav a.login{padding:6px 5px!important}.top .nav a.btn{padding:7px 8px!important}.top .nav a{font-size:clamp(11px,3.3vw,14px)!important}}
+@media (max-width:359px){.top .wrap{gap:4px!important}.top .nav{gap:0 4px!important}.top .nav a{font-size:10.5px!important}.top .nav a.login{padding:5px 4px!important}.top .nav a.btn{padding:6px 6px!important}}</style><style id="iolin-head-type">
+/* Header type (11-24): the same face as the iolin header on every page: the system UI font, regular weight. */
+header.top .nav a,header.top .nav .btn,header.top a.mark.mark b{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+header.top .nav a{font-size:15px;font-weight:400;letter-spacing:normal}
+header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="mark only" href="./" aria-label="io threads home"><svg class="mk or" viewBox="110 82 292 332" aria-hidden="true"><circle class="or-o" cx="256" cy="268" r="140" fill="none" stroke-width="7" pathLength="100"/><line class="or-i" x1="256" y1="88" x2="256" y2="122" stroke-width="7" stroke-linecap="round"/></svg><b>io</b></a>
+    <nav class="nav" aria-label="Main">
+      <a href="sample-report.html">iolin API</a>
+      <a href="industries.html">Enterprise</a>
+      <a class="login" href="login.html"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="5.5" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 14c.8-2.8 3-4 5.5-4s4.7 1.2 5.5 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Log in</a>
+      <a class="btn solid" href="join.html">Join now</a>
+    </nav>
+  </div>
+</header>
+<style id="hdr-early-css">.envtog.site{position:relative;display:inline-flex;align-items:center;margin-right:6px}.envtog.site .eico{all:unset;cursor:pointer;display:grid;place-items:center;width:34px;height:34px;border-radius:9px;color:var(--muted)}.envtog.site .eopts{display:none}@media (max-width:560px){.envtog.site{margin-right:2px}.envtog.site .eico{width:30px;height:30px}}@media print{.envtog.site{display:none}}</style>
+<script id="hdr-early">/* 12-20: the header is final at first paint. The theme switch (wired later by theme.js) and a signed-in member's
+   "Account" used to be added after the whole page had loaded, so the nav shifted on every page and the cross-page fade showed
+   the old header first. Same rules as nav-auth.js (which still runs and confirms iolin over the network). */
+(function(){var d=document,h=d.documentElement,nav=d.querySelector("header.top nav.nav"),lg=nav&&nav.querySelector("a.login");if(!lg)return;
+ if(!d.querySelector(".envtog.site")){var t=d.createElement("span");t.className="envtog site";t.innerHTML='<button type="button" class="eico" aria-expanded="false" aria-label="Site theme" title="Theme"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 13h16" stroke-linecap="round"/><circle cx="10" cy="13" r="4"/><path d="M10 4.5V6M4.6 7.6l1 1M15.4 7.6l-1 1" stroke-linecap="round"/></svg></button><span class="eopts" role="group" aria-label="Site theme"><button type="button" data-t="light">Light</button><button type="button" data-t="dawn">Dawn</button><button type="button" data-t="twilight">Twilight</button><button type="button" data-t="dusk">Dusk</button></span>';nav.insertBefore(t,lg)}
+ function member(ok){lg.href="app.html";lg.lastChild.textContent="Account";if(/app\.html$/.test(location.pathname))lg.setAttribute("aria-current","page");
+  [].forEach.call(nav.querySelectorAll('a.btn.solid[href$="join.html"]'),function(a){a.style.display="none"});h.setAttribute("data-signedin","1");
+  if(ok&&!nav.querySelector("a[data-looop]")){h.setAttribute("data-iolin","1");var a=d.createElement("a");a.href="iolin/";a.setAttribute("data-looop","");a.textContent="iolin";
+   if(/\/(iolin\/|looop\.html)/.test(location.pathname))a.setAttribute("aria-current","page");nav.insertBefore(a,nav.firstElementChild)}}
+ try{if(/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)&&!navigator.webdriver){var m="admin";try{m=localStorage.getItem("iot-devview")||"admin"}catch(x){}
+  if(m==="admin"){member(true);return}}}catch(x){}
+ try{var K="sb-tckvatqkjfrvavleunzk-auth-token",raw=sessionStorage.getItem(K)||localStorage.getItem(K),s=raw&&JSON.parse(raw);if(!s||!s.refresh_token)return;
+  var c=null;try{c=JSON.parse(sessionStorage.getItem("iot-iolin-ok")||"null")}catch(x){}
+  member(!!(c&&c.ok&&c.u===((s.user&&s.user.id)||"")&&Date.now()-c.t<600000))}catch(x){}
+})();</script>
+<main class="wrap" id="main">
+<style id="team-css">
+/* iolin for teams admin page (2027-01-01). Server data goes in with textContent. Boards take the lane-board finish:
+   a tinted header strip, the board color on the border, a faint dot grid. */
+.tm section.tb{display:block;padding:0;grid-template-columns:none}
+.tm{--tz1:light-dark(oklch(47% .12 255),oklch(80% .09 255));--tz2:light-dark(oklch(46% .09 185),oklch(80% .08 185));--tz3:light-dark(oklch(46% .12 300),oklch(80% .09 300));--tz4:light-dark(oklch(48% .1 70),oklch(82% .1 80));max-width:1000px;margin:var(--sp7) auto;display:grid;gap:var(--sp5);min-width:0}
+.tm [hidden]{display:none!important}
+.tm-top{display:flex;flex-wrap:wrap;gap:var(--sp3);align-items:end;justify-content:space-between;min-width:0}
+.tm-top h1{margin:0;overflow-wrap:anywhere}
+.tm-who{font:400 .9rem/1.4 var(--f-mono);color:var(--muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
+.tm-state{display:grid;gap:var(--sp4);min-width:0}
+.tm-lede{font-size:var(--s1);max-width:60ch}
+.tb{--zc:var(--tz1);min-width:0;border-radius:14px;overflow:hidden;border:1px solid color-mix(in oklch,var(--zc) 38%,var(--rule));background:radial-gradient(circle,color-mix(in oklch,var(--zc) 16%,transparent) 1px,transparent 1.4px) 0 0/14px 14px,linear-gradient(180deg,color-mix(in oklch,var(--zc) 7%,var(--sheet)),color-mix(in oklch,var(--zc) 2%,var(--sheet)))}
+.tb.z2{--zc:var(--tz2)}.tb.z3{--zc:var(--tz3)}.tb.z4{--zc:var(--tz4)}
+.tb-h{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;min-height:34px;padding:7px 14px;background:color-mix(in oklch,var(--zc) 15%,transparent);border-bottom:1px solid color-mix(in oklch,var(--zc) 28%,transparent);font:700 12px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--zc)}
+.tb-h .tb-c{margin-left:auto;font-weight:500;color:var(--muted);text-transform:none;letter-spacing:.02em}
+.tb-b{padding:var(--sp4) 18px var(--sp5);display:grid;gap:var(--sp4);min-width:0}
+.tb-b h2{font-size:var(--s2)}
+.tb-b p{max-width:68ch}
+.tm-figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:var(--sp3) var(--sp4);margin:0}
+.tm-figs>div{border-top:1px solid color-mix(in oklch,var(--zc) 35%,var(--rule));padding-top:8px;display:grid;gap:4px;min-width:0}
+.tm-figs dt{font:500 .68rem/1.2 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tm-figs dd{margin:0;font:500 1.15rem/1.25 var(--f-mono);color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tm-figs dd small{display:block;font:400 .78rem/1.4 var(--f-mono);color:var(--muted)}
+.tm-rows{list-style:none;margin:0;padding:0;display:grid;min-width:0}
+.tm-rows>li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px var(--sp3);padding:12px 0;border-top:1px solid color-mix(in oklch,var(--rule) 85%,transparent);align-items:center;min-width:0}
+.tm-rows>li:first-child{border-top:0;padding-top:0}
+.tm-rows .tm-empty{display:block;color:var(--muted);font-size:.95rem}
+.tm-n{font:700 1rem/1.35 var(--f-display);overflow-wrap:anywhere;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.tm-m{font:400 .8rem/1.5 var(--f-mono);color:var(--muted);overflow-wrap:anywhere;display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:2px}
+.tm-m b{font-weight:500;color:var(--ink)}
+.tm-a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center;min-width:0}
+.tm-a select{font:inherit;font-size:.85rem;padding:7px 8px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--paper);color:var(--ink)}
+.tm-rows .tm-msg{grid-column:1/-1}
+@media (max-width:560px){.tm-rows>li{grid-template-columns:minmax(0,1fr)}.tm-a{justify-content:flex-start}}
+.vc{display:inline-flex;align-items:center;gap:5px;font:600 .66rem/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px;border:1px solid currentColor;background:color-mix(in srgb,currentColor 11%,transparent);color:var(--muted);white-space:nowrap}
+.vc.pass{color:var(--pass)}.vc.fail{color:var(--fail)}.vc.abstain{color:var(--abstain)}.vc.ink{color:var(--ink)}
+.vc.pass::before{content:"\2713"}.vc.fail::before{content:"\2715"}
+.tm-f{display:grid;gap:var(--sp3);min-width:0;border-top:1px dashed color-mix(in oklch,var(--zc) 35%,var(--rule));padding-top:var(--sp4)}
+.tm-f h3{font-size:1.05rem}
+.tm-fr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:var(--sp3)}
+.tm-f label{display:grid;gap:5px;font:400 .78rem/1.3 var(--f-mono);color:var(--muted);min-width:0}
+.tm input,.tm select{font:inherit;font-size:1rem;padding:10px 12px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--paper);color:var(--ink);min-width:0;width:100%}
+.tm input[aria-invalid="true"]{border-color:var(--fail)}
+.tm-f .btn{justify-self:start}
+.tm .btn.xs{padding:8px 12px;font-size:.82rem}
+.tm .btn[disabled]{opacity:.5;cursor:not-allowed}
+.tm-msg{font:400 .85rem/1.45 var(--f-mono);overflow-wrap:anywhere;margin:0}
+.tm-msg:empty{display:none}
+.tm-msg.err{color:var(--fail)}
+.tm-once{border:1px dashed var(--abstain);border-radius:var(--radius);padding:12px 14px;background:var(--paper);display:grid;gap:8px;min-width:0}
+.tm-once code{font:500 .85rem/1.45 var(--f-mono);word-break:break-all;user-select:all}
+.tm-once .tm-k{font:500 .68rem/1.2 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--abstain)}
+.tm-sign{font:500 .82rem/1.45 var(--f-mono);word-break:break-all;background:var(--paper);border:1px solid var(--rule);border-radius:var(--radius);padding:10px 12px;margin:0}
+.tm-pg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.tm-pg span{font:400 .8rem/1.4 var(--f-mono);color:var(--muted)}
+.tm-tools{display:flex;flex-wrap:wrap;gap:var(--sp3);align-items:end}
+.tm-tools label{display:grid;gap:5px;font:400 .78rem/1.3 var(--f-mono);color:var(--muted);min-width:min(100%,220px)}
+.tm details{border-top:1px solid var(--rule);padding-block:10px}
+.tm details:last-child{border-bottom:0}
+.tm summary{font:600 .95rem/1.35 var(--f-display)}
+.tm dl.tm-why{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:6px 14px;margin:10px 0 0;font-size:.92rem}
+.tm dl.tm-why dt{font:500 .8rem/1.5 var(--f-mono);overflow-wrap:anywhere}
+.tm dl.tm-why dd{margin:0;color:var(--muted)}
+@media (max-width:560px){.tm dl.tm-why{grid-template-columns:minmax(0,1fr)}.tm dl.tm-why dd{margin-bottom:6px}}
+.tm-note{border-left:3px solid var(--abstain);padding:6px 0 6px 14px;font:400 .85rem/1.5 var(--f-mono);color:var(--muted)}
+.tm-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:var(--sp5)}
+</style>
+<noscript><p style="max-width:440px;margin:96px auto">The team page needs JavaScript. Email <a href="mailto:team@io-threads.com">team@io-threads.com</a> for help.</p></noscript>
+<div class="tm">
+  <div class="tm-top">
+    <div><p class="label">iolin for teams</p><h1 id="tm-title">Your team</h1></div>
+    <div class="tm-who"><span id="tm-email"></span><span class="vc ink" id="tm-role" hidden></span><a class="btn line sm" href="app.html">Account</a></div>
+  </div>
+  <p class="tm-note" id="tm-sample" hidden>Local preview with sample rows. Nothing on this view comes from the server, and the buttons send nothing.</p>
+
+  <div class="tm-state" data-s="loading"><p class="muted" aria-live="polite">Loading your team…</p></div>
+
+  <div class="tm-state" data-s="error" hidden>
+    <p class="tm-msg err" id="tm-err" role="alert">Couldn't load your team.</p>
+    <p><button class="btn line sm" type="button" id="tm-retry">Try again</button></p>
+  </div>
+
+  <div class="tm-state" data-s="signin" hidden>
+    <div class="tb"><div class="tb-h"><span>Sign in</span></div><div class="tb-b">
+      <h2>Sign in to see your team</h2>
+      <p>Your team's members, agent seats, runs and sign-in settings are here once you log in.</p>
+      <p><a class="btn solid" href="login.html?next=team.html">Log in</a></p>
+    </div></div>
+  </div>
+
+  <div class="tm-state" data-s="invite" hidden>
+    <div class="tb"><div class="tb-h"><span>Invite</span></div><div class="tb-b">
+      <h2>You've been invited to a team</h2>
+      <p>Accept to join with the email you're signed in with. It has to be the address the invite went to.</p>
+      <div class="tm-a" style="justify-content:flex-start"><button class="btn solid sm" type="button" id="tm-inv-ok">Accept invite</button><button class="btn line sm" type="button" id="tm-inv-no">Not now</button></div>
+      <p class="tm-msg" id="tm-inv-msg" aria-live="polite"></p>
+    </div></div>
+  </div>
+
+  <div class="tm-state" data-s="noteam" hidden>
+    <div class="tb"><div class="tb-h"><span>iolin for teams</span></div><div class="tb-b">
+      <h2 id="tm-nt-h">You're not on a team yet</h2>
+      <div id="tm-preview">
+        <p>iolin for teams is in design-partner preview. One seat per agent, pooled API calls across your members, and sign-in with your company's accounts.</p>
+        <p class="mt"><a class="btn line sm" href="mailto:team@io-threads.com?subject=iolin%20for%20teams&amp;body=Company%3A%0A%0AHow%20many%20agents%2C%20and%20what%20they%20do%3A%0A">Join the preview</a></p>
+      </div>
+      <form class="tm-f" id="tm-create" action="javascript:void 0" novalidate hidden>
+        <h3>Create a team</h3>
+        <p class="fine">You become its owner and the payer. Invites can be kept to your company's email domain.</p>
+        <div class="tm-fr">
+          <label for="tm-c-name">Team name<input id="tm-c-name" type="text" maxlength="80" autocomplete="organization" required></label>
+          <label for="tm-c-dom">Email domain (optional)<input id="tm-c-dom" type="text" maxlength="253" autocomplete="off" spellcheck="false" placeholder="example.com"></label>
+        </div>
+        <button class="btn solid sm" type="submit">Create team</button>
+        <p class="tm-msg" id="tm-c-msg" aria-live="polite"></p>
+      </form>
+      <div class="tm-f">
+        <h3>Your company already has a team?</h3>
+        <p class="fine">If it signs in with Google, Microsoft or SAML, sign in that way, then join it here. Otherwise ask an admin for an invite link.</p>
+        <button class="btn line sm" type="button" id="tm-sso-join">Join with company sign-in</button>
+        <p class="tm-msg" id="tm-sso-msg" aria-live="polite"></p>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="tm-state" data-s="team" hidden>
+    <section class="tb" aria-labelledby="tm-h-sum">
+      <div class="tb-h"><span id="tm-h-sum">Team</span><span class="tb-c" id="tm-month"></span></div>
+      <div class="tb-b">
+        <dl class="tm-figs">
+          <div><dt>Your role</dt><dd id="tm-f-role">—</dd></div>
+          <div><dt>Agent seats used</dt><dd id="tm-f-seats">—</dd></div>
+          <div><dt>Pooled calls this month</dt><dd id="tm-f-calls">—</dd></div>
+          <div><dt>Email domain</dt><dd id="tm-f-dom">—</dd></div>
+        </dl>
+        <p class="tm-msg" id="tm-head-msg" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="tb z2" aria-labelledby="tm-h-mem">
+      <div class="tb-h"><span id="tm-h-mem">Members</span><span class="tb-c" id="tm-mem-c"></span></div>
+      <div class="tb-b">
+        <ul class="tm-rows" id="tm-members" aria-label="Members"></ul>
+        <form class="tm-f" id="tm-invite" action="javascript:void 0" novalidate hidden>
+          <h3>Invite someone</h3>
+          <p class="fine" id="tm-i-dom">The link works once, for that email address.</p>
+          <div class="tm-fr">
+            <label for="tm-i-email">Email<input id="tm-i-email" type="email" autocomplete="off" spellcheck="false" maxlength="254" required></label>
+            <label for="tm-i-role">Role<select id="tm-i-role"><option value="member">Member</option><option value="admin">Admin</option></select></label>
+            <label for="tm-i-days">Link lasts (days, 1 to 30)<input id="tm-i-days" type="number" min="1" max="30" value="7" inputmode="numeric"></label>
+          </div>
+          <button class="btn solid sm" type="submit">Make invite link</button>
+          <p class="tm-msg" id="tm-i-msg" aria-live="polite"></p>
+          <div class="tm-once" id="tm-i-once" hidden>
+            <span class="tm-k">Shown once: send it now</span>
+            <code id="tm-i-link"></code>
+            <p class="fine" id="tm-i-exp"></p>
+            <div class="tm-a" style="justify-content:flex-start"><button class="btn line xs" type="button" id="tm-i-copy">Copy link</button><button class="btn line xs" type="button" id="tm-i-hide">Hide</button></div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="tb z3" aria-labelledby="tm-h-ag">
+      <div class="tb-h"><span id="tm-h-ag">Agents · seats</span><span class="tb-c" id="tm-ag-c"></span></div>
+      <div class="tb-b">
+        <p class="fine">Each agent key registered here is one seat. A removed agent holds its seat for 24 hours and is billed through the end of the month.</p>
+        <ul class="tm-rows" id="tm-agents" aria-label="Agents"></ul>
+        <p class="tm-msg" id="tm-ag-note"></p>
+        <form class="tm-f" id="tm-add" action="javascript:void 0" novalidate hidden>
+          <h3>Add an agent</h3>
+          <p class="fine">On your iolin host, <code>GET /v1/agents/{aid}</code> shows the agent's public key. Paste it with the agent id and the host tenant id it runs under, then sign the line shown below with that agent's key.</p>
+          <div class="tm-fr">
+            <label for="tm-a-label">Name (optional)<input id="tm-a-label" type="text" maxlength="64" autocomplete="off"></label>
+            <label for="tm-a-id">Agent id<input id="tm-a-id" type="text" maxlength="64" autocomplete="off" spellcheck="false" required></label>
+            <label for="tm-a-ten">Host tenant id<input id="tm-a-ten" type="text" maxlength="200" autocomplete="off" spellcheck="false" required></label>
+          </div>
+          <label for="tm-a-pub">Agent public key (base64, Ed25519)<input id="tm-a-pub" type="text" maxlength="60" autocomplete="off" spellcheck="false" required></label>
+          <div id="tm-a-signbox" hidden>
+            <p class="fine">Sign this exact line with the agent's key:</p>
+            <p class="tm-sign" id="tm-a-sign"></p>
+            <div class="tm-a" style="justify-content:flex-start;margin-top:6px"><button class="btn line xs" type="button" id="tm-a-copy">Copy line</button></div>
+          </div>
+          <label for="tm-a-sig">Signature over that line (base64)<input id="tm-a-sig" type="text" maxlength="120" autocomplete="off" spellcheck="false" required></label>
+          <button class="btn solid sm" type="submit">Add agent</button>
+          <p class="tm-msg" id="tm-a-msg" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="tb" aria-labelledby="tm-h-runs">
+      <div class="tb-h"><span id="tm-h-runs">Agents run</span><span class="tb-c" id="tm-runs-c"></span></div>
+      <div class="tb-b">
+        <p class="fine">The latest <code>run_check</code> calls your agent seats sent, newest at the top. A covered run isn't metered. One that isn't covered counts against pooled calls, and the <code>X-Team-Seat</code> header says why.</p>
+        <div class="tm-tools">
+          <label for="tm-r-agent">Agent<select id="tm-r-agent"><option value="">All agents</option></select></label>
+          <label for="tm-r-cov">Seat<select id="tm-r-cov"><option value="">Covered and not covered</option><option value="1">Covered</option><option value="0">Not covered</option></select></label>
+        </div>
+        <ul class="tm-rows" id="tm-runs" aria-label="Runs"></ul>
+        <div class="tm-pg"><span id="tm-r-pos" aria-live="polite"></span><span class="tm-a"><button class="btn line xs" type="button" id="tm-r-prev">Newer</button><button class="btn line xs" type="button" id="tm-r-next">Older</button></span></div>
+        <p class="tm-msg" id="tm-runs-msg" aria-live="polite"></p>
+        <details>
+          <summary>What the seat reasons mean</summary>
+          <dl class="tm-why" id="tm-why"></dl>
+        </details>
+      </div>
+    </section>
+
+    <div class="tm-grid2">
+      <section class="tb z2" aria-labelledby="tm-h-sso">
+        <div class="tb-h"><span id="tm-h-sso">Sign-in · SSO</span></div>
+        <div class="tb-b">
+          <dl class="tm-figs">
+            <div><dt>Sign-in</dt><dd id="tm-s-mode">—</dd></div>
+            <div><dt>SAML</dt><dd id="tm-s-saml">—</dd></div>
+          </dl>
+          <ul class="tm-rows" id="tm-doms" aria-label="SSO domains"></ul>
+          <div class="tm-f">
+            <h3>SCIM provisioning</h3>
+            <p class="fine" id="tm-scim-who">An owner makes the SCIM token for your identity provider. A new token stops the old one.</p>
+            <button class="btn line sm" type="button" id="tm-scim-make" hidden>Create or rotate token</button>
+            <p class="tm-msg" id="tm-scim-msg" aria-live="polite"></p>
+            <div class="tm-once" id="tm-scim-once" hidden>
+              <span class="tm-k">Shown once: paste it into your identity provider now</span>
+              <code id="tm-scim-tok"></code>
+              <p class="fine">SCIM base URL</p>
+              <code id="tm-scim-url"></code>
+              <div class="tm-a" style="justify-content:flex-start"><button class="btn line xs" type="button" id="tm-scim-copy">Copy token</button><button class="btn line xs" type="button" id="tm-scim-copyu">Copy URL</button><button class="btn line xs" type="button" id="tm-scim-hide">Hide</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="tb z4" aria-labelledby="tm-h-bill">
+        <div class="tb-h"><span id="tm-h-bill">Billing</span></div>
+        <div class="tb-b">
+          <dl class="tm-figs">
+            <div><dt>Arrangement</dt><dd id="tm-b-kind">—</dd></div>
+            <div><dt>Status</dt><dd id="tm-b-status">—</dd></div>
+            <div><dt>Paid through</dt><dd id="tm-b-end">—</dd></div>
+            <div><dt>Paid seats</dt><dd id="tm-b-seats">—</dd></div>
+          </dl>
+          <p class="fine">Questions about your team's billing go to <a href="mailto:team@io-threads.com?subject=Team%20billing">team@io-threads.com</a>.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<script src="vendor/supabase-2.45.4.js"></script>
+<script src="auth.js"></script>
+<script id="team-js">(function(){
+var $=function(i){return document.getElementById(i)};
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=String(text);return e}
+function show(s){[].forEach.call(document.querySelectorAll(".tm-state"),function(e){e.hidden=e.getAttribute("data-s")!==s})}
+function when(t){if(!t)return "";var d=new Date(t);return isNaN(d)?"":d.toLocaleString([],{dateStyle:"medium",timeStyle:"short"})}
+function day(t){if(!t)return "";var d=new Date(t);return isNaN(d)?"":d.toLocaleDateString([],{dateStyle:"medium"})}
+function num(n){return Number(n||0).toLocaleString()}
+function say(id,text,bad){var m=$(id);m.textContent=text||"";m.classList.toggle("err",!!bad)}
+function chip(text,cls){return el("span","vc"+(cls?" "+cls:""),text)}
+function btn(text,cls){var b=el("button","btn "+(cls||"line xs"),text);b.type="button";return b}
+function copy(text,b,label){(navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(function(){b.textContent="Copied"},function(){b.textContent="Select and copy"});setTimeout(function(){b.textContent=label},1600)}
+var LOCAL=/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)&&!navigator.webdriver,DEV="admin";
+try{DEV=localStorage.getItem("iot-devview")||"admin"}catch(e){}
+var Q=new URLSearchParams(location.search),SAMPLE=false,ME=null,T=null,U=null,R=null,PAGE=0,PER=20;
+var INV="iot-team-invite";
+(function(){var h=location.hash.slice(1);if(!/(^|&)invite=/.test(h)||/access_token=/.test(h))return;var t=new URLSearchParams(h).get("invite");
+  if(t&&/^tinv_[A-Za-z0-9_-]{43}$/.test(t)){try{sessionStorage.setItem(INV,t)}catch(e){}}
+  try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}})();
+function invite(){try{return sessionStorage.getItem(INV)}catch(e){return null}}
+function dropInvite(){try{sessionStorage.removeItem(INV)}catch(e){}}
+
+// One door to the team function, the same way app.html calls the members functions: iotAuth.fn + the caller's session.
+function api(method,body,view){
+  if(SAMPLE)return Promise.resolve(method==="GET"?sampleGet(view):{status:200,j:{ok:false,error:"Local preview: nothing was sent."}});
+  return iotAuth.session().then(function(s){
+    if(!s)return {status:401,j:{ok:false,code:"sign_in",error:"Sign in to see your team."}};
+    var o={method:method,headers:{Authorization:"Bearer "+s.access_token},cache:"no-store"};
+    if(body){o.headers["Content-Type"]="application/json";o.body=JSON.stringify(body)}
+    return fetch(iotAuth.fn+"/team"+(view?"?view="+encodeURIComponent(view):""),o).then(function(r){
+      return r.json().then(function(j){return {status:r.status,j:j&&typeof j==="object"?j:{}}},function(){return {status:r.status,j:{ok:false,error:"The team service answered "+r.status+". Try again."}}})});
+  }).catch(function(){return {status:0,j:{ok:false,error:"Couldn't reach the team service. Check your connection and try again."}}});
+}
+function errText(r,fallback){return (r&&r.j&&r.j.error)||fallback||"That didn't work. Try again."}
+
+function start(){
+  show("loading");
+  if(!window.iotAuth){$("tm-err").textContent="Sign-in couldn't load. Reload the page.";show("error");return}
+  var st=LOCAL?Q.get("state"):null;
+  iotAuth.session().then(function(s){
+    if(!s){
+      if(LOCAL&&DEV==="admin"&&st!=="signin"){SAMPLE=true;$("tm-sample").hidden=false;ME="00000000-0000-4000-8000-000000000001";$("tm-email").textContent="you@example.com";
+        if(st==="noteam"||st==="noteam-sale"){noTeam({on_sale:st==="noteam-sale"});return}
+        if(st==="invite"){show("invite");return}
+        return load()}
+      show("signin");return}
+    ME=s.user.id;$("tm-email").textContent=s.user.email||"";
+    if(invite()){show("invite");return}
+    return load();
+  }).catch(function(){$("tm-err").textContent="Sign-in couldn't be checked. Try again.";show("error")});
+}
+$("tm-retry").addEventListener("click",start);
+
+$("tm-inv-ok").addEventListener("click",function(){var b=this;b.disabled=true;say("tm-inv-msg","Joining…");
+  api("POST",{action:"accept",token:invite()}).then(function(r){b.disabled=false;
+    if(r.j.ok){dropInvite();say("tm-inv-msg","You're on the team.");load();return}
+    say("tm-inv-msg",errText(r),true)})});
+$("tm-inv-no").addEventListener("click",function(){dropInvite();load()});
+
+function noTeam(j){
+  show("noteam");$("tm-title").textContent="Your team";
+  var sale=!!(j&&j.on_sale===true);
+  $("tm-create").hidden=!sale;$("tm-preview").hidden=sale;
+  $("tm-nt-h").textContent=sale?"Set up a team":"You're not on a team yet";
+}
+$("tm-create").addEventListener("submit",function(){
+  var n=$("tm-c-name").value.trim(),d=$("tm-c-dom").value.trim().toLowerCase();
+  $("tm-c-name").setAttribute("aria-invalid",n?"false":"true");
+  if(!n){say("tm-c-msg","Give the team a name.",true);return}
+  if(d&&!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d)){$("tm-c-dom").setAttribute("aria-invalid","true");say("tm-c-msg","Domain: a name like example.com, without the @.",true);return}
+  $("tm-c-dom").removeAttribute("aria-invalid");say("tm-c-msg","Creating…");
+  api("POST",{action:"create",name:n,domain:d||null}).then(function(r){if(r.j.ok){say("tm-c-msg","Team created.");load();return}say("tm-c-msg",errText(r),true)});
+});
+$("tm-sso-join").addEventListener("click",function(){var b=this;b.disabled=true;say("tm-sso-msg","Checking…");
+  api("POST",{action:"join_sso"}).then(function(r){b.disabled=false;if(r.j.ok){say("tm-sso-msg","You're on the team.");load();return}say("tm-sso-msg",errText(r),true)})});
+
+function load(){
+  return Promise.all([api("GET",null,"team"),api("GET",null,"usage"),api("GET",null,"runs")]).then(function(a){
+    var t=a[0];
+    if(t.status===401){show("signin");return}
+    if(!t.j.ok&&(t.j.code==="no_team"||t.status===404)){noTeam(t.j);return}
+    if(!t.j.ok){$("tm-err").textContent=errText(t,"Couldn't load your team.");show("error");return}
+    T=t.j;U=a[1].j.ok?a[1].j:null;R=a[2].j.ok?a[2].j:null;PAGE=0;
+    render();show("team");
+    say("tm-head-msg",a[1].j.ok?"":"Usage: "+errText(a[1],"couldn't load."),!a[1].j.ok);
+    say("tm-runs-msg",a[2].j.ok?"":errText(a[2],"Couldn't load the runs."),!a[2].j.ok);
+  });
+}
+function reload(){return load()}
+
+var ROLE={owner:"Owner",admin:"Admin",member:"Member"},SRC={create:"Made the team",invite:"Joined by invite",sso:"Joined by company sign-in",scim:"Added by SCIM",admin:"Added by io threads"};
+function mine(){return T&&T.role}
+function canManage(){return mine()==="owner"||mine()==="admin"}
+function monthStart(){var m=(U&&U.month)||new Date().toISOString().slice(0,7);return m+"-01T00:00:00Z"}
+
+function render(){
+  var tm=T.team||{};
+  $("tm-title").textContent=tm.name||"Your team";
+  var rc=$("tm-role");rc.textContent=ROLE[T.role]||T.role||"";rc.hidden=!T.role;
+  $("tm-f-role").textContent=ROLE[T.role]||T.role||"—";
+  $("tm-month").textContent=U&&U.month?"Month "+U.month+" (UTC)":"";
+  var f=$("tm-f-seats");f.textContent="";
+  if(U&&U.seats){var s=U.seats;f.appendChild(document.createTextNode(num(s.active)+" of "+num(s.paid)+" paid"));
+    f.appendChild(el("small",null,num(s.billable_this_month)+" billable this month"+(s.cooling?" · "+num(s.cooling)+" freeing within 24 h":"")+(s.min?" · billed floor "+num(s.min):"")))}
+  else f.textContent="—";
+  var c=$("tm-f-calls");c.textContent="";
+  if(U&&U.calls){var k=U.calls;c.appendChild(document.createTextNode(num(k.used)+(Number(k.limit)>0?" of "+num(k.limit):"")));
+    c.appendChild(el("small",null,Number(k.limit)>0?num(k.left)+" left":"No pooled allowance set yet"))}
+  else c.textContent="—";
+  $("tm-f-dom").textContent=tm.domain?"@"+tm.domain:"Any address";
+  members();agents();runs();sso();billing();
+}
+
+function members(){
+  var ul=$("tm-members"),list=T.members||[],per={};ul.textContent="";
+  ((U&&U.calls&&U.calls.per_member)||[]).forEach(function(p){per[p.user_id]=p.calls});
+  $("tm-mem-c").textContent=list.length+(list.length===1?" member":" members");
+  var owners=list.filter(function(m){return m.role==="owner"&&m.status!=="suspended"}).length;
+  if(!list.length)ul.appendChild(el("li","tm-empty","No members yet."));
+  list.forEach(function(m){
+    var li=el("li"),main=el("div"),you=m.user_id===ME,payer=T.team&&T.team.owner_id===m.user_id;
+    var n=el("div","tm-n",m.email||(you?"You":"Member "+String(m.user_id||"").slice(0,8)));
+    if(m.email&&you)n.appendChild(chip("You"));
+    n.appendChild(chip(ROLE[m.role]||m.role,m.role==="owner"?"ink":""));
+    if(payer)n.appendChild(chip("Payer","abstain"));
+    if(m.status==="suspended")n.appendChild(chip("Suspended","fail"));
+    var meta=el("div","tm-m");
+    if(m.joined_at)meta.appendChild(el("span",null,"Joined "+day(m.joined_at)));
+    if(m.source)meta.appendChild(el("span",null,SRC[m.source]||m.source));
+    meta.appendChild(el("span",null,num(per[m.user_id])+" calls this month"));
+    main.appendChild(n);main.appendChild(meta);li.appendChild(main);
+    var act=el("div","tm-a"),msg=el("p","tm-msg");msg.setAttribute("aria-live","polite");
+    if(mine()==="owner"&&!you){
+      var sel=el("select");sel.setAttribute("aria-label","Role for "+(m.email||"this member"));
+      ["member","admin","owner"].forEach(function(r){var o=el("option",null,ROLE[r]);o.value=r;if(r===m.role)o.selected=true;sel.appendChild(o)});
+      var save=btn("Set role");save.addEventListener("click",function(){if(sel.value===m.role){msg.textContent="That's their role already.";return}
+        save.disabled=true;msg.classList.remove("err");msg.textContent="Saving…";
+        api("POST",{action:"set_role",user_id:m.user_id,role:sel.value}).then(function(r){save.disabled=false;if(r.j.ok){reload();return}msg.textContent=errText(r);msg.classList.add("err")})});
+      act.appendChild(sel);act.appendChild(save);
+    }
+    if(you||canManage()){
+      var last=m.role==="owner"&&owners<=1;
+      var rm=btn(you?"Leave team":"Remove");
+      rm.addEventListener("click",function(){
+        // The server refuses the last owner and the payer (last_owner, payer); say so here too, then show its answer.
+        if(payer||last){msg.textContent=payer?"The payer stays an owner. Email team@io-threads.com to move the payer.":"A team needs at least one owner. Make someone else an owner before that.";msg.classList.add("err")}
+        if(!confirm(you?"Leave this team?":"Remove "+(m.email||"this member")+" from the team?"))return;
+        rm.disabled=true;msg.classList.remove("err");msg.textContent="Removing…";
+        api("POST",{action:"remove_member",user_id:m.user_id}).then(function(r){rm.disabled=false;if(r.j.ok){if(you){T=null;load()}else reload();return}msg.textContent=errText(r);msg.classList.add("err")})});
+      act.appendChild(rm);
+    }
+    li.appendChild(act);li.appendChild(msg);ul.appendChild(li);
+  });
+  $("tm-invite").hidden=!canManage();
+  var dom=T.team&&T.team.domain;
+  $("tm-i-dom").textContent=(dom?"Invites go to @"+dom+" addresses. ":"")+"The link works once, for that email address.";
+}
+$("tm-invite").addEventListener("submit",function(){
+  var e=$("tm-i-email").value.trim().toLowerCase(),r=$("tm-i-role").value,d=parseInt($("tm-i-days").value,10),dom=T&&T.team&&T.team.domain;
+  $("tm-i-once").hidden=true;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){$("tm-i-email").setAttribute("aria-invalid","true");say("tm-i-msg","Enter an email address.",true);return}
+  if(dom&&e.split("@")[1]!==dom){$("tm-i-email").setAttribute("aria-invalid","true");say("tm-i-msg","That email isn't on this team's domain (@"+dom+").",true);return}
+  if(!(d>=1&&d<=30)){say("tm-i-msg","The link can last 1 to 30 days.",true);return}
+  $("tm-i-email").removeAttribute("aria-invalid");say("tm-i-msg","Making the link…");
+  api("POST",{action:"invite",email:e,role:r,days:d}).then(function(x){
+    if(!x.j.ok){say("tm-i-msg",errText(x),true);return}
+    say("tm-i-msg","");$("tm-i-link").textContent=x.j.link||"";
+    $("tm-i-exp").textContent="For "+(x.j.email||e)+" as "+(ROLE[x.j.role]||x.j.role||r)+". It expires in "+(x.j.expires_days||d)+" days. "+(x.j.shown_once||"");
+    $("tm-i-once").hidden=false;$("tm-i-email").value="";
+  });
+});
+$("tm-i-copy").addEventListener("click",function(){copy($("tm-i-link").textContent,this,"Copy link")});
+$("tm-i-hide").addEventListener("click",function(){$("tm-i-link").textContent="";$("tm-i-exp").textContent="";$("tm-i-once").hidden=true});
+
+function agentList(){return (R&&R.agents)||T.agents||[]}
+function agentName(key){var a=agentList().filter(function(x){return x.key_id===key})[0];return a?(a.label||a.agent_id):"Agent "+key}
+function agents(){
+  var ul=$("tm-agents"),list=agentList(),ms=monthStart(),rs=(R&&R.runs)||[],cnt={};ul.textContent="";
+  rs.forEach(function(r){if(r.covered!==false&&r.at>=ms)cnt[r.key_id]=(cnt[r.key_id]||0)+(Number(r.runs)||1)});
+  var live=list.filter(function(a){return !a.removed_at}).length;
+  $("tm-ag-c").textContent=live+(live===1?" agent":" agents");
+  if(!list.length)ul.appendChild(el("li","tm-empty","No agents yet. Add one below to give it a seat."));
+  list.forEach(function(a){
+    var li=el("li"),main=el("div"),n=el("div","tm-n",a.label||a.agent_id);
+    if(a.removed_at)n.appendChild(chip("Removed "+day(a.removed_at),"abstain"));
+    var unbound=Object.prototype.hasOwnProperty.call(a,"host_tenant_id")&&!a.host_tenant_id;
+    if(unbound&&!a.removed_at)n.appendChild(chip("Tenant not bound","fail"));
+    var meta=el("div","tm-m");
+    [["Agent ",a.agent_id],["Key ",a.key_id],a.host_tenant_id?["Tenant ",a.host_tenant_id]:null,["Seen since ",day(a.first_seen)||"not yet"],["Last run ",when(a.last_run)||"none yet"]].forEach(function(p){
+      if(!p)return;var s=el("span",null,p[0]);s.appendChild(el("b",null,p[1]));meta.appendChild(s)});
+    var rn=el("span",null,"Runs this month ");rn.appendChild(el("b",null,num(cnt[a.key_id])));meta.appendChild(rn);
+    main.appendChild(n);main.appendChild(meta);li.appendChild(main);
+    var act=el("div","tm-a"),msg=el("p","tm-msg");msg.setAttribute("aria-live","polite");
+    if(canManage()&&!a.removed_at){
+      if(unbound){var bind=btn("Bind tenant");bind.addEventListener("click",function(){
+        if(li.querySelector("form"))return;var f=el("form","tm-f"),lab=el("label",null,"Host tenant id this agent runs under"),inp=el("input");
+        f.action="javascript:void 0";inp.type="text";inp.maxLength=200;inp.autocomplete="off";inp.spellcheck=false;lab.appendChild(inp);
+        var go=el("button","btn solid xs","Bind");go.type="submit";f.appendChild(lab);f.appendChild(go);f.style.gridColumn="1/-1";li.insertBefore(f,msg);inp.focus();
+        f.addEventListener("submit",function(){var v=inp.value.trim();if(!v){msg.textContent="Enter the host tenant id.";msg.classList.add("err");return}
+          go.disabled=true;msg.classList.remove("err");msg.textContent="Binding…";
+          api("POST",{action:"agent_bind_tenant",key_id:a.key_id,host_tenant_id:v}).then(function(r){go.disabled=false;if(r.j.ok){reload();return}msg.textContent=errText(r);msg.classList.add("err")})})});
+        act.appendChild(bind)}
+      var rm=btn("Remove");rm.addEventListener("click",function(){
+        if(!confirm("Remove "+(a.label||a.agent_id)+"? Its seat frees in 24 hours, and it's billed through the end of the month."))return;
+        rm.disabled=true;msg.classList.remove("err");msg.textContent="Removing…";
+        api("POST",{action:"agent_remove",key_id:a.key_id}).then(function(r){rm.disabled=false;if(r.j.ok){reload();return}msg.textContent=errText(r);msg.classList.add("err")})});
+      act.appendChild(rm);
+    }
+    li.appendChild(act);li.appendChild(msg);ul.appendChild(li);
+  });
+  say("tm-ag-note",rs.length>=100?"Runs this month are counted from the latest "+rs.length+" runs.":"");
+  $("tm-add").hidden=!canManage();
+  var sel=$("tm-r-agent"),cur=sel.value;while(sel.options.length>1)sel.remove(1);
+  list.forEach(function(a){var o=el("option",null,a.label||a.agent_id);o.value=a.key_id;sel.appendChild(o)});sel.value=cur;if(sel.value!==cur)sel.value="";
+}
+// The line an agent signs to take a seat: iolin-team-agent:v1:<team_id>:<key_id>, where key_id is the leading 16 hex of
+// sha256 of the raw 32-byte key (as the server and receipts name keys).
+var keyFor="",keyId="";
+function keyIdOf(b64){try{if(!/^[A-Za-z0-9+/]{43}=$/.test(b64)||!window.crypto||!crypto.subtle)return Promise.resolve(null);
+  var raw=Uint8Array.from(atob(b64),function(c){return c.charCodeAt(0)});if(raw.length!==32)return Promise.resolve(null);
+  return crypto.subtle.digest("SHA-256",raw).then(function(h){return Array.prototype.map.call(new Uint8Array(h),function(x){return ("0"+x.toString(16)).slice(-2)}).join("").slice(0,16)})}catch(e){return Promise.resolve(null)}}
+$("tm-a-pub").addEventListener("input",function(){var v=this.value.trim();keyFor=v;
+  keyIdOf(v).then(function(k){if(keyFor!==v)return;keyId=k||"";var box=$("tm-a-signbox");
+    if(!k||!T||!T.team){box.hidden=true;$("tm-a-pub").setAttribute("aria-invalid",v&&!k?"true":"false");return}
+    $("tm-a-pub").removeAttribute("aria-invalid");$("tm-a-sign").textContent="iolin-team-agent:v1:"+T.team.id+":"+k;box.hidden=false})});
+$("tm-a-copy").addEventListener("click",function(){copy($("tm-a-sign").textContent,this,"Copy line")});
+$("tm-add").addEventListener("submit",function(){
+  var id=$("tm-a-id").value.trim(),ten=$("tm-a-ten").value.trim(),pub=$("tm-a-pub").value.trim(),sig=$("tm-a-sig").value.trim(),lab=$("tm-a-label").value.trim();
+  if(!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(id)){say("tm-a-msg","Agent id: 1 to 64 of A-Z a-z 0-9 . _ -",true);return}
+  if(!ten){say("tm-a-msg","Enter the host tenant id the agent runs under.",true);return}
+  if(!keyId||keyFor!==pub){say("tm-a-msg","Public key: the base64 of the agent's 32-byte Ed25519 key.",true);return}
+  if(!/^[A-Za-z0-9+/]{86}==$/.test(sig)){say("tm-a-msg","Signature: the base64 Ed25519 signature over the line above.",true);return}
+  say("tm-a-msg","Adding…");
+  api("POST",{action:"agent_add",agent_id:id,host_tenant_id:ten,public_key:pub,proof:sig,label:lab||null}).then(function(r){
+    if(!r.j.ok){say("tm-a-msg",errText(r),true);return}
+    say("tm-a-msg","Added "+(r.j.agent_id||id)+" (key "+(r.j.key_id||keyId)+").");
+    ["tm-a-id","tm-a-ten","tm-a-pub","tm-a-sig","tm-a-label"].forEach(function(i){$(i).value=""});$("tm-a-signbox").hidden=true;keyId="";reload();
+  });
+});
+
+var WHY={covered:"A seat covered the run, so it wasn't metered.",agent_mismatch:"The signed statement names another agent than the seat's.",
+  tenant_mismatch:"The signed statement names another host tenant than the seat's.",tenant_unbound:"The seat has no host tenant yet. Bind one in Agents.",
+  bad_signature:"The signature didn't verify with the seat's key.",replay:"That nonce was already used by this key.",
+  stale:"The statement's time was outside the allowed window.",body_changed:"The body sent isn't the one the statement signed.",
+  key_id_mismatch:"The stored key doesn't match the key id in the statement.",not_agent_scope:"Signed with a tenant or host key, not an agent key.",
+  unpaid_seat:"The agent is past the team's paid seats.",no_seat:"The agent is past the team's paid seats.",no_agent:"That key isn't an agent on this team.",
+  unavailable:"The seat check couldn't run, so the call was metered."};
+(function(){var dl=$("tm-why");Object.keys(WHY).forEach(function(k){if(k==="no_seat")return;dl.appendChild(el("dt",null,k==="unpaid_seat"?"unpaid_seat, no_seat":k));dl.appendChild(el("dd",null,WHY[k]))})})();
+function verdictCls(v){v=String(v||"").toUpperCase();return v==="PASS"?"pass":v==="FAIL"?"fail":v==="ABSTAIN"?"abstain":""}
+function runs(){
+  var ul=$("tm-runs"),all=(R&&R.runs)||[],ag=$("tm-r-agent").value,cv=$("tm-r-cov").value;ul.textContent="";
+  var list=all.filter(function(r){var cov=r.covered!==false;return (!ag||r.key_id===ag)&&(cv===""||(cv==="1")===cov)});
+  var pages=Math.max(1,Math.ceil(list.length/PER));if(PAGE>=pages)PAGE=pages-1;
+  var slice=list.slice(PAGE*PER,PAGE*PER+PER);
+  $("tm-runs-c").textContent=all.length+(all.length===1?" run":" runs");
+  if(!slice.length)ul.appendChild(el("li","tm-empty",all.length?"No runs match these filters.":"No runs yet. Runs show here once an agent seat sends a signed run_check."));
+  slice.forEach(function(r){
+    var li=el("li"),main=el("div"),cov=r.covered!==false,why=r.reason||(cov?"covered":"");
+    var n=el("div","tm-n",agentName(r.key_id));main.appendChild(n);
+    var meta=el("div","tm-m");meta.appendChild(el("span",null,when(r.at)));
+    var k=el("span",null,"Key ");k.appendChild(el("b",null,r.key_id||""));meta.appendChild(k);
+    if(r.runs!=null){var c=el("span",null,"Runs ");c.appendChild(el("b",null,num(r.runs)));meta.appendChild(c)}
+    if(!cov&&why)meta.appendChild(el("span",null,WHY[why]||why));
+    main.appendChild(meta);li.appendChild(main);
+    var act=el("div","tm-a"),ch=chip(cov?"Covered":"Not covered · "+(why||"unknown"),cov?"pass":"fail");ch.title=WHY[why]||why;act.appendChild(ch);
+    if(r.verdict)act.appendChild(chip(String(r.verdict).toUpperCase(),verdictCls(r.verdict)));
+    li.appendChild(act);ul.appendChild(li);
+  });
+  $("tm-r-pos").textContent=list.length?("Showing "+(PAGE*PER+1)+" to "+Math.min(list.length,PAGE*PER+PER)+" of "+list.length+(all.length>=100?" (the latest 100)":"")):"";
+  $("tm-r-prev").disabled=PAGE<=0;$("tm-r-next").disabled=PAGE>=pages-1;
+}
+$("tm-r-prev").addEventListener("click",function(){if(PAGE>0){PAGE--;runs()}});
+$("tm-r-next").addEventListener("click",function(){PAGE++;runs()});
+$("tm-r-agent").addEventListener("change",function(){PAGE=0;runs()});
+$("tm-r-cov").addEventListener("change",function(){PAGE=0;runs()});
+
+var MODE={none:"Email invites",oidc:"Google or Microsoft",saml:"SAML"},PROV={google:"Google",azure:"Microsoft",saml:"SAML",any:"Google, Microsoft or SAML"};
+function sso(){
+  var tm=T.team||{},mode=tm.sso_mode||"none",ul=$("tm-doms"),list=T.sso_domains||[];ul.textContent="";
+  $("tm-s-mode").textContent=MODE[mode]||mode;
+  $("tm-s-saml").textContent=mode==="saml"?"On, set up by io threads":"Set up by io threads on request";
+  if(!list.length)ul.appendChild(el("li","tm-empty","No SSO domains yet. io threads adds them after checking a DNS record for the domain."));
+  list.forEach(function(d){var li=el("li"),main=el("div"),n=el("div","tm-n",d.domain);
+    n.appendChild(chip(d.verified_at?"Verified":"Not verified",d.verified_at?"pass":"abstain"));
+    var meta=el("div","tm-m");meta.appendChild(el("span",null,"Sign-in: "+(PROV[d.provider]||d.provider||"")));
+    if(d.verified_at)meta.appendChild(el("span",null,"Verified "+day(d.verified_at)));
+    main.appendChild(n);main.appendChild(meta);li.appendChild(main);ul.appendChild(li)});
+  var owner=mine()==="owner";$("tm-scim-make").hidden=!owner;
+  $("tm-scim-who").textContent=owner?"Make a SCIM token for your identity provider. A new token stops the old one.":"An owner makes the SCIM token for your identity provider.";
+}
+var scimTok="",scimUrl="";
+function hideScim(){scimTok="";scimUrl="";$("tm-scim-tok").textContent="";$("tm-scim-url").textContent="";$("tm-scim-once").hidden=true}
+$("tm-scim-make").addEventListener("click",function(){var b=this;
+  if(!confirm("Make a new SCIM token? Any token made before stops working."))return;
+  b.disabled=true;hideScim();say("tm-scim-msg","Making the token…");
+  api("POST",{action:"scim_token"}).then(function(r){b.disabled=false;
+    if(!r.j.ok){say("tm-scim-msg",errText(r),true);return}
+    say("tm-scim-msg",r.j.shown_once||"");scimTok=r.j.token||"";scimUrl=r.j.base_url||"";
+    $("tm-scim-tok").textContent=scimTok;$("tm-scim-url").textContent=scimUrl;$("tm-scim-once").hidden=false})});
+$("tm-scim-copy").addEventListener("click",function(){copy(scimTok,this,"Copy token")});
+$("tm-scim-copyu").addEventListener("click",function(){copy(scimUrl,this,"Copy URL")});
+$("tm-scim-hide").addEventListener("click",function(){hideScim();say("tm-scim-msg","")});
+addEventListener("pagehide",hideScim);
+
+var STATUS={pending:"Pending",active:"Active",past_due:"Past due",suspended:"Suspended",cancelled:"Cancelled"};
+function billing(){
+  var tm=T.team||{},st=(U&&U.status)||tm.status,dp=U&&U.design_partner!=null?U.design_partner:tm.design_partner,end=(U&&U.paid_through)||tm.paid_through;
+  var kind=dp?"Design partner":tm.billing==="subscription"?"Subscription":tm.billing==="invoice"||tm.billing==="invoiced"?"Invoiced":"Team license";
+  $("tm-b-kind").textContent=kind;$("tm-b-status").textContent=STATUS[st]||st||"—";
+  $("tm-b-end").textContent=day(end)||"—";$("tm-b-seats").textContent=U&&U.seats?num(U.seats.paid):tm.paid_seats!=null?num(tm.paid_seats):"—";
+}
+
+// Local preview (127.0.0.1 / localhost, Dev · admin, not signed in): sample rows so the layout can be checked.
+function sampleGet(view){
+  var now=Date.now(),iso=function(ms){return new Date(now-ms).toISOString()},mo=new Date().toISOString().slice(0,7);
+  var agents=[{agent_id:"triage-bot",key_id:"3f9a1c0d7e2b4a65",host_tenant_id:"acme-prod",label:"Ticket triage",added_at:iso(9e8),first_seen:iso(8e8),last_run:iso(6e5)},
+    {agent_id:"release-gate",key_id:"a1b2c3d4e5f60718",host_tenant_id:"acme-prod",label:"Release gate",added_at:iso(7e8),first_seen:iso(6e8),last_run:iso(36e5)},
+    {agent_id:"legacy-scout",key_id:"0c0ffee000b4d5e6",host_tenant_id:null,label:null,added_at:iso(2e9),first_seen:iso(2e9),last_run:iso(9e7)}];
+  if(view==="runs"){var rs=[],why=["agent_mismatch","tenant_unbound","replay","bad_signature","tenant_mismatch"],v=["PASS","PASS","FAIL","ABSTAIN"];
+    for(var i=0;i<46;i++){var a=agents[i%3],cov=i%5!==3;rs.push({id:1000-i,key_id:a.key_id,user_id:ME,runs:1+(i%4),verdict:cov?v[i%4]:null,at:iso(6e5+i*33e5),covered:cov,reason:cov?undefined:why[i%5===3?(i/5|0)%5:0]})}
+    return {status:200,j:{ok:true,agents:agents,runs:rs}}}
+  if(view==="usage")return {status:200,j:{ok:true,month:mo,seats:{active:3,cooling:0,billable_this_month:3,paid:10,min:10},calls:{used:1840,limit:20000,left:18160,per_member:[{user_id:ME,calls:1210},{user_id:"00000000-0000-4000-8000-000000000002",calls:630}]},status:"active",paid_through:iso(-2e10),design_partner:true}};
+  return {status:200,j:{ok:true,role:"owner",team:{id:"00000000-0000-4000-8000-0000000000aa",name:"Sample team",domain:"example.com",status:"active",sso_mode:"oidc",design_partner:true,paid_seats:10,paid_through:iso(-2e10),owner_id:ME},
+    members:[{user_id:ME,email:"you@example.com",role:"owner",status:"active",source:"create",joined_at:iso(2e9)},{user_id:"00000000-0000-4000-8000-000000000002",email:"sam@example.com",role:"admin",status:"active",source:"invite",joined_at:iso(1e9)},{user_id:"00000000-0000-4000-8000-000000000003",role:"member",status:"active",source:"sso",joined_at:iso(3e8)}],
+    agents:agents,sso_domains:[{domain:"example.com",provider:"google",verified_at:iso(5e8)}]}};
+}
+start();
+})();</script>
+<footer class="site">
+  <div><a class="mark" href="./"><svg class="mk or" viewBox="110 82 292 332" aria-hidden="true"><circle class="or-o" cx="256" cy="268" r="140" fill="none" stroke-width="7" pathLength="100"/><line class="or-i" x1="256" y1="88" x2="256" y2="122" stroke-width="7" stroke-linecap="round"/></svg><b>io</b></a></div>
+  <nav aria-label="Footer"><a href="industries.html">Enterprise</a><a href="sample-report.html">iolin API</a><a href="api.html">API docs</a><a href="about.html">About</a><a href="services.html">Services</a></nav>
+  <div><a href="mailto:team@io-threads.com">team@io-threads.com</a><br><a href="privacy.html">Privacy</a> · <a href="status.html">Status</a><p>&copy; 2026 io threads</p></div>
+</footer>
+</main>
+<script src="theme.js?v=20261220" defer></script>
+<script src="nav-auth.js"></script>
+</body>
+</html>
