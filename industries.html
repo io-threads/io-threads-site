@@ -1735,6 +1735,26 @@ if(document.readyState==="complete")setTimeout(tabs,300);else addEventListener("
 .lanes.lworld .lane.on .lno{border-color:var(--zc);color:var(--zc)}
 @media (prefers-reduced-motion:no-preference){.lanes.lworld .lane.on{animation:lwin .35s cubic-bezier(.2,.8,.2,1)}@keyframes lwin{from{opacity:0;transform:translateX(12px)}}}
 @media (max-width:860px){.lanes.lworld .lg{grid-template-columns:minmax(0,1fr)}.lw-stage{grid-row:auto;min-height:320px}.lw-tabs,.lanes.lworld .lane{grid-column:1}}
+</style><style id="lw-acc-css">/* 12-31 operator: "center the globe, remove the 2x2, and make the groups on the right of the globe collapsed by default". The four groups stack beside the globe as closed rows (strip + name); a click opens one and turns the globe to it, a second click closes it. */
+html:root body .lanes.lworld .lw-tabs{display:none!important}
+html:root body .lanes.lworld .lg{grid-template-columns:minmax(0,1fr) minmax(0,440px);align-items:center;row-gap:10px}
+html:root body .lanes.lworld .lw-stage{grid-column:1;grid-row:1 / span 4;align-self:center;min-height:480px}
+html:root body .lanes.lworld .lane{display:grid!important;grid-column:2;grid-row:auto!important;gap:0!important;align-self:start}
+html:root body .lanes.lworld .lw-hb{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer}
+html:root body .lanes.lworld .lw-hb>header{pointer-events:none}
+html:root body .lanes.lworld .lw-hb>h3{padding:12px 18px 14px!important;font:700 1.08rem/1.25 var(--f-display)!important;display:flex;align-items:center;justify-content:space-between;gap:10px}
+html:root body .lanes.lworld .lw-hb>h3::after{content:"";width:8px;height:8px;border-right:2px solid var(--zc);border-bottom:2px solid var(--zc);transform:rotate(45deg) translateY(-3px);transition:transform .25s;flex:none}
+html:root body .lanes.lworld .lane.open .lw-hb>h3::after{transform:rotate(-135deg) translateY(-2px)}
+html:root body .lanes.lworld .lw-hb:focus-visible{outline:2px solid var(--zc);outline-offset:-2px;border-radius:14px}
+html:root body .lanes.lworld .lw-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.2,.8,.2,1)}
+html:root body .lanes.lworld .lw-body>*{min-height:0;overflow:hidden}
+html:root body .lanes.lworld .lw-body{overflow:hidden}
+html:root body .lanes.lworld .lane:not(.open) .lw-body{grid-template-rows:0fr;max-height:0;visibility:hidden}
+html:root body .lanes.lworld .lane.open .lw-body{max-height:none;visibility:visible;padding-bottom:4px}
+html:root body .lanes.lworld .lane.open .lw-body{display:block}
+html:root body .lanes.lworld .lane:not(.on):not(.open){box-shadow:none!important}
+html:root body .lanes.lworld .lane.open{animation:none!important}
+html:root body .lanes.lworld .lw-stage{grid-row:1!important}html:root body .lanes.lworld .lw-list{grid-column:2;grid-row:1;align-self:center;display:grid;gap:10px;min-width:0}@media (max-width:860px){html:root body .lanes.lworld .lg{grid-template-columns:minmax(0,1fr)}html:root body .lanes.lworld .lw-stage{grid-row:auto!important;grid-column:1;min-height:320px}html:root body .lanes.lworld .lw-list{grid-column:1;grid-row:auto}}
 </style><script id="ent-world-js">(function(){
 var L=document.getElementById("all-services");if(!L)return;var g=L.querySelector(".lg"),lanes=[].slice.call(g.querySelectorAll(".lane"));if(lanes.length<2)return;
 var ZC=["#7FA7E8","#72E3CB","#FFA6C9","#F0B23A"],POS=[[-100,38],[10,48],[105,30],[150,-28]],RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1745,11 +1765,18 @@ var tabs=document.createElement("div");tabs.className="lw-tabs";tabs.setAttribut
 var pins=[];
 lanes.forEach(function(ln,k){ln.style.setProperty("--zc",ZC[k%4]);var _n=ln.querySelector(".lno"),_c=ln.querySelectorAll("li").length;if(_n)_n.setAttribute("data-t",_c+(_c===1?" SERVICE":" SERVICES"));ln.id=ln.id||("lw-lane-"+k);ln.setAttribute("role","tabpanel");
   var name=(ln.querySelector("h3")||{}).textContent||("Group "+(k+1));
-  var b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-controls",ln.id);b.style.setProperty("--zc",ZC[k%4]);b.innerHTML="<i></i>";b.appendChild(document.createTextNode(name));
+  var b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-controls",ln.id);b.style.setProperty("--zc",ZC[k%4]);b.innerHTML='<span class="lw-tn">0'+(k+1)+'</span><span class="lw-tl"></span><span class="lw-tc">'+_c+'</span>';b.querySelector(".lw-tl").textContent=name;b.setAttribute("aria-label",name+", "+_c+(_c===1?" service":" services"));
   b.addEventListener("click",function(){pick(k,true)});tabs.appendChild(b);
   var p=document.createElement("button");p.type="button";p.className="lw-pin";p.style.setProperty("--zc",ZC[k%4]);p.innerHTML="<i></i>";p.appendChild(document.createTextNode(("0"+(k+1))+" · "+name));
   p.setAttribute("aria-label","Show "+name);p.addEventListener("click",function(e){e.stopPropagation();pick(k,true)});stage.appendChild(p);pins.push(p)});
-g.insertBefore(stage,g.firstChild);g.insertBefore(tabs,lanes[0]);var TB=[].slice.call(tabs.querySelectorAll("[role=tab]"));
+g.insertBefore(stage,g.firstChild);g.insertBefore(tabs,lanes[0]);
+var LIST=document.createElement("div");LIST.className="lw-list";g.insertBefore(LIST,lanes[0]);lanes.forEach(function(ln){LIST.appendChild(ln)});
+function openL(k){var was=lanes[k].classList.contains("open");lanes.forEach(function(ln,i){var o=i===k&&!was;ln.classList.toggle("open",o);var hb=ln.querySelector(".lw-hb");if(hb)hb.setAttribute("aria-expanded",o?"true":"false")});if(!was)pick(k,true)}
+lanes.forEach(function(ln,k){ln.removeAttribute("role");var h=ln.querySelector("h3"),hb=document.createElement("button");hb.type="button";hb.className="lw-hb";hb.setAttribute("aria-expanded","false");hb.setAttribute("aria-controls",ln.id+"-body");
+  var body=document.createElement("div");body.className="lw-body";body.id=ln.id+"-body";[].slice.call(ln.children).forEach(function(c){if(c.matches(".lsub,ul"))body.appendChild(c)});ln.appendChild(body);
+  var hd=ln.querySelector("header");hb.appendChild(hd);if(h)hb.appendChild(h);ln.insertBefore(hb,body);hb.addEventListener("click",function(){openL(k)})});
+pins.forEach(function(p,k){p.addEventListener("click",function(){if(!lanes[k].classList.contains("open"))openL(k)})});
+var TB=[].slice.call(tabs.querySelectorAll("[role=tab]"));
 tabs.addEventListener("keydown",function(e){var d=e.key==="ArrowRight"||e.key==="ArrowDown"?1:e.key==="ArrowLeft"||e.key==="ArrowUp"?-1:0;if(!d)return;e.preventDefault();pick((on+d+lanes.length)%lanes.length,true);TB[on].focus()});
 var on=-1,rotL=POS[0][0],rotB=20,tgtL=null,tgtB=null,R=0,W=0,H=0,DPR=Math.min(devicePixelRatio||1,2),cx=cv.getContext("2d"),D=Math.PI/180;
 function pick(k,spin){if(k===on)return;on=k;lanes.forEach(function(ln,i){ln.classList.toggle("on",i===k)});TB.forEach(function(b,i){b.setAttribute("aria-selected",i===k?"true":"false");b.tabIndex=i===k?0:-1});
