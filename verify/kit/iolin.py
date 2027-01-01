@@ -2009,6 +2009,10 @@ _ED_RX = re.compile(rb'"name":"(Edit|Write|MultiEdit|NotebookEdit)","input"')
 _ED_TS = re.compile(rb'"timestamp":"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)')
 _ED_CWD = re.compile(rb'"cwd":"([^"]+)"')
 _ED_FP = re.compile(rb'"(?:file_path|notebook_path)":"([^"]{1,600})"')
+# 12-31 operator: "why isn't this accurate": most edits go through the shell (python - <<EOF ... write_text, sed -i, cat >, tee, cp/mv, git commit),
+# which the Edit/Write count never saw. A Bash call counts as one edit when its command writes a file.
+_ED_SH = re.compile(rb'"name":"Bash","input":\{"command":"((?:[^"\\]|\\.){1,20000})"')
+_ED_SHW = re.compile(rb'sed -i|\.write_text\(|open\([^)]*[\'\\"]w[\'\\"]|\bcat >|\btee |\bcp |\bmv |\bgit (?:commit|apply|revert)|\bpatch -p|>\s*[~/.\w-]+\.(?:py|js|ts|html|css|json|md|sh|swift|plist|txt|yml|yaml|toml)\b')
 
 
 def edits_today():
@@ -2037,6 +2041,7 @@ def edits_today():
             m = _ED_CWD.findall(line)
             if m: e["cwd"] = m[-1].decode("utf-8", "replace")
             n = len(_ED_RX.findall(line)) if b'"tool_use"' in line else 0
+            if b'"tool_use"' in line: n += sum(1 for c in _ED_SH.findall(line) if _ED_SHW.search(c))
             if not n: continue
             t = _ED_TS.findall(line)
             if not t: continue
