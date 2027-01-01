@@ -6,6 +6,7 @@
 //   pills  - "Who it's for" pills in one ocean are one height
 //   panel  - opening the card: it stays inside the ocean, has left padding, nothing spills sideways, each run's endpoint label heads its run
 //   text   - no text runs past its tile, hides behind clipped overflow, or splits a word across lines
+//   paths  - every hero path (1..N): it opens, each step has a globe label, names and verdict lines stay inside their cards, no split words
 //   page   - no sideways scroll
 // Returns {pass, fail, fails[]} and logs a table. Pure DOM reads; it clicks only the page's own card buttons.
 const WIDTHS = [390, 820, 1280], THEMES = ['dark', 'light'];
@@ -88,6 +89,28 @@ async function checkPanels(win, tag, res) {
   }
 }
 
+async function checkPaths(win, tag, res) {
+  const doc = win.document, ok = (c, n) => { if (c) res.pass++; else { res.fail++; res.fails.push(`${tag}: ${n}`); } };
+  const btns = [...doc.querySelectorAll('.steps-for .sf-n')];
+  ok(btns.length >= 3, `only ${btns.length} path buttons`);
+  const tops = new Set(btns.map(b => Math.round(box(b).top)));
+  if (win.innerWidth > 560) ok(tops.size === 1, `path buttons wrap onto ${tops.size} rows`);
+  for (const [i, b] of btns.entries()) {
+    b.click(); await wait(700);
+    const name = (doc.querySelector('.steps-for .sf-name') || {}).textContent || `path ${i + 1}`;
+    const steps = [...doc.querySelectorAll('.hero .steps > .stp')], labs = [...doc.querySelectorAll('.spire-lab')];
+    ok(steps.length >= 3, `${name}: only ${steps.length} steps`);
+    if (labs.length) ok(labs.length === steps.length, `${name}: ${labs.length} globe labels for ${steps.length} steps`);
+    steps.forEach(st => {
+      const sr = box(st); if (!sr.width || sr.left > win.innerWidth || sr.right < 0) return;   // only cards on screen
+      st.querySelectorAll('.vread, h3, .sn').forEach(e => { const q = box(e); if (q.width) ok(q.right <= sr.right + 1 && q.left >= sr.left - 1, `${name}: "${e.textContent.trim().slice(0, 30)}" runs past its step card`); });
+    });
+    const cap = doc.querySelector('.steps-for .sf-tag');
+    if (cap) { const cs = getComputedStyle(cap); ok(!(cs.overflow !== 'visible' && cap.scrollWidth > cap.clientWidth + 1), `${name}: path line is cut off`); }
+  }
+  if (btns[0]) { btns[0].click(); await wait(300); }
+}
+
 export async function run({widths = WIDTHS, themes = THEMES, src = location.pathname} = {}) {
   const res = {pass: 0, fail: 0, fails: []};
   for (const w of widths) for (const th of themes) {
@@ -101,6 +124,9 @@ export async function run({widths = WIDTHS, themes = THEMES, src = location.path
     d.documentElement.style.scrollBehavior = 'auto';
     const oc = d.getElementById('oceans'); if (oc) { oc.scrollIntoView({block: 'start'}); await wait(1500); }
     checkDoc(d, tag, res);
+    d.querySelector('.hero') && d.querySelector('.hero').scrollIntoView({block: 'start'}); await wait(600);
+    await checkPaths(f.contentWindow, tag, res);
+    if (oc) { oc.scrollIntoView({block: 'start'}); await wait(800); }
     await checkPanels(f.contentWindow, tag, res);
     f.remove();
   }
