@@ -741,31 +741,8 @@ document.addEventListener("DOMContentLoaded",function(){var t=document.querySele
 <style id="strip-no-dashes">/* 12-30 operator: "remove these borders": the decorative strip keeps its helix and dot grid; the dashed square-wave thread and the beads riding it are hidden */
 .sthread,.sbead{display:none!important}
 </style>
-<style id="sp-progress-css">/* 12-30 operator: see where you are across the industries, left to right, and swipe between them without arrows */
-.sp-prog{position:relative;height:18px;margin:6px 0 14px;cursor:pointer;touch-action:pan-y}
-.sp-prog::before{content:"";position:absolute;left:0;right:0;top:8px;height:2px;border-radius:2px;background:color-mix(in srgb,var(--ink) 14%,transparent)}
-.sp-prog i{position:absolute;left:0;top:7px;height:4px;border-radius:4px;background:var(--accent,#F0A27E);transition:width .45s cubic-bezier(.2,.7,.2,1)}
-.sp-prog b{position:absolute;top:4px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--paper);border:2px solid var(--accent,#F0A27E);transition:left .45s cubic-bezier(.2,.7,.2,1)}
-.sp-prog s{position:absolute;top:6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:color-mix(in srgb,var(--ink) 28%,transparent);text-decoration:none}
-@media (prefers-reduced-motion:reduce){.sp-prog i,.sp-prog b{transition:none}}
-</style>
-<script id="sp-progress-js">document.addEventListener("DOMContentLoaded",function(){
-  var tabs=document.querySelector("#oceans .sp-tabs");if(!tabs)return;var T=[].slice.call(tabs.querySelectorAll('[role="tab"]'));if(T.length<2)return;
-  var bar=document.createElement("div");bar.className="sp-prog";bar.setAttribute("aria-hidden","true");var fill=document.createElement("i"),knob=document.createElement("b");
-  T.forEach(function(t,k){var d=document.createElement("s");d.style.left=(100*k/(T.length-1))+"%";bar.appendChild(d)});bar.appendChild(fill);bar.appendChild(knob);tabs.after(bar);
-  function cur(){for(var k=0;k<T.length;k++)if(T[k].getAttribute("aria-selected")==="true")return k;return 0}
-  function draw(){if(bar.previousElementSibling!==tabs)tabs.after(bar);var f=100*cur()/(T.length-1);fill.style.width=f+"%";knob.style.left=f+"%"}   /* another script moves the tabs after load: the line follows them */
-  [300,1000,2500,5000].forEach(function(ms){setTimeout(draw,ms)});new MutationObserver(function(){if(bar.previousElementSibling!==tabs)draw()}).observe(document.getElementById("oceans")||document.body,{childList:true,subtree:true});
-  function go(k){k=Math.max(0,Math.min(T.length-1,k));if(k!==cur())T[k].click();draw()}
-  new MutationObserver(draw).observe(tabs,{subtree:true,attributes:true,attributeFilter:["aria-selected"]});draw();
-  bar.addEventListener("click",function(e){var r=bar.getBoundingClientRect();go(Math.round((e.clientX-r.left)/r.width*(T.length-1)))});
-  // swipe: touch drags and sideways trackpad scrolls on the industry area move one industry; drags on the turnable graphs are left alone
-  var zone=document.getElementById("oceans"),SKIP=".pgn,.pgn-g,.okg,.okg-g,canvas,svg,pre,code,input,textarea,.lc-track,.ph-track";
-  var sx=null,sy=null,acc=0,lock=0;
-  zone.addEventListener("touchstart",function(e){if(e.target.closest(SKIP)||e.touches.length!==1){sx=null;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-  zone.addEventListener("touchend",function(e){if(sx===null)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur()+(dx<0?1:-1))},{passive:true});
-  zone.addEventListener("wheel",function(e){if(Math.abs(e.deltaX)<=Math.abs(e.deltaY)||e.target.closest(SKIP))return;var now=Date.now();if(now<lock)return;acc+=e.deltaX;if(Math.abs(acc)>90){go(cur()+(acc>0?1:-1));acc=0;lock=now+650}},{passive:true});
-});</script>
+
+
 </head><body>
 <title>io threads: Signed Receipts for AI Agents</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3138,5 +3115,119 @@ function run(){var sec=document.getElementById("oceans");if(!sec)return;var tabs
   new MutationObserver(function(){requestAnimationFrame(glide)}).observe(tabs,{subtree:true,attributes:true,attributeFilter:["aria-selected"]});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
+})();</script>
+<style id="pg-live-css">/* 12-21 operator: a live line on the level-of-work chart follows the after-launch row. Card 01..07 of the current industry sweep it
+   left to right; past 07 it starts again at the left for the next industry. It lights the curves it crosses, brightens the label of the
+   phase on top there (dims the others), rides a dot on the top curve and fills the area to its left. Page tokens, so every theme follows. */
+html:root #oceans .ph-gets .pg-bd{--lv-c:var(--ring,#9DBBFF)}
+html:root #oceans .ph-gets .pg-lv,html:root #oceans .ph-gets .pg-lv-fill,html:root #oceans .ph-gets .pg-lv-dot{position:absolute;pointer-events:none;z-index:1;opacity:0}
+html:root #oceans .ph-gets .pg-bd.pg-lv-on .pg-lv,html:root #oceans .ph-gets .pg-bd.pg-lv-on .pg-lv-fill,html:root #oceans .ph-gets .pg-bd.pg-lv-on .pg-lv-dot{opacity:1}
+html:root #oceans .ph-gets .pg-lv{top:2%;bottom:6%;width:2px;margin-left:-1px;border-radius:2px;background:linear-gradient(to bottom,transparent,var(--lv-c) 18%,var(--lv-c) 82%,transparent);box-shadow:0 0 10px 1px color-mix(in srgb,var(--lv-c) 55%,transparent)}
+html:root #oceans .ph-gets .pg-lv-fill{top:2%;bottom:7%;background:linear-gradient(to right,transparent,color-mix(in srgb,var(--lv-c) 11%,transparent));border-right:0}
+html:root #oceans .ph-gets .pg-lv-dot{width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--ph,var(--lv-c));box-shadow:0 0 0 2px var(--bd-bg),0 0 12px 2px color-mix(in srgb,var(--ph,var(--lv-c)) 70%,transparent)}
+html:root #oceans .ph-gets .pg-lv-dot[data-p="I"]{--ph:#4F8FE0}html:root #oceans .ph-gets .pg-lv-dot[data-p="P"]{--ph:#2FA36B}html:root #oceans .ph-gets .pg-lv-dot[data-p="E"]{--ph:#D9663D}html:root #oceans .ph-gets .pg-lv-dot[data-p="M"]{--ph:#A8A091}html:root #oceans .ph-gets .pg-lv-dot[data-p="C"]{--ph:#9B6FD6}
+@media (prefers-reduced-motion:no-preference){
+html:root #oceans .ph-gets .pg-bd.pg-lv-on .pg-lv,html:root #oceans .ph-gets .pg-bd.pg-lv-on .pg-lv-dot{transition:left .14s linear,top .14s linear,opacity .25s ease}
+html:root #oceans .ph-gets .pg-bd.pg-lv-on .pg-lv-fill{transition:width .14s linear,opacity .25s ease}
+html:root #oceans .ph-gets .pg-bd.pg-lv-on.pg-lv-jump .pg-lv,html:root #oceans .ph-gets .pg-bd.pg-lv-on.pg-lv-jump .pg-lv-dot,html:root #oceans .ph-gets .pg-bd.pg-lv-on.pg-lv-jump .pg-lv-fill{transition:none;opacity:0}}
+html:root #oceans .ph-gets .pg-bd[data-lv]:not([data-hl]) .pg-bd-lb{transition:opacity .2s,box-shadow .2s}
+html:root #oceans .ph-gets .pg-bd[data-lv]:not([data-hl]):not(.pg-bd-anim:not(.pg-bd-in)) .pg-bd-lb{opacity:.45}
+html:root #oceans .ph-gets .pg-bd[data-lv="I"]:not([data-hl]) .pg-bd-lb[data-p="I"],html:root #oceans .ph-gets .pg-bd[data-lv="P"]:not([data-hl]) .pg-bd-lb[data-p="P"],html:root #oceans .ph-gets .pg-bd[data-lv="E"]:not([data-hl]) .pg-bd-lb[data-p="E"],html:root #oceans .ph-gets .pg-bd[data-lv="M"]:not([data-hl]) .pg-bd-lb[data-p="M"],html:root #oceans .ph-gets .pg-bd[data-lv="C"]:not([data-hl]) .pg-bd-lb[data-p="C"]{opacity:1!important;box-shadow:inset 0 0 0 2px var(--ph),0 0 16px -3px var(--ph)}
+html:root #oceans .ph-gets .pg-bd[data-lx~="I"]:not([data-hl]) g[data-p="I"]>.cv,html:root #oceans .ph-gets .pg-bd[data-lx~="P"]:not([data-hl]) g[data-p="P"]>.cv,html:root #oceans .ph-gets .pg-bd[data-lx~="E"]:not([data-hl]) g[data-p="E"]>.cv,html:root #oceans .ph-gets .pg-bd[data-lx~="M"]:not([data-hl]) g[data-p="M"]>.cv,html:root #oceans .ph-gets .pg-bd[data-lx~="C"]:not([data-hl]) g[data-p="C"]>.cv{stroke-width:3;fill:color-mix(in srgb,var(--ph) 15%,transparent)}
+html:root #oceans .ph-gets .pg-bd{-webkit-user-select:none;user-select:none}
+html:root #oceans.stem-api .lc-track.lc-drag{scroll-snap-type:none!important;cursor:grabbing;-webkit-user-select:none;user-select:none}
+/* 12-21 operator: the line and its dot are a handle too (pg-live-js): grab cursor, a 24px invisible hit area, no glide while dragging. */
+html:root #oceans.stem-api .lc-track.lc-seek{scroll-snap-type:none!important;scroll-behavior:auto!important}
+html:root #oceans .ph-gets .pg-bd.pg-lv-on .pg-lv,html:root #oceans .ph-gets .pg-bd.pg-lv-on .pg-lv-dot{pointer-events:auto;cursor:grab;touch-action:none}
+html:root #oceans .ph-gets .pg-lv::before,html:root #oceans .ph-gets .pg-lv-dot::before{content:"";position:absolute;background:transparent}
+html:root #oceans .ph-gets .pg-lv::before{top:0;bottom:0;left:-11px;right:-11px}
+html:root #oceans .ph-gets .pg-lv-dot::before{top:-6px;bottom:-6px;left:-6px;right:-6px;border-radius:50%}
+html:root #oceans .ph-gets .pg-lv-dot:focus{outline:none}
+html:root #oceans .ph-gets .pg-lv-dot:focus-visible{outline:2px solid var(--lv-c);outline-offset:3px}
+html:root #oceans .ph-gets .pg-bd.pg-lv-on.pg-lv-drag .pg-lv,html:root #oceans .ph-gets .pg-bd.pg-lv-on.pg-lv-drag .pg-lv-dot{cursor:grabbing;transition:none}
+html:root #oceans .ph-gets .pg-bd.pg-lv-on.pg-lv-drag .pg-lv-fill{transition:none}
+html:root #oceans.stem-api .lc-track.lc-drag *{pointer-events:none}
+</style><script id="pg-live-js">(function(){
+/* Curves kept in step with pg-board-js PH (same viewBox maths). Position comes from stem-api-js ("lc:pos": key, fractional card index, count). */
+var PH={I:"M2 34C8 34 10 22 14 22S20 34 26 34",P:"M4 34C12 34 18 10 24 10S34 34 42 34",E:"M8 34C20 34 28 4 34 4S46 34 52 34",M:"M2 34C14 34 20 16 30 16S48 34 60 34",C:"M28 34C38 34 44 14 48 14S54 34 60 34"},
+ORD=["I","P","E","C","M"],VW=1000,VH=400,X0=40,X1=990,YT=24,YB=372,SEG={},st={},last=null;
+function segs(d){var n=d.match(/-?[\d.]+|[MCS]/g),o=[],p=[0,0],c2=null,cmd,i=0;
+ while(i<n.length){if(/[MCS]/.test(n[i]))cmd=n[i++];var v=function(){return +n[i++]};
+  if(cmd==="M"){p=[v(),v()];c2=null}else{var a=cmd==="C"?[v(),v()]:(c2?[2*p[0]-c2[0],2*p[1]-c2[1]]:p.slice()),b=[v(),v()],e=[v(),v()];o.push([p,a,b,e]);c2=b;p=e}}
+ return o}
+ORD.forEach(function(k){SEG[k]=segs(PH[k])});
+function bz(s,t,j){var u=1-t;return u*u*u*s[0][j]+3*u*u*t*s[1][j]+3*u*t*t*s[2][j]+t*t*t*s[3][j]}
+function yAt(k,x){var S=SEG[k];for(var i=0;i<S.length;i++){var s=S[i];if(x<s[0][0]||x>s[3][0])continue;var lo=0,hi=1;for(var it=0;it<30;it++){var m=(lo+hi)/2;if(bz(s,m,0)<x)lo=m;else hi=m}return bz(s,(lo+hi)/2,1)}return 34}
+function PX(x){return (X0+(x-2)/61*(X1-X0))/VW*100}function PY(y){return (YB-(34-y)/33*(YB-YT))/VH*100}
+function mk(pl,c){var e=pl.querySelector(":scope>."+c);if(!e){e=document.createElement("span");e.className=c;
+  if(c==="pg-lv-dot"){e.setAttribute("role","slider");e.tabIndex=0;e.setAttribute("aria-label","Card on the after-launch row");e.setAttribute("aria-valuemin","1");e.setAttribute("aria-valuemax","7");e.addEventListener("keydown",kb)}
+  else e.setAttribute("aria-hidden","true");
+  if(c!=="pg-lv-fill")e.addEventListener("pointerdown",down);pl.appendChild(e)}return e}
+function bdFor(k){var p=document.querySelector('#oceans .sp-panel[data-i="'+k+'"]');return p&&p.querySelector(".ph-gets>.pg-bd")}
+function draw(k,jump){var v=st[k],bd=bdFor(k);if(!v||!bd)return;var pl=bd.querySelector(":scope>.pg-bd-plot");if(!pl)return;
+ var t=v.count>1?v.pos/(v.count-1):0,x=2+61*(.04+.87*Math.max(0,Math.min(1,t))),top=null,ty=34,lx=[];
+ ORD.forEach(function(p){var y=yAt(p,x);if(y<33.7)lx.push(p);if(y<ty){ty=y;top=p}});
+ var fill=mk(pl,"pg-lv-fill"),line=mk(pl,"pg-lv"),dot=mk(pl,"pg-lv-dot");
+ if(jump){bd.classList.add("pg-lv-jump");void bd.offsetWidth}
+ fill.style.left=PX(2).toFixed(2)+"%";fill.style.width=(PX(x)-PX(2)).toFixed(2)+"%";line.style.left=PX(x).toFixed(2)+"%";
+ dot.style.left=PX(x).toFixed(2)+"%";dot.style.top=PY(ty).toFixed(2)+"%";if(top)dot.setAttribute("data-p",top);else dot.removeAttribute("data-p");
+ if(top)bd.setAttribute("data-lv",top);else bd.removeAttribute("data-lv");if(lx.length)bd.setAttribute("data-lx",lx.join(" "));else bd.removeAttribute("data-lx");
+ bd.classList.add("pg-lv-on");bd.setAttribute("data-lv-card",String(Math.round(v.pos)+1));
+ var n=Math.max(1,Math.min(v.count,Math.round(v.pos)+1));dot.setAttribute("aria-valuemax",String(v.count));dot.setAttribute("aria-valuenow",String(n));dot.setAttribute("aria-valuetext",k+", card "+n+" of "+v.count);
+ if(jump)requestAnimationFrame(function(){requestAnimationFrame(function(){bd.classList.remove("pg-lv-jump")})})}
+document.addEventListener("lc:pos",function(e){var d=e.detail;if(!d||!d.key||drag)return;var jump=last!==null&&last!==d.key;
+ st[d.key]={pos:d.pos,count:d.count};last=d.key;draw(d.key,jump);
+ if(jump&&Date.now()-kbAt<2000){var b=bdFor(d.key),nd=b&&b.querySelector(".pg-lv-dot");if(nd&&document.activeElement!==nd)try{nd.focus({preventScroll:true})}catch(x){}}});
+/* 12-21 operator: the line and dot drag the row both ways. Dragging scrubs the row ("lc:seek" to stem-api-js), release snaps to the
+   nearest card, past the last card (half a card beyond 07) it runs into the next industry's 01, before 01 into the previous one's 07.
+   While dragging, the row's lc:pos echo is ignored (drag flag), so the two directions never feed each other. Keyboard: arrows step
+   cards along the chain, Home/End = card 01/07 of this industry. Plot px per card from the same maths as draw(): .87*61/61*950/1000. */
+var drag=null,kbAt=0,SPAN=.87*.95;
+function cnt(k){return st[k]&&st[k].count||7}
+function ind(el){var p=el.closest&&el.closest(".sp-panel");return p?p.getAttribute("data-i"):last}
+function order(){return [].map.call(document.querySelectorAll("#oceans .sp-tabs .ic[data-i]"),function(b){return b.getAttribute("data-i")})}
+function seek(d){var lc=document.getElementById("lc");if(lc)try{lc.dispatchEvent(new CustomEvent("lc:seek",{detail:d}))}catch(x){}}
+function plotW(k){var b=bdFor(k),pl=b&&b.querySelector(":scope>.pg-bd-plot"),w=pl?pl.getBoundingClientRect().width*SPAN:0;return w>0?w:0}
+function setP(k,p,jump){st[k]={pos:p,count:cnt(k)};last=k}
+function down(e){if(e.button>0)return;var k=ind(e.currentTarget),w=plotW(k);if(!k||!st[k]||!w)return;e.preventDefault();
+ drag={k:k,x:e.clientX,p:st[k].pos,w:w,id:e.pointerId,el:e.currentTarget};try{e.currentTarget.setPointerCapture(e.pointerId)}catch(x){}
+ var b=bdFor(k);if(b)b.classList.add("pg-lv-drag");if(e.currentTarget.classList.contains("pg-lv-dot"))try{e.currentTarget.focus({preventScroll:true})}catch(x){}}
+function mv(e){if(!drag||e.pointerId!==drag.id)return;e.preventDefault();var k=drag.k,n=cnt(k),p=drag.p+(e.clientX-drag.x)/drag.w*(n-1);
+ if(p>n-.5||p<-.5){var ks=order(),i=ks.indexOf(k);if(i<0)return;var nk=ks[(i+(p>0?1:-1)+ks.length)%ks.length],np=p>0?0:cnt(nk)-1,ob=bdFor(k);
+  if(ob)ob.classList.remove("pg-lv-drag");setP(nk,np);seek({key:nk,pos:np});draw(nk,true);
+  var nb=bdFor(nk);if(nb)nb.classList.add("pg-lv-drag");drag.k=nk;drag.x=e.clientX;drag.p=np;drag.w=plotW(nk)||drag.w;return}
+ p=Math.max(0,Math.min(n-1,p));setP(k,p);draw(k,false);seek({key:k,pos:p})}
+function up(e){if(!drag||e.pointerId!==drag.id)return;var d=drag,k=d.k,p=Math.round(st[k].pos),b=bdFor(k);drag=null;
+ try{d.el.releasePointerCapture(d.id)}catch(x){}if(b)b.classList.remove("pg-lv-drag");
+ document.querySelectorAll("#oceans .pg-bd.pg-lv-drag").forEach(function(x){x.classList.remove("pg-lv-drag")});
+ setP(k,p);draw(k,false);seek({key:k,pos:p,end:true});
+ if(d.el.classList.contains("pg-lv-dot")&&b){var nd=b.querySelector(".pg-lv-dot");if(nd&&nd!==document.activeElement)try{nd.focus({preventScroll:true})}catch(x){}}}
+addEventListener("pointermove",mv,{passive:false});addEventListener("pointerup",up);addEventListener("pointercancel",up);
+function kb(e){var k=ind(e.currentTarget),n=cnt(k),m={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(!k)return;
+ if(m){e.preventDefault();kbAt=Date.now();seek({step:m});return}
+ if(e.key==="Home"||e.key==="End"){e.preventDefault();kbAt=Date.now();seek({key:k,pos:e.key==="Home"?0:n-1,end:true})}}
+document.addEventListener("pgbd:built",function(e){var p=e.target.closest&&e.target.closest(".sp-panel"),k=p&&p.getAttribute("data-i");if(k&&st[k])draw(k,true)});
+})();</script>
+<script id="pg-live-drive">(function(){
+/* 12-31 operator: "bring back the glowing line you could drag". The live line (pg-live-js, from the iolin API page) used to follow the
+   after-launch row, which was removed (#188). This drives it on its own: it steps through the current industry's cards left to right
+   (one every 2.4 s while the chart is on screen), and a drag or the keyboard takes over (lc:seek); dragging past
+   the last card runs into the next industry's tab. Reduced motion: it holds still until dragged. */
+var lc=document.getElementById("lc");if(!lc){lc=document.createElement("div");lc.id="lc";lc.hidden=true;document.body.appendChild(lc)}
+var RM=matchMedia("(prefers-reduced-motion: reduce)").matches,st={},hold=0,vis=false,timer=0;
+function key(){var b=document.querySelector('#oceans .sp-tabs .ic[aria-selected="true"]');return b&&b.getAttribute("data-i")}
+function cards(k){var p=document.querySelector('#oceans .sp-panel[data-i="'+k+'"]');return p?[].slice.call(p.querySelectorAll(".ph-gets ol:not(.pg-infra)>li")).filter(function(li){return !li.classList.contains("pg-bd-hid")}):[]}
+function emit(k,pos){var n=Math.max(2,cards(k).length||7);st[k]=Math.max(0,Math.min(n-1,pos));document.dispatchEvent(new CustomEvent("lc:pos",{detail:{key:k,pos:st[k],count:n}}));mark(k)}
+function mark(){}   /* the graph itself brightens the stage label under the line (pg-live-css data-lv) */
+function tick(){if(!vis||Date.now()<hold||RM)return;var k=key();if(!k)return;var n=Math.max(2,cards(k).length||7),p=(st[k]==null?-1:st[k])+1;emit(k,p>n-1?0:p)}
+lc.addEventListener("lc:seek",function(e){var d=e.detail||{};hold=Date.now()+9000;var k=d.key||key();if(!k)return;
+  if(d.step){var n=Math.max(2,cards(k).length||7),p=(st[k]||0)+d.step;if(p>n-1||p<0){var ks=[].map.call(document.querySelectorAll("#oceans .sp-tabs .ic[data-i]"),function(b){return b.getAttribute("data-i")}),i=ks.indexOf(k),nk=ks[(i+(p<0?-1:1)+ks.length)%ks.length],b=document.querySelector('#oceans .sp-tabs .ic[data-i="'+nk+'"]');if(b)b.click();setTimeout(function(){emit(nk,p<0?cards(nk).length-1:0)},60);return}emit(k,p);return}
+  if(k!==key()){var tb=document.querySelector('#oceans .sp-tabs .ic[data-i="'+k+'"]');if(tb)tb.click()}
+  if(d.pos!=null){st[k]=d.pos;mark(k);if(d.end)emit(k,Math.round(d.pos))}});
+new MutationObserver(function(){var k=key();if(k)setTimeout(function(){emit(k,st[k]==null?0:st[k])},80)}).observe(document.querySelector("#oceans .sp-tabs")||document.body,{subtree:true,attributes:true,attributeFilter:["aria-selected"]});
+var sec=document.getElementById("oceans");if(sec&&"IntersectionObserver" in window)new IntersectionObserver(function(es){vis=es[0].isIntersecting;if(vis){var k=key();if(k&&st[k]==null)emit(k,0)}},{threshold:.2}).observe(sec);else vis=true;
+timer=setInterval(tick,2400);
+document.addEventListener("pgbd:built",function(){var k=key();if(k)emit(k,st[k]==null?0:st[k])});
+setTimeout(function(){var k=key();if(k)emit(k,0)},900);
 })();</script>
 </body></html>
