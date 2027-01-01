@@ -23,6 +23,7 @@ function audit(doc, tag, res) {
     if (box.closest('.btn, button, a.more, svg, pre, code, .ide, [aria-hidden="true"], .pg-bd-hid, [hidden]')) continue;
     const texts = [...box.querySelectorAll('h1,h2,h3,h4,h5,p,span,b,li,dt,dd,summary,label,em,strong,small')].filter(t => {
       if (t.closest('button, .btn, a.btn, svg, pre, code, [aria-hidden="true"]')) return false;
+      const dt = t.closest('details'); if (dt && !dt.open && !t.closest('summary')) return false;   // inside a collapsed <details>: not on screen
       const own = [...t.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()); if (!own) return false;
       const q = t.getBoundingClientRect(); return q.width > 0 && q.height > 0 && gcs(t).visibility !== 'hidden' && t.closest('*') && inside(box, t);
     });
