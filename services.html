@@ -179,7 +179,16 @@ header.top .nav a,header.top .nav .btn,header.top a.mark.mark b{font-family:-app
 header.top .nav a{font-size:15px;font-weight:400;letter-spacing:normal}
 header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 </style>
-</head>
+<style id="svc-tile-css">/* 12-31 operator: "show the icon with the card next to the service when you visit the link so it's easy to remember". Each service heading carries the same code square as the Enterprise grid (DX, EA, SEC...), in its group colour: Check blue, Ship green, Run pink, Own amber. */
+html:root body article.detail#dx{--zc:#7FA7E8}html:root body article.detail#ea{--zc:#7FA7E8}html:root body article.detail#sec{--zc:#7FA7E8}html:root body article.detail#hw{--zc:#7FA7E8}html:root body article.detail#gate{--zc:#72E3CB}html:root body article.detail#pipe{--zc:#72E3CB}html:root body article.detail#re{--zc:#72E3CB}html:root body article.detail#ops{--zc:#FFA6C9}html:root body article.detail#frac{--zc:#FFA6C9}html:root body article.detail#sov{--zc:#F0B23A}html:root body article.detail#rnd{--zc:#F0B23A}
+html:root body article.detail .hd{align-items:center}
+html:root body article.detail .hd h3{display:flex;align-items:center;gap:14px;min-width:0}
+html:root body article.detail .hd h3 .code-tag{order:-1;flex:none;box-sizing:border-box;display:grid;place-items:center;width:56px;height:56px;border-radius:14px;opacity:1;transform:none;border:1px solid color-mix(in oklch,var(--zc) 45%,var(--rule));background:radial-gradient(circle,color-mix(in oklch,var(--zc) 20%,transparent) 1px,transparent 1.4px) 0 0/11px 11px,color-mix(in oklch,var(--zc) 10%,var(--sheet,transparent));color:var(--zc);font:700 12px/1 ui-monospace,Menlo,var(--f-mono),monospace;letter-spacing:.05em;box-shadow:0 0 22px -12px var(--zc)}
+html:root body article.detail:target .hd h3 .code-tag{border-color:var(--zc);box-shadow:0 0 0 1px var(--zc),0 0 28px -8px var(--zc)}
+html[data-theme="light"] body article.detail .hd h3 .code-tag,html[data-site="light"] body article.detail .hd h3 .code-tag{color:color-mix(in oklch,var(--zc) 55%,#1a1a1a)}
+@media (prefers-color-scheme:light){html:root:not([data-theme="dark"]):not([data-site="twilight"]) body article.detail .hd h3 .code-tag{color:color-mix(in oklch,var(--zc) 55%,#1a1a1a)}}
+@media (max-width:420px){html:root body article.detail .hd h3 .code-tag{width:48px;height:48px;border-radius:12px;font-size:11px}}
+</style></head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
@@ -378,7 +387,6 @@ function q(){if(!t){t=true;requestAnimationFrame(f)}}addEventListener("scroll",q
         <dt>Length</dt><dd>1–2 weeks. No obligation to continue.</dd>
         <dt>For</dt><dd>The owner of a stalled deal, or the head of AI behind the claim.</dd>
       </dl>
-      <p><a class="btn solid" href="contact.html">Book a Pull Test</a></p>
     </article>
 
     <article class="detail" id="ea">
