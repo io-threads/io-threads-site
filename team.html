@@ -410,7 +410,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
         </div>
         <ul class="tm-rows" id="tm-runs" aria-label="Runs"></ul>
         <div class="tm-pg"><span id="tm-r-pos" aria-live="polite"></span><span class="tm-a"><button class="btn line xs" type="button" id="tm-r-prev">Newer</button><button class="btn line xs" type="button" id="tm-r-next">Older</button></span></div>
-        <p class="tm-msg" id="tm-runs-msg" aria-live="polite"></p>
+        <button class="btn line sm" type="button" id="tm-runs-more" hidden>Load older runs</button><p class="tm-msg" id="tm-runs-msg" aria-live="polite"></p>
         <details>
           <summary>What the seat reasons mean</summary>
           <dl class="tm-why" id="tm-why"></dl>
@@ -481,13 +481,13 @@ function invite(){try{return sessionStorage.getItem(INV)}catch(e){return null}}
 function dropInvite(){try{sessionStorage.removeItem(INV)}catch(e){}}
 
 // One door to the team function, the same way app.html calls the members functions: iotAuth.fn + the caller's session.
-function api(method,body,view){
+function api(method,body,view,q){
   if(SAMPLE)return Promise.resolve(method==="GET"?sampleGet(view):{status:200,j:{ok:false,error:"Local preview: nothing was sent."}});
   return iotAuth.session().then(function(s){
     if(!s)return {status:401,j:{ok:false,code:"sign_in",error:"Sign in to see your team."}};
     var o={method:method,headers:{Authorization:"Bearer "+s.access_token},cache:"no-store"};
     if(body){o.headers["Content-Type"]="application/json";o.body=JSON.stringify(body)}
-    return fetch(iotAuth.fn+"/team"+(view?"?view="+encodeURIComponent(view):""),o).then(function(r){
+    return fetch(iotAuth.fn+"/team"+(view?"?view="+encodeURIComponent(view):"")+(q?"&"+new URLSearchParams(q).toString():""),o).then(function(r){
       return r.json().then(function(j){return {status:r.status,j:j&&typeof j==="object"?j:{}}},function(){return {status:r.status,j:{ok:false,error:"The team service answered "+r.status+". Try again."}}})});
   }).catch(function(){return {status:0,j:{ok:false,error:"Couldn't reach the team service. Check your connection and try again."}}});
 }
@@ -535,7 +535,7 @@ $("tm-sso-join").addEventListener("click",function(){var b=this;b.disabled=true;
   api("POST",{action:"join_sso"}).then(function(r){b.disabled=false;if(r.j.ok){say("tm-sso-msg","You're on the team.");load();return}say("tm-sso-msg",errText(r),true)})});
 
 function load(){
-  return Promise.all([api("GET",null,"team"),api("GET",null,"usage"),api("GET",null,"runs")]).then(function(a){
+  return Promise.all([api("GET",null,"team"),api("GET",null,"usage"),api("GET",null,"runs",{limit:100})]).then(function(a){
     var t=a[0];
     if(t.status===401){show("signin");return}
     if(!t.j.ok&&(t.j.code==="no_team"||t.status===404)){noTeam(t.j);return}
@@ -648,7 +648,7 @@ function agents(){
     var meta=el("div","tm-m");
     [["Agent ",a.agent_id],["Key ",a.key_id],a.host_tenant_id?["Tenant ",a.host_tenant_id]:null,["Seen since ",day(a.first_seen)||"not yet"],["Last run ",when(a.last_run)||"none yet"]].forEach(function(p){
       if(!p)return;var s=el("span",null,p[0]);s.appendChild(el("b",null,p[1]));meta.appendChild(s)});
-    var rn=el("span",null,"Runs this month ");rn.appendChild(el("b",null,num(cnt[a.key_id])));meta.appendChild(rn);
+    var rn=el("span",null,"Runs this month ");rn.appendChild(el("b",null,num(a.runs_month!=null?a.runs_month:cnt[a.key_id])));meta.appendChild(rn);
     main.appendChild(n);main.appendChild(meta);li.appendChild(main);
     var act=el("div","tm-a"),msg=el("p","tm-msg");msg.setAttribute("aria-live","polite");
     if(canManage()&&!a.removed_at){
@@ -704,14 +704,14 @@ var WHY={covered:"A seat covered the run, so it wasn't metered.",agent_mismatch:
   stale:"The statement's time was outside the allowed window.",body_changed:"The body sent isn't the one the statement signed.",
   key_id_mismatch:"The stored key doesn't match the key id in the statement.",not_agent_scope:"Signed with a tenant or host key, not an agent key.",
   unpaid_seat:"The agent is past the team's paid seats.",no_seat:"The agent is past the team's paid seats.",no_agent:"That key isn't an agent on this team.",
-  unavailable:"The seat check couldn't run, so the call was metered."};
+  unavailable:"The seat check couldn't run, so the call was metered.",team_standing:"The team isn't in good standing (payment due or license ended), so the call was metered."};
 (function(){var dl=$("tm-why");Object.keys(WHY).forEach(function(k){if(k==="no_seat")return;dl.appendChild(el("dt",null,k==="unpaid_seat"?"unpaid_seat, no_seat":k));dl.appendChild(el("dd",null,WHY[k]))})})();
 function verdictCls(v){v=String(v||"").toUpperCase();return v==="PASS"?"pass":v==="FAIL"?"fail":v==="ABSTAIN"?"abstain":""}
 function runs(){
   var ul=$("tm-runs"),all=(R&&R.runs)||[],ag=$("tm-r-agent").value,cv=$("tm-r-cov").value;ul.textContent="";
   var list=all.filter(function(r){var cov=r.covered!==false;return (!ag||r.key_id===ag)&&(cv===""||(cv==="1")===cov)});
   var pages=Math.max(1,Math.ceil(list.length/PER));if(PAGE>=pages)PAGE=pages-1;
-  var slice=list.slice(PAGE*PER,PAGE*PER+PER);
+  var slice=list.slice(PAGE*PER,PAGE*PER+PER);$("tm-runs-more").hidden=!(R&&R.next_before)||PAGE<pages-1;
   $("tm-runs-c").textContent=all.length+(all.length===1?" run":" runs");
   if(!slice.length)ul.appendChild(el("li","tm-empty",all.length?"No runs match these filters.":"No runs yet. Runs show here once an agent seat sends a signed run_check."));
   slice.forEach(function(r){
@@ -731,8 +731,14 @@ function runs(){
 }
 $("tm-r-prev").addEventListener("click",function(){if(PAGE>0){PAGE--;runs()}});
 $("tm-r-next").addEventListener("click",function(){PAGE++;runs()});
-$("tm-r-agent").addEventListener("change",function(){PAGE=0;runs()});
-$("tm-r-cov").addEventListener("change",function(){PAGE=0;runs()});
+$("tm-r-agent").addEventListener("change",function(){PAGE=0;SAMPLE?runs():fetchRuns(false)});
+$("tm-r-cov").addEventListener("change",function(){PAGE=0;SAMPLE?runs():fetchRuns(false)});
+function fetchRuns(more){var q={limit:100},ag=$("tm-r-agent").value,cv=$("tm-r-cov").value;if(ag)q.agent=ag;if(cv!=="")q.covered=cv;if(more&&R&&R.next_before)q.before=R.next_before;
+  var b=$("tm-runs-more");b.disabled=true;return api("GET",null,"runs",q).then(function(r){b.disabled=false;
+    if(!r.j.ok){say("tm-runs-msg",errText(r,"Couldn't load the runs."),true);return}
+    if(more&&R){R.runs=(R.runs||[]).concat(r.j.runs||[]);R.next_before=r.j.next_before||null}else{R=r.j;PAGE=0}
+    say("tm-runs-msg","");runs();agents()})}
+$("tm-runs-more").addEventListener("click",function(){fetchRuns(true)});
 
 var MODE={none:"Email invites",oidc:"Google or Microsoft",saml:"SAML"},PROV={google:"Google",azure:"Microsoft",saml:"SAML",any:"Google, Microsoft or SAML"};
 function sso(){
@@ -746,7 +752,7 @@ function sso(){
     if(d.verified_at)meta.appendChild(el("span",null,"Verified "+day(d.verified_at)));
     main.appendChild(n);main.appendChild(meta);li.appendChild(main);ul.appendChild(li)});
   var owner=mine()==="owner";$("tm-scim-make").hidden=!owner;
-  $("tm-scim-who").textContent=owner?"Make a SCIM token for your identity provider. A new token stops the old one.":"An owner makes the SCIM token for your identity provider.";
+  var sc=T.scim||{};$("tm-scim-who").textContent=(sc.exists?"A SCIM token is set"+(sc.created_at?" (made "+day(sc.created_at)+")":"")+". ":"No SCIM token yet. ")+(owner?"Make a SCIM token for your identity provider. A new token stops the old one.":"An owner makes the SCIM token for your identity provider.");if(owner)$("tm-scim-make").textContent=sc.exists?"Replace the SCIM token":"Make a SCIM token";
 }
 var scimTok="",scimUrl="";
 function hideScim(){scimTok="";scimUrl="";$("tm-scim-tok").textContent="";$("tm-scim-url").textContent="";$("tm-scim-once").hidden=true}
@@ -764,8 +770,8 @@ addEventListener("pagehide",hideScim);
 
 var STATUS={pending:"Pending",active:"Active",past_due:"Past due",suspended:"Suspended",cancelled:"Cancelled"};
 function billing(){
-  var tm=T.team||{},st=(U&&U.status)||tm.status,dp=U&&U.design_partner!=null?U.design_partner:tm.design_partner,end=(U&&U.paid_through)||tm.paid_through;
-  var kind=dp?"Design partner":tm.billing==="subscription"?"Subscription":tm.billing==="invoice"||tm.billing==="invoiced"?"Invoiced":"Team license";
+  var tm=T.team||{},st=(U&&U.status)||tm.status,dp=U&&U.design_partner!=null?U.design_partner:tm.design_partner,end=(U&&(U.billing_period_end||U.paid_through))||T.billing_period_end||tm.paid_through;
+  var bl=(U&&U.billing)||T.billing||tm.billing,kind=dp||bl==="design_partner"?"Design partner":bl==="subscription"?"Subscription":bl==="invoiced"||bl==="invoice"?"Invoiced":bl==="none"?"Not billed yet":"Team license";
   $("tm-b-kind").textContent=kind;$("tm-b-status").textContent=STATUS[st]||st||"—";
   $("tm-b-end").textContent=day(end)||"—";$("tm-b-seats").textContent=U&&U.seats?num(U.seats.paid):tm.paid_seats!=null?num(tm.paid_seats):"—";
 }
