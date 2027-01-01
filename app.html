@@ -295,9 +295,9 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
 </style>
   <div class="ap-grid">
     <section class="ap-card" aria-labelledby="ap-h-iolin">
-      <p class="ap-k" id="ap-iolin-k">After a Diagnostic</p>
+      <p class="ap-k" id="ap-iolin-k">After a Pull Test</p>
       <h2 id="ap-h-iolin">iolin</h2>
-      <p id="ap-iolin-desc">Your loop, the council and your credits, in one place. The iolin license is available after a Diagnostic.</p>
+      <p id="ap-iolin-desc">Your loop, the council and your credits, in one place. The iolin license is available after a Pull Test.</p>
       <p id="ap-iolin-cta"><a class="btn solid" href="industries.html#way-iolin-teams">Get an iolin license</a></p>
     </section>
     <section class="ap-card" aria-labelledby="ap-h-key">
@@ -520,7 +520,7 @@ var CR=null,PLAN_DAY={Reader:0,Builder:1000,Buyer:10000,Partner:100000,Lifetime:
 function iolinCard(m){var lic=!!m&&(m.role==="admin"||m.iolin_licensed===true);
   if(lic){$("ap-iolin-k").textContent="Your license";$("ap-iolin-desc").textContent="Your loop, the council and your credits, in one place.";
     $("ap-iolin-cta").innerHTML='<a class="btn solid" href="iolin/">Open iolin</a> <a class="btn line" href="looop.html">Your loop</a>';}
-  else{$("ap-iolin-k").textContent="After a Diagnostic";$("ap-iolin-desc").textContent="iolin is a licensed product — the license is available after a Diagnostic.";
+  else{$("ap-iolin-k").textContent="After a Pull Test";$("ap-iolin-desc").textContent="iolin is a licensed product — the license is available after a Pull Test.";
     $("ap-iolin-cta").innerHTML='<a class="btn solid" href="industries.html#way-iolin-teams">Get an iolin license</a>';}}
 function fmt(n){return Math.round(n).toLocaleString("en-US")}
 function drawMeter(used,lim,capLabel,resetLabel,resetVal){
