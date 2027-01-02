@@ -1,4 +1,4 @@
-// Turns a Coolors link, or any list of hex codes, into the library's color variables, and applies them to every preview.
+// Makes a palette, or turns a list of hex codes, into the library's color variables, and applies them to every preview.
 window.Palette = (() => {
   const START = { ink: "#141D2D", sheet: "#FEFEFC", pass: "#067132", fail: "#B32322", abstain: "#945A00", "accent-1": "#7A3FE0", "accent-2": "#D6337F", "accent-3": "#B87700", paper: "#E9DCC3" };
   const NAMES = { ink: "Text", sheet: "Panels", pass: "PASS", fail: "FAIL", abstain: "ABSTAIN", "accent-1": "Accent, start", "accent-2": "Accent, middle", "accent-3": "Accent, end", paper: "Chart background" };
@@ -18,7 +18,7 @@ window.Palette = (() => {
   const blind = (a, b) => { const see = h => { const [r, g, c] = rgb(h); return lab([.367322 * r + .860646 * g - .227968 * c, .280085 * r + .672501 * g + .047413 * c, -.01182 * r + .04294 * g + .968881 * c].map(x => Math.max(0, x))); }, x = see(a), y = see(b); return Math.hypot(...x.map((n, i) => n - y[i])); };
 
   const read = text => {
-    const t = String(text).trim(), link = t.match(/co+lors\.co\/[^\s?#]*?((?:[0-9a-f]{6}-){0,9}[0-9a-f]{6})(?![0-9a-z-])/i);
+    const t = String(text).trim(), link = null;
     const long = h => h.length === 3 ? [...h].map(c => c + c).join("") : h.slice(0, 6), marked = [...t.matchAll(/#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3})(?![0-9a-z])/gi)].map(m => long(m[1]));
     const plain = [...t.matchAll(/(?<![0-9a-z])[0-9a-f]{6}(?![0-9a-z])/gi)].map(m => m[0]), only = /^(?:[0-9a-f]{6}[\s,;-]*)+$/i.test(t);
     const found = link ? link[1].split("-") : marked.length ? [...marked, ...plain.filter(h => /\d/.test(h))] : plain.filter(h => only || /\d/.test(h));
@@ -79,8 +79,7 @@ window.PALETTE_UI = (copy, make) => {
   const draw = focus => {
     const S = P.state;
     $("#strip").innerHTML = S ? S.c.map((c, i) => `<div style="background:${c};color:${on(c)}"><label>${c}<input type="color" id="pc${i}" value="${c.toLowerCase()}" aria-label="Change color ${i + 1}"></label><button data-k="${i}" aria-pressed="${S.lock[i]}" aria-label="Lock color ${i + 1}">${S.lock[i] ? "Locked" : "Lock"}</button>${S.c.length > 1 ? `<button data-x="${i}" aria-label="Remove color ${i + 1}">Remove</button>` : ""}</div>`).join("") : "";
-    $("#strip").hidden = !S; $("#acts").hidden = false; ["#padd", "#popen", "#plink", "#preset"].forEach(k => $(k).hidden = !S); $("#padd").disabled = S?.c.length >= 10; $("#pundo").disabled = !P.undoable;
-    if (S) $("#popen").href = "https://coolors.co/" + P.slug();
+    $("#strip").hidden = !S; $("#acts").hidden = false; ["#padd", "#plink", "#preset"].forEach(k => $(k).hidden = !S); $("#padd").disabled = S?.c.length >= 10; $("#pundo").disabled = !P.undoable;
     $("#roles").hidden = !S; $("#none").hidden = !!S;
     if (S) {
       $("#rows").innerHTML = Object.entries(P.NAMES).map(([k, n]) => { const t = S.to[k] ?? ""; return `<div class="ro"><label for="r-${k}">${n}</label><select id="r-${k}" data-r="${k}"><option value="">Choose for me</option>${S.c.map((c, i) => `<option value="${i}" ${t === String(i) ? "selected" : ""}>Color ${i + 1}, ${c}</option>`).join("")}<option value="start" ${t === "start" ? "selected" : ""}>Starting color</option>${/^#/.test(t) ? `<option value="${t}" selected>Your own, ${t}</option>` : ""}</select><input type="color" id="v-${k}" data-v="${k}" value="${P.pick(k).toLowerCase()}" aria-label="Pick your own color for ${n}"></div>`; }).join("");
@@ -96,7 +95,7 @@ window.PALETTE_UI = (copy, make) => {
     document.querySelectorAll("[data-r]").forEach(e => e.onchange = () => { const to = { ...S.to }; e.value ? to[e.dataset.r] = e.value : delete to[e.dataset.r]; P.set({ ...S, to }); draw("#r-" + e.dataset.r); });
     document.querySelectorAll("[data-v]").forEach(e => e.onchange = () => { P.set({ ...S, to: { ...S.to, [e.dataset.v]: e.value.toUpperCase() } }); draw("#v-" + e.dataset.v); });
   };
-  const use = t => { const c = P.read(t); if (!c.length) { $("#perr").textContent = "No colors found. Paste a link like coolors.co/264653-2a9d8f, or a list of hex codes."; return; } $("#perr").textContent = ""; P.set(P.fresh(c)); draw(); };
+  const use = t => { const c = P.read(t); if (!c.length) { $("#perr").textContent = "No colors found. Paste hex codes like #264653, #2A9D8F."; return; } $("#perr").textContent = ""; P.set(P.fresh(c)); draw(); };
   $("#pform").onsubmit = e => { e.preventDefault(); use($("#plinkin").value); };
   $("#plinkin").onpaste = () => setTimeout(() => P.read($("#plinkin").value).length && use($("#plinkin").value));
   document.querySelectorAll("[data-sam]").forEach(b => b.onclick = () => use(b.dataset.sam));

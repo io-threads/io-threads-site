@@ -89,14 +89,14 @@ const piece = p => {
   draw(); text();
 };
 const turn = id => { const i = ORDER.indexOf(id), n = x => by[x]?.n || G.find(g => g[0] === x)?.[1], a = ORDER[i - 1], b = ORDER[i + 1]; return `<div class="pn">${a ? `<a href="#${a}">← ${n(a)}</a>` : "<span></span>"}${b ? `<a href="#${b}">${n(b)} →</a>` : ""}</div>`; };
-const bar = () => { const S = window.Palette.state, b = $("#pb"); b.hidden = !S; if (!S) return; b.innerHTML = `<span aria-hidden="true">${S.c.map(c => `<i style="background:${c}"></i>`).join("")}</span>Previews use your palette<a href="#color">Change it</a><button>Reset</button>`; b.querySelector("button").onclick = () => { window.Palette.set(null); document.documentElement.dataset.ioTheme = siteTheme() || device(); route(true); }; };
+const bar = () => { const S = window.Palette.state, b = $("#pb"), r = document.documentElement; b.hidden = !S; if (!S) { try { if (!r.dataset.ioTheme) { r.dataset.ioTheme = siteTheme() || device(); $("#th").value = siteTheme(); } } catch {} return; } b.innerHTML = `<span aria-hidden="true">${S.c.map(c => `<i style="background:${c}"></i>`).join("")}</span>Previews use your palette<a href="#color">Change it</a><button>Reset</button>`; b.querySelector("button").onclick = () => { window.Palette.set(null); document.documentElement.dataset.ioTheme = siteTheme() || device(); route(true); }; };
 const themed = () => document.documentElement.dataset.ioTheme;
 const device = () => matchMedia("(prefers-color-scheme: dark)").matches ? "dusk" : "light";
 const setTheme = t => { const r = document.documentElement; r.dataset.ioTheme = t || device(); try { t ? localStorage.setItem("iot-site-theme", t) : localStorage.removeItem("iot-site-theme"); localStorage.removeItem("io-library-theme"); } catch {} $("#th").value = t || ""; if (t && window.Palette.state) window.Palette.set(null); route(true); };
 const close = () => { document.body.classList.remove("open"); $("#menu").setAttribute("aria-expanded", "false"); $("#menu").textContent = "Menu"; };
 const route = first => {
   let id = location.hash.slice(1) || "all";
-  if (id.startsWith("palette-")) { const c = window.Palette.read("coolors.co/" + id.slice(8)); if (c.length) window.Palette.set(window.Palette.fresh(c)); location.hash = "color"; if (first !== true) return; id = "color"; }
+  if (id.startsWith("palette-")) { const c = window.Palette.read(id.slice(8)); if (c.length) window.Palette.set(window.Palette.fresh(c)); location.hash = "color"; if (first !== true) return; id = "color"; }
   const g = G.find(x => x[0] === id);
   close(); $("#q").value = ""; nav();
   if (by[id]) piece(by[id]); else if (g) { $("#main").innerHTML = `<h1>${g[1]}</h1><p class="lead">${g[3]}</p>${g[4](T)}${turn(id)}`; fill($("#main")); if (id === "themes") document.querySelectorAll("[data-th]").forEach(b => { b.setAttribute("aria-pressed", siteTheme() === b.dataset.th); b.onclick = () => { setTheme(b.dataset.th); $(`[data-th="${b.dataset.th}"]`)?.focus(); }; }); if (id === "color") window.PALETTE_UI(copy, (i, n) => make(by[i], n)); } else home();
