@@ -47,6 +47,15 @@
   if (sol && MENU.use) { var sb = sol.getAttribute("href"), sup = sb.replace(/solutions\/$/, "");
     var map = function (x) { return { href: "solutions/" + x.slug + ".html", icon: x.icon, t: x.menu, line: x.line }; };
     menu(sol, "Solutions", [{ title: "By use case", items: MENU.use.map(map) }, { title: "By industry", items: MENU.industry.map(map) }], ["solutions/", "All solutions"], 620); }
+  var res = [].filter.call(nav.querySelectorAll("a"), function (a) { return a.textContent.trim() === "Resources"; })[0];
+  if (res) { var rh = res.getAttribute("href"); if (rh === "./") res.setAttribute("href", "../iola/");
+    if (/\/iola\//.test(location.pathname)) res.setAttribute("aria-current", "page");
+    menu(res, "Resources", [
+      { title: "Products", items: [{ href: "iola/", icon: "lib", t: "iola", line: "The design library" }, { href: "iolin/", icon: "term", t: "iolin", line: "Run and check agents in the browser" }, { href: "verify/", icon: "receipt", t: "Check a receipt", line: "Verify a signed receipt yourself" }] },
+      { title: "Learn", plain: true, items: [{ href: "api.html#h-versions", t: "Changelog" }, { href: "security.html", t: "Security and data" }, { href: "status.html", t: "Service status" }, { href: "sample-report.html", t: "Sample report" }] },
+      { title: "Build", plain: true, items: [{ href: "iola/#key-layouts", t: "Slide templates" }, { href: "iola/#diagram-cycle", t: "Diagrams" }, { href: "iola/#slide-areas", t: "Slide areas" }, { href: "iola/#color", t: "Color and theming" }] },
+      { title: "Company", plain: true, items: [{ href: "about.html", t: "About" }, { href: "contact.html", t: "Contact" }, { href: "pricing.html", t: "Pricing" }] }
+    ], null, 900); }
   var dev = [].filter.call(nav.querySelectorAll("a"), function (a) { return a.textContent.trim() === "Developers"; })[0];
   if (dev) { var dh = dev.getAttribute("href"); if (dh.charAt(0) === "#") dev.setAttribute("href", (location.pathname.indexOf("/verify/") >= 0 ? "../" : "") + "sample-report.html");
     if (/(^|\/)(api|sample-report)\.html$/.test(location.pathname)) dev.setAttribute("aria-current", "page");
