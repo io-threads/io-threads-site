@@ -124,7 +124,7 @@ def build():
         body = f'''<main class="wrap" id="main"><article class="bl-a"><p class="label">Blog · {esc(p["kind"])} · {esc(p["date"])}</p><h1>{esc(p["title"])}</h1><p class="lead">{esc(p["summary"])}</p>{"".join(f"<p>{esc(x)}</p>" for x in p["paragraphs"])}
 <p class="sol-cta"><a class="btn line" href="§./">All posts</a><a class="btn line" href="changelog.html">What’s new</a></p></article></main>
 {B.CSS}<style>.bl-a{{max-width:720px;padding:var(--sp6) 0}}.bl-a h1{{margin:6px 0 var(--sp3)}}.bl-a .lead{{font-size:1.15rem;color:var(--muted)}}.bl-a p{{max-width:68ch}}</style>'''
-        (out / f'{p["slug"]}.html').write_text(B.page(1, p["title"], p["summary"][:158], f'blog/{p["slug"]}.html', [("Home", ""), ("Blog", "blog/"), (p["title"], f'blog/{p["slug"]}.html')], body))
+        (out / f'{p["slug"]}.html').write_text(B.page(1, (p["title"] if len(p["title"]) <= 46 else p["title"][:46].rsplit(" ", 1)[0]), p["summary"][:158], f'blog/{p["slug"]}.html', [("Home", ""), ("Blog", "blog/"), (p["title"], f'blog/{p["slug"]}.html')], body))
     lst = "".join(f'<a href="§{p["slug"]}.html"><div><b>{esc(p["title"])}</b><span>{esc(p["date"])} · {esc(p["summary"])}</span></div></a>' for p in posts) or '<p class="fine">No posts yet.</p>'
     idx = f'''<main class="wrap" id="main"><div class="sol-hero"><p class="label">Blog</p><h1>Blog</h1><p class="lead">Notes on testing AI agents, what we found, and what changed.</p><p><a href="§../feed.xml">Changelog RSS</a></p></div><div class="sol-list">{lst}</div></main>
 {B.CSS}'''

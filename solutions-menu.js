@@ -63,7 +63,7 @@
     if (/\/iola\//.test(location.pathname)) res.setAttribute("aria-current", "page");
     menu(res, "Resources", [
       { title: "Products", items: [{ href: "iola/", icon: "lib", t: "iola", line: "The design library" }, { href: "iolin/", icon: "receipt", t: "iolin bridge", line: "Free, on your computer" }, { href: "iolin/web/", icon: "term", t: "iolin web", line: "For iolin Enterprise teams" }, { href: "pricing.html", icon: "plug", t: "iolin Enterprise", line: "The full iolin, with the Pull Test" }] },
-      { title: "Learn", plain: true, items: [{ href: "changelog.html", t: "Changelog" }, { href: "findings.html", t: "What we found" }, { href: "security.html", t: "Security and data" }, { href: "status.html", t: "Service status" }, { href: "sample-report.html", t: "Sample report" }] },
+      { title: "Learn", plain: true, items: [{ href: "blog/", t: "Blog" }, { href: "changelog.html", t: "Changelog" }, { href: "findings.html", t: "What we found" }, { href: "security.html", t: "Security and data" }, { href: "status.html", t: "Service status" }, { href: "sample-report.html", t: "Sample report" }] },
       { title: "Build", plain: true, items: [{ href: "iola/#key-layouts", t: "Slide templates" }, { href: "iola/#diagram-cycle", t: "Diagrams" }, { href: "iola/#slide-areas", t: "Slide areas" }, { href: "iola/#color", t: "Color and theming" }] },
       { title: "Company", plain: true, items: [{ href: "about.html", t: "About" }, { href: "contact.html", t: "Contact" }, { href: "pricing.html", t: "Pricing" }] }
     ], null, 900); }

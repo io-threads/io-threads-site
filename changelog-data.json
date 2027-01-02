@@ -13,6 +13,30 @@
       "date": "2027-01-02",
       "type": "Site",
       "verb": "New page",
+      "title": "Blog",
+      "url": "blog/",
+      "line": "Notes on testing AI agents, what we found, and what changed."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "Site",
+      "verb": "New page",
+      "title": "What changed at io threads this week",
+      "url": "blog/what-changed-at-io-threads-this-week.html",
+      "line": "We added pages for the platform, pricing, the free bridge, solutions and design, plus site search, paged API docs and a corrected download s"
+    },
+    {
+      "date": "2027-01-02",
+      "type": "Site",
+      "verb": "New page",
+      "title": "A common fix for hidden instructions barely helped",
+      "url": "blog/a-common-fix-for-hidden-instructions-barely-helped.html",
+      "line": "Adding a rule telling agents to ignore instructions inside documents barely changed how often our attacks worked, and it did nothing to stop"
+    },
+    {
+      "date": "2027-01-02",
+      "type": "Site",
+      "verb": "New page",
       "title": "Platform overview",
       "url": "platform.html",
       "line": "Every agent, run and receipt in one place, from the free bridge to iolin Enterprise."

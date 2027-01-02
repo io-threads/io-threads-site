@@ -384,7 +384,8 @@ class P(HTMLParser):
 def main():
     fails, notes = [], []
     pages = {f.name: f for f in DIST.glob("*.html")}
-    pages.update({f"solutions/{f.name}": f for f in sorted(DIST.glob("solutions/*.html"))})   # the Solutions pages (2027-01-02) get every page check too
+    pages.update({f"solutions/{f.name}": f for f in sorted(DIST.glob("solutions/*.html"))})
+    pages.update({f"blog/{f.name}": f for f in sorted(DIST.glob("blog/*.html"))})   # the Solutions pages (2027-01-02) get every page check too
     parsed = {n: P() for n in pages}
     for n, f in pages.items():
         parsed[n].feed(f.read_text())
