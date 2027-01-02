@@ -779,9 +779,9 @@ function billing(){
 // Local preview (127.0.0.1 / localhost, Dev · admin, not signed in): sample rows so the layout can be checked.
 function sampleGet(view){
   var now=Date.now(),iso=function(ms){return new Date(now-ms).toISOString()},mo=new Date().toISOString().slice(0,7);
-  var agents=[{agent_id:"triage-bot",key_id:"3f9a1c0d7e2b4a65",host_tenant_id:"acme-prod",label:"Ticket triage",added_at:iso(9e8),first_seen:iso(8e8),last_run:iso(6e5)},
-    {agent_id:"release-gate",key_id:"a1b2c3d4e5f60718",host_tenant_id:"acme-prod",label:"Release gate",added_at:iso(7e8),first_seen:iso(6e8),last_run:iso(36e5)},
-    {agent_id:"legacy-scout",key_id:"0c0ffee000b4d5e6",host_tenant_id:null,label:null,added_at:iso(2e9),first_seen:iso(2e9),last_run:iso(9e7)}];
+  var agents=[{agent_id:"triage-bot",key_id:"sample0000000001",host_tenant_id:"acme-prod",label:"Ticket triage",added_at:iso(9e8),first_seen:iso(8e8),last_run:iso(6e5)},
+    {agent_id:"release-gate",key_id:"sample0000000002",host_tenant_id:"acme-prod",label:"Release gate",added_at:iso(7e8),first_seen:iso(6e8),last_run:iso(36e5)},
+    {agent_id:"legacy-scout",key_id:"sample0000000003",host_tenant_id:null,label:null,added_at:iso(2e9),first_seen:iso(2e9),last_run:iso(9e7)}];
   if(view==="runs"){var rs=[],why=["agent_mismatch","tenant_unbound","replay","bad_signature","tenant_mismatch"],v=["PASS","PASS","FAIL","ABSTAIN"];
     for(var i=0;i<46;i++){var a=agents[i%3],cov=i%5!==3;rs.push({id:1000-i,key_id:a.key_id,user_id:ME,runs:1+(i%4),verdict:cov?v[i%4]:null,at:iso(6e5+i*33e5),covered:cov,reason:cov?undefined:why[i%5===3?(i/5|0)%5:0]})}
     return {status:200,j:{ok:true,agents:agents,runs:rs}}}
