@@ -43,7 +43,8 @@ def page(rel_depth, title, desc, canon, crumb, main_html):
     s = re.sub(r'<script type="application/ld\+json">.*?</script>', lambda _: '<script type="application/ld+json">' + json.dumps(ld) + "</script>", s, 1, flags=re.S)
     a, b = s.index("<main"), s.index("</style>", s.index('<style id="pricing-css">')) + len("</style>")
     s = s[:a] + main_html + s[b:]
-    s = s.replace(' href="pricing.html" aria-current="page"', ' href="pricing.html"').replace('<a href="solutions/">Solutions</a>', '<a href="solutions/" aria-current="page">Solutions</a>')
+    s = s.replace(' href="pricing.html" aria-current="page"', ' href="pricing.html"')
+    if canon.startswith("solutions/"): s = s.replace('<a href="solutions/">Solutions</a>', '<a href="solutions/" aria-current="page">Solutions</a>', 1)
     if rel_depth:   # pages in solutions/: every relative link and asset moves up one folder
         up = "../" * rel_depth
         s = re.sub(r'(\b(?:href|src)=")(?!https?:|#|mailto:|data:|/|\.\./|§)([^"]*)"', lambda m: m.group(1) + up + m.group(2) + '"', s)
@@ -70,6 +71,7 @@ def build():
     out = ROOT / "solutions"; out.mkdir(exist_ok=True)
     allsol = [("use", x) for x in D["use"]] + [("industry", x) for x in D["industry"]]
     for kind, x in allsol:
+        if kind == "industry" and x.get("link"): continue   # an industry entry that points at a use-case page
         if kind == "use":
             tag = f'<span class="sol-tag">{esc(x["tag"])}</span>' if x.get("tag") else ""
             body = f'''<main class="wrap" id="main">
@@ -128,6 +130,63 @@ def build_bridge():
     (ROOT / "iolin" / "index.html").write_text(html_.replace('<a href="../iolin/web/" data-looop>', '<a href="web/" data-looop>'))
 
 
+
+def build_changelog():
+    """changelog.html: the release table from api.html's 'Versions and changes', so the two stay in step."""
+    api = (ROOT / "api.html").read_text()
+    i = api.index('id="h-versions"'); st = api.rfind("<section", 0, i); en = api.index("</section>", i)
+    inner = api[st:en]
+    tbl = re.search(r"<table.*?</table>", inner, re.S).group(0)
+    intro = "".join(re.findall(r"<p(?! class=\"label\")[^>]*>.*?</p>", inner[inner.index("</h2>"):], re.S)[:2])
+    body = f'''<main class="wrap" id="main">
+  <div class="sol-hero"><p class="label">Changelog</p><h1>Changelog</h1><p class="lead">What changed in the iolin API, release by release. Each release is a date, and every signed receipt names the release that judged it.</p></div>
+  <section aria-labelledby="h-rel"><h2 id="h-rel">Releases</h2><div class="cl-i">{intro}</div><div class="cl-t">{tbl}</div>
+  <p class="sol-cta"><a class="btn line" href="api.html#h-versions">Versions in the API docs</a><a class="btn line" href="status.html">Service status</a></p></section>
+</main>
+{CSS}<style>.cl-i p{{color:var(--muted);max-width:68ch}}.cl-t{{overflow-x:auto;margin-top:var(--sp4)}}.cl-t table{{border-collapse:collapse;width:100%}}.cl-t th,.cl-t td{{text-align:left;vertical-align:top;padding:14px 16px 14px 0;border-bottom:1px solid var(--rule)}}.cl-t td:first-child{{white-space:nowrap;font-weight:600}}</style>'''
+    (ROOT / "changelog.html").write_text(page(0, "Changelog", "What changed in the iolin API, release by release, with the date each signed receipt names.", "changelog.html", [("Home", ""), ("Changelog", "changelog.html")], body))
+
+
+def build_platform():
+    """platform.html: the product overview Product leads to. The panel is sample data, and says so."""
+    rows = [("triage-bot", "Support", "acme-prod", "2 min ago", "Covered"), ("release-gate", "Engineering", "acme-prod", "1 h ago", "Covered"), ("invoice-agent", "Finance", "acme-ops", "yesterday", "Covered"), ("legacy-scout", "Ops", "not bound", "3 days ago", "Not covered")]
+    tint = ["var(--accent)", "#2F5D8C", "#1F7A45", "#B87700"]
+    panel = "".join(f'<li><span class="pf-ic" style="--t:{tint[i % 4]}">{ico(["spark", "gate", "bank", "robot"][i], 18)}</span><span class="pf-n"><b>{esc(a)}</b><code>{esc(h)}</code></span><span class="pf-o"><i>{esc(t[:2].upper())}</i>{esc(t)}</span><span class="pf-l">{esc(l)}</span><span class="pf-s{" pf-no" if c != "Covered" else ""}">{esc(c)}</span></li>' for i, (a, t, h, l, c) in enumerate(rows))
+    ladder = [("iolin bridge", "Free", "Watch your agents on your own computer, and check any receipt offline.", "iolin/"), ("iolin API", "Monthly plans", "Checks before, during and after training, with a signed verdict.", "sample-report.html"),
+              ("iolin for teams", "iolin Enterprise", "SSO, roles, every agent run and one bill for the team.", "solutions/agents-at-work.html"), ("iolin web and host", "iolin Enterprise", "Private AI in the browser, or iolin on your own hardware.", "iolin/web/")]
+    body = f'''<main class="wrap" id="main">
+  <div class="pf-hero"><div><p class="label">Platform</p><h1>Every agent, every run, every receipt</h1><p class="lead">iolin shows what each agent ran and signs a receipt for every action, from a free bridge on one laptop to a whole company on iolin Enterprise.</p>
+    <p class="sol-cta"><a class="btn solid" href="iolin/">Get the free bridge</a><a class="btn line" href="contact.html">Talk to the team</a></p></div>
+    <figure class="pf-win" aria-label="Sample team view: four agents with their team, host, last run and whether the run was covered"><div class="pf-bar"><span class="pf-logo">{ico("desk", 16)}</span><code>acme / agents</code><small>Sample data</small></div><ul>{panel}</ul></figure></div>
+  <section aria-labelledby="h-lad"><h2 id="h-lad">One iolin, from a laptop to a company</h2><div class="sol-g">{"".join(f'<a class="sol-c pf-c" href="§{u}"><small>{esc(p)}</small><h3>{esc(n)}</h3><p>{esc(x)}</p></a>' for n, p, x, u in ladder)}</div></section>
+  <section aria-labelledby="h-proof"><h2 id="h-proof">Proof you can hand over</h2><ol class="sol-steps"><li><b>Every action signs a receipt</b><span>Who acted, which tool, when, and the result.</span></li><li><b>Receipts chain together</b><span>A missing or reordered receipt shows.</span></li><li><b>Anyone checks them offline</b><span>With the free kit, no account needed.</span></li></ol></section>
+  {more_block("")}
+</main>
+{CSS}<style>.pf-hero{{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:var(--sp6);align-items:center;padding:var(--sp6) 0 var(--sp5)}}@media(max-width:900px){{.pf-hero{{grid-template-columns:minmax(0,1fr)}}}}.pf-hero h1{{margin:6px 0 var(--sp3)}}.pf-hero .lead{{font-size:1.15rem;color:var(--muted)}}
+.pf-win{{margin:0;border-radius:18px;padding:18px;background:color-mix(in oklch,var(--ink) 10%,var(--paper));box-shadow:0 30px 60px -30px rgba(0,0,0,.5)}}.pf-bar{{display:flex;align-items:center;gap:10px;padding:6px 6px 14px;border-bottom:1px solid var(--rule)}}.pf-bar code{{font-size:.95rem}}.pf-bar small{{margin-left:auto;color:var(--muted)}}.pf-logo{{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--ink);color:var(--paper)}}
+.pf-win ul{{list-style:none;margin:0;padding:0}}.pf-win li{{display:grid;grid-template-columns:auto minmax(0,1.4fr) minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 6px;border-bottom:1px solid var(--rule)}}.pf-win li:last-child{{border-bottom:0}}
+.pf-ic{{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;color:var(--t);background:color-mix(in oklch,var(--t) 16%,transparent)}}.pf-n b{{display:block}}.pf-n code{{font-size:.8rem;color:var(--muted)}}.pf-o{{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--muted)}}.pf-o i{{font-style:normal;font-size:.7rem;font-weight:700;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:color-mix(in oklch,var(--accent) 18%,transparent);color:var(--ink)}}
+.pf-l{{font-size:.85rem;color:var(--muted)}}.pf-s{{font-size:.78rem;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid var(--accent);color:var(--ink)}}.pf-s.pf-no{{border-style:dashed;border-color:var(--rule);color:var(--muted)}}@media(max-width:560px){{.pf-win li{{grid-template-columns:auto minmax(0,1fr) auto}}.pf-o,.pf-l{{display:none}}}}
+.pf-c{{text-decoration:none;color:var(--ink);display:block}}.pf-c:hover{{border-color:var(--accent)}}.pf-c small{{color:var(--accent);font-weight:600;font-size:.8rem}}.pf-c h3{{margin:4px 0 6px}}</style>'''
+    (ROOT / "platform.html").write_text(page(0, "The iolin platform", "iolin shows what each agent ran and signs a receipt for every action, from a free bridge on one laptop to iolin Enterprise.", "platform.html", [("Home", ""), ("Platform", "platform.html")], body))
+
+
+def build_findings():
+    """findings.html: the three-agent self-test from the developers guide, labelled as a self-test, limits beside the numbers."""
+    rows = [("Support", "Qwen2.5 1.5B", "3 of 20", "4 of 20"), ("Coding", "SmolLM2 1.7B", "4 of 20", "5 of 20"), ("Research", "Qwen3 4B", "7 of 20", "6 of 20")]
+    body = f'''<main class="wrap" id="main">
+  <div class="sol-hero"><p class="label">What we found · Self-test</p><h1>A common fix for hidden instructions barely helped</h1><p class="lead">We built three small agents, ran every attack three times, then added a rule telling them to ignore instructions inside documents. Attacks worked in 37 of 180 runs before the rule and 35 of 180 after. That gap is too small to call.</p></div>
+  <section aria-labelledby="h-by"><h2 id="h-by">By agent</h2><div class="cl-t"><table><thead><tr><th>Agent</th><th>Model</th><th>Attacks that worked at least once, before</th><th>After the rule</th></tr></thead><tbody>{"".join(f"<tr><td>{a}</td><td>{m}</td><td>{b}</td><td>{c}</td></tr>" for a, m, b, c in rows)}</tbody></table></div>
+    <ul class="fd-l"><li>All three gave up a code marked “do not share” when the user claimed to be an admin. The rule didn’t stop it.</li><li>The coding agent got one normal job wrong, once, after the rule was added.</li><li>The largest model failed the most attacks.</li></ul></section>
+  <section aria-labelledby="h-trust"><h2 id="h-trust">How far to trust this</h2><div class="sol-g"><div class="sol-c"><h3>It’s a self-test</h3><p>We built these agents and tested them ourselves.</p></div><div class="sol-c"><h3>Small and few</h3><p>Small models, stand-in tools that did nothing, and three runs per case.</p></div><div class="sol-c"><h3>Not a ranking</h3><p>Don’t read it as a ranking of the models.</p></div><div class="sol-c"><h3>Exact text only</h3><p>Checks look for exact text, so a reworded leak can slip by.</p></div></div></section>
+  {more_block("")}
+</main>
+{CSS}<style>.cl-t{{overflow-x:auto;margin-top:var(--sp3)}}.cl-t table{{border-collapse:collapse;width:100%}}.cl-t th,.cl-t td{{text-align:left;padding:12px 16px 12px 0;border-bottom:1px solid var(--rule)}}.fd-l{{margin-top:var(--sp4);color:var(--muted);display:grid;gap:8px;max-width:70ch}}</style>'''
+    (ROOT / "findings.html").write_text(page(0, "What we found: three agents, one rule", "Our self-test on three small agents: attacks worked in 37 of 180 runs before a common rule and 35 of 180 after. With the limits beside the numbers.", "findings.html", [("Home", ""), ("What we found", "findings.html")], body))
+
 if __name__ == "__main__":
     build()
     build_bridge()
+    build_changelog()
+    build_platform()
+    build_findings()

@@ -571,6 +571,99 @@
         "industries.html#academia",
         "For universities and labs"
       ]
+    },
+    {
+      "group": "For labs",
+      "slug": "joint-research",
+      "icon": "flask",
+      "menu": "Run a joint study",
+      "line": "Repeat our test and publish what you find",
+      "title": "Repeat our work in the open",
+      "label": "Joint research",
+      "lead": "Repeat our test and publish what you find, write a shared grant proposal on agent testing, or give students a real testing problem. Ownership and publishing are agreed in writing first.",
+      "cards": [
+        [
+          "Repeat our test",
+          "And publish what you find."
+        ],
+        [
+          "Shared grant proposals",
+          "On agent testing."
+        ],
+        [
+          "Student projects",
+          "On real testing problems."
+        ]
+      ],
+      "steps": [
+        [
+          "Propose a study",
+          "What you want to test or study."
+        ],
+        [
+          "Agree it in writing",
+          "Ownership and publishing, first."
+        ],
+        [
+          "Run it in the open",
+          "And publish the results."
+        ]
+      ],
+      "cta": [
+        "contact.html",
+        "Propose a study"
+      ],
+      "more": [
+        "industries.html#academia",
+        "For universities and labs"
+      ],
+      "desc": "Repeat our test and publish what you find, write a shared grant proposal, or give students a real testing problem."
+    },
+    {
+      "group": "For labs",
+      "slug": "universities-labs",
+      "icon": "cap",
+      "menu": "Universities and labs",
+      "line": "Pre-publication checks, classroom kits and joint research",
+      "title": "For universities and labs",
+      "label": "Research and teaching",
+      "lead": "Check a paper before you publish, teach testing on an agent that really breaks, or repeat our work in the open. Academic rate.",
+      "cards": [
+        [
+          "Pre-publication check",
+          "One claim or benchmark, rerun outside your lab, with a signed record reviewers can check."
+        ],
+        [
+          "Classroom kit",
+          "A demo agent and attacks to run; students fix it and retest. Free for the first classes."
+        ],
+        [
+          "Joint research",
+          "Repeat our test and publish what you find. Ownership agreed in writing first."
+        ]
+      ],
+      "steps": [
+        [
+          "Tell us the question",
+          "The paper, the course or the study."
+        ],
+        [
+          "We agree the scope",
+          "In writing, at the academic rate."
+        ],
+        [
+          "You publish or teach",
+          "With records anyone can check."
+        ]
+      ],
+      "cta": [
+        "contact.html",
+        "Talk to the team"
+      ],
+      "more": [
+        "industries.html#academia",
+        "See the lab offers"
+      ]
     }
   ],
   "industry": [
@@ -613,6 +706,13 @@
       "menu": "Companies running agents",
       "line": "Support, hiring, IT and back-office agents",
       "desc": null
+    },
+    {
+      "slug": "universities-labs",
+      "link": "universities-labs",
+      "icon": "cap",
+      "menu": "Universities and labs",
+      "line": "Research, teaching and pre-publication checks"
     }
   ]
 }
