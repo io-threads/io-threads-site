@@ -4,7 +4,7 @@
 // It loads each page in an iframe at 1280 and 390 px and, for every visible box that draws an edge (a border or its own background
 // with rounded corners), checks that the text inside it sits at least 8 px from that edge (left, right, top, bottom) and is not clipped.
 // Returns {pass, fail, fails[]}; logs a table. Read-only.
-const PAGES = ['index.html', 'industries.html', 'services.html', 'sample-report.html', 'join.html', 'api.html', 'about.html', 'contact.html', 'security.html'];
+const PAGES = ['index.html', 'industries.html', 'services.html', 'sample-report.html', 'join.html', 'api.html', 'about.html', 'contact.html', 'security.html', 'team.html'];
 const gcs = e => e.ownerDocument.defaultView.getComputedStyle(e);
 const MIN = 7.5, wait = ms => new Promise(r => setTimeout(r, ms));
 function boxed(e, cs) {
@@ -23,6 +23,7 @@ function audit(doc, tag, res) {
     if (box.closest('.btn, button, a.more, svg, pre, code, .ide, [aria-hidden="true"], .pg-bd-hid, [hidden]')) continue;
     const texts = [...box.querySelectorAll('h1,h2,h3,h4,h5,p,span,b,li,dt,dd,summary,label,em,strong,small')].filter(t => {
       if (t.closest('button, .btn, a.btn, svg, pre, code, [aria-hidden="true"]')) return false;
+      const dt = t.closest('details'); if (dt && !dt.open && !t.closest('summary')) return false;   // inside a collapsed <details>: not on screen
       const own = [...t.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()); if (!own) return false;
       const q = t.getBoundingClientRect(); return q.width > 0 && q.height > 0 && gcs(t).visibility !== 'hidden' && t.closest('*') && inside(box, t);
     });
