@@ -55,7 +55,7 @@ class Page(HTMLParser):
 
 
 IOLA_ROUTES = set()
-for _f in ("content.js", "diagram-samples.js", "guides.js", "slide-areas.js"):
+for _f in ("content.js", "diagram-samples.js", "guides.js", "guides-more.js", "slide-areas.js"):
     _p = ROOT / "iola" / _f
     if _p.exists():
         _t = _p.read_text()

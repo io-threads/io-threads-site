@@ -12,6 +12,102 @@
     {
       "date": "2027-01-02",
       "type": "Site",
+      "verb": "Updated",
+      "title": "Contact",
+      "url": "contact.html",
+      "line": "One card to email us, one for what happens next."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "iola",
+      "verb": "Added",
+      "title": "Dark mode",
+      "url": "iola/#themes",
+      "line": "Which theme suits which room, and what to check in the dark."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "iola",
+      "verb": "Added",
+      "title": "Words we don’t use",
+      "url": "iola/#writing",
+      "line": "Plain words for what a test can and can’t show."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "iola",
+      "verb": "Added",
+      "title": "Design tokens",
+      "url": "iola/#color",
+      "line": "Download your palette as tokens.json, light and dark."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "iola",
+      "verb": "New page",
+      "title": "Patterns",
+      "url": "iola/#patterns",
+      "line": "Common jobs, and the pieces that do them."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "iola",
+      "verb": "New page",
+      "title": "Spacing and layout",
+      "url": "iola/#layout",
+      "line": "The spacing scale, widths and panel rules."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "iola",
+      "verb": "New page",
+      "title": "Motion",
+      "url": "iola/#motion",
+      "line": "Stagger, edge glow and icon swap, and nothing when someone asks for less."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "iola",
+      "verb": "New page",
+      "title": "Icons",
+      "url": "iola/#icons",
+      "line": "Line icons on a 16 by 16 grid; select one to copy its SVG."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "Docs",
+      "verb": "Added",
+      "title": "Live status in the API docs",
+      "url": "api.html",
+      "line": "The docs sidebar shows whether the API is answering now."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "Docs",
+      "verb": "New page",
+      "title": "MCP setup",
+      "url": "developers/mcp.html",
+      "line": "Connect the MCP feed in Claude Code or any MCP client with streamable HTTP."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "Docs",
+      "verb": "New page",
+      "title": "Quickstarts in five languages",
+      "url": "developers/curl.html",
+      "line": "Your first call in curl, Python, JavaScript, Go and Ruby."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "Docs",
+      "verb": "New page",
+      "title": "Developers home",
+      "url": "developers/",
+      "line": "Quickstarts, MCP setup, reference and deprecations in one place."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "Site",
       "verb": "New page",
       "title": "Blog",
       "url": "blog/",

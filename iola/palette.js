@@ -49,6 +49,11 @@ window.Palette = (() => {
     return { V, K };
   };
   const css = nice => { const { V, K } = build(), e = Object.entries(V), row = ([k, [a, b]]) => `  ${k}: light-dark(${a}, ${b});`; return nice ? `:root {\n  color-scheme: light dark;\n${e.slice(0, 5).map(row).join("\n")}\n\n  /* Charts and screens */\n${e.slice(5).map(row).join("\n")}\n${Object.entries(K).map(([k, v]) => `  ${k}: ${v};`).join("\n")}\n}` : `:root{${e.map(row).join("")}${Object.entries(K).map(([k, v]) => `${k}:${v};`).join("")}}`; };
+  // the same values as design tokens (the W3C draft format): light and dark for the page colors, one value for the charts
+  const tokens = () => { const { V, K } = build(), out = { color: { light: {}, dark: {} }, chart: {} };
+    for (const [k, [a, b]] of Object.entries(V)) { const n = k.replace(/^--io-/, ""); out.color.light[n] = { $type: "color", $value: a }; out.color.dark[n] = { $type: "color", $value: b }; }
+    for (const [k, v] of Object.entries(K)) out.chart[k.replace(/^--io-plate-/, "")] = { $type: "color", $value: v };
+    return JSON.stringify(out, null, 2); };
   const notes = () => {
     const { V } = build(), A = auto(S.c), out = [], list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a.at(-1);
     const moved = ["ink"].filter(k => V["--io-" + k][0] !== pick(k)), faint = ["ink", "accent-1"].filter(k => ratio(V["--io-" + k][0], V["--io-sheet"][0]) < 3);
@@ -68,7 +73,7 @@ window.Palette = (() => {
     set({ ...cur, c, to: {} });
   };
   try { const o = JSON.parse(localStorage.getItem("io-library-palette")); if (Array.isArray(o?.c) && o.c.length && o.c.length <= 10 && o.c.every(x => /^#[0-9A-F]{6}$/.test(x))) S = { c: o.c, lock: o.c.map((x, i) => !!o.lock?.[i]), to: Object.fromEntries(Object.entries(o.to || {}).filter(([k, v]) => k in START && /^(start|\d|#[0-9A-F]{6})$/.test(v))), fit: o.fit !== false }; } catch {}
-  return { START, NAMES, SAMPLES, read, set, fresh, shuffle, apply, css, notes, pick, ratio, blind, get state() { return S; }, get undoable() { return past.length > 0; }, undo() { if (past.length) { S = past.pop(); apply(); } }, slug: () => S.c.map(c => c.slice(1).toLowerCase()).join("-") };
+  return { START, NAMES, SAMPLES, read, set, fresh, shuffle, apply, css, tokens, notes, pick, ratio, blind, get state() { return S; }, get undoable() { return past.length > 0; }, undo() { if (past.length) { S = past.pop(); apply(); } }, slug: () => S.c.map(c => c.slice(1).toLowerCase()).join("-") };
 })();
 
 // the tool on the Color page
@@ -103,6 +108,7 @@ window.PALETTE_UI = (copy, make) => {
   $("#plink").onclick = () => copy("https://io-threads.com/iola/#palette-" + P.slug());
   $("#pfit").onchange = e => { P.set({ ...P.state, fit: e.target.checked }); draw("#pfit"); };
   $("#pcopy").onclick = () => copy(P.css(true));
+  if ($("#ptok")) $("#ptok").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([P.tokens()], { type: "application/json" })); a.download = "tokens.json"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
   const show = d => { $("#pv").style.colorScheme = d ? "dark" : "light"; document.querySelectorAll("[data-m]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.m === "dark") === d)); };
   document.querySelectorAll("[data-m]").forEach(b => b.onclick = () => show(b.dataset.m === "dark")); show(false);
   window.PALETTE_DRAW = draw;   // palette-pro.js redraws the strip after its own edits

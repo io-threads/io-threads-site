@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SKIP = {"404.html", "app.html", "ops.html", "looop.html", "team.html", "login.html", "iolin/web/index.html"}
 txt = lambda x: html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", x))).strip()
 out = []
-pages = sorted(p for p in ROOT.glob("*.html")) + sorted(ROOT.glob("solutions/*.html")) + sorted(ROOT.glob("blog/*.html")) + [ROOT / "iolin/index.html", ROOT / "verify/index.html"]
+pages = sorted(p for p in ROOT.glob("*.html")) + sorted(ROOT.glob("solutions/*.html")) + sorted(ROOT.glob("blog/*.html")) + sorted(ROOT.glob("developers/*.html")) + [ROOT / "iolin/index.html", ROOT / "verify/index.html"]
 for p in pages:
     rel = str(p.relative_to(ROOT))
     if rel in SKIP or not p.exists(): continue
@@ -18,7 +18,7 @@ for p in pages:
     if 'name="robots" content="noindex' in s: continue
     t = re.search(r"<title>(.*?)</title>", s, re.S); d = re.search(r'<meta name="description" content="([^"]*)"', s)
     url = rel[:-10] if rel.endswith("index.html") else rel
-    sec = "Solutions" if rel.startswith("solutions/") else "Blog" if rel.startswith("blog/") else "Pages"
+    sec = "Solutions" if rel.startswith("solutions/") else "Blog" if rel.startswith("blog/") else "Developers" if rel.startswith("developers/") else "Pages"
     out.append({"t": txt(t.group(1)).replace(" | io threads", "").replace(" · io threads", "") if t else rel, "u": url, "d": html.unescape(d.group(1)) if d else "", "s": sec})
 api = (ROOT / "api.html").read_text()
 for m in re.finditer(r'<h2[^>]*id="([^"]+)"[^>]*>(.*?)</h2>', api, re.S):

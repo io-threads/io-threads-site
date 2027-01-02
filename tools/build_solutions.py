@@ -18,7 +18,8 @@ ICON = {"people": "M8 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 13.5c.7-2.5 2.7
         "shield": "M8 1.5l5.5 2v4c0 3.2-2.3 6-5.5 7-3.2-1-5.5-3.8-5.5-7v-4zM6 8l1.5 1.5L10.5 6", "repeat": "M3 6a5 5 0 0 1 9-2M13 10a5 5 0 0 1-9 2M12 1.5V4H9.5M4 14.5V12h2.5",
         "map": "M2 4l4-1.5 4 1.5 4-1.5v10l-4 1.5-4-1.5-4 1.5zM6 2.5v10M10 4v10", "server": "M2.5 3h11v4h-11zM2.5 9h11v4h-11zM5 5h.01M5 11h.01",
         "flask": "M6 2h4M6.5 2v4L3 13h10L9.5 6V2M4.5 10h7", "book": "M3 3h4a1.5 1.5 0 0 1 1.5 1.5V13A1.5 1.5 0 0 0 7 12H3zM13 3H9.5A1.5 1.5 0 0 0 8 4.5V13a1.5 1.5 0 0 1 1.5-1H13z",
-        "cap": "M1.5 6 8 3l6.5 3L8 9zM4 7.5v3c1.2 1 2.6 1.5 4 1.5s2.8-.5 4-1.5v-3"}
+        "cap": "M1.5 6 8 3l6.5 3L8 9zM4 7.5v3c1.2 1 2.6 1.5 4 1.5s2.8-.5 4-1.5v-3",
+        "term": "M2.5 3.5h11v9h-11zM5 7l2 1.5L5 10M8.5 10h3", "plug": "M6 2v3M10 2v3M4.5 5h7v2.5a3.5 3.5 0 0 1-7 0zM8 11v3", "doc": "M4 2h6l3 3v9H4zM10 2v3h3M6 8h5M6 10.5h5", "hist": "M8 3.5A4.5 4.5 0 1 1 3.5 8M8 5.5V8l2 1.5M3.5 3.5V6H6", "feed": "M3 12.5a.5.5 0 1 0 0 .1M3 8a5 5 0 0 1 5 5M3 3a10 10 0 0 1 10 10"}
 ico = lambda k, s=20: f'<svg viewBox="0 0 16 16" width="{s}" height="{s}" aria-hidden="true"><path d="{ICON[k]}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 esc = html.escape
 
@@ -232,9 +233,61 @@ def build_findings():
 {CSS}<style>.cl-t{{overflow-x:auto;margin-top:var(--sp3)}}.cl-t table{{border-collapse:collapse;width:100%}}.cl-t th,.cl-t td{{text-align:left;padding:12px 16px 12px 0;border-bottom:1px solid var(--rule)}}.fd-l{{margin-top:var(--sp4);color:var(--muted);display:grid;gap:8px;max-width:70ch}}</style>'''
     (ROOT / "findings.html").write_text(page(0, "What we found: three agents, one rule", "Our self-test on three small agents: attacks worked in 37 of 180 runs before a common rule and 35 of 180 after. With the limits beside the numbers.", "findings.html", [("Home", ""), ("What we found", "findings.html")], body))
 
+
+LANGS = [("curl", "curl", "Any shell"), ("py", "Python", "Python 3 with requests"), ("js", "JavaScript", "Node 18 or later, or a browser"), ("go", "Go", "Go 1.21 or later"), ("rb", "Ruby", "Ruby 3")]
+
+
+def build_developers():
+    """developers/: a home, one quickstart per language (the code is api.html's own sample for that language), MCP setup."""
+    api = (ROOT / "api.html").read_text(); i = api.index('id="lg-curl"'); seg = api[i - 400: i + 12000]
+    code = {}
+    for k, _, _ in LANGS:
+        m = re.search(r'class="[^"]*p-%s[^"]*"[^>]*>(.*?)</pre>' % k, seg, re.S) or re.search(r'class="[^"]*p-%s[^"]*"[^>]*>(.*?)</(?:div|code)>' % k, seg, re.S)
+        code[k] = html.unescape(re.sub(r"<[^>]+>", "", m.group(1))).strip().lstrip("$ ") if m else ""
+    out = ROOT / "developers"; out.mkdir(exist_ok=True)
+    copyjs = '<script>document.querySelectorAll(".qs-copy").forEach(function(b){b.onclick=function(){var t=b.closest(".qs-code").querySelector("code").textContent;navigator.clipboard&&navigator.clipboard.writeText(t).then(function(){var w=b.textContent;b.textContent="Copied ✓";setTimeout(function(){b.textContent=w},1400)})}})</script>'
+    qcss = '<style>.qs-code{position:relative;margin-top:var(--sp3);border:1px solid var(--rule);border-radius:12px;overflow:hidden}.qs-code pre{margin:0;padding:16px;overflow:auto;font:13.5px/1.55 ui-monospace,Menlo,monospace;background:color-mix(in oklch,var(--ink) 6%,var(--paper))}.qs-copy{position:absolute;top:8px;right:8px}.qs-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:var(--sp3) 0}.qs-tabs a{padding:6px 12px;border:1px solid var(--rule);border-radius:8px;text-decoration:none;color:var(--ink)}.qs-tabs a[aria-current]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}</style>'
+    CUR = ' aria-current="page"'
+    tabs = lambda cur: '<nav class="qs-tabs" aria-label="Language">' + "".join(f'<a href="§{k}.html"{CUR if k == cur else ""}>{n}</a>' for k, n, _ in LANGS) + "</nav>"
+    for k, n, need in LANGS:
+        steps = [("Get a key", 'Make an account, choose a plan on the <a href="join.html">Join page</a>, and copy your key from <a href="app.html">Account</a>.'),
+                 ("Set it in your shell", "<code>export IOT_KEY=…</code>. Keep it out of your code and your repo."),
+                 ("Send one release gate", "This sends made-up metrics for one candidate release against three gates."),
+                 ("Read the answer", 'It comes back PASS, FAIL or ABSTAIN with the reason, and a signed receipt. See <a href="api.html#verdicts">Verdicts</a> and <a href="api.html#receipts-check">Check receipts</a>.')]
+        body = f'''<main class="wrap" id="main">
+  <div class="sol-hero"><p class="label">Developers · Quickstart</p><h1>Your first call in {esc(n)}</h1><p class="lead">A release gate in four steps. Needs {esc(need)}.</p>{tabs(k)}</div>
+  <section aria-labelledby="h-steps"><h2 id="h-steps">Steps</h2><ol class="sol-steps">{"".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in steps)}</ol>
+  <div class="qs-code"><pre><code>{esc(code[k])}</code></pre><button type="button" class="btn line qs-copy">Copy</button></div>
+  <p class="sol-cta"><a class="btn solid" href="api.html#forwardtrain">Forward-train reference</a><a class="btn line" href="§mcp.html">Use it from your agent (MCP)</a></p></section>
+</main>
+{CSS}{qcss}{copyjs}'''
+        (out / f"{k}.html").write_text(page(1, f"iolin API quickstart in {n}", f"Your first iolin API call in {n}: get a key, send one release gate, read a signed PASS, FAIL or ABSTAIN.", f"developers/{k}.html", [("Home", ""), ("Developers", "developers/"), (n, f"developers/{k}.html")], body))
+    cmd = 'claude mcp add --transport http iot https://api.io-threads.com/functions/v1/iot/v1/mcp --header "Authorization: Bearer $IOT_KEY"'
+    cfg = '{\n  "mcpServers": {\n    "iot": {\n      "type": "http",\n      "url": "https://api.io-threads.com/functions/v1/iot/v1/mcp",\n      "headers": { "Authorization": "Bearer ${IOT_KEY}" }\n    }\n  }\n}'
+    body = f'''<main class="wrap" id="main">
+  <div class="sol-hero"><p class="label">Developers · MCP</p><h1>Use the checks from your agent</h1><p class="lead">The MCP feed runs on the API over streamable HTTP. Listing tools is open; tool calls send your key and count as the REST call they make.</p></div>
+  <section aria-labelledby="h-cc"><h2 id="h-cc">Claude Code</h2><p>One line, with your key in <code>IOT_KEY</code>:</p><div class="qs-code"><pre><code>{esc(cmd)}</code></pre><button type="button" class="btn line qs-copy">Copy</button></div></section>
+  <section aria-labelledby="h-any"><h2 id="h-any">Any MCP client with streamable HTTP</h2><p>Point it at the URL and send your key as a bearer header. The exact file depends on the client; this is the common shape:</p><div class="qs-code"><pre><code>{esc(cfg)}</code></pre><button type="button" class="btn line qs-copy">Copy</button></div>
+  <p class="fine">We document the clients we have tested. Tell us which one you use and we will add its steps.</p>
+  <p class="sol-cta"><a class="btn solid" href="api.html#mcp">The 12 tools</a><a class="btn line" href="contact.html">Tell us your client</a></p></section>
+</main>
+{CSS}{qcss}{copyjs}'''
+    (out / "mcp.html").write_text(page(1, "Connect the MCP feed", "Use io threads checks from your agent: connect the MCP feed in Claude Code or any MCP client with streamable HTTP.", "developers/mcp.html", [("Home", ""), ("Developers", "developers/"), ("MCP", "developers/mcp.html")], body))
+    cards = "".join(f'<a href="§{k}.html">{ico("term")}<div><b>{esc(n)}</b><span>Your first call · {esc(need)}</span></div></a>' for k, n, need in LANGS)
+    body = f'''<main class="wrap" id="main">
+  <div class="sol-hero"><p class="label">Developers</p><h1>Build with the iolin API</h1><p class="lead">Send your evidence, get PASS, FAIL or ABSTAIN back with a signed receipt, from your code, your CI or your agent.</p>
+    <p class="sol-cta"><a class="btn solid" href="§curl.html">Start with curl</a><a class="btn line" href="api.html">Read the API docs</a></p></div>
+  <section aria-labelledby="h-qs"><h2 id="h-qs">Quickstarts</h2><div class="sol-list">{cards}<a href="§mcp.html">{ico("plug")}<div><b>MCP</b><span>Use the checks from your agent</span></div></a></div></section>
+  <section aria-labelledby="h-more"><h2 id="h-more">Reference</h2><div class="sol-list"><a href="api.html#endpoints">{ico("doc")}<div><b>Endpoints</b><span>Every path, key and MCP tool</span></div></a><a href="api.html#limits">{ico("gate")}<div><b>Limits and errors</b><span>What each plan allows, and every error code</span></div></a><a href="changelog.html">{ico("hist")}<div><b>Changelog</b><span>What changed, release by release</span></div></a><a href="status.html">{ico("feed")}<div><b>Service status</b><span>Is the API answering now</span></div></a></div></section>
+  <section aria-labelledby="h-dep"><h2 id="h-dep">Deprecations</h2><p>No endpoint or field is deprecated today. /v1 is the contract: we add fields, endpoints and checks, and a change that would break a client ships as /v2, announced in the <a href="changelog.html">changelog</a> first, while /v1 keeps answering.</p></section>
+</main>
+{CSS}'''
+    (out / "index.html").write_text(page(1, "Developers", "Build with the iolin API: quickstarts in curl, Python, JavaScript, Go and Ruby, MCP setup, reference and deprecations.", "developers/", [("Home", ""), ("Developers", "developers/")], body))
+
 if __name__ == "__main__":
     build()
     build_bridge()
     build_changelog()
     build_platform()
     build_findings()
+    build_developers()
