@@ -47,10 +47,9 @@
   if (prod) { if (/\/(iolin\/|platform\.html)$/.test(location.pathname)) prod.setAttribute("aria-current", "page");
     menu(prod, "Product", [
       { title: "iolin", items: [{ href: "platform.html", icon: "lib", t: "Platform overview", line: "Every agent, run and receipt" }, { href: "iolin/", icon: "receipt", t: "iolin bridge", line: "Free. Watch your agents on your computer" }, { href: "iolin/web/", icon: "term", t: "iolin web", line: "Private AI in your browser, for Enterprise" }, { href: "solutions/agents-at-work.html", icon: "plug", t: "iolin for teams", line: "SSO, roles and every agent run" }, { href: "api.html#iolin-cli", icon: "term", t: "iolin host", line: "Run your own host, on Scale" }] },
-      { title: "iolin API", items: [{ href: "sample-report.html", icon: "stage1", t: "Checks by stage", line: "Pre-train, intra-train, forward-train" }, { href: "api.html#mcp", icon: "plug", t: "MCP feed", line: "Checks inside your IDE and agents" }, { href: "benchmarks.html", icon: "feed", t: "Benchmarks", line: "Every open leaderboard, searchable" }, { href: "integrations.html", icon: "plug", t: "Integrations", line: "MCP, CI, traces and more" }, { href: "verify/", icon: "receipt", t: "Receipts", line: "Check any signed answer offline" }] },
-      { title: "Services", plain: true, items: [{ href: "services.html#dx", t: "Pull Test" }, { href: "services.html#sec", t: "Agent Team test" }, { href: "services.html#gate", t: "Release gate" }, { href: "services.html#sov", t: "Sovereign deployment" }, { href: "services.html#ops", t: "Agent ops" }, { href: "services.html", t: "All services" }] },
-      { title: "Design", items: [{ href: "iola/", icon: "lib", t: "iola", line: "The design library" }, { href: "iola/#slide-areas", icon: "doc", t: "Slide areas", line: "What a slide has to do" }] }
-    ], ["pricing.html", "See pricing"], 1040); }
+      { title: "iolin API", items: [{ href: "sample-report.html", icon: "stage1", t: "Checks by stage", line: "Pre-train, intra-train, forward-train" }, { href: "api.html#mcp", icon: "plug", t: "MCP feed", line: "Checks inside your IDE and agents" }, { href: "verify/", icon: "receipt", t: "Receipts", line: "Check any signed answer offline" }] },
+      { title: "Services", plain: true, items: [{ href: "services.html#dx", t: "Pull Test" }, { href: "services.html#sec", t: "Agent Team test" }, { href: "services.html#gate", t: "Release gate" }, { href: "services.html#sov", t: "Sovereign deployment" }, { href: "services.html#ops", t: "Agent ops" }, { href: "services.html", t: "All services" }] }
+    ], null, 820); }
   var sol = nav.querySelector('a[href$="solutions/"]');
   if (sol && MENU.use) { var sb = sol.getAttribute("href"), sup = sb.replace(/solutions\/$/, "");
     var map = function (x) { return { href: "solutions/" + x.slug + ".html", icon: x.icon, t: x.menu, line: x.line }; };
@@ -62,17 +61,16 @@
   if (res) { var rh = res.getAttribute("href"); if (rh === "./") res.setAttribute("href", "../iola/");
     if (/\/iola\//.test(location.pathname)) res.setAttribute("aria-current", "page");
     menu(res, "Resources", [
-      { title: "Products", items: [{ href: "iola/", icon: "lib", t: "iola", line: "The design library" }, { href: "iolin/", icon: "receipt", t: "iolin bridge", line: "Free, on your computer" }, { href: "iolin/web/", icon: "term", t: "iolin web", line: "For iolin Enterprise teams" }, { href: "pricing.html", icon: "plug", t: "iolin Enterprise", line: "The full iolin, with the Pull Test" }] },
-      { title: "Learn", plain: true, items: [{ href: "blog/", t: "Blog" }, { href: "changelog.html", t: "Changelog" }, { href: "findings.html", t: "What we found" }, { href: "security.html", t: "Security and data" }, { href: "status.html", t: "Service status" }, { href: "sample-report.html", t: "Sample report" }] },
-      { title: "Build", plain: true, items: [{ href: "iola/#key-layouts", t: "Slide templates" }, { href: "iola/#diagram-cycle", t: "Diagrams" }, { href: "iola/#slide-areas", t: "Slide areas" }, { href: "iola/#color", t: "Color and theming" }] },
-      { title: "Company", plain: true, items: [{ href: "about.html", t: "About" }, { href: "contact.html", t: "Contact" }, { href: "pricing.html", t: "Pricing" }] }
-    ], null, 900); }
+      { title: "Products", items: [{ href: "iola/", icon: "lib", t: "iola", line: "The design library" }] },
+      { title: "Learn", plain: true, items: [{ href: "about.html", t: "About" }, { href: "blog/", t: "Blog" }, { href: "changelog.html", t: "Changelog" }, { href: "findings.html", t: "What we found" }, { href: "security.html", t: "Security and data" }, { href: "status.html", t: "Service status" }] },
+      { title: "Build", plain: true, items: [{ href: "iola/#key-layouts", t: "Slide templates" }, { href: "iola/#diagram-cycle", t: "Diagrams" }, { href: "iola/#slide-areas", t: "Slide areas" }, { href: "iola/#color", t: "Color and theming" }] }
+    ], null, 720); }
   var dev = [].filter.call(nav.querySelectorAll("a"), function (a) { return a.textContent.trim() === "Developers"; })[0];
   if (dev) { var dh = dev.getAttribute("href"); if (dh.charAt(0) === "#") dev.setAttribute("href", (location.pathname.indexOf("/verify/") >= 0 ? "../" : "") + "developers/");
     if (/(^|\/)(api|sample-report)\.html$|\/developers\//.test(location.pathname)) dev.setAttribute("aria-current", "page");
     menu(dev, "Developers", [
-      { title: "Where to start", plain: true, items: [{ href: "developers/", t: "Developers home" }, { href: "api.html", t: "API docs" }, { href: "developers/curl.html", t: "Quickstarts" }, { href: "developers/mcp.html", t: "MCP setup" }, { href: "developers/github-actions.html", t: "GitHub Actions" }, { href: "openapi.json", t: "OpenAPI spec" }, { href: "api.html#iolin-cli", t: "iolin command" }, { href: "api.html#ci-gate", t: "Gate a release in CI" }] },
+      { title: "Where to start", plain: true, items: [{ href: "api.html", t: "API docs" }, { href: "developers/curl.html", t: "Quickstarts" }, { href: "developers/mcp.html", t: "MCP setup" }, { href: "developers/github-actions.html", t: "GitHub Actions" }, { href: "openapi.json", t: "OpenAPI spec" }, { href: "api.html#ci-gate", t: "Gate a release in CI" }] },
       { title: "Checks", items: [{ href: "api.html#pretrain", icon: "stage1", t: "Pre-train", line: "Leaked test items, data checks" }, { href: "api.html#intratrain", icon: "stage1", t: "Intra-train", line: "Scores by checkpoint" }, { href: "api.html#forwardtrain", icon: "stage1", t: "Forward-train", line: "Go/no-go against your gates" }, { href: "api.html#receipts-check", icon: "receipt", t: "Receipts check", line: "Check a signed receipt" }, { href: "api.html#threads", icon: "thread", t: "Threads", line: "Usage and model history" }] },
-      { title: "Build", items: [{ href: "iola/", icon: "lib", t: "iola", line: "The design library" }, { href: "benchmarks.html", icon: "feed", t: "Benchmarks", line: "Every open leaderboard, searchable" }, { href: "integrations.html", icon: "plug", t: "Integrations", line: "MCP, CI, traces and more" }, { href: "sample-report.html", icon: "doc", t: "Checks by industry", line: "A sample report" }, { href: "api.html#h-versions", icon: "hist", t: "Versions and changes", line: "What changed, and when" }] }
-    ], ["api.html", "Read the API docs"], 860); }
+      { title: "Build", items: [{ href: "benchmarks.html", icon: "feed", t: "Benchmarks", line: "Every open leaderboard, searchable" }, { href: "integrations.html", icon: "plug", t: "Integrations", line: "MCP, CI, traces and more" }, { href: "api.html#h-versions", icon: "hist", t: "Versions and changes", line: "What changed, and when" }] }
+    ], null, 860); }
 })();
