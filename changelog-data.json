@@ -11,6 +11,22 @@
   "entries": [
     {
       "date": "2027-01-02",
+      "type": "Docs",
+      "verb": "New page",
+      "title": "GitHub Actions release gate",
+      "url": "developers/github-actions.html",
+      "line": "Fail a pull request unless the answer is PASS, and keep the signed answer."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "Docs",
+      "verb": "New page",
+      "title": "OpenAPI spec",
+      "url": "developers/#h-spec",
+      "line": "openapi.json, generated from the API docs: every path, its fields, keys and errors."
+    },
+    {
+      "date": "2027-01-02",
       "type": "Site",
       "verb": "Updated",
       "title": "Contact",

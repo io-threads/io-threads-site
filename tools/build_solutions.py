@@ -157,7 +157,7 @@ def changelog_entries():
 
 
 def build_changelog():
-    """changelog.html (one list for every kind of change, filter by type, search), feed.xml (RSS) and changes.json (New / Updated marks)."""
+    """changelog.html (one list for every kind of change, filter by type, search) and feed.xml (RSS)."""
     import datetime
     E = changelog_entries(); types = list(dict.fromkeys(["API", "Site", "Docs", "iola", "Solutions"] + [e["type"] for e in E]))
     TI = {"API": "stage1" if "stage1" in ICON else "gate", "Site": "desk", "Docs": "book", "iola": "spark", "Solutions": "people"}
@@ -188,12 +188,7 @@ q.addEventListener("input",run);bs.forEach(function(b){{b.onclick=function(){{t=
     feed = '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>io threads changelog</title><link>https://io-threads.com/changelog.html</link><description>Every change to the iolin API, the docs, iola, solutions and the site.</description><language>en-us</language>\n' + "".join(
         f'<item><title>{xe(e["verb"] + ": " + e["title"])}</title><link>https://io-threads.com/{xe(e["url"])}</link><guid isPermaLink="false">{xe(e["date"] + ":" + e["type"] + ":" + e["title"])}</guid><pubDate>{rfc(e["date"])}</pubDate><category>{xe(e["type"])}</category><description>{xe(e["line"])}</description></item>\n' for e in E[:60]) + "</channel></rss>\n"
     (ROOT / "feed.xml").write_text(feed)
-    # New / Updated marks: changes in the last 30 days of the newest entry, by page
-    newest = datetime.date.fromisoformat(E[0]["date"]); marks = {}
-    for e in E:
-        if (newest - datetime.date.fromisoformat(e["date"])).days <= 30 and e["type"] != "API" and e["url"] not in marks:
-            marks[e["url"]] = "New" if e["verb"] == "New page" else "Updated"
-    (ROOT / "changes.json").write_text(json.dumps(marks, ensure_ascii=False))
+
 
 
 def build_platform():
@@ -273,11 +268,29 @@ def build_developers():
 </main>
 {CSS}{qcss}{copyjs}'''
     (out / "mcp.html").write_text(page(1, "Connect the MCP feed", "Use io threads checks from your agent: connect the MCP feed in Claude Code or any MCP client with streamable HTTP.", "developers/mcp.html", [("Home", ""), ("Developers", "developers/"), ("MCP", "developers/mcp.html")], body))
+    # GitHub Actions: the docs' own CI gate, with the file it sends and the secret it needs
+    gates = '{\n  "candidate": "support-assistant-7b-lora-r3",\n  "gates": { "accuracy_min": 0.85, "policy_breaches_max": 0.01, "latency_p95_ms_max": 1500 },\n  "metrics": {\n    "accuracy": { "k": 912, "n": 1000 },\n    "policy_breaches": { "k": 2, "n": 1200 },\n    "latency_p95_ms": 870\n  }\n}'
+    wf = 'name: Release gate\non: pull_request\njobs:\n  gate:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - name: Ask the iolin API\n        run: |\n          curl -sf https://api.io-threads.com/functions/v1/iot/v1/forwardtrain/gates \\\n            -H "Authorization: Bearer ${{ secrets.IOT_KEY }}" \\\n            -H "Content-Type: application/json" \\\n            --data @gates.json -o answer.json\n      - name: Keep the signed answer\n        uses: actions/upload-artifact@v4\n        with: { name: iolin-answer, path: answer.json }\n      - name: Fail unless PASS\n        run: jq -r .verdict answer.json | grep -qx PASS'
+    steps = [("Add your key as a secret", "In the repo: Settings, then Secrets and variables, then Actions. Name it <code>IOT_KEY</code>."), ("Commit gates.json", "Your thresholds and this build’s metrics. Send rates as counts, so a borderline result comes back ABSTAIN, not PASS."), ("Add the workflow", "<code>.github/workflows/release-gate.yml</code>. The job fails unless the answer is PASS, and keeps the signed answer."), ("Check the answer anywhere", 'Download the artifact and check its receipt offline, or with <a href="api.html#receipts-check">receipts check</a>.')]
+    body = f'''<main class="wrap" id="main">
+  <div class="sol-hero"><p class="label">Developers · GitHub Actions</p><h1>Gate a release in GitHub Actions</h1><p class="lead">Every pull request asks the iolin API whether the release clears your gates. The job fails unless the answer is PASS, and keeps the signed answer as an artifact.</p></div>
+  <section aria-labelledby="h-s"><h2 id="h-s">Steps</h2><ol class="sol-steps">{"".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in steps)}</ol></section>
+  <section aria-labelledby="h-g"><h2 id="h-g">gates.json</h2><div class="qs-code"><pre><code>{esc(gates)}</code></pre><button type="button" class="btn line qs-copy">Copy</button></div></section>
+  <section aria-labelledby="h-w"><h2 id="h-w">.github/workflows/release-gate.yml</h2><div class="qs-code"><pre><code>{esc(wf)}</code></pre><button type="button" class="btn line qs-copy">Copy</button></div>
+  <p class="fine">ABSTAIN fails the job too: the evidence couldn’t decide, so the release waits. Calls count against your plan like any other call.</p>
+  <p class="sol-cta"><a class="btn solid" href="api.html#forwardtrain">Forward-train reference</a><a class="btn line" href="§curl.html">Try it with curl first</a></p></section>
+</main>
+{CSS}{qcss}{copyjs}'''
+    (out / "github-actions.html").write_text(page(1, "Gate a release in GitHub Actions", "Fail a pull request unless the iolin API answers PASS on your release gates, and keep the signed answer as an artifact.", "developers/github-actions.html", [("Home", ""), ("Developers", "developers/"), ("GitHub Actions", "developers/github-actions.html")], body))
+    spec = json.loads((ROOT / "openapi.json").read_text()) if (ROOT / "openapi.json").exists() else {"info": {"version": "v1"}, "paths": {}}
+    nops = sum(len(v) for v in spec["paths"].values()); ssize = f'{round((ROOT / "openapi.json").stat().st_size / 1024)} KB' if (ROOT / "openapi.json").exists() else ""
     cards = "".join(f'<a href="§{k}.html">{ico("term")}<div><b>{esc(n)}</b><span>Your first call · {esc(need)}</span></div></a>' for k, n, need in LANGS)
     body = f'''<main class="wrap" id="main">
   <div class="sol-hero"><p class="label">Developers</p><h1>Build with the iolin API</h1><p class="lead">Send your evidence, get PASS, FAIL or ABSTAIN back with a signed receipt, from your code, your CI or your agent.</p>
     <p class="sol-cta"><a class="btn solid" href="§curl.html">Start with curl</a><a class="btn line" href="api.html">Read the API docs</a></p></div>
-  <section aria-labelledby="h-qs"><h2 id="h-qs">Quickstarts</h2><div class="sol-list">{cards}<a href="§mcp.html">{ico("plug")}<div><b>MCP</b><span>Use the checks from your agent</span></div></a></div></section>
+  <section aria-labelledby="h-qs"><h2 id="h-qs">Quickstarts</h2><div class="sol-list">{cards}<a href="§mcp.html">{ico("plug")}<div><b>MCP</b><span>Use the checks from your agent</span></div></a><a href="§github-actions.html">{ico("gate")}<div><b>GitHub Actions</b><span>Fail a pull request unless the answer is PASS</span></div></a></div></section>
+  <section aria-labelledby="h-spec"><h2 id="h-spec">OpenAPI spec</h2><div class="dl-c"><span class="dl-ic">{ico("doc", 26)}</span><div class="dl-b"><h3>openapi.json</h3><p>OpenAPI 3.1 · {nops} operations · release {esc(spec["info"]["version"])} · {ssize}</p>
+    <p class="dl-btns"><a class="btn solid" href="§../openapi.json" download>Download the spec</a><a class="btn line" href="api.html#endpoints">Endpoints in the docs</a></p><p class="fine">Generated from the API docs. Where they differ, the docs are right.</p></div></div></section>
   <section aria-labelledby="h-more"><h2 id="h-more">Reference</h2><div class="sol-list"><a href="api.html#endpoints">{ico("doc")}<div><b>Endpoints</b><span>Every path, key and MCP tool</span></div></a><a href="api.html#limits">{ico("gate")}<div><b>Limits and errors</b><span>What each plan allows, and every error code</span></div></a><a href="changelog.html">{ico("hist")}<div><b>Changelog</b><span>What changed, release by release</span></div></a><a href="status.html">{ico("feed")}<div><b>Service status</b><span>Is the API answering now</span></div></a></div></section>
   <section aria-labelledby="h-dep"><h2 id="h-dep">Deprecations</h2><p>No endpoint or field is deprecated today. /v1 is the contract: we add fields, endpoints and checks, and a change that would break a client ships as /v2, announced in the <a href="changelog.html">changelog</a> first, while /v1 keeps answering.</p></section>
 </main>

@@ -1,0 +1,1705 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "iolin API",
+    "version": "2026-12-07",
+    "description": "Checks that return PASS, FAIL or ABSTAIN, each with its evidence and a signed receipt. Generated from https://io-threads.com/api.html; where they differ, the docs are right.",
+    "contact": {
+      "email": "team@io-threads.com",
+      "url": "https://io-threads.com/contact.html"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.io-threads.com/functions/v1/iot"
+    }
+  ],
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "paths": {
+    "/v1": {
+      "get": {
+        "summary": "/v1",
+        "operationId": "get__v1",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The answer. Check calls carry a verdict and a signed receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "501": {
+            "$ref": "#/components/responses/E501"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          }
+        }
+      }
+    },
+    "/v1/health": {
+      "get": {
+        "summary": "/v1/health",
+        "operationId": "get__v1_health",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The answer. Check calls carry a verdict and a signed receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "501": {
+            "$ref": "#/components/responses/E501"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          }
+        }
+      }
+    },
+    "/v1/plans": {
+      "get": {
+        "summary": "/v1/plans",
+        "operationId": "get__v1_plans",
+        "security": [],
+        "x-mcp-tool": "iot_plans",
+        "responses": {
+          "200": {
+            "description": "The answer. Check calls carry a verdict and a signed receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "501": {
+            "$ref": "#/components/responses/E501"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          }
+        }
+      }
+    },
+    "/v1/checks": {
+      "get": {
+        "summary": "/v1/checks",
+        "operationId": "get__v1_checks",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The answer. Check calls carry a verdict and a signed receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "501": {
+            "$ref": "#/components/responses/E501"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          }
+        }
+      }
+    },
+    "/v1/keys": {
+      "get": {
+        "summary": "Signed receipts: /v1/keys",
+        "operationId": "get__v1_keys",
+        "externalDocs": {
+          "url": "https://io-threads.com/api.html#keys"
+        },
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The answer. Check calls carry a verdict and a signed receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "501": {
+            "$ref": "#/components/responses/E501"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          }
+        }
+      }
+    },
+    "/v1/me": {
+      "get": {
+        "summary": "/v1/me",
+        "operationId": "get__v1_me",
+        "x-mcp-tool": "iot_me",
+        "responses": {
+          "200": {
+            "description": "The answer. Check calls carry a verdict and a signed receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "402": {
+            "$ref": "#/components/responses/E402"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "501": {
+            "$ref": "#/components/responses/E501"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          }
+        }
+      }
+    },
+    "/v1/chain": {
+      "get": {
+        "summary": "Verdict chain: /v1/chain",
+        "operationId": "get__v1_chain",
+        "externalDocs": {
+          "url": "https://io-threads.com/api.html#chain"
+        },
+        "responses": {
+          "200": {
+            "description": "The answer. Check calls carry a verdict and a signed receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "402": {
+            "$ref": "#/components/responses/E402"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "501": {
+            "$ref": "#/components/responses/E501"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          }
+        }
+      }
+    },
+    "/v1/benchmarks": {
+      "get": {
+        "summary": "Benchmarks feed: /v1/benchmarks",
+        "operationId": "get__v1_benchmarks",
+        "externalDocs": {
+          "url": "https://io-threads.com/api.html#benchmarks"
+        },
+        "security": [],
+        "x-mcp-tool": "iot_benchmarks",
+        "x-iolin-command": "iolin bench",
+        "responses": {
+          "200": {
+            "description": "The answer. Check calls carry a verdict and a signed receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "501": {
+            "$ref": "#/components/responses/E501"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          }
+        }
+      }
+    },
+    "/v1/receipts/check": {
+      "post": {
+        "summary": "Check receipts: /v1/receipts/check",
+        "operationId": "post__v1_receipts_check",
+        "externalDocs": {
+          "url": "https://io-threads.com/api.html#receipts-check"
+        },
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "x-mcp-tool": "iot_receipts_check",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "answers": {
+                    "type": "array",
+                    "description": "1 to 50 whole answers, each with its receipt, as REST or the MCP feed returned them; body up to 256 KB"
+                  }
+                },
+                "required": [
+                  "answers"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer. Check calls carry a verdict and a signed receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "402": {
+            "$ref": "#/components/responses/E402"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "501": {
+            "$ref": "#/components/responses/E501"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          }
+        }
+      }
+    },
+    "/v1/mcp": {
+      "post": {
+        "summary": "MCP feed: /v1/mcp",
+        "operationId": "post__v1_mcp",
+        "externalDocs": {
+          "url": "https://io-threads.com/api.html#mcp"
+        },
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "See the linked docs section."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer. Check calls carry a verdict and a signed receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "402": {
+            "$ref": "#/components/responses/E402"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "501": {
+            "$ref": "#/components/responses/E501"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          }
+        }
+      }
+    },
+    "/v1/pretrain/checks": {
+      "post": {
+        "summary": "Before training: /v1/pretrain/checks",
+        "operationId": "post__v1_pretrain_checks",
+        "externalDocs": {
+          "url": "https://io-threads.com/api.html#pretrain"
+        },
+        "x-mcp-tool": "iot_pretrain_checks",
+        "x-iolin-command": "iolin call pretrain",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "train": {
+                    "type": "array",
+                    "description": "training rows: strings or {text, group}; at most 2000"
+                  },
+                  "eval": {
+                    "type": "array",
+                    "description": "eval rows (strings or {text}); needed for leakage; at most 500"
+                  },
+                  "checks": {
+                    "type": "array",
+                    "description": "names of the checks to run; default all"
+                  },
+                  "near_dup": {
+                    "type": "number",
+                    "description": "similarity (0.5 to 0.95) at which two rows count as near-duplicates; default 0.8"
+                  },
+                  "dup_max": {
+                    "type": "number",
+                    "description": "largest share of duplicate train rows that passes; default 0.01"
+                  },
+                  "label_audit": {
+                    "type": "array",
+                    "description": "a human check of sampled labels: at least 30 {row, correct}"
+                  },
+                  "label_error_max": {
+                    "type": "number",
+                    "description": "largest label error rate that passes; default 0.05"
+                  },
+                  "required_groups": {
+                    "type": "array",
+                    "description": "groups that must each have a share of train rows"
+                  },
+                  "min_group_share": {
+                    "type": "number",
+                    "description": "smallest share of train rows per required group; default 0.02"
+                  }
+                },
+                "required": [
+                  "train"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer. Check calls carry a verdict and a signed receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "402": {
+            "$ref": "#/components/responses/E402"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "501": {
+            "$ref": "#/components/responses/E501"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          }
+        }
+      }
+    },
+    "/v1/intratrain/checkpoints": {
+      "post": {
+        "summary": "During training: /v1/intratrain/checkpoints",
+        "operationId": "post__v1_intratrain_checkpoints",
+        "externalDocs": {
+          "url": "https://io-threads.com/api.html#intratrain"
+        },
+        "x-mcp-tool": "iot_intratrain_checkpoint",
+        "x-iolin-command": "iolin call intratrain",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "checkpoint": {
+                    "type": "string",
+                    "description": "this checkpoint's name"
+                  },
+                  "n": {
+                    "type": "integer",
+                    "description": "items scored"
+                  },
+                  "correct": {
+                    "type": "integer",
+                    "description": "items correct (or send score)"
+                  },
+                  "score": {
+                    "type": "number",
+                    "description": "share correct, 0 to 1 (if correct isn't sent)"
+                  },
+                  "gpu_hours": {
+                    "type": "number",
+                    "description": "GPU hours used so far"
+                  },
+                  "history": {
+                    "type": "array",
+                    "description": "earlier checkpoints, oldest first, each {checkpoint, n, correct"
+                  },
+                  "compare_to": {
+                    "type": "string",
+                    "description": "checkpoint in history to compare with; default the latest"
+                  },
+                  "min_gain": {
+                    "type": "number",
+                    "description": "a gain below this for 3 checkpoints in a row is a stall; default 0.002"
+                  },
+                  "gpu_cost_per_hour": {
+                    "type": "number",
+                    "description": "turns GPU hours into cost per point"
+                  },
+                  "run_id": {
+                    "type": "string",
+                    "description": "your run id, echoed back"
+                  },
+                  "suite": {
+                    "type": "string",
+                    "description": "your eval suite name, echoed back"
+                  }
+                },
+                "required": [
+                  "n"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer. Check calls carry a verdict and a signed receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "402": {
+            "$ref": "#/components/responses/E402"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "501": {
+            "$ref": "#/components/responses/E501"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          }
+        }
+      }
+    },
+    "/v1/forwardtrain/gates": {
+      "post": {
+        "summary": "Before release: /v1/forwardtrain/gates",
+        "operationId": "post__v1_forwardtrain_gates",
+        "externalDocs": {
+          "url": "https://io-threads.com/api.html#forwardtrain"
+        },
+        "x-mcp-tool": "iot_forwardtrain_gates",
+        "x-iolin-command": "iolin call gates",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "gates": {
+                    "type": "object",
+                    "description": "_min or _max to a threshold, e.g. {\"accuracy_min\": 0.85}; at most 50"
+                  },
+                  "metrics": {
+                    "type": "object",
+                    "description": "{k, n} (or {value, n}) for a proportion such as accuracy or pass rate. One number works for time, size or cost (latency_ms, tokens_per_s, cost_usd) and for scores like f1, auc or bleu. A rate sent as one number gets ABSTAIN."
+                  },
+                  "redteam": {
+                    "type": "boolean",
+                    "description": "true flags a release that claims red-teaming but sends no redteam_* metric"
+                  },
+                  "candidate": {
+                    "type": "string",
+                    "description": "release candidate name, echoed back"
+                  }
+                },
+                "required": [
+                  "gates"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer. Check calls carry a verdict and a signed receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "402": {
+            "$ref": "#/components/responses/E402"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "501": {
+            "$ref": "#/components/responses/E501"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          }
+        }
+      }
+    },
+    "/v1/agents/scores": {
+      "post": {
+        "summary": "Agent setups: /v1/agents/scores",
+        "operationId": "post__v1_agents_scores",
+        "externalDocs": {
+          "url": "https://io-threads.com/api.html#agents"
+        },
+        "x-mcp-tool": "iot_agent_scores",
+        "x-iolin-command": "iolin call agents",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "arms": {
+                    "type": "array",
+                    "description": "one per agent setup: {id, pass, fail} counts of finished runs, optional abstain, breaches, cost_usd (total), tokens (total), p95_ms; at most 50"
+                  },
+                  "floor": {
+                    "type": "number",
+                    "description": "success rate an arm has to clear, between 0 and 1; default 0.8"
+                  },
+                  "cost_weight": {
+                    "type": "number",
+                    "description": "0 to 1: how much cost per success lowers an arm's suggested share (needs cost_usd on every arm with passes); default 0"
+                  },
+                  "task": {
+                    "type": "string",
+                    "description": "task name, echoed back"
+                  }
+                },
+                "required": [
+                  "arms"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer. Check calls carry a verdict and a signed receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "402": {
+            "$ref": "#/components/responses/E402"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "501": {
+            "$ref": "#/components/responses/E501"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          }
+        }
+      }
+    },
+    "/v1/otel/v1/traces": {
+      "post": {
+        "summary": "Traces: /v1/otel/v1/traces",
+        "operationId": "post__v1_otel_v1_traces",
+        "externalDocs": {
+          "url": "https://io-threads.com/api.html#otel"
+        },
+        "x-mcp-tool": "iot_otel_traces",
+        "x-iolin-command": "iolin call otel",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "resourceSpans": {
+                    "type": "array",
+                    "description": "OTLP JSON resourceSpans[].scopeSpans[].spans[]. Reads gen_ai.operation.name, gen_ai.system, gen_ai.provider.name, gen_ai.request.model, gen_ai.response.model, gen_ai.usage.input_tokens / output_tokens, error.type, span status and times, and io-threads.model_identity_digest, io-threads.eval_label, io-threads.cost_usd. Every other attribute and every span event is ignored. Content attributes (gen_ai.prompt*, gen_ai.completion*, gen_ai.input.messages, gen_ai.output.messages…) are dropped and named in seen.content_dropped. At most 5000 spans"
+                  },
+                  "gates": {
+                    "type": "object",
+                    "description": "optional, as forwardtrain's gates, over each group's derived metrics: success {k, n}, error {k, n}, latency_p50_ms, latency_p95_ms, input_tokens, output_tokens, tokens, cost_usd, span_count; e.g. {\"success_min\": 0.95, \"latency_p95_ms_max\": 2000}. Without gates the verdict is ABSTAIN (a summary, nothing decided). Latency, token and cost figures reach the gates only when every span of the group carries them; otherwise those gates ABSTAIN and say how many spans did. Spans are grouped by gen_ai.request.model (the response models seen are listed). At most 50"
+                  }
+                },
+                "required": [
+                  "resourceSpans"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer. Check calls carry a verdict and a signed receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "402": {
+            "$ref": "#/components/responses/E402"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "501": {
+            "$ref": "#/components/responses/E501"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          }
+        }
+      }
+    },
+    "/v1/iolin/run_check": {
+      "post": {
+        "summary": "Production runs: /v1/iolin/run_check",
+        "operationId": "post__v1_iolin_run_check",
+        "externalDocs": {
+          "url": "https://io-threads.com/api.html#iolin"
+        },
+        "x-mcp-tool": "iot_iolin_run",
+        "x-iolin-command": "iolin call iolin",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "receipts": {
+                    "type": "array",
+                    "description": "the host's signed run receipts (iothreads.receipt/0.1, receipt_type host-signed), one per run; at most 50"
+                  },
+                  "records": {
+                    "type": "array",
+                    "description": "the runs' context-read records (iothreads.context_read/0.1, GET /v1/runs/{id}/reads on the host), matched to receipts by run_id. Without them a run that lists reads ABSTAINs on its chain"
+                  },
+                  "host_public_key": {
+                    "type": "string",
+                    "description": "the host's Ed25519 public key, base64 of the 32 raw bytes"
+                  },
+                  "policy": {
+                    "type": "object",
+                    "description": "optional: expected_model_identity_digest (else your release gates decide), expected_host_key_id (16 hex: pins the host key), granted_roots ([0, 1] or [{root, prefix}]), require_approver_for (tool names), egress_allowlist (domains; a domain covers its subdomains, loopback always allowed). Checks the policy doesn't ask for are listed in not_requested"
+                  },
+                  "nonce": {
+                    "type": "string",
+                    "description": "optional: 8 to 128 printable ASCII characters, no spaces, chosen by whoever will read the answer; echoed in the signed summary. An account can use a nonce once, on any of its keys (409 nonce_reused)"
+                  }
+                },
+                "required": [
+                  "receipts",
+                  "host_public_key"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer. Check calls carry a verdict and a signed receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "402": {
+            "$ref": "#/components/responses/E402"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "501": {
+            "$ref": "#/components/responses/E501"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          }
+        }
+      }
+    },
+    "/v1/threads/use": {
+      "post": {
+        "summary": "Metered shared agent use: /v1/threads/use",
+        "operationId": "post__v1_threads_use",
+        "externalDocs": {
+          "url": "https://io-threads.com/api.html#threads"
+        },
+        "x-mcp-tool": "iot_threads_use",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "agent": {
+                    "type": "string",
+                    "description": "the agent as name@version, e.g. harbor-intake@v3"
+                  },
+                  "caller": {
+                    "type": "string",
+                    "description": "who the use was for, an opaque string of 1 to 128 characters, e.g. org:clinic-7"
+                  },
+                  "thread": {
+                    "type": "string",
+                    "description": "th_… from an earlier answer for the same agent and caller; leave it out to start a thread"
+                  },
+                  "usage": {
+                    "type": "object",
+                    "description": "whole numbers, 0 or more: runs, tool_steps, input_tokens, output_tokens, and optional data_out_bytes, gpu_ms (0 when left out)"
+                  },
+                  "prices": {
+                    "type": "object",
+                    "description": "micro-dollars, whole numbers: per_run_micros, per_tool_step_micros, per_1k_input_tokens_micros, per_1k_output_tokens_micros, per_mb_out_micros, per_gpu_s_micros; any left out is 0"
+                  },
+                  "budget_micros": {
+                    "type": "integer",
+                    "description": "most this use may cost; a use costing more answers 409 over_budget and nothing is stored or signed"
+                  },
+                  "gates": {
+                    "type": "object",
+                    "description": "up to 20 gate names your host ran, each PASS, FAIL or ABSTAIN, as your host reported them"
+                  },
+                  "task_hash": {
+                    "type": "string",
+                    "description": "sha256: + 64 hex of the task, hashed on your host; never send the task text"
+                  },
+                  "idempotency_key": {
+                    "type": "string",
+                    "description": "1 to 128 letters, digits or _ . : -, a new one per use; sending it again (a retry after a lost answer) returns the use already recorded instead of a second one"
+                  }
+                },
+                "required": [
+                  "agent",
+                  "caller",
+                  "usage"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer. Check calls carry a verdict and a signed receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "402": {
+            "$ref": "#/components/responses/E402"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "501": {
+            "$ref": "#/components/responses/E501"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          }
+        }
+      }
+    },
+    "/v1/threads/{id}": {
+      "get": {
+        "summary": "/v1/threads/{id}",
+        "operationId": "get__v1_threads_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer. Check calls carry a verdict and a signed receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "402": {
+            "$ref": "#/components/responses/E402"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "501": {
+            "$ref": "#/components/responses/E501"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          }
+        }
+      }
+    },
+    "/v1/models/{digest}/status": {
+      "get": {
+        "summary": "Model gate status: /v1/models/{digest}/status",
+        "operationId": "get__v1_models_digest_status",
+        "externalDocs": {
+          "url": "https://io-threads.com/api.html#model-status"
+        },
+        "parameters": [
+          {
+            "name": "digest",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer. Check calls carry a verdict and a signed receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "402": {
+            "$ref": "#/components/responses/E402"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "501": {
+            "$ref": "#/components/responses/E501"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          }
+        }
+      }
+    },
+    "/v1/models/{digest}/history": {
+      "get": {
+        "summary": "Model history: /v1/models/{digest}/history",
+        "operationId": "get__v1_models_digest_history",
+        "externalDocs": {
+          "url": "https://io-threads.com/api.html#model-history"
+        },
+        "parameters": [
+          {
+            "name": "digest",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-mcp-tool": "iot_model_history",
+        "responses": {
+          "200": {
+            "description": "The answer. Check calls carry a verdict and a signed receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "402": {
+            "$ref": "#/components/responses/E402"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "501": {
+            "$ref": "#/components/responses/E501"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "E400": {
+        "description": "bad_json: the body must be a JSON object. bad_request: a required field is missing or wrong; the message says which (counted).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E401": {
+        "description": "no_key: send Authorization: Bearer iot_…. bad_key: the key is malformed, unknown or revoked: make a new one.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E402": {
+        "description": "no_plan: no API plan and no invite-trial credits left (error.reason_code trial_calls or trial_days when a trial ended): choose an API plan, or redeem an invite code.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E404": {
+        "description": "not_found: GET /v1 lists the endpoints; for /v1/threads, the thread isn't one of your account's.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E405": {
+        "description": "method: use the method the endpoint lists.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E409": {
+        "description": "over_budget: the use costs more than budget_micros: nothing was recorded; raise the budget or check usage and prices. thread_mismatch: that thread was started for another agent or caller: send those, or leave thread out to start one. idempotency_mismatch: that idempotency_key already recorded a different use: send a new key for a new use. idempotency_pruned: that idempotency_key recorded a use since pruned by age (your plan's history days): nothing new was recorded; send a new key for a new use. thread_full: a thread holds at most 1000 uses: leave thread out to start a new one. nonce_reused: this account already got a signed answer with that nonce, on this key or another: send a fresh nonce.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E413": {
+        "description": "too_large: keep the body at 800 KB or less.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E415": {
+        "description": "unsupported_media: send OTLP/HTTP JSON (Content-Type: application/json): set the exporter's encoding to json.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E429": {
+        "description": "slow_down: too many unknown keys from this address, too many GET /v1/threads/{id} or GET /v1/chain reads on this key, or past the keyless receipts check allowance (10 an hour per address): wait for Retry-After, or send your key. limit: plan or invite-credit hourly limit reached: wait for Retry-After or move up a plan.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E500": {
+        "description": "internal: retry; quote the request_id if it repeats.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E501": {
+        "description": "local_only: run the self-check on your own machine: POST /v1/kg/self-check isn't run by the hosted API and always answers this.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E503": {
+        "description": "unavailable: couldn't check the key: retry after a few seconds.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Your iot_ key from Account."
+      }
+    },
+    "schemas": {
+      "Verdict": {
+        "type": "string",
+        "enum": [
+          "PASS",
+          "FAIL",
+          "ABSTAIN"
+        ],
+        "description": "ABSTAIN means the evidence can't decide. Never read it as a PASS."
+      },
+      "Answer": {
+        "type": "object",
+        "description": "Check calls return a verdict with the reason for each check, the release that judged it and a signed receipt; other calls return their data. See the docs section for each path.",
+        "properties": {
+          "verdict": {
+            "$ref": "#/components/schemas/Verdict"
+          },
+          "api_version": {
+            "type": "string"
+          },
+          "receipt": {
+            "type": "object",
+            "description": "Ed25519-signed receipt: hashes of the request and answer, the verdict, the time and its place in the chain."
+          },
+          "chain": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "seq": {
+                "type": "integer"
+              },
+              "prev_receipt_digest": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "no_key",
+                  "bad_key",
+                  "slow_down",
+                  "limit",
+                  "no_plan",
+                  "bad_json",
+                  "bad_request",
+                  "too_large",
+                  "method",
+                  "not_found",
+                  "local_only",
+                  "unavailable",
+                  "internal",
+                  "over_budget",
+                  "thread_mismatch",
+                  "idempotency_mismatch",
+                  "idempotency_pruned",
+                  "thread_full",
+                  "nonce_reused",
+                  "unsupported_media"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "reason_code": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -955,6 +955,5 @@ puts JSON.parse(res.body)["verdict"]   # PASS</pre></div>
 <script>/* 12-29 Check your own number: one line per kind of claim */(function(){var say=document.getElementById('yn-say');if(!say)return;var T={acc:['"96% accurate"','send correct answers and the total'],up:['"99.9% uptime"','send minutes up and minutes in the period'],fast:['"10x faster"','send run times for both systems on the same jobs'],lat:['"under 200 ms"','send each request\'s latency, and we check the p95'],pue:['"PUE 1.2"','send facility and IT energy for the same period']};document.querySelectorAll('.yn .chip').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.yn .chip').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});var t=T[b.dataset.yn];say.innerHTML='<b>'+t[0]+'</b>: '+t[1]+'. You get PASS, FAIL or ABSTAIN against your bar, signed.'})})})();</script>
 <script src="../solutions-menu.js" defer></script>
 <script src="../site-search.js" defer></script>
-<script src="../new-marks.js" defer></script>
 </body>
 </html>
