@@ -48,7 +48,8 @@
       "more": [
         "industries.html#it-gets",
         "What IT gets"
-      ]
+      ],
+      "group": "For companies"
     },
     {
       "slug": "release-gates",
@@ -97,7 +98,8 @@
       "more": [
         "api.html",
         "Read the API docs"
-      ]
+      ],
+      "group": "For companies"
     },
     {
       "slug": "claim-checks",
@@ -147,7 +149,428 @@
         "sample-report.html",
         "See a sample report"
       ],
-      "seo": "Check an AI claim before a deal"
+      "seo": "Check an AI claim before a deal",
+      "group": "For companies"
+    },
+    {
+      "group": "For companies",
+      "slug": "agent-attack-tests",
+      "icon": "shield",
+      "menu": "Attack-test agents with real access",
+      "line": "Find the attack before your users do",
+      "title": "Find the attack before your users do",
+      "label": "Agent Team test",
+      "lead": "For agents with real access. We attack your agent in a copy of your setup; you fix what we find, and we confirm the fix held.",
+      "cards": [
+        [
+          "Purple",
+          "Your defenders work beside us."
+        ],
+        [
+          "Red",
+          "Your defenders are not told the details."
+        ],
+        [
+          "Findings you can replay",
+          "Every finding comes with the steps to repeat it."
+        ],
+        [
+          "One retest",
+          "We rerun the attacks after your fixes."
+        ]
+      ],
+      "steps": [
+        [
+          "Agree the scope",
+          "What the agent can touch, and what is off limits."
+        ],
+        [
+          "We attack a copy",
+          "Never your live system."
+        ],
+        [
+          "You fix, we retest",
+          "Findings you can replay, and one retest of your fixes."
+        ]
+      ],
+      "cta": [
+        "contact.html",
+        "Plan an attack test"
+      ],
+      "more": [
+        "pricing.html",
+        "See pricing"
+      ]
+    },
+    {
+      "group": "For companies",
+      "slug": "release-rechecks",
+      "icon": "repeat",
+      "menu": "Recheck every release",
+      "line": "Two retests a month against bars you set",
+      "title": "Hear about a moved number from us, not a customer",
+      "label": "Release gate",
+      "lead": "If an update quietly moves a number, we catch it. Two retests a month against bars you set, with a ship or hold recommendation each time.",
+      "cards": [
+        [
+          "Two retests a month",
+          "Against the bars you set."
+        ],
+        [
+          "Ship or hold",
+          "A recommendation each time."
+        ],
+        [
+          "New failures, listed",
+          "As they appear, with the case that broke."
+        ]
+      ],
+      "steps": [
+        [
+          "Set your bars",
+          "The numbers a release has to hold."
+        ],
+        [
+          "We retest",
+          "Twice a month, and on a release you flag."
+        ],
+        [
+          "You decide",
+          "Ship or hold, with the evidence."
+        ]
+      ],
+      "cta": [
+        "contact.html",
+        "Set up release checks"
+      ],
+      "more": [
+        "solutions/release-gates.html",
+        "Gate releases in CI yourself"
+      ],
+      "seo": "Recheck every release against your bars"
+    },
+    {
+      "group": "For companies",
+      "slug": "readiness-plan",
+      "icon": "map",
+      "menu": "Plan what to test first",
+      "line": "Your agents, their risks and what to test",
+      "title": "Know what to test first",
+      "label": "Readiness Plan",
+      "lead": "A Readiness Plan lists your agents, what each can touch, where the risks are and what to test, in order.",
+      "cards": [
+        [
+          "Your agents",
+          "Every agent, and what it can reach."
+        ],
+        [
+          "Their risks",
+          "Where one bad answer would hurt most."
+        ],
+        [
+          "What to test",
+          "In order, with the check for each."
+        ]
+      ],
+      "steps": [
+        [
+          "Talk to the team",
+          "A call about your agents and your deadlines."
+        ],
+        [
+          "We map them",
+          "Agents, reach and risks, in writing."
+        ],
+        [
+          "You get the plan",
+          "What to test first, and how."
+        ]
+      ],
+      "cta": [
+        "contact.html",
+        "Talk to the team"
+      ],
+      "more": [
+        "solutions/agent-attack-tests.html",
+        "Attack-test an agent"
+      ]
+    },
+    {
+      "group": "Build and run",
+      "slug": "watch-agents-free",
+      "icon": "desk",
+      "menu": "Watch your agents, free",
+      "line": "iolin bridge, on your own computer",
+      "title": "Watch your agents run, on your own computer",
+      "label": "iolin bridge · Free",
+      "lead": "iolin bridge shows your runs live, beside the coding agents, terminals and local ports running now, and checks any receipt offline.",
+      "cards": [
+        [
+          "Watch it live",
+          "Your runs and the agents running now."
+        ],
+        [
+          "Every run, over time",
+          "Each run adds a session."
+        ],
+        [
+          "Check receipts offline",
+          "Yours, or someone else's."
+        ]
+      ],
+      "steps": [
+        [
+          "Get the kit",
+          "One command."
+        ],
+        [
+          "Open your bridge",
+          "In your browser."
+        ],
+        [
+          "Check receipts",
+          "Offline, in the folder with the files."
+        ]
+      ],
+      "cta": [
+        "iolin/",
+        "Get the bridge"
+      ],
+      "more": [
+        "verify/",
+        "Check a receipt"
+      ]
+    },
+    {
+      "group": "Build and run",
+      "slug": "own-hardware",
+      "icon": "server",
+      "menu": "Run iolin on your own hardware",
+      "line": "A sovereign pilot, with your signing key",
+      "title": "Run iolin on your own hardware",
+      "label": "Sovereign pilot",
+      "lead": "A sovereign pilot puts iolin on your own hardware, with your own signing key, so your receipts never depend on us.",
+      "cards": [
+        [
+          "Your hardware",
+          "iolin runs on machines you control."
+        ],
+        [
+          "Your signing key",
+          "Receipts are signed with a key you hold."
+        ],
+        [
+          "Online or air-gapped",
+          "Scoped to how your site works."
+        ]
+      ],
+      "steps": [
+        [
+          "Scope the pilot",
+          "Machines, network and key custody."
+        ],
+        [
+          "Install",
+          "On your hardware, with your key."
+        ],
+        [
+          "Check it yourself",
+          "Every receipt verifies offline."
+        ]
+      ],
+      "cta": [
+        "contact.html",
+        "Talk to the team"
+      ],
+      "more": [
+        "pricing.html",
+        "See pricing"
+      ]
+    },
+    {
+      "group": "Build and run",
+      "slug": "hardware-tests",
+      "icon": "robot",
+      "menu": "Test hardware and devices",
+      "line": "Model and data checks in your device pipeline",
+      "title": "Checks for devices, boards and robots",
+      "label": "Hardware and IoT",
+      "lead": "Model and data checks in your device pipeline, plus hardware bring-up test plans and failure lists. Sensor and firmware checks are scoped as a custom engagement.",
+      "cards": [
+        [
+          "In your pipeline",
+          "Model and data checks where your devices are built."
+        ],
+        [
+          "Bring-up test plans",
+          "What to test on a new board, in order."
+        ],
+        [
+          "Failure lists",
+          "What broke, and how to repeat it."
+        ]
+      ],
+      "steps": [
+        [
+          "Talk to the team",
+          "Your devices and your pipeline."
+        ],
+        [
+          "We scope it",
+          "Which checks, and which are custom."
+        ],
+        [
+          "You get the plan",
+          "And the checks, in your pipeline."
+        ]
+      ],
+      "cta": [
+        "contact.html",
+        "Talk to the team"
+      ],
+      "more": [
+        "solutions/hardware-devices.html",
+        "Hardware, robotics and devices"
+      ],
+      "desc": "Model and data checks in your device pipeline, with hardware bring-up test plans and failure lists. Sensor and firmware checks scoped as custom work."
+    },
+    {
+      "group": "Build and run",
+      "slug": "research-questions",
+      "icon": "flask",
+      "menu": "Answer a hard question",
+      "line": "A custom benchmark, with data and code to rerun",
+      "title": "Your hardest open question, answered in writing",
+      "label": "Research with us",
+      "lead": "One hard question, answered with the data and code your team can rerun. A custom benchmark for your task, if that's what it takes.",
+      "cards": [
+        [
+          "One question",
+          "Answered in writing."
+        ],
+        [
+          "A custom benchmark",
+          "Built for your task."
+        ],
+        [
+          "Data and code",
+          "Your team can rerun every result."
+        ]
+      ],
+      "steps": [
+        [
+          "Bring a question",
+          "What you want answered, and who is asking."
+        ],
+        [
+          "We study it",
+          "With data and code you can see."
+        ],
+        [
+          "You get the answer",
+          "In writing, and rerunnable."
+        ]
+      ],
+      "cta": [
+        "contact.html",
+        "Bring a question"
+      ],
+      "more": [
+        "pricing.html",
+        "See pricing"
+      ]
+    },
+    {
+      "group": "For labs",
+      "slug": "pre-publication",
+      "icon": "book",
+      "menu": "Check a paper before you publish",
+      "line": "One claim or benchmark, rerun outside your lab",
+      "title": "Reviewers ask who reran it. Hand them a record.",
+      "label": "Pre-publication check",
+      "lead": "One claim or benchmark, rerun by someone outside your lab, with test-set overlap, scoring and error bars checked. Academic rate.",
+      "cards": [
+        [
+          "Rerun outside your lab",
+          "One claim or benchmark."
+        ],
+        [
+          "Checked properly",
+          "Test-set overlap, scoring and error bars."
+        ],
+        [
+          "A signed record",
+          "Reviewers can check it themselves."
+        ]
+      ],
+      "steps": [
+        [
+          "Send the claim",
+          "And the code and data behind it."
+        ],
+        [
+          "We rerun it",
+          "Outside your lab."
+        ],
+        [
+          "You get the record",
+          "Signed, for reviewers."
+        ]
+      ],
+      "cta": [
+        "contact.html",
+        "Check a paper"
+      ],
+      "more": [
+        "industries.html#academia",
+        "For universities and labs"
+      ]
+    },
+    {
+      "group": "For labs",
+      "slug": "classroom",
+      "icon": "cap",
+      "menu": "Teach testing in a course",
+      "line": "A demo agent that really breaks",
+      "title": "Teach testing on an agent that really breaks",
+      "label": "Classroom kit",
+      "lead": "A demo agent and a set of attacks to run. Students fix it, then retest the fix, with signed results anyone can check offline. Free for the first classes.",
+      "cards": [
+        [
+          "A demo agent",
+          "And a set of attacks to run."
+        ],
+        [
+          "Fix and retest",
+          "Students fix it, then check the fix held."
+        ],
+        [
+          "Signed results",
+          "Anyone can check them offline."
+        ]
+      ],
+      "steps": [
+        [
+          "Ask for the kit",
+          "For your course."
+        ],
+        [
+          "Students attack and fix",
+          "In class or as homework."
+        ],
+        [
+          "Results they can check",
+          "Signed, offline."
+        ]
+      ],
+      "cta": [
+        "contact.html",
+        "Ask for the kit"
+      ],
+      "more": [
+        "industries.html#academia",
+        "For universities and labs"
+      ]
     }
   ],
   "industry": [

@@ -51,7 +51,7 @@
     }).catch(function(){var u=storedUid();if(u)return fromSaved(u,"error");show("error")});
   }
   // the offline copy needs the shell and its scripts cached even before the app has run once
-  if(APP==="iolin"&&"serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1"))navigator.serviceWorker.register("sw.js").catch(function(){});
+  if(APP==="iolin"&&"serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1"))navigator.serviceWorker.register(/\/iolin\/web\/$/.test(location.pathname)?"../sw.js":"sw.js").catch(function(){});
   var b=document.getElementById("is-retry");if(b)b.addEventListener("click",start);
   start();
 })();
