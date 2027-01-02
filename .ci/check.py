@@ -7,6 +7,7 @@ Checks: honesty grep (sales-copy gate), internal links and anchors resolve,
 one h1 per page, unique titles and descriptions, description length, alt text
 on images, JSON-LD parses, lang set, only allowed slots remain, payment destinations pinned.
 """
+import os
 import html, json, pathlib, re, sys
 from html.parser import HTMLParser
 
@@ -14,6 +15,9 @@ from html.parser import HTMLParser
 DIST = pathlib.Path(__file__).resolve().parent.parent  # the repo root is what Pages serves
 ALLOWED_SLOTS = {"[YOUR TWO-LINE BACKGROUND]"}
 # Sample data and merch rewards on the sample report, not offer prices (operator 11-15). Any other $ value still fails.
+# The only figures pricing.html may show: the Join page plans (2026-12-17). Enterprise shows "Custom" (operator 2027-01-02:
+# "hide prices like netlify"), so team, test and install prices stay in sales/offer_sheet.md. Change a price here and in the offer sheet together, with the operator's OK.
+PRICING_APPROVED = {"$49", "$149", "$399", "$10"}
 SAMPLE_PRICES = {"sample-report.html": {"$5,200", "$28", "$64", "$32", "$1"}}
 HONESTY = re.compile(r"coming soon|coming to testflight|in-app purchase|trusted by|clients? (say|love|trust)|guarantee|certified|compliant with|world-class|best-in-class|"
                      r"seamless|revolution|cutting-edge|unlock|leverage|most clients|we've helped|our clients|attestation|public data|deterministic|filing-grade|regulatory-grade|certificate|"
@@ -380,6 +384,7 @@ class P(HTMLParser):
 def main():
     fails, notes = [], []
     pages = {f.name: f for f in DIST.glob("*.html")}
+    pages.update({f"solutions/{f.name}": f for f in sorted(DIST.glob("solutions/*.html"))})   # the Solutions pages (2027-01-02) get every page check too
     parsed = {n: P() for n in pages}
     for n, f in pages.items():
         parsed[n].feed(f.read_text())
@@ -412,6 +417,9 @@ def main():
         if longs: notes.append(f"{n}: {len(longs)} sentences over {LONG_WORDS} words (.ci/STYLE.md)")
         for m in re.finditer(r"\$\s?\d[\d,]*|\d+\s?%\s+of the original|\bper month\b|/\s?month", text):
             if n == "join.html" or m.group(0) in SAMPLE_PRICES.get(n, ()): continue  # operator approved prices on the Join page (2026-11-13)
+            if n == "pricing.html":   # operator 2027-01-02: a Pricing page next to Enterprise, only with the approved figures (sales/offer_sheet.md)
+                if m.group(0).replace(" ", "") in PRICING_APPROVED or re.fullmatch(r"per month|/\s?month", m.group(0)): continue
+                fails.append(f"{n}: price {m.group(0)} isn't an approved figure (PRICING_APPROVED in .ci/check.py)"); continue
             fails.append(f"{n}: price shown ({m.group(0)}): prices stay off the site, use Book a demo / Learn more")
         for s in set(re.findall(r"\[[A-Z][A-Z0-9 \-']{3,}\]", text)) - ALLOWED_SLOTS:
             fails.append(f"{n}: unexpected slot {s}")
@@ -435,8 +443,11 @@ def main():
             if h.startswith(("http", "mailto:")): continue
             path, _, frag = h.partition("#")
             path = path.partition("?")[0]   # a query string (login.html?mode=signup) points at the same file
-            target = path or n
-            if path and not (DIST / path).exists(): fails.append(f"{n}: broken link {h}")
+            here = pathlib.PurePosixPath(n).parent   # pages in a folder (solutions/) link relative to that folder
+            full = os.path.normpath(str(here / path)) if path else ""
+            if full.endswith("/") or (full and (DIST / full).is_dir()): full = full.rstrip("/") + "/index.html"
+            target = full or n
+            if path and not (DIST / full).exists(): fails.append(f"{n}: broken link {h}")
             elif frag and target in parsed and frag not in parsed[target].ids: fails.append(f"{n}: missing anchor {h}")
     # One theme for the whole site (operator 2026-12-05): every page paints with the same first-paint script as index.html
     # (the visitor's saved choice, else Light) and no page forces its own theme.

@@ -1,0 +1,195 @@
+{
+  "use": [
+    {
+      "slug": "agents-at-work",
+      "icon": "people",
+      "menu": "Agents inside your company",
+      "line": "See every agent your teams run",
+      "title": "See every agent your teams run",
+      "label": "Agents inside your company",
+      "tag": "Design-partner preview",
+      "lead": "Give teams room to build with agents. Keep one view of who ran what, with a signed receipt for each action.",
+      "cards": [
+        [
+          "Sign-in and roles",
+          "SSO with SAML, directory sync with SCIM, and owner, admin and member roles on every team."
+        ],
+        [
+          "Every agent run listed",
+          "Which agents ran, and every signed check, covered or not, with the reason."
+        ],
+        [
+          "Signed receipts, your key",
+          "A signed receipt for each agent action, checked offline with the team’s own key."
+        ],
+        [
+          "One bill, pooled use",
+          "One payer per team. API use is pooled across members and billed by invoice."
+        ]
+      ],
+      "steps": [
+        [
+          "Register your agents",
+          "Each agent gets a key, tied to a team and a host."
+        ],
+        [
+          "Agents sign what they do",
+          "Every action leaves a receipt with the agent, the time and the result."
+        ],
+        [
+          "IT reviews in one place",
+          "Runs, reasons and receipts for every team, on one page."
+        ]
+      ],
+      "cta": [
+        "contact.html",
+        "Talk to the team"
+      ],
+      "more": [
+        "industries.html#it-gets",
+        "What IT gets"
+      ]
+    },
+    {
+      "slug": "release-gates",
+      "icon": "gate",
+      "menu": "Release gates in CI",
+      "line": "Ship a model or agent on checks you can show",
+      "title": "Gate every release on checks you can show",
+      "label": "Release gates in CI",
+      "lead": "Send your eval results to the iolin API before, during and after training. Each check comes back PASS, FAIL or ABSTAIN, with a signed receipt.",
+      "cards": [
+        [
+          "Pre-train",
+          "Leaked test items and data checks before you spend on training."
+        ],
+        [
+          "Intra-train",
+          "Scores by checkpoint, so a regression shows up early."
+        ],
+        [
+          "Forward-train",
+          "A go/no-go against your gates before release."
+        ],
+        [
+          "In your pipeline",
+          "Call it from CI, or from your IDE and agents through the MCP feed."
+        ]
+      ],
+      "steps": [
+        [
+          "Send results",
+          "Post your metrics to the stage you are at."
+        ],
+        [
+          "Get a signed verdict",
+          "PASS, FAIL or ABSTAIN, with the reason and a receipt."
+        ],
+        [
+          "Block or ship",
+          "Your pipeline reads the verdict and decides."
+        ]
+      ],
+      "cta": [
+        "join.html",
+        "Choose a plan"
+      ],
+      "more": [
+        "api.html",
+        "Read the API docs"
+      ]
+    },
+    {
+      "slug": "claim-checks",
+      "icon": "check",
+      "menu": "Check a claim before a deal",
+      "line": "Answer “who checked this?” with a written verdict",
+      "title": "Answer “who checked this?” before it stalls a deal",
+      "label": "Check a claim before a deal",
+      "lead": "A Pull Test takes one claim or system, tests it in a copy, retests one fix and hands you a written verdict.",
+      "cards": [
+        [
+          "One claim or system",
+          "Tested in a copy, never against your live system."
+        ],
+        [
+          "One fix retested",
+          "We rerun the same checks after your fix."
+        ],
+        [
+          "A reason for every check",
+          "Each check marked PASS, FAIL or ABSTAIN, with the reason."
+        ],
+        [
+          "A walkthrough",
+          "We go through the findings with you and your buyer."
+        ]
+      ],
+      "steps": [
+        [
+          "Send the claim",
+          "What it says, where it is published and who is asking."
+        ],
+        [
+          "We test it in a copy",
+          "On a written scope, under an NDA."
+        ],
+        [
+          "You get the verdict",
+          "In writing, with the evidence and a retest."
+        ]
+      ],
+      "cta": [
+        "contact.html",
+        "Book a Pull Test"
+      ],
+      "more": [
+        "sample-report.html",
+        "See a sample report"
+      ],
+      "seo": "Check an AI claim before a deal"
+    }
+  ],
+  "industry": [
+    {
+      "slug": "technology-ai",
+      "ocean": "o-tech",
+      "icon": "chip",
+      "menu": "Technology and AI",
+      "line": "AI products, agents, infrastructure and research",
+      "desc": "io threads for technology and AI: AI products, agents on customer data, security reviews, infrastructure, research and developer tools."
+    },
+    {
+      "slug": "regulated-financial",
+      "ocean": "o-reg",
+      "icon": "bank",
+      "menu": "Regulated and financial",
+      "line": "Wealth, fintech, health tech, insurance and energy",
+      "desc": null
+    },
+    {
+      "slug": "growth-media",
+      "ocean": "o-grow",
+      "icon": "spark",
+      "menu": "Growth, media and production",
+      "line": "AI launches, studios, archives, creators and events",
+      "desc": null
+    },
+    {
+      "slug": "hardware-devices",
+      "ocean": "o-hw",
+      "icon": "robot",
+      "menu": "Hardware, robotics and devices",
+      "line": "Robots, drones, medical and industrial devices",
+      "desc": null
+    },
+    {
+      "slug": "agents-in-the-business",
+      "ocean": "o-ops",
+      "icon": "desk",
+      "menu": "Companies running agents",
+      "line": "Support, hiring, IT and back-office agents",
+      "desc": null
+    }
+  ]
+}
