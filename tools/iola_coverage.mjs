@@ -4,7 +4,7 @@
 import fs from "node:fs"; import vm from "node:vm"; import path from "node:path";
 const dir = path.join(path.dirname(new URL(import.meta.url).pathname), "..", "iola");
 const ctx = { window: {}, globalThis: {} }; ctx.window.window = ctx.window; vm.createContext(ctx);
-for (const f of ["content.js", "diagram-samples.js", "slide-areas.js"]) {
+for (const f of ["content.js", "diagram-samples.js", "wave1-pieces.js", "slide-areas.js"]) {
   let src = fs.readFileSync(path.join(dir, f), "utf8");
   if (f === "slide-areas.js") src = src.slice(0, src.indexOf("(() => {"));   // data and tags only, not the page code
   vm.runInContext(src.replace(/^window\.SLIDE_AREAS\s*=/m, "window.SLIDE_AREAS ="), ctx);

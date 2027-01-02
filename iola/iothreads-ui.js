@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// iola: three free web components from the io threads design library. No build step, no dependencies, no network calls of its own.
+// iola: nine free web components from the io threads design library. No build step, no dependencies, no network calls of its own.
 //   Load this file with a script tag, then:  <io-timeline src="record.json"></io-timeline>   or   el.data = {...}
 // Recolour with CSS variables on any parent: --io-ink, --io-sheet, --io-rule, --io-muted, --io-accent-1 (focus rings).
 (() => {
@@ -60,6 +60,63 @@ code{font:13px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}.big{font
       this._html(`<div class="box"><div class="h"><b>${esc(d.title)}</b><small>Step ${i + 1} of ${d.steps.length}</small></div><div style="padding:16px"><span class="big">Minute ${s.minute}</span><p style="font-size:18px">${esc(s.told)}</p><details><summary>What good looks like</summary><p>${esc(s.good)}</p></details>
         <p style="display:flex;gap:8px;margin-bottom:0"><button data-d="-1" ${i ? "" : "disabled"}>Back</button><button data-d="1" ${i < d.steps.length - 1 ? "" : "disabled"}>Next</button></p></div><div class="f">Tabletop only. Talk it through; don't act on it.</div></div>`);
       this.shadowRoot.querySelectorAll("button").forEach(b => b.onclick = () => { this.at = i + +b.dataset.d; this.draw(d); (this.$(`[data-d="${b.dataset.d}"]:not([disabled])`) || this.$("button:not([disabled])"))?.focus(); });
+    }
+  });
+
+  // wave 1 (2027-01-01): six more, from the vibe-app review report and the outreach fact-check records.
+  const tone = { yes: "on", tested: "on", current: "on", "not yet": "", "not tested": "", waiting: "" };
+  const dot = (t, on) => `<span class="st ${on ? "on" : ""}"><i aria-hidden="true"></i>${esc(t)}</span>`;
+
+  customElements.define("io-versions", class extends Io {     // [{url, kind: production|preview|branch, visibility, checked: "yes"|"not yet", receipt}]
+    draw(d) {
+      const n = d.filter(v => v.checked !== "yes").length;
+      this._html(`<div class="box"><div class="h"><b>${esc(this.getAttribute("heading") || `${d.length} versions found, ${n} not checked yet`)}</b></div><ul class="list" tabindex="0" aria-label="Versions">${d.map(v =>
+        `<li>${dot(v.checked === "yes" ? "Checked" : "Not yet", v.checked === "yes")}<div><code>${esc(v.url)}</code><small>${esc(v.kind)} · ${esc(v.visibility)}${v.receipt ? ` · record <code>${esc(v.receipt)}</code>` : ""}</small></div></li>`).join("")}</ul>
+        <div class="f">Lists the versions we could find. A version nobody told us about may still be online.</div></div>`);
+    }
+  });
+
+  customElements.define("io-role-grid", class extends Io {    // {roles:[...], rows:[{claim, cells:{role: "tested"|"not tested"|"waiting"}}], cache?: {role: "tested"|...}}
+    draw(d) {
+      const R = d.roles, cell = c => `<td>${dot(c || "not tested", tone[c] === "on")}</td>`;
+      this._html(`<style>table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:10px 12px;border-top:1px solid var(--r);vertical-align:top}th{font-weight:650;font-size:13px;color:var(--m)}.wrap{overflow-x:auto}</style>
+        <div class="box"><div class="h"><b>${esc(this.getAttribute("heading") || "Who can do what, by role")}</b></div><div class="wrap" tabindex="0"><table><caption class="f" style="caption-side:bottom;text-align:left">Each cell says whether that role was tried. It doesn't say what the check found.</caption>
+        <thead><tr><th scope="col">Claim</th>${R.map(r => `<th scope="col">${esc(r)}</th>`).join("")}</tr></thead><tbody>${d.rows.map(r => `<tr><th scope="row" style="color:var(--k);font-size:14px">${esc(r.claim)}</th>${R.map(x => cell(r.cells[x])).join("")}</tr>`).join("")}
+        ${d.cache ? `<tr><th scope="row" style="color:var(--k);font-size:14px">Cached pages, loaded after another role</th>${R.map(x => cell(d.cache[x])).join("")}</tr>` : ""}</tbody></table></div></div>`);
+    }
+  });
+
+  customElements.define("io-approval", class extends Io {     // {change, version, by, at, diff?: [..lines], note?}
+    draw(d) {
+      this._html(`<div class="box"><div class="h"><b>${esc(d.change)}</b><small>${esc(d.version)}</small></div><div style="padding:14px 16px"><p style="margin:0 0 6px">Approved by <b>${esc(d.by)}</b></p><small>${esc(d.at)}</small>
+        ${d.diff?.length ? `<details style="margin-top:10px"><summary>What changed (${d.diff.length} line${d.diff.length === 1 ? "" : "s"})</summary><pre style="white-space:pre-wrap;margin:8px 0 0"><code>${d.diff.map(esc).join("\n")}</code></pre></details>` : ""}
+        ${d.note ? `<p style="margin:10px 0 0">${esc(d.note)}</p>` : ""}</div><div class="f">This records who approved the change. It isn't a check of what the change does.</div></div>`);
+    }
+  });
+
+  customElements.define("io-sources", class extends Io {      // {claim, sources:[{outlet, date, says, independent: true|false, url?}]}
+    draw(d) {
+      const S = d.sources.slice(0, 3), ind = S.filter(s => s.independent).length;
+      this._html(`<div class="box"><div class="h"><b>${esc(d.claim)}</b><small>${S.length} source${S.length === 1 ? "" : "s"}, ${ind} independent</small></div><ul class="list" tabindex="0" aria-label="Sources">${S.map(s =>
+        `<li>${dot(s.independent ? "Independent" : "Own or paid", s.independent)}<div>${s.url ? `<a href="${esc(s.url)}" rel="noopener">${esc(s.outlet)}</a>` : `<b>${esc(s.outlet)}</b>`}<small>${esc(s.date)} · ${esc(s.says)}</small></div></li>`).join("")}</ul>
+        <div class="f">${S.length < 2 ? "One source. Treat it as unconfirmed." : "Dates are when each source was published."}</div></div>`);
+    }
+  });
+
+  customElements.define("io-evidence-map", class extends Io { // [{claim, sources:[{outlet, date, independent}]}]
+    draw(d) {
+      const none = d.filter(c => !c.sources?.length).length;
+      this._html(`<div class="box"><div class="h"><b>${esc(this.getAttribute("heading") || `${d.length} claims, ${none} with no source`)}</b></div><ul class="list" tabindex="0" aria-label="Claims and sources">${d.map(c =>
+        `<li>${dot(c.sources?.length ? `${c.sources.length} source${c.sources.length === 1 ? "" : "s"}` : "No source", !!c.sources?.length)}<div><b>${esc(c.claim)}</b>${(c.sources || []).map(s => `<small>${esc(s.outlet)}, ${esc(s.date)}${s.independent ? "" : " (own or paid)"}</small>`).join("")}</div></li>`).join("")}</ul></div>`);
+    }
+  });
+
+  customElements.define("io-identity", class extends Io {     // {name, model_digest, dataset_digest?, computed_by}
+    draw(d) {
+      const row = (k, v) => v ? `<li><small>${k}</small><div><code>${esc(v)}</code> <button data-c="${esc(v)}" aria-label="Copy ${k}">Copy</button></div></li>` : "";
+      this._html(`<div class="box"><div class="h"><b>${esc(d.name)}</b><small>Computed by ${esc(d.computed_by || "not stated")}</small></div><ul>${row("Model", d.model_digest)}${row("Data", d.dataset_digest)}</ul>
+        <div class="f">${d.computed_by === "the caller" || !d.computed_by ? "Reported by whoever sent it. Not computed by the host." : "A fingerprint of the files, so two records can be matched."}</div></div>`);
+      this.shadowRoot.querySelectorAll("[data-c]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.c); b.textContent = "Copied"; } catch { b.textContent = "Select it"; } });
     }
   });
 })();
