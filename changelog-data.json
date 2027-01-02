@@ -13,6 +13,22 @@
       "date": "2027-01-02",
       "type": "Site",
       "verb": "New page",
+      "title": "Integrations",
+      "url": "integrations.html",
+      "line": "Everything that connects today: MCP, CI, traces, languages, OpenAPI and the bridge."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "Docs",
+      "verb": "New page",
+      "title": "Benchmarks directory",
+      "url": "benchmarks.html",
+      "line": "2,009 open benchmarks from Kaggle and Hugging Face, searchable by name, publisher and tag."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "Site",
+      "verb": "New page",
       "title": "Support",
       "url": "support.html",
       "line": "Help topics, quick answers, status and how to reach the team, in one place."

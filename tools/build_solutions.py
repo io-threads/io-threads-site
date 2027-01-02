@@ -53,7 +53,8 @@ def page(rel_depth, title, desc, canon, crumb, main_html):
     return s.replace('href="§', 'href="')   # links between solution pages stay in the folder
 
 
-CSS = """<style id="sol-css">.dl-c{display:flex;gap:var(--sp4);align-items:flex-start;padding:var(--sp4);border:1px solid var(--rule);border-radius:var(--radius,12px);background:var(--sheet,var(--paper));margin-top:var(--sp3)}.dl-ic{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:14px;color:var(--accent);background:color-mix(in oklch,var(--accent) 14%,transparent)}.dl-b h3{margin:0 0 4px}.dl-b p{margin:0 0 10px;color:var(--muted)}.dl-btns{display:flex;gap:var(--sp3);flex-wrap:wrap}
+CSS = """<style id="sol-css">main#main .lead,main#main .sol-hero p,main#main .pf-hero p,.sp-search,.sp-hero p{font-family:var(--f-display,inherit)}main#main h1{text-shadow:none}
+.dl-c{display:flex;gap:var(--sp4);align-items:flex-start;padding:var(--sp4);border:1px solid var(--rule);border-radius:var(--radius,12px);background:var(--sheet,var(--paper));margin-top:var(--sp3)}.dl-ic{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:14px;color:var(--accent);background:color-mix(in oklch,var(--accent) 14%,transparent)}.dl-b h3{margin:0 0 4px}.dl-b p{margin:0 0 10px;color:var(--muted)}.dl-btns{display:flex;gap:var(--sp3);flex-wrap:wrap}
 main#main>section{display:block}.sol-hero{padding:var(--sp6) 0 var(--sp4);max-width:760px}.sol-hero .sol-ic{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;background:color-mix(in oklch,var(--accent) 16%,transparent);color:var(--accent);margin-bottom:var(--sp3)}
 .sol-hero h1{margin:6px 0 var(--sp3)}.sol-hero p.lead{font-size:1.15rem;color:var(--muted);margin:0}.sol-tag{display:inline-block;font-size:.8rem;font-weight:600;color:var(--accent);margin-left:8px}
 .sol-cta{display:flex;gap:var(--sp3);flex-wrap:wrap;margin-top:var(--sp4)}.sol-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:var(--sp3);margin-top:var(--sp3)}
@@ -326,13 +327,75 @@ def build_support():
     <div class="sp-c"><h3>Service status</h3><p class="fine">Whether the API and sign-in are answering now.</p><p><a class="btn line" href="status.html">See status</a></p></div></div></section>
   <section aria-labelledby="h-res"><h2 id="h-res">Resources</h2><nav class="sp-l" aria-label="Resources"><a href="api.html">API docs</a><a href="developers/">Developers</a><a href="changelog.html">Changelog</a><a href="blog/">Blog</a><a href="iola/">iola</a><a href="solutions/">Solutions</a></nav></section>
 </main>
-{CSS}<style>main#main>section{{display:block}}.sp-hero{{padding:var(--sp7) 0 var(--sp4);text-align:center;max-width:720px;margin:0 auto}}.sp-hero h1{{margin:6px 0 var(--sp3)}}.sp-hero .lead{{color:var(--muted);font-size:1.15rem}}
-.sp-search{{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:10px;margin-top:var(--sp4);padding:12px 16px;min-width:min(440px,100%);box-sizing:border-box;border:1px solid var(--rule);border-radius:12px;background:var(--sheet,var(--paper));color:var(--muted)}}.sp-search span{{flex:1;text-align:left}}.sp-search kbd{{font:12px ui-monospace,Menlo,monospace;border:1px solid var(--rule);border-radius:5px;padding:1px 6px}}.sp-search:hover{{border-color:var(--accent)}}
+{CSS}<style>main#main>section{{display:block}}.sp-hero{{display:flex;flex-direction:column;align-items:center;text-align:center;padding:var(--sp7) 0 var(--sp5);max-width:720px;margin:0 auto}}.sp-hero .label{{margin:0}}.sp-hero h1{{margin:10px 0 12px;font-size:clamp(2.4rem,5vw,3.4rem);line-height:1.05;letter-spacing:-.03em}}.sp-hero .lead{{color:var(--muted);font-size:1.15rem;line-height:1.5;margin:0;max-width:34em}}.sp-hero p:last-child{{margin:var(--sp4) 0 0;width:min(480px,100%)}}
+.sp-search{{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:13px 16px;box-sizing:border-box;font:400 1rem/1.2 var(--f-display,inherit);border:1px solid var(--rule);border-radius:12px;background:var(--sheet,var(--paper));color:var(--muted)}}.sp-search span{{flex:1;text-align:left}}.sp-search kbd{{font:12px ui-monospace,Menlo,monospace;border:1px solid var(--rule);border-radius:5px;padding:1px 6px}}.sp-search:hover{{border-color:var(--accent)}}
 .sp-g{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp3);margin-top:var(--sp3)}}@media(max-width:900px){{.sp-g{{grid-template-columns:repeat(2,minmax(0,1fr))}}}}@media(max-width:600px){{.sp-g{{grid-template-columns:minmax(0,1fr)}}}}
 .sp-t{{padding:var(--sp4);border:1px solid var(--rule);border-radius:14px;background:var(--sheet,var(--paper))}}.sp-ic{{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:11px;color:var(--accent);background:color-mix(in oklch,var(--accent) 14%,transparent)}}.sp-t h3{{margin:12px 0 4px}}.sp-t p{{margin:0 0 10px;color:var(--muted);font-size:.95rem}}.sp-t ul{{list-style:none;margin:0;padding:0;display:grid;gap:6px}}.sp-t a{{color:var(--ink)}}
 .sp-faq{{max-width:780px}}.sp-faq p{{color:var(--muted)}}.sp-r{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp3);margin-top:var(--sp3)}}@media(max-width:760px){{.sp-r{{grid-template-columns:minmax(0,1fr)}}}}.sp-c{{padding:var(--sp4);border:1px solid var(--rule);border-radius:14px}}.sp-c h3{{margin:0 0 8px}}.sp-mail{{font-size:1.15rem;font-weight:600;color:var(--ink)}}
 .sp-l{{display:flex;gap:10px 24px;flex-wrap:wrap;margin:var(--sp3) 0 var(--sp7)}}.sp-l a{{color:var(--muted)}}.sp-l a:hover{{color:var(--ink)}}</style>'''
     (ROOT / "support.html").write_text(page(0, "Support", "io threads support: account and billing, the iolin API, the bridge, receipts, iolin Enterprise, security, quick answers and how to reach the team.", "support.html", [("Home", ""), ("Support", "support.html")], body))
+
+
+def build_benchmarks():
+    """benchmarks.html: every leaderboard in the open benchmarks feed (snapshot: benchmarks-data.json). Third-party
+    names, owners and tags go in with textContent only, and links carry rel="nofollow noopener noreferrer"."""
+    d = json.loads((ROOT / "benchmarks-data.json").read_text()) if (ROOT / "benchmarks-data.json").exists() else {"total": 0, "items": [], "polled": {}}
+    n = d["total"]; polled = max((v or "") for v in (d.get("polled") or {"x": ""}).values())[:10]
+    body = f'''<main class="wrap" id="main">
+  <div class="sol-hero"><p class="label">Benchmarks</p><h1>Benchmarks and leaderboards</h1><p class="lead">{n:,} open benchmarks from Kaggle and Hugging Face, searchable in one place. The same list is free in the API, with no key.</p>
+    <p class="sol-cta"><a class="btn line" href="api.html#benchmarks">Benchmarks feed in the API</a><a class="btn line" href="developers/mcp.html">Ask from your agent (MCP)</a></p></div>
+  <div class="bm-bar" role="search"><input id="bm-q" type="search" placeholder="Search by name or owner" aria-label="Search benchmarks" autocomplete="off">
+    <select id="bm-src" aria-label="Source"><option value="">All sources</option><option value="kaggle">Kaggle</option><option value="huggingface">Hugging Face</option></select>
+    <select id="bm-tier" aria-label="Who published it"><option value="">Any publisher</option><option value="lab">Labs</option><option value="community">Community</option><option value="new">New</option></select>
+    <select id="bm-sort" aria-label="Sort"><option value="popular">Most popular</option><option value="name">A to Z</option></select></div>
+  <div class="bm-tags" role="group" aria-label="Tag" id="bm-tags"></div>
+  <p class="fine" id="bm-n" role="status"></p><ul class="bm-l" id="bm-l"></ul><p><button type="button" class="btn line" id="bm-more" hidden>Show more</button></p>
+  <p class="fine bm-note">A listing, not an endorsement: the publisher label says who published a benchmark, not that its method is sound. Names and tags are the publishers’ own text. Snapshot of the feed, {esc(polled)}.</p>
+</main>
+{CSS}<style>main#main>section{{display:block}}.bm-bar{{display:flex;flex-wrap:wrap;gap:10px;margin:var(--sp4) 0 var(--sp3)}}.bm-bar input{{flex:1 1 260px}}.bm-bar input,.bm-bar select{{min-height:42px;padding:0 12px;border:1px solid var(--rule);border-radius:9px;background:var(--sheet,var(--paper));color:var(--ink);font:400 .95rem var(--f-display,inherit)}}
+.bm-tags{{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:var(--sp3)}}.bm-tags button{{all:unset;cursor:pointer;padding:5px 11px;border:1px solid var(--rule);border-radius:99px;font:500 .82rem var(--f-display,inherit);color:var(--muted)}}.bm-tags button[aria-pressed=true]{{background:var(--ink);color:var(--paper);border-color:var(--ink)}}
+.bm-l{{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:var(--sp3)}}.bm-l li{{display:grid;gap:6px;align-content:start;padding:var(--sp4);border:1px solid var(--rule);border-radius:12px;background:var(--sheet,var(--paper))}}
+.bm-l a{{font:600 1rem/1.3 var(--f-display,inherit);color:var(--ink);overflow-wrap:anywhere}}.bm-l .bm-m{{font:400 .82rem var(--f-display,inherit);color:var(--muted)}}.bm-l .bm-t{{display:flex;flex-wrap:wrap;gap:4px}}.bm-l .bm-t span{{font:500 .72rem var(--f-display,inherit);padding:1px 7px;border-radius:99px;border:1px solid var(--rule);color:var(--muted)}}.bm-note{{margin:var(--sp5) 0 var(--sp7)}}</style>
+<script>(function(){{var D=[],shown=48,tag="",$=function(i){{return document.getElementById(i)}};
+function hits(){{var q=$("bm-q").value.toLowerCase().trim(),s=$("bm-src").value,t=$("bm-tier").value,so=$("bm-sort").value;
+var L=D.filter(function(b){{return(!s||b.source===s)&&(!t||b.tier===t)&&(!tag||(b.tags||[]).indexOf(tag)>=0)&&(!q||((b.name||"")+" "+(b.owner||"")).toLowerCase().indexOf(q)>=0)}});
+L.sort(so==="name"?function(a,b){{return(a.name||"").localeCompare(b.name||"")}}:function(a,b){{return(b.popularity||0)-(a.popularity||0)}});return L}}
+function draw(){{var L=hits(),ul=$("bm-l");ul.textContent="";$("bm-n").textContent=L.length?L.length.toLocaleString("en-US")+" benchmarks":"No benchmarks match. Clear a filter or try another word.";
+L.slice(0,shown).forEach(function(b){{var li=document.createElement("li"),a=document.createElement("a");a.href=/^https:\\/\\/(www\\.)?(kaggle\\.com|huggingface\\.co)\\//.test(b.url||"")?b.url:"#";a.rel="nofollow noopener noreferrer";a.target="_blank";a.textContent=b.name||"(unnamed)";
+var m=document.createElement("span");m.className="bm-m";m.textContent=[b.owner,b.source==="huggingface"?"Hugging Face":"Kaggle",b.tier==="lab"?"Lab":b.tier==="community"?"Community":"New"].filter(Boolean).join(" · ");
+var t=document.createElement("span");t.className="bm-t";(b.tags||[]).filter(function(x){{return/^(eval|modality|language):/.test(x)}}).slice(0,4).forEach(function(x){{var e=document.createElement("span");e.textContent=x.split(":")[1];t.appendChild(e)}});
+li.appendChild(a);li.appendChild(m);if(t.childNodes.length)li.appendChild(t);ul.appendChild(li)}});$("bm-more").hidden=L.length<=shown}}
+["bm-q","bm-src","bm-tier","bm-sort"].forEach(function(i){{$(i).addEventListener("input",function(){{shown=48;draw()}})}});$("bm-more").onclick=function(){{shown+=48;draw()}};
+fetch("benchmarks-data.json").then(function(r){{return r.json()}}).then(function(j){{D=j.items||[];var c={{}};D.forEach(function(b){{(b.tags||[]).forEach(function(x){{if(/^(eval|modality):/.test(x))c[x]=(c[x]||0)+1}})}});
+var top=Object.keys(c).sort(function(a,b){{return c[b]-c[a]}}).slice(0,14),box=$("bm-tags");[""].concat(top).forEach(function(x){{var b=document.createElement("button");b.type="button";b.textContent=x?x.split(":")[1]:"All";b.setAttribute("aria-pressed",String(x===tag));b.onclick=function(){{tag=x;box.querySelectorAll("button").forEach(function(y){{y.setAttribute("aria-pressed",String(y===b))}});shown=48;draw()}};box.appendChild(b)}});draw()}}).catch(function(){{$("bm-n").textContent="The list didn’t load. Reload the page to try again."}})}})();</script>'''
+    (ROOT / "benchmarks.html").write_text(page(0, "Benchmarks and leaderboards", "Search open AI benchmarks and leaderboards from Kaggle and Hugging Face, by name, owner, publisher and tag. Free in the API too.", "benchmarks.html", [("Home", ""), ("Benchmarks", "benchmarks.html")], body))
+
+
+def build_integrations():
+    """integrations.html: only what connects today, grouped, with a filter and search; plus a Request card."""
+    I = [("Agents and IDEs", "plug", "Claude Code", "The MCP feed in one line.", "developers/mcp.html"), ("Agents and IDEs", "plug", "Any MCP client", "Streamable HTTP with your key as a bearer header.", "developers/mcp.html#h-any"),
+         ("CI and release", "gate", "GitHub Actions", "Fail a pull request unless the answer is PASS.", "developers/github-actions.html"), ("CI and release", "gate", "Any CI", "One curl call and a PASS check, in any pipeline.", "api.html#ci-gate"),
+         ("Observability", "feed", "OpenTelemetry traces", "Send traces; get a verdict on them.", "api.html#otel"),
+         ("Languages", "term", "curl", "Any shell.", "developers/curl.html"), ("Languages", "term", "Python", "Python 3 with requests.", "developers/py.html"), ("Languages", "term", "JavaScript", "Node 18 or a browser.", "developers/js.html"), ("Languages", "term", "Go", "Go 1.21 or later.", "developers/go.html"), ("Languages", "term", "Ruby", "Ruby 3.", "developers/rb.html"),
+         ("Languages", "doc", "OpenAPI", "Generate a client from the spec.", "developers/#h-spec"),
+         ("Verification", "receipt", "Receipt check kit", "Check any signed answer offline.", "verify/"), ("Verification", "desk", "iolin bridge", "Your runs, live, on your computer.", "iolin/"), ("Verification", "server", "iolin host", "Run your own host on Scale.", "api.html#iolin-cli"),
+         ("Data sources", "chip", "Kaggle benchmarks", "Leaderboards in the benchmarks feed.", "benchmarks.html"), ("Data sources", "chip", "Hugging Face leaderboards", "Leaderboards in the benchmarks feed.", "benchmarks.html")]
+    cats = list(dict.fromkeys(c for c, *_ in I))
+    cards = "".join(f'<a class="in-c" data-cat="{esc(c)}" href="§{u}"><span class="in-ic">{ico(i, 22)}</span><b>{esc(n)}</b><span>{esc(d)}</span><small>{esc(c)}</small></a>' for c, i, n, d, u in I)
+    cards += '<a class="in-c in-req" data-cat="" href="§contact.html"><span class="in-ic">' + ico("people", 22) + '</span><b>Request an integration</b><span>Tell us the tool you use; we add the ones people ask for.</span><small>Any</small></a>'
+    body = f'''<main class="wrap" id="main">
+  <div class="sol-hero"><p class="label">Integrations</p><h1>Integrations</h1><p class="lead">Put the checks where you already work: your agent, your CI, your traces and your own machine.</p></div>
+  <div class="bm-bar" role="search"><input id="in-q" type="search" placeholder="Search integrations" aria-label="Search integrations" autocomplete="off"></div>
+  <div class="bm-tags" role="group" aria-label="Category"><button type="button" data-c="" aria-pressed="true">All</button>{"".join(f'<button type="button" data-c="{esc(c)}" aria-pressed="false">{esc(c)}</button>' for c in cats)}</div>
+  <div class="in-g" id="in-g">{cards}</div><p class="fine" id="in-none" hidden>Nothing matches. <a href="contact.html">Request an integration</a>.</p>
+</main>
+{CSS}<style>.bm-bar{{display:flex;margin:var(--sp4) 0 var(--sp3)}}.bm-bar input{{flex:1;min-height:42px;padding:0 12px;border:1px solid var(--rule);border-radius:9px;background:var(--sheet,var(--paper));color:var(--ink);font:400 .95rem var(--f-display,inherit)}}.bm-tags{{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:var(--sp4)}}.bm-tags button{{all:unset;cursor:pointer;padding:6px 12px;border:1px solid var(--rule);border-radius:99px;font:500 .85rem var(--f-display,inherit);color:var(--muted)}}.bm-tags button[aria-pressed=true]{{background:var(--ink);color:var(--paper);border-color:var(--ink)}}
+.in-g{{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:var(--sp3);margin-bottom:var(--sp7)}}.in-c{{display:grid;gap:6px;align-content:start;padding:var(--sp4);border:1px solid var(--rule);border-radius:14px;background:var(--sheet,var(--paper));text-decoration:none;color:var(--ink)}}.in-c:hover{{border-color:var(--accent)}}.in-c b{{font:600 1.02rem var(--f-display,inherit)}}.in-c span{{color:var(--muted);font-size:.92rem;font-family:var(--f-display,inherit)}}.in-c small{{font:600 .72rem var(--f-display,inherit);letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}}
+.in-ic{{display:inline-grid!important;place-items:center;width:42px;height:42px;border-radius:11px;color:var(--accent)!important;background:color-mix(in oklch,var(--accent) 14%,transparent)}}.in-req{{border-style:dashed}}</style>
+<script>(function(){{var c="",q=document.getElementById("in-q"),bs=document.querySelectorAll(".bm-tags button");function run(){{var w=q.value.toLowerCase().trim(),any=false;document.querySelectorAll(".in-c").forEach(function(a){{var ok=(!c||a.dataset.cat===c||!a.dataset.cat)&&(!w||a.textContent.toLowerCase().indexOf(w)>=0);a.hidden=!ok;if(ok&&a.dataset.cat)any=true}});document.getElementById("in-none").hidden=any}}
+q.addEventListener("input",run);bs.forEach(function(b){{b.onclick=function(){{c=b.dataset.c;bs.forEach(function(x){{x.setAttribute("aria-pressed",String(x===b))}});run()}}}});}})();</script>'''
+    (ROOT / "integrations.html").write_text(page(0, "Integrations", "Connect io threads checks to your agent, CI, traces and machine: MCP, GitHub Actions, OpenTelemetry, five languages, OpenAPI and the bridge.", "integrations.html", [("Home", ""), ("Integrations", "integrations.html")], body))
+
 
 if __name__ == "__main__":
     build()
@@ -342,3 +405,5 @@ if __name__ == "__main__":
     build_findings()
     build_developers()
     build_support()
+    build_benchmarks()
+    build_integrations()
