@@ -2,7 +2,7 @@
 window.Palette = (() => {
   const START = { ink: "#141D2D", sheet: "#FEFEFC", pass: "#067132", fail: "#B32322", abstain: "#945A00", "accent-1": "#7A3FE0", "accent-2": "#D6337F", "accent-3": "#B87700", paper: "#E9DCC3" };
   const NAMES = { ink: "Text", sheet: "Panels", pass: "PASS", fail: "FAIL", abstain: "ABSTAIN", "accent-1": "Accent, start", "accent-2": "Accent, middle", "accent-3": "Accent, end", paper: "Chart background" };
-  const SAMPLES = [["Coast", "264653-2a9d8f-e9c46a-f4a261-e76f51"], ["Meadow", "386641-6a994e-a7c957-f2e8cf-bc4749"], ["Harbor", "1d3557-457b9d-a8dadc-f1faee-e63946"], ["Plum", "2d1e2f-7b2d5b-c9527a-f2a65a-fbf0e4"]];
+  const SAMPLES = [["Coast", "264653-2a9d8f-e9c46a-f4a261-e76f51"], ["Meadow", "386641-6a994e-a7c957-f2e8cf-bc4749"], ["Harbor", "1d3557-457b9d-a8dadc-f1faee-e63946"], ["Plum", "2d1e2f-7b2d5b-c9527a-f2a65a-fbf0e4"], ["Kraft", "3b2f2a-7a5c43-c49a6c-e9dcc3-b3206a"], ["Night sea", "0e1625-0e2547-2f5d8a-9cc3e6-ff7dc0"], ["Clay", "5c2a1e-a4452c-d98b5f-f2d0a9-2f4858"], ["Moss", "1f2a1c-3f5a35-7f9a63-d8dfc0-c4663f"], ["Signal", "141d2d-067132-b32322-945a00-fefefc"], ["Citrus", "2b2d42-ef8354-f7c548-86bbbd-f8f4e3"], ["Orchid", "2e1a47-6a3e9a-b87fd6-f3c4e6-f7f1ea"], ["Slate", "1c232b-3e4a57-7d8b99-c5ced6-e0a458"]];
 
   const lin = c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4, gam = c => c <= .0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - .055;
   const rgb = h => [1, 3, 5].map(i => lin(parseInt(h.slice(i, i + 2), 16) / 255));
@@ -107,6 +107,7 @@ window.PALETTE_UI = (copy, make) => {
   $("#pcopy").onclick = () => copy(P.css(true));
   const show = d => { $("#pv").style.colorScheme = d ? "dark" : "light"; document.querySelectorAll("[data-m]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.m === "dark") === d)); };
   document.querySelectorAll("[data-m]").forEach(b => b.onclick = () => show(b.dataset.m === "dark")); show(false);
+  window.PALETTE_DRAW = draw;   // palette-pro.js redraws the strip after its own edits
   for (const [id, i] of [["io-brief", 0], ["io-gate", 0], ["io-run", 0], ["io-reach", 0]]) $("#pva").append(make(id, i)); for (const [id, i] of [["chart-coil", 0], ["chart-fan", 0], ["chart-ribbon", 0]]) $("#pvb").append(make(id, i));
   draw();
 };
