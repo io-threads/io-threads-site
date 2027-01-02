@@ -421,6 +421,13 @@ def main():
                 if m.group(0).replace(" ", "") in PRICING_APPROVED or re.fullmatch(r"per month|/\s?month", m.group(0)): continue
                 fails.append(f"{n}: price {m.group(0)} isn't an approved figure (PRICING_APPROVED in .ci/check.py)"); continue
             fails.append(f"{n}: price shown ({m.group(0)}): prices stay off the site, use Book a demo / Learn more")
+        if n == "pricing.html":   # cards line up only if their copy stays short (operator 01-02: "control for extra words")
+            for cls, most in (("pr-lead", 5), ("pr-tag", 4)):
+                for t in re.findall(r'class="%s[^"]*"[^>]*>(.*?)</' % cls, src, re.S):
+                    t = re.sub(r"<[^>]+>|&nbsp;", " ", t).split()
+                    if len(t) > most: fails.append(f"{n}: .{cls} has {len(t)} words (at most {most}): {' '.join(t)}")
+            for t in re.findall(r'<li><svg[^>]*>.*?</svg><span>(.*?)</span></li>', src, re.S):
+                if len(t.split()) > 4: fails.append(f"{n}: plan feature has {len(t.split())} words (at most 4): {t}")
         for s in set(re.findall(r"\[[A-Z][A-Z0-9 \-']{3,}\]", text)) - ALLOWED_SLOTS:
             fails.append(f"{n}: unexpected slot {s}")
         if p.h1 != 1: fails.append(f"{n}: {p.h1} h1 elements")

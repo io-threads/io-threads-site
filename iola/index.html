@@ -6,14 +6,14 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%232a1416'/%3E%3Ccircle cx='256' cy='282' r='150' fill='none' stroke='%23E07A52' stroke-width='44'/%3E%3Cline x1='256' y1='58' x2='256' y2='108' stroke='%23E07A52' stroke-width='44' stroke-linecap='round'/%3E%3C/svg%3E"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:search" content="A component library and documentation site, like a Storybook or a design system reference. Browse components, screens, charts, slide layouts and dotted globe and ocean art, see each one in light, dark and phone width, switch between Light, Dawn, Twilight and Dusk themes, edit the data of the free ones, make a palette or paste your own colors to recolor everything, and copy code for HTML, React or Vue. Warm paper ground with bold 1900s-style charts.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=IBM+Plex+Mono:wght@400;700&family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=IBM+Plex+Mono:wght@400;700&display=swap">
 <link rel="stylesheet" href="themes.css">
 <style>
 :root{color-scheme:light dark;--l-bg:light-dark(#FAF7F1,#0E1625);--l-ink:light-dark(#141D2D,#F1EEE7);--l-sheet:light-dark(#FEFEFC,#172133);--l-mut:light-dark(#535B69,#AEB7C6);--l-rule:light-dark(#DEDAD3,#33405A);--l-hot:light-dark(#B3206A,#FF7DC0);--l-ok:light-dark(#067132,#5FD08E);--l-no:light-dark(#B32322,#FF8F86);--l-tie:linear-gradient(90deg,#7A3FE0,#D6337F,#B87700)}
 :root[data-io-theme]{--l-bg:var(--io-page);--l-ink:var(--io-ink);--l-sheet:var(--io-sheet);--l-mut:var(--io-muted);--l-rule:var(--io-rule);--l-hot:var(--io-accent-1)}:root[data-io-theme] h1{font-weight:300}:root[data-io-theme=twilight],:root[data-io-theme=dusk]{color-scheme:dark!important}:root[data-io-theme=light],:root[data-io-theme=dawn]{color-scheme:light!important}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}
-body{margin:0;background:radial-gradient(color-mix(in oklab,var(--l-ink) 13%,transparent) 1px,transparent 1.2px) 0 0/22px 22px var(--l-bg);color:var(--l-ink);font:16px/1.55 "Hanken Grotesk","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+body{margin:0;background:radial-gradient(color-mix(in oklab,var(--l-ink) 13%,transparent) 1px,transparent 1.2px) 0 0/22px 22px var(--l-bg);color:var(--l-ink);font:17px/1.6 "Schibsted Grotesk","Schibsted Fallback","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
 h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}h2{font-size:24px;line-height:1.2;letter-spacing:-.01em;margin:44px 0 12px}h3{font-size:17px;margin:0 0 6px}p{margin:0 0 12px;max-width:68ch}.lead{font-size:20px;line-height:1.4}
 a{color:inherit;text-underline-offset:3px}:focus-visible{outline:3px solid var(--l-hot);outline-offset:2px}small,.m{color:var(--l-mut);font-size:14px}
 button,input,textarea{font:inherit;color:inherit}button{min-height:44px;padding:0 14px;border:1px solid var(--l-rule);border-radius:9px;background:var(--l-sheet);cursor:pointer}button[aria-pressed=true],button[aria-selected=true]{background:var(--l-ink);color:var(--l-bg);border-color:var(--l-ink)}
@@ -196,6 +196,21 @@ header.top{font-size:16px;line-height:1.5}
 <style id="iola-pass-css">
 button.done{color:var(--l-ok)!important}
 #side{top:var(--hdr-h,64px)!important;height:calc(100dvh - var(--hdr-h,64px))!important}.itop{top:var(--hdr-h,64px)!important}
+/* type and spacing pass (operator 01-02, "like Apple's design guidelines"): one family, a big bold title, a calm lead, bold section heads, room to breathe */
+@font-face{font-family:"Schibsted Fallback";src:local("Arial"),local("ArialMT");size-adjust:104.72%;ascent-override:93.26%;descent-override:24.62%;line-gap-override:0%}
+main{padding:clamp(32px,4.2vw,64px) clamp(20px,4.6vw,72px) 96px!important;max-width:1120px!important}
+main h1,:root[data-io-theme] main h1{font-size:clamp(38px,4.6vw,56px)!important;font-weight:700!important;letter-spacing:-.028em!important;line-height:1.04!important;margin:0 0 18px!important}
+main .lead{font-size:clamp(19px,1.9vw,23px)!important;line-height:1.38!important;font-weight:400;color:color-mix(in oklab,var(--l-ink) 86%,var(--l-bg));max-width:34em;margin:0 0 28px}
+main h2{font-size:clamp(24px,2.3vw,30px)!important;font-weight:700!important;letter-spacing:-.02em!important;line-height:1.15!important;margin:64px 0 14px!important}
+main h2 small{font-size:.55em;font-weight:500;color:var(--l-mut);letter-spacing:0}
+main h3{font-size:18px;font-weight:650;letter-spacing:-.01em;line-height:1.3}
+main p,main li{color:color-mix(in oklab,var(--l-ink) 90%,var(--l-bg))}main p{max-width:66ch}
+main .m,main small{font-size:14.5px}main .stage,main .code,main .pv-wrap{margin-top:24px}
+main .tag{margin:4px 0 22px}main .bar{margin:22px 0 10px}main .links{margin:0 0 8px}
+.grid{gap:32px 22px!important}.card b{margin-top:12px!important;font-size:16px!important}.card span{margin-top:3px;font-size:14px!important;line-height:1.45!important}
+.hero{margin-bottom:28px!important}.hero h1{font-weight:700!important;font-size:clamp(44px,6vw,72px)!important}.hero .lead{color:#F2F6FF!important}
+.pn{margin-top:72px!important}table.stack td,table.stack th{padding:13px 18px 13px 0}
+#nav summary{margin-top:6px}#nav a{min-height:34px}#side .brand{font-size:22px;font-weight:700;letter-spacing:-.015em}
 /* designer pass: an index you can scan. Quiet type, one accent, line icons, nothing decorative. */
 .brand i{display:none}.brand small{display:block;margin-top:2px;color:var(--l-mut);font-size:13px}#side .brand{padding:4px 10px 14px;font-size:20px;letter-spacing:-.01em}
 #side{padding:0 10px 40px;background:color-mix(in oklab,var(--l-bg) 92%,var(--l-ink) 8%)}#side .hd{background:transparent;backdrop-filter:blur(12px);padding:16px 0 8px}
