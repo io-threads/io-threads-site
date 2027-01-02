@@ -37,10 +37,10 @@ code{font:13px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}.big{font
   customElements.define("io-timeline", class extends Io {     // receipts array, or {receipts}
     draw(d) {
       const R = d.receipts || d, done = new Set(R.filter(r => r.phase === "post").map(r => r.ref));
-      this._html(`<div class="box"><div class="h"><b>${esc(this.getAttribute("heading") || "What the record shows")}</b></div><ol class="list" tabindex="0" aria-label="Timeline">${R.map(r => {
+      this._html(`<div class="box"><div class="h"><b>${esc(this.getAttribute("heading") || "What happened, in order")}</b></div><ol class="list" tabindex="0" aria-label="Timeline">${R.map(r => {
         const open = r.phase === "pre" && r.decision.effect === "allow" && !done.has(r.receipt_id), e = r.decision.effect;
         return `<li><small>${esc(r.issued_at.slice(11, 19))} UTC</small><div>${esc(r.actor.id)}: <b>${esc(r.subject.tool)}</b> ${e === "allow" ? "allowed" : e === "deny" ? "denied" : "needs a person"}<small>${esc(r.decision.reason)}${open ? ". <b>No result was recorded.</b>" : ""}</small></div></li>`;
-      }).join("")}</ol><div class="f">Times come from the signer's clock. This list doesn't check signatures, and steps nobody recorded don't appear.</div></div>`);
+      }).join("")}</ol><div class="f">Times are as recorded. Steps nobody wrote down don't appear.</div></div>`);
     }
   });
 
@@ -58,7 +58,7 @@ code{font:13px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}.big{font
     draw(d) {
       const i = this.at ?? 0, s = d.steps[i];
       this._html(`<div class="box"><div class="h"><b>${esc(d.title)}</b><small>Step ${i + 1} of ${d.steps.length}</small></div><div style="padding:16px"><span class="big">Minute ${s.minute}</span><p style="font-size:18px">${esc(s.told)}</p><details><summary>What good looks like</summary><p>${esc(s.good)}</p></details>
-        <p style="display:flex;gap:8px;margin-bottom:0"><button data-d="-1" ${i ? "" : "disabled"}>Back</button><button data-d="1" ${i < d.steps.length - 1 ? "" : "disabled"}>Next</button></p></div><div class="f">Tabletop only. Don't run this against live systems.</div></div>`);
+        <p style="display:flex;gap:8px;margin-bottom:0"><button data-d="-1" ${i ? "" : "disabled"}>Back</button><button data-d="1" ${i < d.steps.length - 1 ? "" : "disabled"}>Next</button></p></div><div class="f">Tabletop only. Talk it through; don't act on it.</div></div>`);
       this.shadowRoot.querySelectorAll("button").forEach(b => b.onclick = () => { this.at = i + +b.dataset.d; this.draw(d); (this.$(`[data-d="${b.dataset.d}"]:not([disabled])`) || this.$("button:not([disabled])"))?.focus(); });
     }
   });

@@ -48,7 +48,7 @@ window.Palette = (() => {
     const K = { "--io-plate-paper": paper, "--io-plate-ink": pink }; plates.forEach((c, i) => { K[`--io-plate-${i + 1}`] = c; K[`--io-plate-on-${i + 1}`] = ratio(c, pink) > ratio(c, pale) ? pink : pale; });
     return { V, K };
   };
-  const css = nice => { const { V, K } = build(), e = Object.entries(V), row = ([k, [a, b]]) => `  ${k}: light-dark(${a}, ${b});`; return nice ? `:root {\n  color-scheme: light dark;\n${e.slice(0, 5).map(row).join("\n")}\n\n  /* Kit only */\n${e.slice(5).map(row).join("\n")}\n${Object.entries(K).map(([k, v]) => `  ${k}: ${v};`).join("\n")}\n}` : `:root{${e.map(row).join("")}${Object.entries(K).map(([k, v]) => `${k}:${v};`).join("")}}`; };
+  const css = nice => { const { V, K } = build(), e = Object.entries(V), row = ([k, [a, b]]) => `  ${k}: light-dark(${a}, ${b});`; return nice ? `:root {\n  color-scheme: light dark;\n${e.slice(0, 5).map(row).join("\n")}\n\n  /* Charts and screens */\n${e.slice(5).map(row).join("\n")}\n${Object.entries(K).map(([k, v]) => `  ${k}: ${v};`).join("\n")}\n}` : `:root{${e.map(row).join("")}${Object.entries(K).map(([k, v]) => `${k}:${v};`).join("")}}`; };
   const notes = () => {
     const { V } = build(), A = auto(S.c), out = [], list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a.at(-1);
     const moved = ["ink"].filter(k => V["--io-" + k][0] !== pick(k)), faint = ["ink", "accent-1"].filter(k => ratio(V["--io-" + k][0], V["--io-sheet"][0]) < 3);
