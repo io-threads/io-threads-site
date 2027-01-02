@@ -15,7 +15,7 @@
     h.setAttribute("data-signedin", "1"); h.setAttribute("data-iolin", "1");
     document.querySelectorAll("header nav.nav").forEach(function (nav) {
       if (nav.querySelector("a[data-looop]")) return;
-      var a = document.createElement("a"); a.href = root + "iolin/"; a.setAttribute("data-looop", ""); a.textContent = "iolin";
+      var a = document.createElement("a"); a.href = root + "iolin/web/"; a.setAttribute("data-looop", ""); a.textContent = "iolin";
       if (/\/(iolin\/|looop\.html)/.test(location.pathname)) a.setAttribute("aria-current", "page");
       nav.insertBefore(a, nav.firstElementChild);
     });
@@ -74,7 +74,7 @@
     document.documentElement.setAttribute("data-iolin", "1");
     document.querySelectorAll("header nav.nav").forEach(function (nav) {
       if (nav.querySelector("a[data-looop]")) return;
-      var a = document.createElement("a"); a.href = R + "iolin/"; a.setAttribute("data-looop", ""); a.textContent = "iolin";
+      var a = document.createElement("a"); a.href = R + "iolin/web/"; a.setAttribute("data-looop", ""); a.textContent = "iolin";
       if (/\/(iolin\/|looop\.html)/.test(location.pathname)) a.setAttribute("aria-current", "page");
       nav.insertBefore(a, nav.firstElementChild);
     });

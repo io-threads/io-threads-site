@@ -54,6 +54,14 @@ class Page(HTMLParser):
         if s._in_script: s.inline_js.append(d)
 
 
+IOLA_ROUTES = set()
+for _f in ("content.js", "diagram-samples.js", "guides.js", "guides-more.js", "slide-areas.js"):
+    _p = ROOT / "iola" / _f
+    if _p.exists():
+        _t = _p.read_text()
+        IOLA_ROUTES |= set(re.findall(r'\{ id: "([a-z0-9-]+)"', _t)) | {"diagram-" + x for x in re.findall(r'\{ type: "([a-z]+)", n:', _t)} | set(re.findall(r'\["([a-z-]+)", "[^"]+", "(?:Get started|Foundations|Use it well)"', _t))
+IOLA_ROUTES |= {"all"}
+
 def serves(path):
     """The file GitHub Pages would answer for a URL path, or None."""
     p = urllib.parse.unquote(path).lstrip("/")
@@ -89,7 +97,9 @@ def main():
         target = serves(u.path)
         if target is None:
             fails.append(f"{where} -> {u.path} doesn't exist on the site"); return
-        if u.fragment and target.suffix == ".html" and target in parsed and u.fragment not in parsed[target].ids:
+        if u.fragment and target == ROOT / "iola" / "index.html":   # iola routes by hash: a fragment is a piece or guide id in its scripts
+            if u.fragment not in IOLA_ROUTES: fails.append(f"{where} -> #{u.fragment} isn't an iola piece or guide")
+        elif u.fragment and target.suffix == ".html" and target in parsed and u.fragment not in parsed[target].ids:
             fails.append(f"{where} -> #{u.fragment} isn't an id on {target.relative_to(ROOT).as_posix()}")
         if kind == "a" and target == ROOT / "index.html" and not u.fragment and not HOME_WORDS.match(text.strip(" ·→←›‹")):
             if page != ROOT / "index.html":

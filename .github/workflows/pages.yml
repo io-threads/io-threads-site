@@ -23,6 +23,7 @@ jobs:
           tar -xzf "$RUNNER_TEMP/gl.tgz" -C "$RUNNER_TEMP" gitleaks
           "$RUNNER_TEMP/gitleaks" detect --no-git --source . --redact --no-banner
       - run: python .ci/check.py
+      - run: python tools/build_openapi.py --check   # openapi.json must match api.html
       - run: python .ci/launch_gates.py   # a claim whose code isn't live in production blocks the publish
       - run: python .ci/links.py
       - run: python .ci/verify_point_test.py   # the published verifier flags gates decided on one number
