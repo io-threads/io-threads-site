@@ -52,7 +52,8 @@ def page(rel_depth, title, desc, canon, crumb, main_html):
     return s.replace('href="§', 'href="')   # links between solution pages stay in the folder
 
 
-CSS = """<style id="sol-css">main#main>section{display:block}.sol-hero{padding:var(--sp6) 0 var(--sp4);max-width:760px}.sol-hero .sol-ic{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;background:color-mix(in oklch,var(--accent) 16%,transparent);color:var(--accent);margin-bottom:var(--sp3)}
+CSS = """<style id="sol-css">.dl-c{display:flex;gap:var(--sp4);align-items:flex-start;padding:var(--sp4);border:1px solid var(--rule);border-radius:var(--radius,12px);background:var(--sheet,var(--paper));margin-top:var(--sp3)}.dl-ic{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:14px;color:var(--accent);background:color-mix(in oklch,var(--accent) 14%,transparent)}.dl-b h3{margin:0 0 4px}.dl-b p{margin:0 0 10px;color:var(--muted)}.dl-btns{display:flex;gap:var(--sp3);flex-wrap:wrap}
+main#main>section{display:block}.sol-hero{padding:var(--sp6) 0 var(--sp4);max-width:760px}.sol-hero .sol-ic{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;background:color-mix(in oklch,var(--accent) 16%,transparent);color:var(--accent);margin-bottom:var(--sp3)}
 .sol-hero h1{margin:6px 0 var(--sp3)}.sol-hero p.lead{font-size:1.15rem;color:var(--muted);margin:0}.sol-tag{display:inline-block;font-size:.8rem;font-weight:600;color:var(--accent);margin-left:8px}
 .sol-cta{display:flex;gap:var(--sp3);flex-wrap:wrap;margin-top:var(--sp4)}.sol-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:var(--sp3);margin-top:var(--sp3)}
 .sol-c{padding:var(--sp4);border:1px solid var(--rule);border-radius:var(--radius,12px);background:var(--sheet,var(--paper))}.sol-c h3{margin:0 0 6px;font-size:1.02rem}.sol-c p{margin:0;color:var(--muted);font-size:.95rem}
@@ -113,6 +114,9 @@ def build():
 
 
 
+KIT = {"size": "161 KB", "agent": "137 KB", "replay": "136 KB"}
+
+
 def build_bridge():
     """iolin/index.html: the free iolin bridge (operator 01-02: "/iolin/ should be the bridge, the heavy one is for enterprise")."""
     cards = [("Watch it live", "Your runs, plus the coding agents, terminals and local ports running now."), ("Every run, over time", "Each run adds a session to your bridge, so you can see every check over time."),
@@ -123,6 +127,9 @@ def build_bridge():
     <p class="sol-cta"><a class="btn solid" href="verify/#h-dl">Get the bridge</a><a class="btn line" href="verify/">Check a receipt</a></p></div>
   <section aria-labelledby="h-what"><h2 id="h-what">What you get</h2><div class="sol-g">{"".join(f'<div class="sol-c"><h3>{esc(a)}</h3><p>{esc(b)}</p></div>' for a, b in cards)}</div></section>
   <section aria-labelledby="h-how"><h2 id="h-how">How it works</h2><ol class="sol-steps">{"".join(f'<li><b>{esc(a)}</b><span>{esc(b)}</span></li>' for a, b in steps)}</ol></section>
+  <section aria-labelledby="h-dl"><h2 id="h-dl">Download</h2><div class="dl-c"><span class="dl-ic">{ico("desk", 26)}</span><div class="dl-b"><h3>iolin bridge kit</h3><p>{esc(KIT["size"])} · Needs Python 3 · Mac, Linux or Windows</p>
+    <p class="dl-btns"><a class="btn solid" href="verify/iolin-verify-kit.zip" download>Download the zip</a><a class="btn line" href="verify/#h-dl">Copy the install line</a></p>
+    <p class="fine">In the folder, run <code>python3 iolin.py --open</code>. Also: <a href="verify/agent-kit.zip" download>Agent kit</a> ({esc(KIT["agent"])}) and <a href="verify/replay-kit.zip" download>Replay kit</a> ({esc(KIT["replay"])}).</p></div></div></section>
   <section class="sol-more"><div><h2>When your team needs more</h2><p class="fine" style="margin:6px 0 0">iolin Enterprise adds team accounts, SSO, iolin web and the Pull Test.</p></div><p class="sol-cta" style="margin:0"><a class="btn solid" href="pricing.html">See iolin Enterprise</a><a class="btn line" href="§web/">Open iolin web</a></p></section>
 </main>
 {CSS}'''
@@ -131,20 +138,61 @@ def build_bridge():
 
 
 
+def changelog_entries():
+    """Every change, newest first: changelog-data.json (site, docs, iola, solutions) plus the iolin API releases in api.html."""
+    import datetime
+    data = json.loads((ROOT / "changelog-data.json").read_text())
+    out = [dict(e) for e in data["entries"]]
+    api = (ROOT / "api.html").read_text(); i = api.index('id="h-versions"'); sec = api[api.rfind("<section", 0, i): api.index("</section>", i)]
+    for row in re.findall(r"<tr>(.*?)</tr>", sec, re.S):
+        cells = re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)
+        if len(cells) < 2: continue
+        d = html.unescape(re.sub(r"<[^>]+>", "", cells[0])).strip()
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", d): continue
+        line = html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", cells[1]))).strip()
+        out.append({"date": d, "type": "API", "verb": "Updated", "title": f"iolin API release {d}", "url": "api.html#h-versions", "line": line})
+    out.sort(key=lambda e: e["date"], reverse=True)
+    return out
+
+
 def build_changelog():
-    """changelog.html: the release table from api.html's 'Versions and changes', so the two stay in step."""
-    api = (ROOT / "api.html").read_text()
-    i = api.index('id="h-versions"'); st = api.rfind("<section", 0, i); en = api.index("</section>", i)
-    inner = api[st:en]
-    tbl = re.search(r"<table.*?</table>", inner, re.S).group(0)
-    intro = "".join(re.findall(r"<p(?! class=\"label\")[^>]*>.*?</p>", inner[inner.index("</h2>"):], re.S)[:2])
+    """changelog.html (one list for every kind of change, filter by type, search), feed.xml (RSS) and changes.json (New / Updated marks)."""
+    import datetime
+    E = changelog_entries(); types = list(dict.fromkeys(["API", "Site", "Docs", "iola", "Solutions"] + [e["type"] for e in E]))
+    TI = {"API": "stage1" if "stage1" in ICON else "gate", "Site": "desk", "Docs": "book", "iola": "spark", "Solutions": "people"}
+    days = {}
+    for e in E: days.setdefault(e["date"], []).append(e)
+    fmt = lambda d: datetime.date.fromisoformat(d).strftime("%B %-d, %Y")
+    items = "".join(f'<section class="cl-day" data-day="{d}"><h2 class="cl-d">{fmt(d)}</h2><ul>' + "".join(
+        f'<li class="cl-e" data-type="{esc(e["type"])}"><span class="cl-ic">{ico(TI.get(e["type"], "doc") if TI.get(e["type"], "doc") in ICON else "desk", 16)}</span><div><a href="{e["url"]}"><b>{esc(e["title"])}</b></a><p><span class="cl-v">{esc(e["verb"])}</span> {esc(e["line"])}</p><small>{esc(e["type"])} · {fmt(d)}</small></div></li>' for e in L) + "</ul></section>" for d, L in days.items())
     body = f'''<main class="wrap" id="main">
-  <div class="sol-hero"><p class="label">Changelog</p><h1>Changelog</h1><p class="lead">What changed in the iolin API, release by release. Each release is a date, and every signed receipt names the release that judged it.</p></div>
-  <section aria-labelledby="h-rel"><h2 id="h-rel">Releases</h2><div class="cl-i">{intro}</div><div class="cl-t">{tbl}</div>
-  <p class="sol-cta"><a class="btn line" href="api.html#h-versions">Versions in the API docs</a><a class="btn line" href="status.html">Service status</a></p></section>
+  <div class="sol-hero"><p class="label">Changelog</p><h1>What’s new</h1><p class="lead">Every change to the iolin API, the docs, iola, solutions and the site, newest first.</p>
+    <p class="cl-sub"><a href="feed.xml">Subscribe with RSS</a></p></div>
+  <div class="cl-bar" role="search"><input id="cl-q" type="search" placeholder="Search changes" aria-label="Search changes" autocomplete="off"><div class="cl-f" role="group" aria-label="Type"><button type="button" data-t="" aria-pressed="true">All</button>{"".join(f'<button type="button" data-t="{esc(t)}" aria-pressed="false">{esc(t)}</button>' for t in types)}</div></div>
+  <div id="cl-list">{items}</div><p id="cl-none" class="fine" hidden>No changes match. <button type="button" id="cl-reset">Reset</button></p>
 </main>
-{CSS}<style>.cl-i p{{color:var(--muted);max-width:68ch}}.cl-t{{overflow-x:auto;margin-top:var(--sp4)}}.cl-t table{{border-collapse:collapse;width:100%}}.cl-t th,.cl-t td{{text-align:left;vertical-align:top;padding:14px 16px 14px 0;border-bottom:1px solid var(--rule)}}.cl-t td:first-child{{white-space:nowrap;font-weight:600}}</style>'''
-    (ROOT / "changelog.html").write_text(page(0, "Changelog", "What changed in the iolin API, release by release, with the date each signed receipt names.", "changelog.html", [("Home", ""), ("Changelog", "changelog.html")], body))
+{CSS}<style>.cl-sub{{margin-top:var(--sp3)}}.cl-bar{{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:var(--sp4) 0 var(--sp3)}}#cl-q{{flex:1 1 240px;min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:9px;background:var(--sheet,var(--paper));color:var(--ink);font:inherit}}
+.cl-f{{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:10px}}.cl-f button{{all:unset;cursor:pointer;padding:6px 12px;border-radius:7px;font-size:.9rem;color:var(--muted)}}.cl-f button[aria-pressed=true]{{background:var(--ink);color:var(--paper)}}
+.cl-day{{display:block!important;padding:0!important;border:0!important}}.cl-d{{font-size:1.05rem;margin:var(--sp5) 0 var(--sp2);color:var(--muted)}}.cl-day ul{{list-style:none;margin:0;padding:0}}.cl-e{{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--rule)}}.cl-ic{{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;color:var(--accent);background:color-mix(in oklch,var(--accent) 14%,transparent)}}
+.cl-e a{{text-decoration:none;color:var(--ink)}}.cl-e a:hover b{{text-decoration:underline}}.cl-e p{{margin:4px 0 2px;color:var(--muted);max-width:70ch}}.cl-v{{font-weight:600;color:var(--ink)}}.cl-e small{{color:var(--muted);font-size:.8rem}}#cl-none button{{all:unset;cursor:pointer;color:var(--accent);text-decoration:underline}}</style>
+<script>(function(){{var q=document.getElementById("cl-q"),bs=document.querySelectorAll(".cl-f button"),t="",none=document.getElementById("cl-none");
+function run(){{var w=q.value.toLowerCase().trim(),any=false;document.querySelectorAll(".cl-day").forEach(function(d){{var k=false;d.querySelectorAll(".cl-e").forEach(function(e){{var ok=(!t||e.dataset.type===t)&&(!w||e.textContent.toLowerCase().indexOf(w)>=0);e.hidden=!ok;k=k||ok}});d.hidden=!k;any=any||k}});none.hidden=any}}
+q.addEventListener("input",run);bs.forEach(function(b){{b.onclick=function(){{t=b.dataset.t;bs.forEach(function(x){{x.setAttribute("aria-pressed",String(x===b))}});run()}}}});document.getElementById("cl-reset").onclick=function(){{q.value="";t="";bs.forEach(function(x,i){{x.setAttribute("aria-pressed",String(i===0))}});run()}};}})();</script>'''
+    s = page(0, "Changelog", "What’s new at io threads: every change to the iolin API, the docs, iola, solutions and the site, newest first.", "changelog.html", [("Home", ""), ("Changelog", "changelog.html")], body)
+    s = s.replace("</head>", '<link rel="alternate" type="application/rss+xml" title="io threads changelog" href="feed.xml">\n</head>', 1)
+    (ROOT / "changelog.html").write_text(s)
+    # RSS 2.0
+    rfc = lambda d: datetime.datetime.fromisoformat(d + "T12:00:00+00:00").strftime("%a, %d %b %Y %H:%M:%S +0000")
+    xe = lambda v: html.escape(v, quote=False)
+    feed = '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>io threads changelog</title><link>https://io-threads.com/changelog.html</link><description>Every change to the iolin API, the docs, iola, solutions and the site.</description><language>en-us</language>\n' + "".join(
+        f'<item><title>{xe(e["verb"] + ": " + e["title"])}</title><link>https://io-threads.com/{xe(e["url"])}</link><guid isPermaLink="false">{xe(e["date"] + ":" + e["type"] + ":" + e["title"])}</guid><pubDate>{rfc(e["date"])}</pubDate><category>{xe(e["type"])}</category><description>{xe(e["line"])}</description></item>\n' for e in E[:60]) + "</channel></rss>\n"
+    (ROOT / "feed.xml").write_text(feed)
+    # New / Updated marks: changes in the last 30 days of the newest entry, by page
+    newest = datetime.date.fromisoformat(E[0]["date"]); marks = {}
+    for e in E:
+        if (newest - datetime.date.fromisoformat(e["date"])).days <= 30 and e["type"] != "API" and e["url"] not in marks:
+            marks[e["url"]] = "New" if e["verb"] == "New page" else "Updated"
+    (ROOT / "changes.json").write_text(json.dumps(marks, ensure_ascii=False))
 
 
 def build_platform():

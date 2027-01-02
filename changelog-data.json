@@ -1,0 +1,125 @@
+{
+  "note": "Site, docs, iola and solutions changes. iolin API releases come from api.html's Versions table. Each entry starts with a verb from VERBS. Dates are the day a change goes live; set them when the PR is merged.",
+  "verbs": [
+    "New page",
+    "Added",
+    "Updated",
+    "Clarified",
+    "Corrected",
+    "Moved"
+  ],
+  "entries": [
+    {
+      "date": "2027-01-02",
+      "type": "Site",
+      "verb": "New page",
+      "title": "Platform overview",
+      "url": "platform.html",
+      "line": "Every agent, run and receipt in one place, from the free bridge to iolin Enterprise."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "Site",
+      "verb": "New page",
+      "title": "Pricing",
+      "url": "pricing.html",
+      "line": "Every plan on one page, with Enterprise quoted to your size."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "Site",
+      "verb": "New page",
+      "title": "iolin bridge",
+      "url": "iolin/",
+      "line": "The free bridge now has its own page; iolin web moved to its own address."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "Site",
+      "verb": "Moved",
+      "title": "iolin web",
+      "url": "iolin/web/",
+      "line": "The members' app for iolin Enterprise teams now lives at iolin/web/."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "Site",
+      "verb": "New page",
+      "title": "What we found",
+      "url": "findings.html",
+      "line": "Our three-agent self-test, with its limits beside the numbers."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "Site",
+      "verb": "Added",
+      "title": "Site search and Contact",
+      "url": "changelog.html",
+      "line": "Search pages, docs and iola from the header, or press ⌘K."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "Solutions",
+      "verb": "New page",
+      "title": "Solutions",
+      "url": "solutions/",
+      "line": "Use cases for companies, builders and labs, and five industries."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "Solutions",
+      "verb": "New page",
+      "title": "Universities and labs",
+      "url": "solutions/universities-labs.html",
+      "line": "Pre-publication checks, classroom kits and joint research."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "Docs",
+      "verb": "Updated",
+      "title": "API docs open as pages",
+      "url": "api.html",
+      "line": "Each section of the API docs is its own page, with Previous and Next."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "Docs",
+      "verb": "Corrected",
+      "title": "Bridge download size",
+      "url": "verify/#h-dl",
+      "line": "The bridge zip is 161 KB, not 69 KB."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "iola",
+      "verb": "New page",
+      "title": "iola design library",
+      "url": "iola/",
+      "line": "Components, charts, diagrams, slides and backgrounds, with the words and colors that go with them."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "iola",
+      "verb": "Added",
+      "title": "Diagrams",
+      "url": "iola/#diagram-cycle",
+      "line": "Slide shapes in iola's colors, each with samples from the slide areas."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "iola",
+      "verb": "Added",
+      "title": "Palette studio",
+      "url": "iola/#color",
+      "line": "Harmony rules, shades, contrast, color-blind views, gradients and exports."
+    },
+    {
+      "date": "2027-01-02",
+      "type": "iola",
+      "verb": "New page",
+      "title": "Slide areas",
+      "url": "iola/#slide-areas",
+      "line": "What a slide has to do, and the layouts that do it."
+    }
+  ]
+}

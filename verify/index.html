@@ -355,7 +355,7 @@ header.top a.mark.mark b{font-size:20px;font-weight:400;letter-spacing:normal}
       <li><b>Paste this line and press Return</b><span>It downloads the iolin CLI into a folder called iolin and runs it.</span><div class="cmd"><code data-run="">…</code><button class="cp" type="button">Copy</button></div></li>
       <li><b>Your bridge opens in the browser</b><span>Each run adds a session to it, so you can see every check over time. It stays on your computer.</span></li>
     </ol>
-    <p class="fine">Needs Python 3. On a Mac without it, the first run offers to install it. Prefer a file? <a href="iolin-verify-kit.zip" download>Download the zip</a> (69 KB) and run <code>python3 iolin.py --open</code> inside it.</p>
+    <p class="fine">Needs Python 3. On a Mac without it, the first run offers to install it. Prefer a file? <a href="iolin-verify-kit.zip" download>Download the zip</a> (161 KB) and run <code>python3 iolin.py --open</code> inside it.</p>
   </div>
 </div>
 
@@ -795,7 +795,7 @@ puts JSON.parse(res.body)["verdict"]   # PASS</pre></div>
 <div class="after also">
   <h2>Also in the kit</h2>
   <div class="grid">
-    <div id="h-agents"><h3>Agent logs</h3><p>Each tool call an agent makes gets a signed, chained record. One command checks the whole log.</p><div class="cmd"><code data-run="agent">…</code><button class="cp" type="button">Copy</button></div><a class="dlk" href="agent-kit.zip" download>Agent kit only (45 KB)</a>
+    <div id="h-agents"><h3>Agent logs</h3><p>Each tool call an agent makes gets a signed, chained record. One command checks the whole log.</p><div class="cmd"><code data-run="agent">…</code><button class="cp" type="button">Copy</button></div><a class="dlk" href="agent-kit.zip" download>Agent kit only (137 KB)</a>
     <details>
     <summary>Files, a reviewer's five steps, and limits</summary>
     <p>A receipt names who acted and which tool. It holds a hash of the arguments, what the policy decided and why, and the hash of the receipt before it. No account, no network, and the verifier can't sign anything.</p>
@@ -815,7 +815,7 @@ puts JSON.parse(res.body)["verdict"]   # PASS</pre></div>
     <p>Exit 0 means everything passed. 1 means a receipt failed, the chain is broken, or the saved head or count didn't hold. 2 means bad input.</p>
     <p>A passing log shows that the key's holder signed each record, and that none was changed, removed, inserted or reordered since. It doesn't show that an action was right or safe, that the log is complete, or who controls the key. The times come from the signer's clock.</p>
     </details></div>
-    <div id="h-replay"><h3>Replay bundles</h3><p>A signed record of what an agent did in a session, with a verdict for each risky action.</p><div class="cmd"><code data-run="replay">…</code><button class="cp" type="button">Copy</button></div><a class="dlk" href="replay-kit.zip" download>Replay kit only (44 KB)</a>
+    <div id="h-replay"><h3>Replay bundles</h3><p>A signed record of what an agent did in a session, with a verdict for each risky action.</p><div class="cmd"><code data-run="replay">…</code><button class="cp" type="button">Copy</button></div><a class="dlk" href="replay-kit.zip" download>Replay kit only (136 KB)</a>
     <details>
     <summary>Files, what each verdict means, and limits</summary>
     <p>A bundle lists the steps and the files touched (paths only, never contents). It lists each privileged action an untrusted input could reach. PASS means a guard stopped it. FAIL means it ran with no guard. ABSTAIN means we can't tell, for example when an approval wasn't recorded. A secret appears only as its kind and a short hash.</p>
@@ -955,5 +955,6 @@ puts JSON.parse(res.body)["verdict"]   # PASS</pre></div>
 <script>/* 12-29 Check your own number: one line per kind of claim */(function(){var say=document.getElementById('yn-say');if(!say)return;var T={acc:['"96% accurate"','send correct answers and the total'],up:['"99.9% uptime"','send minutes up and minutes in the period'],fast:['"10x faster"','send run times for both systems on the same jobs'],lat:['"under 200 ms"','send each request\'s latency, and we check the p95'],pue:['"PUE 1.2"','send facility and IT energy for the same period']};document.querySelectorAll('.yn .chip').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.yn .chip').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});var t=T[b.dataset.yn];say.innerHTML='<b>'+t[0]+'</b>: '+t[1]+'. You get PASS, FAIL or ABSTAIN against your bar, signed.'})})})();</script>
 <script src="../solutions-menu.js" defer></script>
 <script src="../site-search.js" defer></script>
+<script src="../new-marks.js" defer></script>
 </body>
 </html>

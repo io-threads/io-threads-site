@@ -1,7 +1,7 @@
 // The guide pages. Each returns HTML. {T} helpers come from app.js.
 window.GUIDES = [
 ["developers", "For developers", "Get started", "From an unzipped folder to a working screen in three steps.", t => `
-<h2>Get the file</h2><p>The free components are one file, <code>iothreads-ui.js</code>. Copy it into your project. It has no dependencies, needs no build step and is free under Apache-2.0.</p>
+<h2>Get the file</h2><div class="dlc"><div><b>iothreads-ui.js</b><small>6 KB · Apache-2.0 · No dependencies, no build step · Any current browser</small></div><a class="bt" href="iothreads-ui.js" download>Download</a></div><p style="margin-top:12px">The free components are one file. Copy it into your project.</p>
 <h2>Put one on a page</h2>${t.code(`<script src="iothreads-ui.js"></script>\n<io-agents src="agents.json"></io-agents>`)}
 <p style="margin-top:12px">Each component takes a JSON file in <code>src</code>, or data you set yourself. The Data table on each page gives the shape. Open the page through a web server, because browsers block <code>src</code> files on pages opened straight from disk.</p>
 <h2>Or pass the data yourself</h2>${t.code(`const el = document.querySelector("io-agents");\nel.data = await (await fetch("/api/agents")).json();`)}
