@@ -4,12 +4,12 @@
 <title>iola · io threads</title>
 <meta name="description" content="iola, the io threads design library: components, charts, screens, pages, talks and bridge templates for showing whether an AI agent can be trusted. Ten components are free under Apache-2.0.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%232a1416'/%3E%3Ccircle cx='256' cy='282' r='150' fill='none' stroke='%23E07A52' stroke-width='44'/%3E%3Cline x1='256' y1='58' x2='256' y2='108' stroke='%23E07A52' stroke-width='44' stroke-linecap='round'/%3E%3C/svg%3E"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="claude:search" content="A component library and documentation site for AI agent testing, like a Storybook or a design system reference. Browse 48 components, screens, charts, pages, keynote slides, bridge templates and dotted globe and ocean art, see each one in light, dark and phone width, switch between Light, Dawn, Twilight and Dusk themes, edit the data of the free ones, make a palette or paste your own colors to recolor everything, and copy code for HTML, React or Vue. Warm paper ground with bold 1900s-style charts.">
+<meta name="claude:search" content="A component library and documentation site, like a Storybook or a design system reference. Browse components, screens, charts, slide layouts and dotted globe and ocean art, see each one in light, dark and phone width, switch between Light, Dawn, Twilight and Dusk themes, edit the data of the free ones, make a palette or paste your own colors to recolor everything, and copy code for HTML, React or Vue. Warm paper ground with bold 1900s-style charts.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=IBM+Plex+Mono:wght@400;700&family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="themes.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#FAF7F1,#0E1625);--ink:light-dark(#141D2D,#F1EEE7);--sheet:light-dark(#FEFEFC,#172133);--mut:light-dark(#535B69,#AEB7C6);--rule:light-dark(#DEDAD3,#33405A);--hot:light-dark(#B3206A,#FF7DC0);--ok:light-dark(#067132,#5FD08E);--no:light-dark(#B32322,#FF8F86);--tie:linear-gradient(90deg,#7A3FE0,#D6337F,#B87700)}
-:root[data-io-theme]{--bg:var(--io-page);--ink:var(--io-ink);--sheet:var(--io-sheet);--mut:var(--io-muted);--rule:var(--io-rule);--hot:var(--io-accent-1);--ok:var(--io-pass);--no:var(--io-fail)}:root[data-io-theme] h1{font-weight:300}:root[data-io-theme=twilight],:root[data-io-theme=dusk]{color-scheme:dark!important}:root[data-io-theme=light],:root[data-io-theme=dawn]{color-scheme:light!important}
+:root[data-io-theme]{--bg:var(--io-page);--ink:var(--io-ink);--sheet:var(--io-sheet);--mut:var(--io-muted);--rule:var(--io-rule);--hot:var(--io-accent-1)}:root[data-io-theme] h1{font-weight:300}:root[data-io-theme=twilight],:root[data-io-theme=dusk]{color-scheme:dark!important}:root[data-io-theme=light],:root[data-io-theme=dawn]{color-scheme:light!important}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}
 body{margin:0;background:radial-gradient(color-mix(in oklab,var(--ink) 13%,transparent) 1px,transparent 1.2px) 0 0/22px 22px var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
@@ -61,7 +61,6 @@ textarea{width:100%;min-height:260px;padding:14px;border-radius:12px;border:1px 
 <p id="say" role="status" style="position:fixed;bottom:16px;left:50%;translate:-50% 0;margin:0;background:var(--ink);color:var(--bg);border-radius:9px;padding:10px 16px;z-index:20" hidden></p>
 <script src="iothreads-ui.js"></script>
 <script src="demo.js"></script>
-<script src="real-run.js"></script>
 <script src="kit-previews.js"></script>
 <script src="content.js"></script>
 <script src="palette.js"></script>

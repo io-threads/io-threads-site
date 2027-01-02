@@ -7,9 +7,6 @@
   --io-sheet: #FFFFFF;
   --io-rule: #D8DAE0;
   --io-muted: #5B606B;
-  --io-pass: #067132;
-  --io-fail: #B32322;
-  --io-abstain: #945A00;
   --io-accent-1: #B5502E;
   --io-accent-2: #E07A52;
   --io-accent-3: #F0A07E;
@@ -44,9 +41,6 @@
   --io-sheet: #E6D8BF;
   --io-rule: #BFA983;
   --io-muted: #5A4835;
-  --io-pass: #0B5A2A;
-  --io-fail: #971B17;
-  --io-abstain: #6E3F00;
   --io-accent-1: #8A4A26;
   --io-accent-2: #B5502E;
   --io-accent-3: #C98A1B;
@@ -81,9 +75,6 @@
   --io-sheet: #11284B;
   --io-rule: #2F4C7A;
   --io-muted: #AFC0DC;
-  --io-pass: #7FD6A4;
-  --io-fail: #FF9A8A;
-  --io-abstain: #F2C46A;
   --io-accent-1: #9DBBFF;
   --io-accent-2: #72E3CB;
   --io-accent-3: #FFD45C;
@@ -118,9 +109,6 @@
   --io-sheet: #341A1C;
   --io-rule: #5A3637;
   --io-muted: #CDB0A6;
-  --io-pass: #8FD3A8;
-  --io-fail: #FF9A88;
-  --io-abstain: #F2C46A;
   --io-accent-1: #F0A07E;
   --io-accent-2: #E07A52;
   --io-accent-3: #FFD45C;

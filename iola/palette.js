@@ -1,7 +1,7 @@
 // Makes a palette, or turns a list of hex codes, into the library's color variables, and applies them to every preview.
 window.Palette = (() => {
-  const START = { ink: "#141D2D", sheet: "#FEFEFC", pass: "#067132", fail: "#B32322", abstain: "#945A00", "accent-1": "#7A3FE0", "accent-2": "#D6337F", "accent-3": "#B87700", paper: "#E9DCC3" };
-  const NAMES = { ink: "Text", sheet: "Panels", pass: "PASS", fail: "FAIL", abstain: "ABSTAIN", "accent-1": "Accent, start", "accent-2": "Accent, middle", "accent-3": "Accent, end", paper: "Chart background" };
+  const START = { ink: "#141D2D", sheet: "#FEFEFC", "accent-1": "#7A3FE0", "accent-2": "#D6337F", "accent-3": "#B87700", paper: "#E9DCC3" };
+  const NAMES = { ink: "Text", sheet: "Panels", "accent-1": "Accent, start", "accent-2": "Accent, middle", "accent-3": "Accent, end", paper: "Chart background" };
   const SAMPLES = [["Coast", "264653-2a9d8f-e9c46a-f4a261-e76f51"], ["Meadow", "386641-6a994e-a7c957-f2e8cf-bc4749"], ["Harbor", "1d3557-457b9d-a8dadc-f1faee-e63946"], ["Plum", "2d1e2f-7b2d5b-c9527a-f2a65a-fbf0e4"], ["Kraft", "3b2f2a-7a5c43-c49a6c-e9dcc3-b3206a"], ["Night sea", "0e1625-0e2547-2f5d8a-9cc3e6-ff7dc0"], ["Clay", "5c2a1e-a4452c-d98b5f-f2d0a9-2f4858"], ["Moss", "1f2a1c-3f5a35-7f9a63-d8dfc0-c4663f"], ["Signal", "141d2d-067132-b32322-945a00-fefefc"], ["Citrus", "2b2d42-ef8354-f7c548-86bbbd-f8f4e3"], ["Orchid", "2e1a47-6a3e9a-b87fd6-f3c4e6-f7f1ea"], ["Slate", "1c232b-3e4a57-7d8b99-c5ced6-e0a458"]];
 
   const lin = c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4, gam = c => c <= .0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - .055;
@@ -33,7 +33,6 @@ window.Palette = (() => {
     A.ink = dl <= .32 ? dark[0][0] : hex(.27, Math.min(dc, .05), dh);
     A.sheet = top[1] > .965 && top[2] < .025 ? top[0] : hex(.992, .004, top[3]);
     A.paper = top[1] > .84 ? hex(Math.min(.94, Math.max(.89, top[1])), Math.min(top[2], .055), top[3]) : hex(.91, .025, top[3]);
-    for (const [role, hue, reach] of [["fail", 25, 32], ["pass", 150, 42], ["abstain", 78, 28]]) { const m = L.filter(x => x[2] > .07 && left.has(x[0]) && far(x[3], hue) <= reach).sort((a, b) => far(a[3], hue) - far(b[3], hue))[0]; if (m) { A[role] = m[0]; left.delete(m[0]); } }
     const v = vivid.length ? vivid.slice(0, 3).sort((a, b) => a[1] - b[1]).map(x => x[0]) : [A.ink]; for (let i = 1; i < 4; i++) A["accent-" + i] = v[i - 1] || v.at(-1);
     return A;
   };
@@ -41,22 +40,21 @@ window.Palette = (() => {
   const build = () => {
     const f = (c, on, w) => S.fit ? fit(c, on, w) : c, ink0 = pick("ink"), sheet = pick("sheet"), ink = f(ink0, sheet, 7), [, ic, ih] = lch(ink0);
     const dsheet = hex(.25, Math.min(ic, .045), ih), dink = hex(.95, .012, ih), two = (k, w) => { const b = pick(k), [l, c, h] = lch(b); return [f(b, sheet, w), fit(hex(Math.max(l, .74), c, h), dsheet, 4.5)]; };
-    const V = { "--io-ink": [ink, dink], "--io-sheet": [sheet, dsheet], "--io-rule": [mix(ink, sheet, .15), mix(dink, dsheet, .17)], "--io-muted": [fit(mix(ink, sheet, .68), sheet, 4.5), mix(dink, dsheet, .72)], "--io-pass": two("pass", 4.5), "--io-fail": two("fail", 4.5), "--io-abstain": two("abstain", 4.5) };
+    const V = { "--io-ink": [ink, dink], "--io-sheet": [sheet, dsheet], "--io-rule": [mix(ink, sheet, .15), mix(dink, dsheet, .17)], "--io-muted": [fit(mix(ink, sheet, .68), sheet, 4.5), mix(dink, dsheet, .72)] };
     for (let i = 1; i < 4; i++) { const b = pick("accent-" + i), [l, c, h] = lch(b); V["--io-accent-" + i] = [b, hex(Math.max(l, .66), c, h)]; }
-    const paper = pick("paper"), pink = fit(hex(Math.min(lch(ink0)[0], .26), Math.min(ic, .04), ih), paper, 7), pale = hex(.985, .012, lch(paper)[2]), used = [pick("fail"), pick("pass")];
-    const rest = S.c.filter(c => !used.includes(c) && ratio(c, paper) >= 1.35), pool = [...rest]; for (let i = 0; pool.length < 4; i++) { const [l, c, h] = lch(S.c[i % S.c.length]); pool.push(fit(hex(Math.max(.3, Math.min(.74, l + (i % 2 ? .14 : -.14))), c, h), paper, 1.5)); }
-    const plates = [used[0], pool[0], used[1], pool[1], pool[2], pool[3], pink];
+    const paper = pick("paper"), pink = fit(hex(Math.min(lch(ink0)[0], .26), Math.min(ic, .04), ih), paper, 7), pale = hex(.985, .012, lch(paper)[2]);
+    const rest = S.c.filter(c => ratio(c, paper) >= 1.35), pool = [...rest]; for (let i = 0; pool.length < 6; i++) { const [l, c, h] = lch(S.c[i % S.c.length]); pool.push(fit(hex(Math.max(.3, Math.min(.74, l + (i % 2 ? .14 : -.14))), c, h), paper, 1.5)); }
+    const plates = [...pool.slice(0, 6), pink];
     const K = { "--io-plate-paper": paper, "--io-plate-ink": pink }; plates.forEach((c, i) => { K[`--io-plate-${i + 1}`] = c; K[`--io-plate-on-${i + 1}`] = ratio(c, pink) > ratio(c, pale) ? pink : pale; });
     return { V, K };
   };
-  const css = nice => { const { V, K } = build(), e = Object.entries(V), row = ([k, [a, b]]) => `  ${k}: light-dark(${a}, ${b});`; return nice ? `:root {\n  color-scheme: light dark;\n${e.slice(0, 7).map(row).join("\n")}\n\n  /* Kit only */\n${e.slice(7).map(row).join("\n")}\n${Object.entries(K).map(([k, v]) => `  ${k}: ${v};`).join("\n")}\n}` : `:root{${e.map(row).join("")}${Object.entries(K).map(([k, v]) => `${k}:${v};`).join("")}}`; };
+  const css = nice => { const { V, K } = build(), e = Object.entries(V), row = ([k, [a, b]]) => `  ${k}: light-dark(${a}, ${b});`; return nice ? `:root {\n  color-scheme: light dark;\n${e.slice(0, 5).map(row).join("\n")}\n\n  /* Kit only */\n${e.slice(5).map(row).join("\n")}\n${Object.entries(K).map(([k, v]) => `  ${k}: ${v};`).join("\n")}\n}` : `:root{${e.map(row).join("")}${Object.entries(K).map(([k, v]) => `${k}:${v};`).join("")}}`; };
   const notes = () => {
     const { V } = build(), A = auto(S.c), out = [], list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a.at(-1);
-    const none = ["fail", "pass", "abstain"].filter(k => !A[k] && !S.to[k]), moved = ["ink", "pass", "fail", "abstain"].filter(k => V["--io-" + k][0] !== pick(k)), faint = ["ink", "pass", "fail", "abstain"].filter(k => ratio(V["--io-" + k][0], V["--io-sheet"][0]) < 4.5);
-    if (none.length) out.push(`This palette has no clear match for ${list(none.map(k => NAMES[k]))}, so ${none.length > 1 ? "they keep their" : "it keeps its"} starting color.`);
+    const moved = ["ink"].filter(k => V["--io-" + k][0] !== pick(k)), faint = ["ink", "accent-1"].filter(k => ratio(V["--io-" + k][0], V["--io-sheet"][0]) < 3);
     if (moved.length) out.push(`${list(moved.map(k => NAMES[k]))} ${moved.length > 1 ? "were" : "was"} made darker or lighter so the text is readable.`);
     if (faint.length) out.push(`${list(faint.map(k => NAMES[k]))} ${faint.length > 1 ? "are" : "is"} too faint to read on the panel.`);
-    if (blind(V["--io-pass"][0], V["--io-fail"][0]) < .1) out.push("PASS and FAIL look alike to some color-blind people. Keep the words and marks beside them.");
+    if (S.c.length > 1 && Math.min(...S.c.slice(1).map((c, i) => blind(c, S.c[i]))) < .04) out.push("Two neighboring colors look alike to some color-blind people. Keep a word or a mark beside each.");
     return out;
   };
   const tag = document.head.appendChild(document.createElement("style"));
@@ -108,6 +106,6 @@ window.PALETTE_UI = (copy, make) => {
   const show = d => { $("#pv").style.colorScheme = d ? "dark" : "light"; document.querySelectorAll("[data-m]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.m === "dark") === d)); };
   document.querySelectorAll("[data-m]").forEach(b => b.onclick = () => show(b.dataset.m === "dark")); show(false);
   window.PALETTE_DRAW = draw;   // palette-pro.js redraws the strip after its own edits
-  for (const [id, i] of [["io-brief", 0], ["io-gate", 0], ["io-run", 0], ["io-reach", 0]]) $("#pva").append(make(id, i)); for (const [id, i] of [["chart-coil", 0], ["chart-fan", 0], ["chart-ribbon", 0]]) $("#pvb").append(make(id, i));
+  for (const [id, i] of [["io-brief", 0], ["io-agents", 0], ["io-timeline", 0], ["io-reach", 0]]) $("#pva").append(make(id, i)); for (const [id, i] of [["chart-coil", 0], ["chart-fan", 0], ["chart-ribbon", 0]]) $("#pvb").append(make(id, i));
   draw();
 };
