@@ -89,16 +89,17 @@ const piece = p => {
   draw(); text();
 };
 const turn = id => { const i = ORDER.indexOf(id), n = x => by[x]?.n || G.find(g => g[0] === x)?.[1], a = ORDER[i - 1], b = ORDER[i + 1]; return `<div class="pn">${a ? `<a href="#${a}">← ${n(a)}</a>` : "<span></span>"}${b ? `<a href="#${b}">${n(b)} →</a>` : ""}</div>`; };
-const bar = () => { const S = window.Palette.state, b = $("#pb"); b.hidden = !S; if (!S) return; b.innerHTML = `<span aria-hidden="true">${S.c.map(c => `<i style="background:${c}"></i>`).join("")}</span>Previews use your palette<a href="#color">Change it</a><button>Reset</button>`; b.querySelector("button").onclick = () => { window.Palette.set(null); route(true); }; };
+const bar = () => { const S = window.Palette.state, b = $("#pb"); b.hidden = !S; if (!S) return; b.innerHTML = `<span aria-hidden="true">${S.c.map(c => `<i style="background:${c}"></i>`).join("")}</span>Previews use your palette<a href="#color">Change it</a><button>Reset</button>`; b.querySelector("button").onclick = () => { window.Palette.set(null); document.documentElement.dataset.ioTheme = siteTheme() || device(); route(true); }; };
 const themed = () => document.documentElement.dataset.ioTheme;
-const setTheme = t => { const r = document.documentElement; t ? r.dataset.ioTheme = t : delete r.dataset.ioTheme; try { t ? localStorage.setItem("io-library-theme", t) : localStorage.removeItem("io-library-theme"); } catch {} $("#th").value = t || ""; if (t && window.Palette.state) window.Palette.set(null); route(true); };
+const device = () => matchMedia("(prefers-color-scheme: dark)").matches ? "dusk" : "light";
+const setTheme = t => { const r = document.documentElement; r.dataset.ioTheme = t || device(); try { t ? localStorage.setItem("iot-site-theme", t) : localStorage.removeItem("iot-site-theme"); localStorage.removeItem("io-library-theme"); } catch {} $("#th").value = t || ""; if (t && window.Palette.state) window.Palette.set(null); route(true); };
 const close = () => { document.body.classList.remove("open"); $("#menu").setAttribute("aria-expanded", "false"); $("#menu").textContent = "Menu"; };
 const route = first => {
   let id = location.hash.slice(1) || "all";
   if (id.startsWith("palette-")) { const c = window.Palette.read("coolors.co/" + id.slice(8)); if (c.length) window.Palette.set(window.Palette.fresh(c)); location.hash = "color"; if (first !== true) return; id = "color"; }
   const g = G.find(x => x[0] === id);
   close(); $("#q").value = ""; nav();
-  if (by[id]) piece(by[id]); else if (g) { $("#main").innerHTML = `<h1>${g[1]}</h1><p class="lead">${g[3]}</p>${g[4](T)}${turn(id)}`; fill($("#main")); if (id === "themes") document.querySelectorAll("[data-th]").forEach(b => { b.setAttribute("aria-pressed", (themed() || "") === b.dataset.th); b.onclick = () => { setTheme(b.dataset.th); $(`[data-th="${b.dataset.th}"]`)?.focus(); }; }); if (id === "color") window.PALETTE_UI(copy, (i, n) => make(by[i], n)); } else home();
+  if (by[id]) piece(by[id]); else if (g) { $("#main").innerHTML = `<h1>${g[1]}</h1><p class="lead">${g[3]}</p>${g[4](T)}${turn(id)}`; fill($("#main")); if (id === "themes") document.querySelectorAll("[data-th]").forEach(b => { b.setAttribute("aria-pressed", siteTheme() === b.dataset.th); b.onclick = () => { setTheme(b.dataset.th); $(`[data-th="${b.dataset.th}"]`)?.focus(); }; }); if (id === "color") window.PALETTE_UI(copy, (i, n) => make(by[i], n)); } else home();
   document.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copy(b.closest(".code").querySelector("code").textContent));
   if (first !== true) { scrollTo(0, 0); $("#main").focus({ preventScroll: true }); }
   const cur = $("#nav [aria-current]"), sd = $("#side"); if (cur && id !== "all") { const y = cur.offsetTop; if (y < sd.scrollTop + 150 || y > sd.scrollTop + sd.clientHeight - 60) sd.scrollTop = y - sd.clientHeight / 2; } else sd.scrollTop = 0;
@@ -107,5 +108,9 @@ $("#q").oninput = e => nav(e.target.value); $("#q").onkeydown = e => { if (e.key
 $("#menu").onclick = () => { const o = document.body.classList.toggle("open"); $("#menu").setAttribute("aria-expanded", o); $("#menu").textContent = o ? "Close" : "Menu"; if (o) scrollTo(0, 0); };
 addEventListener("keydown", e => { if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); if (getComputedStyle($("#side")).display === "none") $("#menu").click(); $("#q").focus(); } });
 addEventListener("hashchange", route); addEventListener("palette", bar); window.Palette.apply();
-$("#th").onchange = e => setTheme(e.target.value); try { const t = localStorage.getItem("io-library-theme"); if (window.THEMES.some(x => x[0] === t) && !window.Palette.state) document.documentElement.dataset.ioTheme = t; } catch {} $("#th").value = themed() || ""; route(true);
+$("#th").onchange = e => setTheme(e.target.value); // the theme is the visitor's io-threads.com choice (theme.js key "iot-site-theme"); Auto = no choice, and follows the device like the rest of the site
+const siteTheme = () => { try { const t = localStorage.getItem("iot-site-theme") || localStorage.getItem("io-library-theme"); return window.THEMES.some(x => x[0] === t) ? t : ""; } catch { return ""; } };
+{ const t = siteTheme(); if (!window.Palette.state) document.documentElement.dataset.ioTheme = t || device(); }
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (!siteTheme() && !window.Palette.state) { document.documentElement.dataset.ioTheme = device(); route(true); } });
+addEventListener("storage", e => { if (e.key === "iot-site-theme") { const t = siteTheme(), r = document.documentElement; r.dataset.ioTheme = t || device(); $("#th").value = t; route(true); } }); $("#th").value = siteTheme(); route(true);
 }
