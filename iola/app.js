@@ -44,7 +44,7 @@ let only = "All", dark = null, phone = false;
 const home = () => {
   const show = P.filter(p => only === "All" || p.g === only || (only === "Free" && free(p)));
   $("#main").innerHTML = `<div class="hero"><div data-p="io-ocean" data-i="1" aria-hidden="true"></div><div><h1>iola</h1><p class="lead" style="margin:0 0 6px">The io threads design library</p><p class="lead">${P.length} pieces for designing and building with io threads. ${P.filter(free).length} are free.</p></div></div>
-  <div class="links"><a href="#developers">For developers</a><a href="#designers">For designers</a><a href="#color">Color</a><a href="#themes">Themes</a><a href="#choosing-a-chart">Choose a chart</a></div>
+  <div class="links"><a href="#developers">For developers</a><a href="#designers">For designers</a><a href="#color">Color</a><a href="#themes">Themes</a><a href="#choosing-a-chart">Choose a chart</a><a href="#slide-areas">Slide areas</a></div>
   <div class="bar" role="group" aria-label="Filter">${["All", "Free", ...GROUPS.map(g => g[0])].map(f => `<button data-f="${f}" aria-pressed="${f === only}">${f}</button>`).join("")}</div>
   ${["Charts", "Keynotes", "Atmosphere", "Components", "Screens"].map(g => [g, show.filter(p => p.g === g)]).filter(x => x[1].length).map(([g, l]) => `<h2>${g} <small style="font-weight:400">${l.length}, ${g === "Components" ? "free" : "in the kit"}</small></h2><div class="grid">${l.map(p => card(p.id)).join("")}</div>`).join("")}
   <p class="m" style="margin-top:36px">The data in every example is made up.</p>`;
@@ -98,7 +98,7 @@ const route = first => {
   if (id.startsWith("palette-")) { const c = window.Palette.read(id.slice(8)); if (c.length) window.Palette.set(window.Palette.fresh(c)); location.hash = "color"; if (first !== true) return; id = "color"; }
   const g = G.find(x => x[0] === id);
   close(); $("#q").value = ""; nav();
-  if (by[id]) piece(by[id]); else if (g) { $("#main").innerHTML = `<h1>${g[1]}</h1><p class="lead">${g[3]}</p>${g[4](T)}${turn(id)}`; fill($("#main")); if (id === "themes") document.querySelectorAll("[data-th]").forEach(b => { b.setAttribute("aria-pressed", siteTheme() === b.dataset.th); b.onclick = () => { setTheme(b.dataset.th); $(`[data-th="${b.dataset.th}"]`)?.focus(); }; }); if (id === "color") window.PALETTE_UI(copy, (i, n) => make(by[i], n)); } else home();
+  if (by[id]) piece(by[id]); else if (g) { $("#main").innerHTML = `<h1>${g[1]}</h1><p class="lead">${g[3]}</p>${g[4](T)}${turn(id)}`; fill($("#main")); if (id === "themes") document.querySelectorAll("[data-th]").forEach(b => { b.setAttribute("aria-pressed", siteTheme() === b.dataset.th); b.onclick = () => { setTheme(b.dataset.th); $(`[data-th="${b.dataset.th}"]`)?.focus(); }; }); if (id === "color") window.PALETTE_UI(copy, (i, n) => make(by[i], n)); if (id === "slide-areas") window.AREAS_UI?.(); } else home();
   document.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copy(b.closest(".code").querySelector("code").textContent));
   if (first !== true) { scrollTo(0, 0); $("#main").focus({ preventScroll: true }); }
   const cur = $("#nav [aria-current]"), sd = $("#side"); if (cur && id !== "all") { const y = cur.offsetTop; if (y < sd.scrollTop + 150 || y > sd.scrollTop + sd.clientHeight - 60) sd.scrollTop = y - sd.clientHeight / 2; } else sd.scrollTop = 0;
