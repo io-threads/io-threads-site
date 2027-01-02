@@ -698,7 +698,7 @@ html:root body #oceans .ocean .bn-flow .vt{color:var(--ink)!important;--gl-mute:
   member(!!(c&&c.ok&&c.u===((s.user&&s.user.id)||"")&&Date.now()-c.t<600000))}catch(x){}
 })();</script>
 <main class="wrap" id="main">
-<nav class="jump" aria-label="On this page"><a href="#oceans">Industries</a><a href="#more">Work with us</a><a href="#it-gets">What IT gets</a><a href="#academia">Universities and labs</a></nav>
+<nav class="jump" aria-label="On this page"><a href="#oceans">Industries</a><a href="#more">Work with us</a><a href="#it-gets">For IT</a><a href="#ways-labs">Labs</a><a href="#ways-universities">Universities</a></nav>
 <!-- 12-23 operator: a fixed page title so the Enterprise feel holds while the cards below change -->
 <style id="ent-title-css">.ent-title{padding:var(--sp6) 0 var(--sp2);display:grid;gap:6px}.ent-title .label{color:var(--muted)}.ent-title h1{font:800 clamp(2rem,5.2vw,3.4rem)/1.05 var(--f-display);letter-spacing:-.025em;margin:0}.ent-title h1 span{color:var(--accent)}.ent-title p{color:var(--muted);font-size:var(--s1);max-width:52ch}@media (max-width:760px){.ent-title{padding-top:var(--sp5)}}</style>
 <header class="ent-title" id="ent-title"><p class="label">Enterprise</p><h1>iolin <span>infrastructure</span></h1></header>
@@ -1665,15 +1665,16 @@ html:root body .eng .eng-steps>li:not(#ent-flight)>p{color:color-mix(in srgb,var
       </article>
     </div>
     <section class="it-gets" id="it-gets" aria-labelledby="h-it-gets">
-      <div class="itg-hd"><h3 id="h-it-gets">What IT gets with iolin for teams</h3><p>Teams get room to run agents. IT keeps one view of who ran what, and the receipts to show for it. In design-partner preview.</p></div>
+      <div class="itg-hd"><p class="label">For IT</p><h3 id="h-it-gets">Give teams room. Keep the oversight.</h3><p>Teams get room to run agents. IT keeps one view of who ran what, and the receipts to show for it. In design-partner preview.</p></div>
       <ul class="itg"><li><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M8 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 13.5c.7-2.5 2.7-3.8 5-3.8s4.3 1.3 5 3.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Sign-in and roles</b><span>SSO with SAML, directory sync with SCIM, and owner, admin and member roles on every team.</span></div></li><li><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Every agent run listed</b><span>Which agents ran, and every signed check, covered or not, with the reason.</span></div></li><li><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M4 8.5 7 11.5l5-7M8 1.5l5.5 2v4c0 3.2-2.3 6-5.5 7-3.2-1-5.5-3.8-5.5-7v-4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Signed receipts, your key</b><span>A signed receipt for each agent action, checked offline with the team’s own key.</span></div></li><li><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M2.5 4.5h11v7h-11zM2.5 7h11M5 9.5h2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>One bill, pooled use</b><span>One payer per team. API use is pooled across members and billed by invoice.</span></div></li></ul>
       <p class="itg-ft"><a href="pricing.html">See pricing <span aria-hidden="true">→</span></a></p>
     </section>
+    <style id="ways-pair-css">.ways-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp5);margin-top:var(--sp6);align-items:stretch}@media(max-width:760px){.ways-pair{grid-template-columns:minmax(0,1fr)}}</style>
     <style id="it-gets-css">.it-gets{margin-top:var(--sp6);padding:var(--sp5);border:1px solid var(--rule);border-radius:var(--radius,12px);background:color-mix(in oklch,var(--paper) 92%,var(--ink) 4%)}
 .itg-hd h3{margin:0 0 6px}.itg-hd p{margin:0;color:var(--muted);max-width:62ch}.itg{list-style:none;margin:var(--sp4) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:var(--sp3) var(--sp5)}
 .itg li{display:flex;gap:12px;align-items:flex-start}.itg svg{flex:none;margin-top:2px;color:var(--accent)}.itg b{display:block;margin-bottom:2px}.itg span{color:var(--muted);font-size:.95rem;line-height:1.45}.itg-ft{margin:var(--sp4) 0 0}.itg-ft a{font-weight:600}</style>
-    <p class="label" id="ways-labs" style="padding-top:var(--sp7)">Universities and labs</p>
-    <div class="ways ways3">
+    <p class="label" id="ways-labs" style="padding-top:var(--sp7)">Labs</p>
+    <div class="ways ways-pair">
       <article class="way">
         <span class="who">→ Before you publish</span><h3>Pre-publication check</h3>
         <ul class="opens"><li>One claim or benchmark, rerun by someone outside your lab</li><li>Test-set overlap, scoring and error bars checked</li><li>A signed record reviewers can check</li></ul>
@@ -1681,16 +1682,19 @@ html:root body .eng .eng-steps>li:not(#ent-flight)>p{color:color-mix(in srgb,var
         <a class="btn line" href="mailto:team@io-threads.com?subject=Pre-publication%20check&amp;body=University%20or%20lab%3A%0A%0AWhat%20you%20want%20tested%20or%20studied%3A%0A%0AWho%20is%20asking%2C%20and%20by%20when%3A%0A">Check a paper</a>
       </article>
       <article class="way">
-        <span class="who">→ Pilot for courses</span><h3>Classroom kit</h3>
-        <ul class="opens"><li>A demo agent and a set of attacks to run</li><li>Students fix it, then retest the fix</li><li>Signed results anyone can check offline</li></ul>
-        <p class="extra">Students learn testing on an agent that really breaks. Free for the first classes.</p>
-        <a class="btn line" href="mailto:team@io-threads.com?subject=Classroom%20kit&amp;body=University%20or%20lab%3A%0A%0AWhat%20you%20want%20tested%20or%20studied%3A%0A%0AWho%20is%20asking%2C%20and%20by%20when%3A%0A">Ask for the kit</a>
-      </article>
-      <article class="way">
         <span class="who">→ For labs</span><h3>Joint research</h3>
         <ul class="opens"><li>Repeat our test and publish what you find</li><li>Shared grant proposals on agent testing</li><li>Student projects on real testing problems</li></ul>
         <p class="extra">Repeat our work in the open. Ownership and publishing are agreed in writing first.</p>
         <a class="btn line" href="mailto:team@io-threads.com?subject=Joint%20research&amp;body=University%20or%20lab%3A%0A%0AWhat%20you%20want%20tested%20or%20studied%3A%0A%0AWho%20is%20asking%2C%20and%20by%20when%3A%0A">Propose a study</a>
+      </article>
+    </div>
+    <p class="label" id="ways-universities" style="padding-top:var(--sp7)">Universities</p>
+    <div class="ways ways-pair">
+      <article class="way">
+        <span class="who">→ Pilot for courses</span><h3>Classroom kit</h3>
+        <ul class="opens"><li>A demo agent and a set of attacks to run</li><li>Students fix it, then retest the fix</li><li>Signed results anyone can check offline</li></ul>
+        <p class="extra">Students learn testing on an agent that really breaks. Free for the first classes.</p>
+        <a class="btn line" href="mailto:team@io-threads.com?subject=Classroom%20kit&amp;body=University%20or%20lab%3A%0A%0AWhat%20you%20want%20tested%20or%20studied%3A%0A%0AWho%20is%20asking%2C%20and%20by%20when%3A%0A">Ask for the kit</a>
       </article>
     </div>
 <style id="ent-light-ocean">/* 12-31 operator: the Enterprise ocean gets the home page's light-theme treatment (home #light-glass ocean fades, #light-dusk band) */html:root[data-site="light"] section.osec::before{-webkit-mask-image:linear-gradient(180deg,transparent,#000 280px,#000 calc(100% - 280px),transparent);mask-image:linear-gradient(180deg,transparent,#000 280px,#000 calc(100% - 280px),transparent)}html:root[data-site="light"] .osec .seagl,html:root[data-site="light"] .osec .seafx{-webkit-mask-image:linear-gradient(180deg,transparent,#000 280px,#000 calc(100% - 280px),transparent);mask-image:linear-gradient(180deg,transparent,#000 280px,#000 calc(100% - 280px),transparent)}</style><style id="light-dusk-ent">

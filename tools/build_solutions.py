@@ -306,7 +306,7 @@ def build_support():
               ("term", "iolin API", "Keys, limits, errors and your first call.", [("Quickstarts", "developers/"), ("Limits", "api.html#limits"), ("Errors", "api.html#errors"), ("Keys", "api.html#keys")]),
               ("desk", "iolin bridge", "Install the free bridge and watch your runs.", [("Get the bridge", "iolin/"), ("Download", "iolin/#h-dl"), ("Check a receipt", "verify/")]),
               ("receipt", "Receipts", "Check a signed answer, yours or someone else's.", [("Check offline", "verify/"), ("Receipts check", "api.html#receipts-check"), ("Verdict chain", "api.html#chain")]),
-              ("plug", "iolin Enterprise", "Teams, SSO, hosted and private installs.", [("What IT gets", "industries.html#it-gets"), ("Pricing", "pricing.html"), ("Talk to the team", "contact.html")]),
+              ("plug", "iolin Enterprise", "Teams, SSO, hosted and private installs.", [("For IT", "industries.html#it-gets"), ("Pricing", "pricing.html"), ("Talk to the team", "contact.html")]),
               ("shield", "Security and privacy", "How we handle your data and keys.", [("Security", "security.html"), ("Privacy", "privacy.html"), ("Terms", "terms.html")])]
     faq = [("Where is my API key?", 'In <a href="app.html">Account</a>, after you choose a plan. Keep it out of your code; send it as <code>Authorization: Bearer</code>.'),
            ("I got ABSTAIN. Is that a failure?", "It means the evidence can't decide: nothing was sent, too few items, or the range crosses your limit. Send rates as counts, like 912 of 1,000."),
