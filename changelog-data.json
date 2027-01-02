@@ -11,6 +11,14 @@
   "entries": [
     {
       "date": "2027-01-02",
+      "type": "Site",
+      "verb": "New page",
+      "title": "Support",
+      "url": "support.html",
+      "line": "Help topics, quick answers, status and how to reach the team, in one place."
+    },
+    {
+      "date": "2027-01-02",
       "type": "Docs",
       "verb": "New page",
       "title": "GitHub Actions release gate",

@@ -19,7 +19,7 @@ ICON = {"people": "M8 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 13.5c.7-2.5 2.7
         "map": "M2 4l4-1.5 4 1.5 4-1.5v10l-4 1.5-4-1.5-4 1.5zM6 2.5v10M10 4v10", "server": "M2.5 3h11v4h-11zM2.5 9h11v4h-11zM5 5h.01M5 11h.01",
         "flask": "M6 2h4M6.5 2v4L3 13h10L9.5 6V2M4.5 10h7", "book": "M3 3h4a1.5 1.5 0 0 1 1.5 1.5V13A1.5 1.5 0 0 0 7 12H3zM13 3H9.5A1.5 1.5 0 0 0 8 4.5V13a1.5 1.5 0 0 1 1.5-1H13z",
         "cap": "M1.5 6 8 3l6.5 3L8 9zM4 7.5v3c1.2 1 2.6 1.5 4 1.5s2.8-.5 4-1.5v-3",
-        "term": "M2.5 3.5h11v9h-11zM5 7l2 1.5L5 10M8.5 10h3", "plug": "M6 2v3M10 2v3M4.5 5h7v2.5a3.5 3.5 0 0 1-7 0zM8 11v3", "doc": "M4 2h6l3 3v9H4zM10 2v3h3M6 8h5M6 10.5h5", "hist": "M8 3.5A4.5 4.5 0 1 1 3.5 8M8 5.5V8l2 1.5M3.5 3.5V6H6", "feed": "M3 12.5a.5.5 0 1 0 0 .1M3 8a5 5 0 0 1 5 5M3 3a10 10 0 0 1 10 10"}
+        "term": "M2.5 3.5h11v9h-11zM5 7l2 1.5L5 10M8.5 10h3", "receipt": "M4 2h8v12l-2-1.2L8 14l-2-1.2L4 14zM6 5.5h4M6 8h4", "plug": "M6 2v3M10 2v3M4.5 5h7v2.5a3.5 3.5 0 0 1-7 0zM8 11v3", "doc": "M4 2h6l3 3v9H4zM10 2v3h3M6 8h5M6 10.5h5", "hist": "M8 3.5A4.5 4.5 0 1 1 3.5 8M8 5.5V8l2 1.5M3.5 3.5V6H6", "feed": "M3 12.5a.5.5 0 1 0 0 .1M3 8a5 5 0 0 1 5 5M3 3a10 10 0 0 1 10 10"}
 ico = lambda k, s=20: f'<svg viewBox="0 0 16 16" width="{s}" height="{s}" aria-hidden="true"><path d="{ICON[k]}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 esc = html.escape
 
@@ -297,6 +297,43 @@ def build_developers():
 {CSS}'''
     (out / "index.html").write_text(page(1, "Developers", "Build with the iolin API: quickstarts in curl, Python, JavaScript, Go and Ruby, MCP setup, reference and deprecations.", "developers/", [("Home", ""), ("Developers", "developers/")], body))
 
+
+def build_support():
+    """support.html: help topics, quick answers, ways to reach us, resources (operator 01-02: "change contact to support,
+    more like Apple's developer support page"). contact.html stays as the Talk to the team page."""
+    topics = [("people", "Account and billing", "Sign in, your plan, invoices and refunds.", [("Sign in", "login.html"), ("Your account", "app.html"), ("Plans", "join.html"), ("Refunds", "refund.html")]),
+              ("term", "iolin API", "Keys, limits, errors and your first call.", [("Quickstarts", "developers/"), ("Limits", "api.html#limits"), ("Errors", "api.html#errors"), ("Keys", "api.html#keys")]),
+              ("desk", "iolin bridge", "Install the free bridge and watch your runs.", [("Get the bridge", "iolin/"), ("Download", "iolin/#h-dl"), ("Check a receipt", "verify/")]),
+              ("receipt", "Receipts", "Check a signed answer, yours or someone else's.", [("Check offline", "verify/"), ("Receipts check", "api.html#receipts-check"), ("Verdict chain", "api.html#chain")]),
+              ("plug", "iolin Enterprise", "Teams, SSO, hosted and private installs.", [("What IT gets", "industries.html#it-gets"), ("Pricing", "pricing.html"), ("Talk to the team", "contact.html")]),
+              ("shield", "Security and privacy", "How we handle your data and keys.", [("Security", "security.html"), ("Privacy", "privacy.html"), ("Terms", "terms.html")])]
+    faq = [("Where is my API key?", 'In <a href="app.html">Account</a>, after you choose a plan. Keep it out of your code; send it as <code>Authorization: Bearer</code>.'),
+           ("I got ABSTAIN. Is that a failure?", "It means the evidence can't decide: nothing was sent, too few items, or the range crosses your limit. Send rates as counts, like 912 of 1,000."),
+           ("What does 401 bad_key mean?", 'The key is malformed, unknown or revoked. Make a new one in <a href="app.html">Account</a>.'),
+           ("What do I do about 429?", "You hit a rate or plan limit. Wait for the time in the Retry-After header, or move up a plan."),
+           ("How do I check a receipt someone sent me?", 'With the free kit on <a href="verify/">Check a receipt</a>. It works offline and needs no account.'),
+           ("Is the API up right now?", 'See <a href="status.html">Service status</a>.')]
+    li = lambda L: "".join('<li><a href="' + u + '">' + esc(n) + '</a></li>' for n, u in L)
+    tiles = "".join(f'<article class="sp-t"><span class="sp-ic">{ico(i, 22)}</span><h3>{esc(t)}</h3><p>{esc(d)}</p><ul>{li(L)}</ul></article>' for i, t, d, L in topics)
+    body = f'''<main class="wrap" id="main">
+  <div class="sp-hero"><p class="label">Support</p><h1>How can we help?</h1><p class="lead">Find an answer, check the status, or write to the team.</p>
+    <p><button type="button" class="sp-search" onclick="var b=document.querySelector('header.top .site-search');b&&b.click()">{ico("doc", 16)}<span>Search help, docs and pages</span><kbd>⌘K</kbd></button></p></div>
+  <section aria-labelledby="h-topics"><h2 id="h-topics">Get help with</h2><div class="sp-g">{tiles}</div></section>
+  <section aria-labelledby="h-faq"><h2 id="h-faq">Quick answers</h2><div class="sp-faq">{"".join(f"<details><summary>{esc(q)}</summary><p>{a}</p></details>" for q, a in faq)}</div></section>
+  <section aria-labelledby="h-reach"><h2 id="h-reach">Contact us</h2><div class="sp-r">
+    <div class="sp-c"><h3>Email</h3><p><a class="sp-mail" href="mailto:team@io-threads.com?subject=Support">team@io-threads.com</a></p><p class="fine">We reply within one business day. Leave out secrets and customer data.</p></div>
+    <div class="sp-c"><h3>Talk to the team</h3><p class="fine">A Pull Test, iolin Enterprise, a pilot or research work.</p><p><a class="btn solid" href="contact.html">Talk to the team</a></p></div>
+    <div class="sp-c"><h3>Service status</h3><p class="fine">Whether the API and sign-in are answering now.</p><p><a class="btn line" href="status.html">See status</a></p></div></div></section>
+  <section aria-labelledby="h-res"><h2 id="h-res">Resources</h2><nav class="sp-l" aria-label="Resources"><a href="api.html">API docs</a><a href="developers/">Developers</a><a href="changelog.html">Changelog</a><a href="blog/">Blog</a><a href="iola/">iola</a><a href="solutions/">Solutions</a></nav></section>
+</main>
+{CSS}<style>main#main>section{{display:block}}.sp-hero{{padding:var(--sp7) 0 var(--sp4);text-align:center;max-width:720px;margin:0 auto}}.sp-hero h1{{margin:6px 0 var(--sp3)}}.sp-hero .lead{{color:var(--muted);font-size:1.15rem}}
+.sp-search{{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:10px;margin-top:var(--sp4);padding:12px 16px;min-width:min(440px,100%);box-sizing:border-box;border:1px solid var(--rule);border-radius:12px;background:var(--sheet,var(--paper));color:var(--muted)}}.sp-search span{{flex:1;text-align:left}}.sp-search kbd{{font:12px ui-monospace,Menlo,monospace;border:1px solid var(--rule);border-radius:5px;padding:1px 6px}}.sp-search:hover{{border-color:var(--accent)}}
+.sp-g{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp3);margin-top:var(--sp3)}}@media(max-width:900px){{.sp-g{{grid-template-columns:repeat(2,minmax(0,1fr))}}}}@media(max-width:600px){{.sp-g{{grid-template-columns:minmax(0,1fr)}}}}
+.sp-t{{padding:var(--sp4);border:1px solid var(--rule);border-radius:14px;background:var(--sheet,var(--paper))}}.sp-ic{{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:11px;color:var(--accent);background:color-mix(in oklch,var(--accent) 14%,transparent)}}.sp-t h3{{margin:12px 0 4px}}.sp-t p{{margin:0 0 10px;color:var(--muted);font-size:.95rem}}.sp-t ul{{list-style:none;margin:0;padding:0;display:grid;gap:6px}}.sp-t a{{color:var(--ink)}}
+.sp-faq{{max-width:780px}}.sp-faq p{{color:var(--muted)}}.sp-r{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp3);margin-top:var(--sp3)}}@media(max-width:760px){{.sp-r{{grid-template-columns:minmax(0,1fr)}}}}.sp-c{{padding:var(--sp4);border:1px solid var(--rule);border-radius:14px}}.sp-c h3{{margin:0 0 8px}}.sp-mail{{font-size:1.15rem;font-weight:600;color:var(--ink)}}
+.sp-l{{display:flex;gap:10px 24px;flex-wrap:wrap;margin:var(--sp3) 0 var(--sp7)}}.sp-l a{{color:var(--muted)}}.sp-l a:hover{{color:var(--ink)}}</style>'''
+    (ROOT / "support.html").write_text(page(0, "Support", "io threads support: account and billing, the iolin API, the bridge, receipts, iolin Enterprise, security, quick answers and how to reach the team.", "support.html", [("Home", ""), ("Support", "support.html")], body))
+
 if __name__ == "__main__":
     build()
     build_bridge()
@@ -304,3 +341,4 @@ if __name__ == "__main__":
     build_platform()
     build_findings()
     build_developers()
+    build_support()
