@@ -43,6 +43,14 @@
     if (matchMedia("(hover:hover) and (pointer:fine)").matches) { var t; wrap.addEventListener("mouseenter", function () { clearTimeout(t); open(true); }); wrap.addEventListener("mouseleave", function () { t = setTimeout(function () { open(false); }, 180); }); }
   }
   var nav = document.querySelector("header.top nav.nav"); if (!nav) return;
+  var prod = [].filter.call(nav.querySelectorAll("a"), function (a) { return a.textContent.trim() === "Product"; })[0];
+  if (prod) { if (/\/iolin\/$/.test(location.pathname)) prod.setAttribute("aria-current", "page");
+    menu(prod, "Product", [
+      { title: "iolin", items: [{ href: "iolin/", icon: "receipt", t: "iolin bridge", line: "Free. Watch your agents on your computer" }, { href: "iolin/web/", icon: "term", t: "iolin web", line: "Private AI in your browser, for Enterprise" }, { href: "solutions/agents-at-work.html", icon: "plug", t: "iolin for teams", line: "SSO, roles and every agent run" }, { href: "api.html#iolin-cli", icon: "term", t: "iolin host", line: "Run your own host, on Scale" }] },
+      { title: "iolin API", items: [{ href: "sample-report.html", icon: "stage1", t: "Checks by stage", line: "Pre-train, intra-train, forward-train" }, { href: "api.html#mcp", icon: "plug", t: "MCP feed", line: "Checks inside your IDE and agents" }, { href: "api.html#benchmarks", icon: "feed", t: "Benchmarks feed", line: "Leaderboards as data" }, { href: "verify/", icon: "receipt", t: "Receipts", line: "Check any signed answer offline" }] },
+      { title: "Services", plain: true, items: [{ href: "services.html#dx", t: "Pull Test" }, { href: "services.html#sec", t: "Agent Team test" }, { href: "services.html#gate", t: "Release gate" }, { href: "services.html#sov", t: "Sovereign deployment" }, { href: "services.html#ops", t: "Agent ops" }, { href: "services.html", t: "All services" }] },
+      { title: "Design", items: [{ href: "iola/", icon: "lib", t: "iola", line: "The design library" }, { href: "iola/#slide-areas", icon: "doc", t: "Slide areas", line: "What a slide has to do" }] }
+    ], ["pricing.html", "See pricing"], 1040); }
   var sol = nav.querySelector('a[href$="solutions/"]');
   if (sol && MENU.use) { var sb = sol.getAttribute("href"), sup = sb.replace(/solutions\/$/, "");
     var map = function (x) { return { href: "solutions/" + x.slug + ".html", icon: x.icon, t: x.menu, line: x.line }; };
