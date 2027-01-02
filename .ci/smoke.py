@@ -49,6 +49,8 @@ with sync_playwright() as p:
             try:
                 el = q.query_selector_all("header a[href], nav a[href], footer a[href]")[t["i"]]
                 if t["blank"]: q.evaluate("e => e.removeAttribute('target')", el)
+                # a link inside a header menu (Product, Solutions, Developers, Resources) is clicked the way a person does: open the menu, then click
+                q.evaluate("e => { const p = e.closest('.sm-p'); if (p && p.hidden) p.parentElement.querySelector('.sm-b').click(); }", el)
                 with q.expect_navigation(timeout=10000): el.click(force=True)
                 q.wait_for_timeout(200)
                 got = norm(urllib.parse.urlsplit(q.url.replace("https://io-threads.com/", BASE)).path)

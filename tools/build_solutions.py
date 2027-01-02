@@ -134,7 +134,7 @@ def build_bridge():
              ("Check receipts offline", "Verify a signed receipt someone sent you, in the folder with their files."), ("Signed agent logs", "Each tool call an agent makes gets a signed, chained record.")]
     steps = [("Get the kit", "One command fetches the latest kit into the iolin folder in your home."), ("Open your bridge", "It opens in your browser. Each run adds a session."), ("Check what you got", "Verify any receipt offline, yours or someone else's.")]
     body = f'''<main class="wrap" id="main">
-  <div class="sol-hero"><span class="sol-ic">{ico("desk", 22)}</span><p class="label">iolin bridge · Free</p><h1>iolin bridge</h1><p class="lead">Watch your agents run on your own computer, and check every receipt yourself. Free, and nothing leaves your machine.</p>
+  <div class="sol-hero"><span class="sol-ic">{ico("desk", 22)}</span><p class="label">iolin bridge · Free</p><h1>iolin bridge</h1><p class="lead">Watch your agents run on your own computer, and check every receipt yourself. Free, and your bridge stays on your computer.</p>
     <p class="sol-cta"><a class="btn solid" href="verify/#h-dl">Get the bridge</a><a class="btn line" href="verify/">Check a receipt</a></p></div>
   <section aria-labelledby="h-what"><h2 id="h-what">What you get</h2><div class="sol-g">{"".join(f'<div class="sol-c"><h3>{esc(a)}</h3><p>{esc(b)}</p></div>' for a, b in cards)}</div></section>
   <section aria-labelledby="h-how"><h2 id="h-how">How it works</h2><ol class="sol-steps">{"".join(f'<li><b>{esc(a)}</b><span>{esc(b)}</span></li>' for a, b in steps)}</ol></section>
